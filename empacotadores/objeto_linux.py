@@ -1,4 +1,4 @@
-"""Empacotador de ficheiros objeto relocáveis no Formato Executável e Ligável de 64 bits (ELF64, extensão .o, tipo ET_REL)."""
+"""Empacotador de ficheiros objeto relocáveis no Formato Executável e Ligável de 64 bits (ELF64, extensão.o, tipo ET_REL)."""
 
 from __future__ import annotations
 
@@ -140,7 +140,7 @@ def _construir_dwarf_debug_line(
     tamanho_codigo: int,
     endian: str,
 ) -> bytes:
-    """Constrói uma secção de depuração de números de linha (DWARF v4, secção .debug_line) válida para depuradores (gdb) e inspetores binários (readelf)."""
+    """Constrói uma secção de depuração de números de linha (DWARF v4, secção.debug_line) válida para depuradores (gdb) e inspetores binários (readelf)."""
     # Prólogo do programa de linhas: parâmetros de codificação e tabela com um ficheiro fonte único ("modulo.luso").
     prologo = bytearray()
     prologo.extend(struct.pack(f"{endian}BBBBB", 1, 1, 1, 0xFB, 14))  # Comprimento mínimo, linha inicial e parâmetros de linha (line_base=-5, line_range=14)
@@ -158,7 +158,7 @@ def _construir_dwarf_debug_line(
     for off, num_linha in mapa_linhas:
         d_pc = off - pc_atual
         if d_pc > 0:
-            prog.append(0x02)  # Avança o contador de programa em bytes (DW_LNS_advance_pc)
+            prog.append(0x02)  # Avança o contador de programa em octetos (DW_LNS_advance_pc)
             prog.extend(_uleb128(d_pc))
             pc_atual = off
         d_ln = num_linha - linha_atual
@@ -183,7 +183,7 @@ def empacotar_elf64_objeto(
     simbolos_globais: Iterable[str] | None = None,
     abi: str | ConvencaoChamadaABI | None = None,
 ) -> bytes:
-    """Empacota código máquina numa unidade objeto relocável no Formato Executável e Ligável de 64 bits (ELF64, extensão .o, tipo ET_REL)."""
+    """Empacota código máquina numa unidade objeto relocável no Formato Executável e Ligável de 64 bits (ELF64, extensão.o, tipo ET_REL)."""
     if not resultado.codigo:
         raise ErroEmpacotamento("Não é possível gerar um ficheiro objeto ELF64 sem código máquina.")
     if abi is not None:
@@ -206,7 +206,7 @@ def empacotar_elf64_objeto(
     maquina = int(maquina_raw)
     endian = "<" if resultado.tabela.ordem_bytes.dados == "little_endian" else ">"
 
-    # Tabela de nomes das secções (.shstrtab), começando sempre com o byte nulo (índice 0).
+    # Tabela de nomes das secções (.shstrtab), começando sempre com o octeto nulo (índice 0).
     tem_relocs = bool(resultado.relocacoes)
     tem_debug_line = bool(resultado.mapa_linhas)
     shstrtab = bytearray(b"\x00")
@@ -225,7 +225,7 @@ def empacotar_elf64_objeto(
     idx_sh_debugline = _adicionar_nome_secao(b".debug_line") if tem_debug_line else 0
     idx_sh_reladebugline = _adicionar_nome_secao(b".rela.debug_line") if tem_debug_line else 0
 
-    # Tabela de símbolos (.symtab, 24 bytes por entrada) e respetiva tabela de nomes (.strtab).
+    # Tabela de símbolos (.symtab, 24 octetos por entrada) e respetiva tabela de nomes (.strtab).
     # O índice 0 da tabela de símbolos é obrigatoriamente o símbolo nulo reservado (STN_UNDEF).
     strtab = bytearray(b"\x00")
     symtab = bytearray(struct.pack(f"{endian}IBBHQQ", 0, 0, 0, 0, 0, 0))  # Entrada reservada nula (STN_UNDEF)
@@ -265,7 +265,7 @@ def empacotar_elf64_objeto(
         # Símbolo externo indefinido: ligação global (STB_GLOBAL=1), sem tipo (STT_NOTYPE=0) -> 0x10 e secção indefinida (SHN_UNDEF=0).
         symtab.extend(struct.pack(f"{endian}IBBHQQ", st_name, 0x10, 0, 0, 0, 0))
 
-    # Tabela de relocações da secção de código (.rela.text, registos Elf64_Rela de 24 bytes com adenda explícita).
+    # Tabela de relocações da secção de código (.rela.text, registos Elf64_Rela de 24 octetos com adenda explícita).
     rela_bytes = bytearray()
     if tem_relocs:
         mapa_rtipo = {
@@ -306,7 +306,7 @@ def empacotar_elf64_objeto(
         r_info_dbg = (idx_sym_secao_text << 32) | r_type_abs64
         rela_debug_bytes = struct.pack(f"{endian}QQq", offset_set_address, r_info_dbg, 0)
 
-    # Calcula os deslocamentos (offsets) alinhados de cada secção e da tabela final de cabeçalhos de secção.
+    # Calcula os deslocamentos (deslocamentos) alinhados de cada secção e da tabela final de cabeçalhos de secção.
     off_text = 64
     off_symtab = _alinhar(off_text + len(resultado.codigo), 8)
     off_strtab = off_symtab + len(symtab)
@@ -318,7 +318,7 @@ def empacotar_elf64_objeto(
     idx_secao_debug_line = 6 + (1 if tem_relocs else 0)
     num_secoes = 6 + (1 if tem_relocs else 0) + (2 if tem_debug_line else 0)
 
-    # Cabeçalho principal do ficheiro objeto relocável (Elf64_Ehdr, 64 bytes).
+    # Cabeçalho principal do ficheiro objeto relocável (Elf64_Ehdr, 64 octetos).
     ei_data = 1 if endian == "<" else 2
     e_ident = bytes([0x7F, 0x45, 0x4C, 0x46, 2, ei_data, 1, 0]) + b"\x00" * 8
     ehdr = e_ident + struct.pack(
@@ -330,16 +330,16 @@ def empacotar_elf64_objeto(
         0,          # Sem tabela de segmentos de programa (e_phoff)
         off_shdr,   # Deslocamento para a tabela de cabeçalhos de secção (e_shoff)
         0,          # Bandeiras específicas da arquitetura (e_flags)
-        64,         # Tamanho do cabeçalho principal em bytes (e_ehsize)
+        64,         # Tamanho do cabeçalho principal em octetos (e_ehsize)
         0,          # Tamanho de entrada de segmento, não usado (e_phentsize)
         0,          # Contagem de segmentos, não usada (e_phnum)
-        64,         # Tamanho de cada cabeçalho de secção em bytes (e_shentsize)
+        64,         # Tamanho de cada cabeçalho de secção em octetos (e_shentsize)
         num_secoes, # Número total de secções (e_shnum)
         4,          # Índice da secção de nomes de secções (.shstrtab, campo e_shstrndx)
     )
 
-    # Cabeçalhos fixos das primeiras 6 secções (Elf64_Shdr, 64 bytes cada):
-    # 0=nula, 1=código (.text), 2=símbolos (.symtab), 3=nomes de símbolos (.strtab), 4=nomes de secções (.shstrtab), 5=pilha não executável (.note.GNU-stack).
+    # Cabeçalhos fixos das primeiras 6 secções (Elf64_Shdr, 64 octetos cada):
+    # 0=nula, 1=código (.text), 2=símbolos (.symtab), 3=nomes de símbolos (.strtab), 4=nomes de secções (.shstrtab), 5=pilha não executável (.note.GNU-pilha).
     sh_null = struct.pack(f"{endian}IIQQQQIIQQ", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
     sh_text = struct.pack(
         f"{endian}IIQQQQIIQQ",
@@ -362,7 +362,7 @@ def empacotar_elf64_objeto(
         idx_sh_gnustack, 1, 0, 0, off_shstrtab + len(shstrtab), 0, 0, 0, 1, 0
     )
 
-    # Monta o ficheiro binário completo inserindo preenchimento nulo (padding) entre blocos alinhados.
+    # Monta o ficheiro binário completo inserindo preenchimento nulo entre blocos alinhados.
     buf = bytearray(ehdr)
     buf.extend(resultado.codigo)
     buf.extend(b"\x00" * (off_symtab - len(buf)))
@@ -410,7 +410,7 @@ def gravar_elf64_objeto(
     simbolos_globais: Iterable[str] | None = None,
     abi: str | ConvencaoChamadaABI | None = None,
 ) -> Path:
-    """Grava o ficheiro objeto no Formato Executável e Ligável de 64 bits (ELF64, extensão .o) em disco."""
+    """Grava o ficheiro objeto no Formato Executável e Ligável de 64 bits (ELF64, extensão.o) em disco."""
     caminho_saida.parent.mkdir(parents=True, exist_ok=True)
     caminho_saida.write_bytes(
         empacotar_elf64_objeto(resultado, simbolos_globais=simbolos_globais, abi=abi)

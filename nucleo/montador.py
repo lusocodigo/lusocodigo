@@ -1,16 +1,25 @@
 """Montador da linguagem LusoCódigo (.luso) com rigor ortográfico estrito e perfis de processador.
 
 Este módulo implementa a ponte entre o código-fonte de baixo nível e a
-representação intermédia (IR) ou código de máquina direto, cobrindo quatro níveis:
-- **Nível 0.1**: dígitos binários literais (`0` e `1`, agrupados de 8 em 8 bits);
-- **Nível 0.2**: dígitos hexadecimais literais (pares de dígitos por octeto);
-- **Nível 0.3 (Nativo Literal)**: correspondência estrita 1-para-1 com o processador
-  escolhido em `.modelo`. Proíbe registos universais abstratos e qualquer síntese
-  oculta de instruções ausentes nos circuitos físicos do perfil;
-- **Nível 1 (Montagem Portátil)**: permite registos universais, registos de extensões
-  e síntese automática de instruções indisponíveis (via `sintese_nivel1.py`),
-  aceitando ainda blocos explícitos `montagem ... fim montagem` ou `nativo ... fim nativo`
-  onde o compilador impõe temporariamente o rigor do Nível 0.3.
+representação intermédia ou código de máquina direto, integrando a cadeia
+pedagógica de conversão direta bidirecional (`1 ↔ 0.3 ↔ 0.2 ↔ 0.1`):
+- **Nível 1 (Linguagem de Montagem Multi-Arquitetura / Montagem Portátil)**: permite registos
+  universais (`acumulador`, `contador`, …), registos de extensões e síntese
+  automática de instruções indisponíveis (via `sintese_nivel1.py`), aceitando
+  ainda blocos explícitos `montagem ... fim montagem` ou `nativo ... fim nativo`
+  onde o compilador impõe temporariamente o rigor do Nível 0.3;
+- **Nível 0.3 (Linguagem de Montagem Direto de processador / Nativo Literal)**: correspondência estrita
+  1-para-1 com a arquitetura e o modelo específico escolhidos em `.arquitetura` e
+  `.modelo`. Proíbe registos universais abstratos e qualquer síntese oculta de
+  instruções ausentes nos circuitos físicos desse processador;
+- **Nível 0.2 (Hexadecimal Direto)**: tradução direta, octeto a octeto, do
+  Nível 0.3 para dígitos hexadecimais literais (pares `0-9`, `A-F`), utilizável
+  tanto como vista pedagógica quanto como entrada direta para verificação de `0.3`
+  ou conversão para cima/baixo;
+- **Nível 0.1 (Binário Direto e Visual)**: conversão direta para dígitos binários
+  literais (`0` e `1`, agrupados em octetos de 8 bits; com opção de visualização
+  gráfica em texto `█`/`░` no tradutor e no Raio-X), igualmente utilizável como
+  entrada direta para verificação de `0.3` ou conversão para `0.2`, `0.3` e `1`.
 """
 
 from __future__ import annotations
@@ -470,7 +479,7 @@ def analisar_montagem(
     diretorio_perfis: Path | None = None,
     diretorio_tabelas: Path | None = None,
 ) -> list[ItemPrograma]:
-    """Analisa código de linguagem de montagem (Assembly) LusoCódigo (Níveis 0.x/1) e devolve itens de representação intermédia (IR) validados."""
+    """Analisa código de linguagem de montagem LusoCódigo (Níveis 0.x/1) e devolve itens de representação intermédia validados."""
     cabecalho, codigo_limpo, tabela_efetiva, perfil_ativo = _resolver_contexto_montagem(
         codigo_fonte=codigo_fonte,
         tabela=tabela,
@@ -836,7 +845,12 @@ def _montar_nivel_01_ou_02(
     endereco_base: int,
     simbolos_globais: tuple[str, ...],
 ) -> ResultadoBinario:
-    """Converte diretamente texto em dígitos binários (Nível 0.1) ou hexadecimais (Nível 0.2) para octetos (bytes)."""
+    """Converte entrada literal de Nível 0.1 (binário) ou Nível 0.2 (hexadecimal) em octetos.
+
+    Estes dois níveis permitem tanto a escrita direta de bits/hexadecimal como a
+    posterior verificação contra o Nível 0.3 (`verificar_contra_nivel03` / `--contra`)
+    e a conversão bidirecional para `0.1`, `0.2`, `0.3` ou `1` (`converter_para_nivel`).
+    """
     digitos: list[str] = []
     ultima_linha = 1
     validos = {"0", "1"} if nivel == "0.1" else set("0123456789abcdefABCDEF")
@@ -892,7 +906,7 @@ def montar_codigo_fonte(
     diretorio_perfis: Path | None = None,
     diretorio_tabelas: Path | None = None,
 ) -> ResultadoBinario:
-    """Compila código-fonte LusoCódigo diretamente para octetos (bytes) de código de máquina."""
+    """Compila código-fonte LusoCódigo diretamente para octetos de código de máquina."""
     cabecalho, codigo_limpo, tabela_efetiva, perfil_ativo = _resolver_contexto_montagem(
         codigo_fonte=codigo_fonte,
         tabela=tabela,
@@ -931,7 +945,7 @@ def montar_ficheiro(
     diretorio_perfis: Path | None = None,
     diretorio_tabelas: Path | None = None,
 ) -> ResultadoBinario:
-    """Lê um ficheiro `.luso` em codificação universal de 8 bits (UTF-8) e compila-o para octetos (bytes)."""
+    """Lê um ficheiro `.luso` em codificação universal de 8 bits e compila-o para octetos."""
     if caminho.suffix.lower() != ".luso":
         raise ErroLusoCodigo(
             f"Extensão de ficheiro inválida '{caminho.suffix}'. "

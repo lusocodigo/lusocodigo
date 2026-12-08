@@ -1,11 +1,15 @@
-"""Interface de linha de comandos (CLI) oficial do compilador LusoCódigo (`.luso`).
+"""Interface de linha de comandos oficial do compilador LusoCódigo (`.luso`).
 
 Este módulo é o ponto de entrada principal para quem utiliza o compilador no terminal:
 - interpreta subcomandos (`compilar`, `traduzir`, `verificar`, `corrigir`, `inspecionar`,
   `simular`, `desmontar`, `servidor-editor`, `ajuda` e `comparar`);
-- resolve automaticamente o nível da linguagem, a arquitetura alvo e o modelo de
-  processador em `perfis_processador/`;
-- garante que o terminal está configurado em codificação universal de texto (UTF-8) antes
+- permite converter livremente entre níveis (`3 → 2 → 1 ↔ 0.3 ↔ 0.2 ↔ 0.1`) via `traduzir`
+  (sem alterar o ficheiro original; imprime no terminal ou grava novo ficheiro com `-o`),
+  incluindo binário visual em texto (`--visual`) e verificação de `0.1`/`0.2` contra `0.3`
+  (`verificar` / `--contra`);
+- resolve automaticamente o nível da linguagem, a arquitetura alvo (`--alvo`) e o modelo de
+  processador (`--modelo`) em `perfis_processador/`;
+- garante que o terminal está configurado em codificação universal de texto antes
   de imprimir qualquer diagnóstico ou relatório pedagógico.
 """
 
@@ -29,8 +33,11 @@ from ferramentas.dicionario_ortografico import (
     remover_diacriticos,
 )
 from ferramentas.raio_x import (
+    comparar_com_referencia,
+    converter_para_nivel,
     inspecionar_ascendente,
     inspecionar_descendente,
+    verificar_contra_nivel03,
 )
 from ferramentas.servidor_editor import executar_servidor_stdio
 from ferramentas.terminal_utf8 import configurar_terminal_utf8
@@ -289,7 +296,7 @@ def _carregar_alvo(
     alvo: str,
     extensoes_extras: Sequence[str] | None = None,
 ) -> TabelaArquitetura:
-    """Carrega a tabela de arquitetura por identificador (ex.: `x86_64`) ou caminho de ficheiro."""
+    """Carrega a tabela de arquitetura por identificador (por exemplo, `x86_64`) ou caminho de ficheiro."""
     caminho = Path(alvo)
     if caminho.suffix.lower() == ".json" or caminho.is_file():
         return carregar_tabela_arquivo(caminho, extensoes_extras=extensoes_extras)
@@ -350,7 +357,11 @@ def _resolver_tabela_e_perfil_cli(
         except ErroLusoCodigo:
             cabecalho = DiretivasCabecalho()
 
-    modelo_nome = modelo_cli or cabecalho.modelo
+    modelo_nome = modelo_cli
+    if modelo_nome is None and cabecalho.modelo is not None:
+        perfil_cab = resolver_perfil_cpu(cabecalho.modelo, diretorio_perfis=_DIR_PERFIS_PADRAO)
+        if alvo_cli is None or perfil_cab.arquitetura == alvo_cli:
+            modelo_nome = cabecalho.modelo
     if modelo_nome:
         perfil = resolver_perfil_cpu(modelo_nome, diretorio_perfis=_DIR_PERFIS_PADRAO)
         if alvo_cli is not None:
@@ -374,7 +385,7 @@ def _resolver_tabela_e_perfil_cli(
 
 
 def construir_parser() -> argparse.ArgumentParser:
-    """Constrói o analisador de argumentos da interface de linha de comandos (CLI) `lusocodigo`."""
+    """Constrói o analisador de argumentos da interface de linha de comandos `lusocodigo`."""
     parser = argparse.ArgumentParser(
         prog="lusocodigo",
         description="Compilador multinível LusoCódigo (.luso) em Português de Portugal Clássico.",
@@ -428,14 +439,37 @@ def construir_parser() -> argparse.ArgumentParser:
         help="Desativa as otimizações de IR/AST Nível 2.",
     )
 
-    p_trad = sub.add_parser("traduzir", help="Traduz um ficheiro Nível 3 (.luso) para Nível 2.")
-    p_trad.add_argument("ficheiro", type=Path, help="Caminho para o ficheiro Nível 3 (.luso).")
+    p_trad = sub.add_parser(
+        "traduzir",
+        help="Converte diretamente um ficheiro (.luso) entre níveis (3 -> 2 -> 1 -> 0.3 -> 0.2 -> 0.1).",
+    )
+    p_trad.add_argument("ficheiro", type=Path, help="Caminho para o ficheiro fonte (.luso).")
+    p_trad.add_argument(
+        "--para",
+        choices=["2", "1", "0.3", "0.2", "0.1"],
+        default="2",
+        help="Nível de destino da conversão pedagógica (por omissão: 2).",
+    )
+    p_trad.add_argument("--alvo", "--arquitetura", dest="alvo", default=None, help="Arquitetura alvo.")
+    p_trad.add_argument("--modelo", default=None, help="Modelo de processador.")
+    p_trad.add_argument("--extensao", action="append", default=None, help="Extensão JSON adicional.")
+    p_trad.add_argument(
+        "--visual",
+        action="store_true",
+        help="No Nível 0.1, inclui representação binária visual gráfica em texto (█/░).",
+    )
     p_trad.add_argument("-o", "--saida", type=Path, default=None, help="Ficheiro .luso de saída.")
 
-    p_ver = sub.add_parser("verificar", help="Verifica ortografia e erros de compilação.")
+    p_ver = sub.add_parser("verificar", help="Verifica ortografia, erros de compilação ou equivalência 0.1/0.2 com 0.3.")
     p_ver.add_argument("ficheiro", type=Path, help="Caminho para o ficheiro fonte (.luso).")
-    p_ver.add_argument("--alvo", default=None, help="Arquitetura alvo para validação.")
+    p_ver.add_argument("--alvo", "--arquitetura", dest="alvo", default=None, help="Arquitetura alvo para validação.")
     p_ver.add_argument("--modelo", default=None, help="Modelo de processador para validação.")
+    p_ver.add_argument(
+        "--contra",
+        type=Path,
+        default=None,
+        help="Ficheiro .luso de referência (ex.: Nível 0.3) para verificar equivalência 1-para-1.",
+    )
     p_ver.add_argument(
         "--nivel",
         choices=_NIVEIS_OPCOES,
@@ -463,6 +497,11 @@ def construir_parser() -> argparse.ArgumentParser:
     p_insp.add_argument("--modelo", default=None, help="Modelo de processador.")
     p_insp.add_argument("--nivel", choices=_NIVEIS_OPCOES, default="auto", help="Nível da linguagem.")
     p_insp.add_argument("--extensao", action="append", default=None, help="Extensão JSON adicional.")
+    p_insp.add_argument(
+        "--visual",
+        action="store_true",
+        help="Inclui representação binária visual gráfica em texto (█/░) no relatório.",
+    )
 
     p_sim = sub.add_parser("simular", help="Simula passo-a-passo um programa Nível 1, 2 ou 3.")
     p_sim.add_argument("ficheiro", type=Path, help="Caminho para o ficheiro fonte (.luso).")
@@ -473,7 +512,7 @@ def construir_parser() -> argparse.ArgumentParser:
     p_sim.add_argument("--rastreio", action="store_true", help="Imprime o rasto passo-a-passo.")
     p_sim.add_argument("--extensao", action="append", default=None, help="Extensão JSON adicional.")
 
-    p_des = sub.add_parser("desmontar", help="Desmonta um binário puro (.bin) para LusoCódigo Nível 1.")
+    p_des = sub.add_parser("desmontar", help="Desmonta um binário puro (.bin) na cadeia ascendente 0.1 -> 0.2 -> 0.3 -> 1.")
     p_des.add_argument("ficheiro", type=Path, help="Caminho para o ficheiro binário (.bin).")
     p_des.add_argument("--alvo", "--arquitetura", dest="alvo", default=None, help="Arquitetura alvo.")
     p_des.add_argument("--modelo", default=None, help="Modelo de processador.")
@@ -518,7 +557,7 @@ def construir_parser() -> argparse.ArgumentParser:
 
 
 def executar_cli(argv: Sequence[str] | None = None) -> int:
-    """Executa a interface de linha de comandos (CLI) e devolve o código de saída (`0` indica sucesso)."""
+    """Executa a interface de linha de comandos e devolve o código de saída (`0` indica sucesso)."""
     configurar_terminal_utf8()
     parser = construir_parser()
     args = parser.parse_args(list(argv) if argv is not None else None)
@@ -638,26 +677,76 @@ def executar_cli(argv: Sequence[str] | None = None) -> int:
                 raise ErroLusoCodigo(
                     f"Extensão inválida '{caminho.suffix}'. Use ficheiros '.luso'."
                 )
-            codigo_n2 = traduzir_nivel3_para_nivel2(
-                caminho.read_text(encoding="utf-8"),
-                diretorio_base=caminho.parent,
-            )
+            codigo_orig = caminho.read_text(encoding="utf-8")
+            codigo_contexto = codigo_orig
+            if args.para == "2":
+                codigo_convertido = traduzir_nivel3_para_nivel2(
+                    codigo_orig,
+                    diretorio_base=caminho.parent,
+                )
+            else:
+                tabela, perfil, cabecalho = _resolver_tabela_e_perfil_cli(
+                    args.alvo, args.modelo, args.extensao, codigo=codigo_orig
+                )
+                modelo_efetivo = args.modelo or (perfil.modelo if perfil is not None else cabecalho.modelo)
+                codigo_convertido = converter_para_nivel(
+                    codigo_orig,
+                    nivel_destino=args.para,
+                    tabela=tabela,
+                    modelo=modelo_efetivo,
+                    visual=args.visual,
+                    diretorio_base=caminho.parent,
+                )
             if args.saida is not None:
                 args.saida.parent.mkdir(parents=True, exist_ok=True)
-                args.saida.write_text(codigo_n2, encoding="utf-8")
-                print(f"Traduzido para Nível 2: {args.saida}")
+                args.saida.write_text(codigo_convertido, encoding="utf-8")
+                print(f"Traduzido para Nível {args.para}: {args.saida}")
             else:
-                print(codigo_n2, end="")
+                print(codigo_convertido, end="")
             return 0
 
         if args.subcomando == "verificar":
             vocab = VocabularioLusoCodigo()
             codigo = caminho.read_text(encoding="utf-8")
             codigo_contexto = codigo
-            tabela, perfil, _ = _resolver_tabela_e_perfil_cli(
+            tabela, perfil, cabecalho_ver = _resolver_tabela_e_perfil_cli(
                 args.alvo, args.modelo, args.extensao, codigo=codigo
             )
             id_alvo = tabela.metadados.identificador
+            modelo_efetivo = args.modelo or (perfil.modelo if perfil is not None else cabecalho_ver.modelo)
+
+            if args.contra is not None:
+                if not args.contra.is_file():
+                    raise ErroLusoCodigo(f"Ficheiro de referência não encontrado: {args.contra}")
+                codigo_ref = args.contra.read_text(encoding="utf-8")
+                iguais, mensagem = comparar_com_referencia(
+                    codigo,
+                    codigo_ref,
+                    tabela=tabela,
+                    modelo=modelo_efetivo,
+                    diretorio_base=caminho.parent,
+                    diretorio_ref=args.contra.parent,
+                )
+                if iguais:
+                    print(mensagem)
+                    return 0
+                print(mensagem, file=sys.stderr)
+                return 1
+
+            nivel_ver = cabecalho_ver.nivel if args.nivel == "auto" else args.nivel
+            if nivel_ver in {"0.1", "0.2"}:
+                verificar_contra_nivel03(
+                    codigo,
+                    tabela=tabela,
+                    modelo=modelo_efetivo,
+                    diretorio_base=caminho.parent,
+                )
+                modelo_txt = f", modelo '{modelo_efetivo}'" if modelo_efetivo else ""
+                print(
+                    f"Sem erros (Nível {nivel_ver} verificado contra Nível 0.3 em {id_alvo}{modelo_txt}): {caminho}"
+                )
+                return 0
+
             if args.extensao or perfil is not None:
                 vocab.tabelas[id_alvo] = tabela
                 for mnem, def_inst in tabela.instrucoes.items():
@@ -704,6 +793,7 @@ def executar_cli(argv: Sequence[str] | None = None) -> int:
                 tabela,
                 nivel=args.nivel,
                 diretorio_base=caminho.parent,
+                binario_visual=args.visual,
             )
             print(relatorio, end="")
             return 0

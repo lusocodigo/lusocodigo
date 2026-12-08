@@ -1,0 +1,21 @@
+; ============================================================================
+; Exemplo Nível 0.3 — Linguagem de Montagem Direta de Processador x86_64 (1 + ... + 10 = 55)
+; Conceito: correspondência literal 1-para-1 com a arquitetura x86_64 e o
+;           modelo específico `x86_64_generico`. Usa exclusivamente registos
+;           nativos (`registo_acumulador_64`, `registo_contador_64`) e códigos
+;           de operação reais deste processador, sem síntese portátil nem registos universais.
+; ============================================================================
+
+.nível "0.3"
+.arquitetura "x86_64"
+.modelo "x86_64_generico"
+
+inicio:
+    mover_valor(registo_acumulador_64, 0)
+    mover_valor(registo_contador_64, 10)
+ciclo:
+    somar(registo_acumulador_64, registo_contador_64)
+    decrementar(registo_contador_64)
+    comparar(registo_contador_64, 0)
+    saltar_se_diferente(ciclo)
+    retornar()

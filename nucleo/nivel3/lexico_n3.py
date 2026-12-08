@@ -9,7 +9,7 @@ No Nível 3, o analisador léxico também:
 - controla blocos através de uma pilha de indentação (semelhante a Python);
 - impõe rigor ortográfico na língua portuguesa, sugerindo a forma acentuada
   correta caso o programador omita diacríticos em palavras reservadas;
-- preserva blocos embutidos de linguagem de montagem (assembly) delimitados
+- preserva blocos embutidos de linguagem de montagem delimitados
   por ``montador_início`` e ``montador_fim``.
 """
 
@@ -71,7 +71,7 @@ PALAVRAS_CHAVE_N3: frozenset[str] = frozenset(
     }
 )
 
-# Funções da biblioteca padrão (stdlib) cujos nomes exigem acentuação correta.
+# Funções da biblioteca padrão cujos nomes exigem acentuação correta.
 _FUNCOES_PADRAO_ACENTUADAS: frozenset[str] = frozenset(
     {
         "contém_chave",

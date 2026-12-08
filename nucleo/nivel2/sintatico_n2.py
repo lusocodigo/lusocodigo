@@ -4,7 +4,7 @@ A análise sintática descendente recursiva associa cada regra da gramática a u
 método dedicado: começa nos símbolos mais amplos (`analisar_programa` ->
 `_analisar_funcao` -> `_analisar_bloco` -> `_analisar_instrucao`) e desce até
 às expressões primárias, validando a estrutura dos blocos por indentação e
-construindo a árvore sintática abstrata (AST).
+construindo a árvore sintática abstrata.
 """
 
 from __future__ import annotations
@@ -476,6 +476,6 @@ class _AnalisadorSintaticoN2:
 
 
 def analisar_nivel2(codigo_fonte: str) -> Programa:
-    """Analisa código-fonte do Nível 2 e devolve a árvore sintática abstrata (AST) validada."""
+    """Analisa código-fonte do Nível 2 e devolve a árvore sintática abstrata validada."""
     tokens = analisar_lexico_nivel2(codigo_fonte)
     return _AnalisadorSintaticoN2(tokens).analisar_programa()

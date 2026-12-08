@@ -1,4 +1,4 @@
-"""Definição e validação de convenções binárias de chamada (ABI) na fronteira entre Luso e a linguagem C."""
+"""Definição e validação de convenções binárias de chamada na fronteira entre Luso e a linguagem C."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from nucleo.representacao_intermedia import ResultadoBinario
 
 @dataclass(frozen=True, slots=True)
 class ConvencaoChamadaABI:
-    """Especificação imutável de uma convenção binária de chamada (ABI).
+    """Especificação imutável de uma convenção binária de chamada.
 
     Reúne os registos usados para passagem de argumentos e retorno de valores,
     a distinção entre registos preservados pelo chamado e registos voláteis,
@@ -33,10 +33,10 @@ class ConvencaoChamadaABI:
     registo_retorno_secundario: str | None = None
 
 
-# Catálogo das convenções binárias de chamada (ABI) suportadas pelas arquiteturas de 64 bits.
+# Catálogo das convenções binárias de chamada suportadas pelas arquiteturas de 64 bits.
 CONVENCOES_ABI: dict[str, ConvencaoChamadaABI] = {
     # Convenção padrão de sistemas tipo Unix (Linux, macOS e BSD) para arquitetura de 64 bits (x86-64 / System V AMD64).
-    # Passa até 6 inteiros e 8 vetores em registos; exige pilha alinhada a 16 bytes e reserva 128 bytes de zona vermelha (red zone) abaixo do ponteiro de pilha.
+    # Passa até 6 inteiros e 8 vetores em registos; exige pilha alinhada a 16 octetos e reserva 128 octetos de zona vermelha (red zone) abaixo do ponteiro de pilha.
     "system_v_amd64": ConvencaoChamadaABI(
         identificador="system_v_amd64",
         arquitetura="x86_64",
@@ -86,7 +86,7 @@ CONVENCOES_ABI: dict[str, ConvencaoChamadaABI] = {
         registo_retorno_secundario="registo_dados_64",
     ),
     # Convenção nativa do Windows para arquitetura de 64 bits (x86-64 / Win64).
-    # Passa até 4 argumentos em registos, exige alinhamento a 16 bytes e 32 bytes de espaço sombra (shadow space) alocados pelo chamador antes da instrução de chamada.
+    # Passa até 4 argumentos em registos, exige alinhamento a 16 octetos e 32 octetos de espaço sombra alocados pelo chamador antes da instrução de chamada.
     "win64": ConvencaoChamadaABI(
         identificador="win64",
         arquitetura="x86_64",
@@ -146,7 +146,7 @@ CONVENCOES_ABI: dict[str, ConvencaoChamadaABI] = {
         registo_retorno_secundario=None,
     ),
     # Convenção padrão da arquitetura ARM de 64 bits (AAPCS64 / AArch64), usada no Linux e no macOS (Apple Silicon).
-    # Passa até 8 argumentos inteiros e 8 decimais/vetoriais em registos, com pilha sempre alinhada a 16 bytes.
+    # Passa até 8 argumentos inteiros e 8 decimais/vetoriais em registos, com pilha sempre alinhada a 16 octetos.
     "aapcs64": ConvencaoChamadaABI(
         identificador="aapcs64",
         arquitetura="aarch64",
@@ -221,7 +221,7 @@ CONVENCOES_ABI: dict[str, ConvencaoChamadaABI] = {
         registo_retorno_secundario="registo_geral_1_64",
     ),
     # Convenção padrão da arquitetura RISC-V de 64 bits com vírgula flutuante em precisão dupla (LP64D).
-    # Passa até 8 argumentos inteiros e 8 de vírgula flutuante em registos, mantendo alinhamento da pilha a 16 bytes.
+    # Passa até 8 argumentos inteiros e 8 de vírgula flutuante em registos, mantendo alinhamento da pilha a 16 octetos.
     "lp64d": ConvencaoChamadaABI(
         identificador="lp64d",
         arquitetura="riscv64",
@@ -319,7 +319,7 @@ CONVENCOES_ABI: dict[str, ConvencaoChamadaABI] = {
     ),
 }
 
-# Associação predefinida entre (formato binário, arquitetura) e a respetiva convenção de chamada (ABI).
+# Associação predefinida entre (formato binário, arquitetura) e a respetiva convenção de chamada.
 _MAPA_FORMATO_ARQ_ABI: dict[tuple[str, str], str] = {
     ("elf", "x86_64"): "system_v_amd64",
     ("macho", "x86_64"): "system_v_amd64",
@@ -334,7 +334,7 @@ _MAPA_FORMATO_ARQ_ABI: dict[tuple[str, str], str] = {
 
 
 def obter_convencao_abi(abi: str | ConvencaoChamadaABI) -> ConvencaoChamadaABI:
-    """Obtém a especificação da convenção binária de chamada (ABI) pelo identificador ou devolve a própria instância."""
+    """Obtém a especificação da convenção binária de chamada pelo identificador ou devolve a própria instância."""
     if isinstance(abi, ConvencaoChamadaABI):
         return abi
     chave = abi.strip().lower()
@@ -347,7 +347,7 @@ def obter_convencao_abi(abi: str | ConvencaoChamadaABI) -> ConvencaoChamadaABI:
 
 
 def inferir_abi_para_formato(formato: str, arquitetura: str) -> ConvencaoChamadaABI:
-    """Infere a convenção binária de chamada (ABI) predefinida para um par (formato binário, arquitetura)."""
+    """Infere a convenção binária de chamada predefinida para um par (formato binário, arquitetura)."""
     chave = (formato.strip().lower(), arquitetura.strip().lower())
     nome_abi = _MAPA_FORMATO_ARQ_ABI.get(chave)
     if nome_abi is None:
@@ -362,8 +362,8 @@ def validar_alinhamento_pilha(
     deslocamento_pilha: int,
     abi: str | ConvencaoChamadaABI,
 ) -> bool:
-    """Verifica se o deslocamento de pilha respeita o alinhamento exigido pela convenção de chamada (ABI)."""
-    # As instruções vetoriais e as chamadas a bibliotecas externas exigem tipicamente múltiplos de 16 bytes.
+    """Verifica se o deslocamento de pilha respeita o alinhamento exigido pela convenção de chamada."""
+    # As instruções vetoriais e as chamadas a bibliotecas externas exigem tipicamente múltiplos de 16 octetos.
     spec = obter_convencao_abi(abi)
     return deslocamento_pilha >= 0 and (deslocamento_pilha % spec.alinhamento_pilha) == 0
 
@@ -373,11 +373,11 @@ def calcular_reserva_pilha(
     abi: str | ConvencaoChamadaABI,
     num_argumentos: int = 0,
 ) -> int:
-    """Calcula a reserva total da pilha (variáveis locais, argumentos extra e espaço sombra) alinhada à convenção de chamada (ABI)."""
+    """Calcula a reserva total da pilha (variáveis locais, argumentos extra e espaço sombra) alinhada à convenção de chamada."""
     if tamanho_locais < 0 or num_argumentos < 0:
         raise ErroEmpacotamento("Os tamanhos de pilha e contagens de argumentos devem ser não negativos.")
     spec = obter_convencao_abi(abi)
-    # Argumentos além da capacidade dos registos são empilhados em ranhuras de 8 bytes (64 bits).
+    # Argumentos além da capacidade dos registos são empilhados em ranhuras de 8 octetos (64 bits).
     args_em_pilha = max(0, num_argumentos - len(spec.registos_argumentos_inteiros))
     bruto = tamanho_locais + spec.espaco_sombra + (args_em_pilha * 8)
     # Arredonda por excesso até ao próximo múltiplo do alinhamento exigido pela pilha.
@@ -389,7 +389,7 @@ def validar_abi_resultado(
     resultado: ResultadoBinario,
     abi: str | ConvencaoChamadaABI,
 ) -> ConvencaoChamadaABI:
-    """Valida a compatibilidade entre a arquitetura do resultado binário e a convenção binária de chamada (ABI)."""
+    """Valida a compatibilidade entre a arquitetura do resultado binário e a convenção binária de chamada."""
     spec = obter_convencao_abi(abi)
     arq = resultado.tabela.metadados.identificador
     # Normaliza os nomes equivalentes da arquitetura ARM de 64 bits antes de comparar.
@@ -410,15 +410,15 @@ def validar_quadro_chamada(
     registos_alterados: Iterable[str] = (),
     registos_preservados_guardados: Iterable[str] = (),
 ) -> None:
-    """Valida alinhamento da pilha, espaço sombra (shadow space) e preservação de registos do chamado."""
+    """Valida alinhamento da pilha, espaço sombra e preservação de registos do chamado."""
     spec = obter_convencao_abi(abi)
-    # 1. Garante que o tamanho total do quadro de ativação (stack frame) respeita o alinhamento da pilha.
+    # 1. Garante que o tamanho total do quadro de ativação (pilha frame) respeita o alinhamento da pilha.
     if not validar_alinhamento_pilha(tamanho_quadro, spec):
         raise ErroEmpacotamento(
             f"Tamanho de quadro de pilha ({tamanho_quadro} bytes) desalinhado para ABI "
             f"'{spec.identificador}' (requer múltiplo de {spec.alinhamento_pilha} bytes)."
         )
-    # 2. Garante a reserva mínima de espaço sombra exigida antes de invocar funções externas (ex.: 32 bytes na convenção Win64).
+    # 2. Garante a reserva mínima de espaço sombra exigida antes de invocar funções externas (por exemplo, 32 octetos na convenção Win64).
     if espaco_sombra_alocado < spec.espaco_sombra:
         raise ErroEmpacotamento(
             f"Espaço sombra insuficiente ({espaco_sombra_alocado} bytes) para ABI "

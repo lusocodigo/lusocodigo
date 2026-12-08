@@ -2,7 +2,7 @@
 ; Biblioteca Padrão LusoCódigo — Coleções (padrão/colecoes.luso)
 ;
 ; Fornece algoritmos essenciais para trabalhar com listas dinâmicas (`lista`)
-; de inteiros geridas por contagem automática de referências (ARC).
+; de inteiros geridas por contagem automática de referências.
 ; ============================================================================
 
 ; Devolve o maior valor inteiro existente numa lista.

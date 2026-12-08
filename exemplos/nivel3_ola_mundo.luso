@@ -1,7 +1,7 @@
 ; ============================================================================
 ; Exemplo Nível 3 — Olá, Mundo!
 ; Conceito: estruturas compostas, gestão automática de memória por contagem de
-;           referências (ARC), listas dinâmicas, concatenação de texto e saída padrão.
+;           referências, listas dinâmicas, concatenação de texto e saída padrão.
 ; ============================================================================
 
 ; Define um tipo composto `Pessoa` com dois campos tipados.

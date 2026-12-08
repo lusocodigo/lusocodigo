@@ -6,12 +6,12 @@ Obrigado pelo interesse em contribuir para o **LusoCódigo**! Este documento des
 
 ## 1. Princípios Inegociáveis
 
-1. **Nenhum opcode hardcoded no motor:** toda a codificação binária de instruções deve ser descrita em `tabelas_arquitetura/*.json` e validada contra `tabelas_arquitetura/esquema_tabela.json`. O `MotorBinario` e o `DesmontadorBinario` são genéricos e orientados a dados.
-2. **Zero dependências de runtime:** os pacotes `nucleo`, `empacotadores` e `ferramentas` devem usar apenas a biblioteca padrão do Python (>= 3.12). Dependências externas (`pytest`, `jsonschema`, `mypy`) são apenas para desenvolvimento e testes.
+1. **Nenhum código de operação fixo no motor:** toda a codificação binária de instruções deve ser descrita em `tabelas_arquitetura/*.json` e validada contra `tabelas_arquitetura/esquema_tabela.json`. O `MotorBinario` e o `DesmontadorBinario` são genéricos e orientados a dados.
+2. **Zero dependências externas em tempo de execução:** os pacotes `nucleo`, `empacotadores` e `ferramentas` devem usar apenas a biblioteca padrão do Python (>= 3.12). Dependências externas (`pytest`, `jsonschema`, `mypy`) são apenas para desenvolvimento e testes.
 3. **Tipagem estrita (`mypy --strict`):** todo o código Python deve passar `mypy nucleo empacotadores ferramentas` sem erros.
-4. **Rigor em Português de Portugal Clássico (100% minúsculas na sintaxe `.luso` e sem siglas em inglês):** palavras-chave, diretivas (`.nível`, `.global`, `origem`, `octetos`), mnemónicas (`mover_valor`, `cifrar_bloco_128`), registos (`acumulador`, `registo_acumulador_64`), mensagens de diagnóstico, pastas/ficheiros do projeto e módulos da biblioteca padrão seguem exclusivamente minúsculas na linguagem `.luso` e ortografia portuguesa europeia com acentuação rigorosa.
-5. **Comentários pedagógicos 100% em Português:** todo o comentário ou docstring deve ser claro e educativo para iniciantes, usando Português completo; siglas ou termos em inglês são aceites apenas entre parênteses como referência educativa ao lado do termo em Português (ex.: `árvore sintática abstrata (AST)`).
-6. **Terminal UTF-8 automático no Windows:** qualquer novo ponto de entrada na interface de linha de comandos deve chamar `configurar_terminal_utf8()` (`ferramentas/terminal_utf8.py`) logo no arranque.
+4. **Rigor em Português de Portugal Clássico (100% minúsculas na sintaxe `.luso` e sem siglas em inglês):** palavras-chave, diretivas (`.nível`, `.global`, `origem`, `octetos`), mnemónicas (`mover_valor`, `cifrar_bloco_128`), registos (`acumulador`, `registo_acumulador_64`), mensagens de diagnóstico, pastas e ficheiros do projeto e módulos da biblioteca padrão seguem exclusivamente minúsculas na linguagem `.luso` e ortografia portuguesa europeia com acentuação rigorosa.
+5. **Comentários pedagógicos 100% em Português claro, sem siglas nem abreviaturas:** todo o comentário ou texto de documentação interna deve ser claro e educativo para iniciantes, escrito em Português completo sem siglas, sem abreviaturas e sem termos em inglês.
+6. **Terminal em codificação universal automático no Windows:** qualquer novo ponto de entrada na interface de linha de comandos deve chamar `configurar_terminal_utf8()` (`ferramentas/terminal_utf8.py`) logo no arranque.
 
 ---
 
@@ -23,7 +23,7 @@ Luso_Código/
 ├── documentacao/            # Especificação formal (ESPECIFICACAO.md) e manual (MANUAL_INICIANTE.md)
 ├── empacotadores/           # executavel_linux.py, executavel_windows.py, executavel_macos.py,
 │                            # objeto_linux.py, objeto_windows.py, binario_puro.py, convencao_chamada.py
-├── exemplos/                # Programas de demonstração nos Níveis 1, 2 e 3
+├── exemplos/                # Programas de demonstração nos Níveis 0.1, 0.2, 0.3, 1, 2 e 3
 ├── ferramentas/             # linha_comandos.py, servidor_editor.py, protocolo_editor.py,
 │                            # dicionario_ortografico.py, raio_x.py, terminal_utf8.py, validacao_cruzada.py
 ├── nucleo/                  # motor_binario.py, montador.py, perfis.py, sintese_nivel1.py,
@@ -34,7 +34,7 @@ Luso_Código/
 │   └── nivel3/              # lexico_n3.py, sintatico_n3.py, arvore_n3.py, verificador_n3.py,
 │                            # tradutor_n3.py, execucao_n3.py
 ├── perfis_processador/      # Perfis de processador com herança e circuitos ativos/desativados + esquema_perfil.json
-├── tabelas_arquitetura/     # Tabelas JSON base + extensões modulares por arquitetura + esquema_tabela.json
+├── tabelas_arquitetura/     # Tabelas base e extensões modulares por arquitetura + esquema_tabela.json
 └── testes/                  # Suíte pytest (octetos, esquema, níveis, contagem de referências, linha de comandos, servidor de editor, validação cruzada)
 ```
 
@@ -43,7 +43,7 @@ Luso_Código/
 ## 3. Fluxo para Adicionar Instruções, Extensões ou Arquiteturas
 
 ### 3.1 Nova instrução ou extensão modular
-1. Adicione ou atualize o ficheiro JSON em `tabelas_arquitetura/<arquitetura>/<extensao>.json` (ou na tabela base se fizer parte do núcleo da arquitetura), usando nomes de mnemónicas e registos em minúsculas acentuadas (ex.: `mover_valor`, `somar`, `acumulador`).
+1. Adicione ou atualize o ficheiro de tabela em `tabelas_arquitetura/<arquitetura>/<extensao>.json` (ou na tabela base se fizer parte do núcleo da arquitetura), usando nomes de mnemónicas e registos em minúsculas acentuadas (por exemplo, `mover_valor`, `somar`, `acumulador`).
 2. Se a instrução tiver equivalente portátil quando o circuito estiver desativado, inclua o bloco `"portatil": {"sequencia_equivalente": [...]}`.
 3. Se fizer parte de um perfil de processador específico, referencie o módulo em `perfis_processador/<perfil>.json`.
 4. Adicione testes de contrato de esquema e testes octeto-a-octeto em `testes/`.
@@ -65,4 +65,4 @@ mypy nucleo empacotadores ferramentas
 pytest -q
 ```
 
-Todos os testes (incluindo esquema JSON, codificação octeto-a-octeto, desmontagem, simulador, contagem de referências ARC, servidor LSP `lusocodigo-editor` e CLI) devem passar sem regressões.
+Todos os testes (incluindo esquema de tabelas, codificação octeto a octeto, desmontagem, simulador, contagem automática de referências, servidor de editor `lusocodigo-editor` e linha de comandos) devem passar sem regressões.

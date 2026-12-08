@@ -1,12 +1,12 @@
-"""Otimizador da árvore sintática abstrata (AST), representação intermédia de três
+"""Otimizador da árvore sintática abstrata, representação intermédia de três
 endereços (TAC) e alocador de registos por varrimento linear (linear-scan) do Nível 2.
 
 Inclui duas frentes complementares:
-1. Otimização sobre a árvore sintática abstrata (AST): dobragem de constantes
+1. Otimização sobre a árvore sintática abstrata: dobragem de constantes
    em tempo de compilação, simplificação de identidades algébricas seguras,
    eliminação de ramos condicionais sempre falsos/verdadeiros e eliminação de
    código morto (DCE) após `devolver`, `quebrar` ou `continuar`.
-2. Baixamento para representação intermédia (IR) de três endereços (TAC) e
+2. Baixamento para representação intermédia de três endereços (TAC) e
    alocação de registos físicos por varrimento linear (linear-scan) sobre os
    intervalos de vida das variáveis.
 """
@@ -60,7 +60,7 @@ class EstatisticasOtimizacao:
 
 @dataclass(frozen=True)
 class InstrucaoIR:
-    """Instrução da representação intermédia (IR) de três endereços (TAC)."""
+    """Instrução da representação intermédia de três endereços (TAC)."""
 
     op: str
     destino: str | None = None
@@ -299,7 +299,7 @@ def _otimizar_bloco(
 
 
 def otimizar_programa_n2(programa: Programa) -> tuple[Programa, EstatisticasOtimizacao]:
-    """Aplica dobragem de constantes, eliminação de ramos mortos e eliminação de código morto (DCE) na árvore sintática abstrata (AST)."""
+    """Aplica dobragem de constantes, eliminação de ramos mortos e eliminação de código morto (DCE) na árvore sintática abstrata."""
     stats = [0, 0, 0]
     funcoes_otim: list[DeclaracaoFuncao] = []
     for fn in programa.funcoes:
@@ -319,7 +319,7 @@ def otimizar_programa_n2(programa: Programa) -> tuple[Programa, EstatisticasOtim
 
 
 class _ConstrutorIR:
-    """Converte a árvore sintática abstrata (AST) para instruções de três endereços (TAC)."""
+    """Converte a árvore sintática abstrata para instruções de três endereços (TAC)."""
     def __init__(self) -> None:
         self._tmp_id = 0
         self._etq_id = 0
@@ -466,7 +466,7 @@ class _ConstrutorIR:
 
 
 def construir_ir_tres_enderecos(programa: Programa) -> list[FuncaoIR]:
-    """Converte todas as funções definidas de um programa Nível 2 para representação intermédia (IR) de três endereços (TAC)."""
+    """Converte todas as funções definidas de um programa Nível 2 para representação intermédia de três endereços (TAC)."""
     return [_ConstrutorIR().construir(fn) for fn in programa.funcoes if not fn.eh_externa]
 
 
@@ -478,7 +478,7 @@ def alocar_registos_linear_scan(
     """Alocador de registos por varrimento linear (linear-scan, Poletto & Sarkar).
 
     Calcula o intervalo de vida `[início, fim]` de cada variável na representação
-    intermédia (IR), estende-o ao longo de ciclos e atribui registos físicos por
+    intermédia, estende-o ao longo de ciclos e atribui registos físicos por
     ordem crescente de início, despejando para memória (spill) quando os registos
     se esgotam.
     """

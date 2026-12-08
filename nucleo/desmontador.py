@@ -1,7 +1,7 @@
-"""Desmontador automático universal dirigido pelas tabelas de arquitetura em notação de objetos JavaScript (JSON).
+"""Desmontador automático universal dirigido pelas tabelas de arquitetura em notação de objetos JavaScript.
 
 A desmontagem realiza engenharia reversa sobre código de máquina bruto,
-reconstruindo instruções legíveis a partir de uma sequência de octetos (bytes).
+reconstruindo instruções legíveis a partir de uma sequência de octetos.
 Como este compilador é multi-arquitetura e dirigido por tabelas, o desmontador
 não contém descodificadores escritos manualmente por processador:
 1. Ordena todas as variantes da tabela das mais específicas (mais dígitos binários
@@ -10,7 +10,7 @@ não contém descodificadores escritos manualmente por processador:
    testando combinações de octetos opcionais;
 3. Recombina os campos extraídos, inverte transformações aritméticas e reconstrói
    registos, imediatos, acessos à memória e etiquetas;
-4. Executa uma validação bidirecional (round-trip) reemitindo a instrução com o
+4. Executa uma validação bidirecional reemitindo a instrução com o
    `MotorBinario` e confirmando que produz exatamente os mesmos octetos originais.
 """
 
@@ -48,7 +48,7 @@ from nucleo.tabela import (
 
 @dataclass(frozen=True)
 class CampoDesmontado:
-    """Representação pedagógica de um campo de dígitos binários (bits) ou segmento descodificado."""
+    """Representação pedagógica de um campo de dígitos binários ou segmento descodificado."""
 
     segmento: str
     bits: str
@@ -58,7 +58,7 @@ class CampoDesmontado:
 
 @dataclass(frozen=True)
 class InstrucaoDesmontada:
-    """Instrução reconstruída a partir do binário com o seu mapa de dígitos binários (bits)."""
+    """Instrução reconstruída a partir do binário com o seu mapa de dígitos binários."""
 
     endereco: int
     bytes_brutos: bytes
@@ -139,7 +139,7 @@ def _pontuar_variante(variante: VarianteInstrucao) -> tuple[int, int, int]:
 
 
 class DesmontadorBinario:
-    """Desmontador universal que inverte as regras declarativas da tabela em notação de objetos JavaScript (JSON)."""
+    """Desmontador universal que inverte as regras declarativas da tabela em notação de objetos JavaScript."""
 
     def __init__(self, tabela: TabelaArquitetura) -> None:
         self.tabela = tabela
@@ -161,7 +161,7 @@ class DesmontadorBinario:
         endereco_base: int = 0,
         simbolos: dict[str, int] | None = None,
     ) -> list[InstrucaoDesmontada]:
-        """Descodifica um bloco de octetos (bytes) em instruções LusoCódigo com mapa de dígitos binários (bits)."""
+        """Descodifica um bloco de octetos em instruções LusoCódigo com mapa de dígitos binários."""
         mapa_simbolos: dict[int, str] = {}
         if simbolos:
             for nome, end in simbolos.items():
@@ -270,7 +270,7 @@ class DesmontadorBinario:
         mapa_simbolos: dict[int, str],
         simbolos: dict[str, int] | None,
     ) -> InstrucaoDesmontada | None:
-        # Gera combinações de octetos (bytes) opcionais (`emitir_se != "sempre"`), testando
+        # Gera combinações de octetos opcionais (`emitir_se != "sempre"`), testando
         # primeiro a hipótese de estarem presentes e depois a hipótese de terem sido omitidos.
         segs = variante.segmentos
         indices_opc = [
@@ -455,7 +455,7 @@ class DesmontadorBinario:
         if operandos is None:
             return None
 
-        # Validação bidirecional (round-trip) exata contra o `MotorBinario`: só aceitamos
+        # Validação bidirecional exata contra o `MotorBinario`: só aceitamos
         # a descodificação se reemitir os operandos reconstruídos produzir octetos idênticos.
         bytes_consumidos = codigo[pos:cursor]
         inst_ir = InstrucaoMontagem(mnemonica=mnem, operandos=tuple(operandos))
@@ -589,7 +589,7 @@ class DesmontadorBinario:
         codigo_hw: int,
         definicao: DefinicaoOperando,
     ) -> str | None:
-        """Resolve códigos físicos de 3 dígitos binários (bits) quando o prefixo alto do registo está implícito."""
+        """Resolve códigos físicos de 3 dígitos binários quando o prefixo alto do registo está implícito."""
         reg = self._resolver_registo_por_hw(codigo_hw, definicao)
         if reg is not None or not definicao.registos_permitidos:
             return reg
@@ -614,7 +614,7 @@ class DesmontadorBinario:
         endereco_base: int,
         mapa_simbolos: dict[int, str],
     ) -> list[Operando] | None:
-        """Reconstrói os operandos tipados da representação intermédia (IR) a partir dos campos descodificados."""
+        """Reconstrói os operandos tipados da representação intermédia a partir dos campos descodificados."""
         operandos: list[Operando] = []
         for def_op in variante.operandos:
             nome = def_op.nome

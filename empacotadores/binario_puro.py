@@ -1,4 +1,4 @@
-"""Empacotador de imagem binária plana (extensão .bin) e formato hexadecimal da Intel (Intel HEX, extensão .hex)."""
+"""Empacotador de imagem binária plana (extensão.bin) e formato hexadecimal da Intel (hexadecimal Intel, extensão.hexadecimal)."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from nucleo.representacao_intermedia import ResultadoBinario
 
 
 def empacotar_binario_puro(resultado: ResultadoBinario) -> bytes:
-    """Devolve diretamente a sequência de bytes da imagem binária plana sem cabeçalhos nem metadados."""
+    """Devolve diretamente a sequência de octetos da imagem binária plana sem cabeçalhos nem metadados."""
     return resultado.codigo
 
 
@@ -18,7 +18,7 @@ def empacotar_intel_hex(
     endereco_inicial: int | None = None,
     usar_origem_padrao: bool = True,
 ) -> str:
-    """Serializa o código binário no formato textual hexadecimal da Intel (Intel HEX, variantes I8HEX ou I32HEX)."""
+    """Serializa o código binário no formato textual hexadecimal da Intel (hexadecimal Intel, variantes I8HEX ou I32HEX)."""
     # Determina o endereço de carregamento inicial: usa o endereço explícito do
     # resultado binário ou, por omissão, a origem predefinida na tabela da arquitetura.
     if endereco_inicial is None:
@@ -56,13 +56,13 @@ def empacotar_intel_hex(
             csum_ela = (-soma_ela) & 0xFF
             linhas.append(f":02000004{seg_superior:04X}{csum_ela:02X}")
 
-        # Cada registo de dados (tipo 00) transporta no máximo 16 bytes sem cruzar a fronteira de 64 KiB.
+        # Cada registo de dados (tipo 00) transporta no máximo 16 octetos sem cruzar a fronteira de 64 KiB.
         endereco = endereco_abs & 0xFFFF
         limite_seg = 0x10000 - endereco
         tam_bloco = min(16, len(codigo) - deslocamento, limite_seg)
         bloco = codigo[deslocamento : deslocamento + tam_bloco]
         tamanho = len(bloco)
-        # A soma de verificação (checksum) corresponde ao complemento para dois da soma dos bytes da linha.
+        # A soma de verificação (checksum) corresponde ao complemento para dois da soma dos octetos da linha.
         soma = (
             tamanho
             + ((endereco >> 8) & 0xFF)
@@ -81,7 +81,7 @@ def empacotar_intel_hex(
 
 
 def gravar_binario_puro(resultado: ResultadoBinario, caminho_saida: Path) -> Path:
-    """Grava a imagem binária plana (extensão .bin) num ficheiro em disco."""
+    """Grava a imagem binária plana (extensão.bin) num ficheiro em disco."""
     caminho_saida.parent.mkdir(parents=True, exist_ok=True)
     caminho_saida.write_bytes(empacotar_binario_puro(resultado))
     return caminho_saida
@@ -93,7 +93,7 @@ def gravar_intel_hex(
     endereco_inicial: int | None = None,
     usar_origem_padrao: bool = True,
 ) -> Path:
-    """Grava a representação textual hexadecimal da Intel (Intel HEX, extensão .hex) num ficheiro em disco."""
+    """Grava a representação textual hexadecimal da Intel (hexadecimal Intel, extensão.hexadecimal) num ficheiro em disco."""
     caminho_saida.parent.mkdir(parents=True, exist_ok=True)
     caminho_saida.write_text(
         empacotar_intel_hex(

@@ -1,4 +1,4 @@
-"""Empacotador de executáveis nativos do Windows no Formato Executável Portátil de 64 bits (PE32+, extensão .exe) orientado pela tabela."""
+"""Empacotador de executáveis nativos do Windows no Formato Executável Portátil de 64 bits (PE32+, extensão.exe) orientado pela tabela."""
 
 from __future__ import annotations
 
@@ -9,8 +9,8 @@ from empacotadores.convencao_chamada import ConvencaoChamadaABI, validar_abi_res
 from nucleo.erros import ErroEmpacotamento
 from nucleo.representacao_intermedia import ResultadoBinario
 
-# Endereços virtuais (VA) fixos na Tabela de Endereços de Importação (IAT) para funções da biblioteca do sistema (KERNEL32.dll),
-# calculados a partir da base predefinida 0x140000000 + RVA de .idata (0x1000) + deslocamento inicial da tabela (0x28).
+# Endereços virtuais (VA) fixos na Tabela de Endereços de Importação para funções da biblioteca do sistema (KERNEL32.dll),
+# calculados a partir da base predefinida 0x140000000 + RVA de.idata (0x1000) + deslocamento inicial da tabela (0x28).
 VA_IAT_GET_STD_HANDLE = 0x140001028
 VA_IAT_WRITE_FILE = 0x140001030
 VA_IAT_EXIT_PROCESS = 0x140001038
@@ -32,15 +32,15 @@ def _construir_secao_idata(rva_idata: int, tamanho_raw: int) -> tuple[bytearray,
     buf = bytearray(tamanho_raw)
 
     # Disposição interna da secção de importações (.idata):
-    # - 0x00..0x27: Tabela de Diretório de Importação (IDT, 20 bytes) + terminador nulo (20 bytes)
-    # - 0x28..0x67: Tabela de Endereços de Importação (IAT, 6 entradas x 8 bytes + terminador nulo de 8 bytes)
+    # - 0x00..0x27: Tabela de Diretório de Importação (IDT, 20 octetos) + terminador nulo (20 octetos)
+    # - 0x28..0x67: Tabela de Endereços de Importação (IAT, 6 entradas x 8 octetos + terminador nulo de 8 octetos)
     # - 0x68..0xA7: Tabela de Pesquisa de Importação (ILT, cópia paralela usada pelo carregador do sistema)
-    # - 0xA8..    : Nome da biblioteca e entradas de nome/dica (Hint/Name) alinhadas a 2 bytes
+    # - 0xA8..: Nome da biblioteca e entradas de nome/dica (Hint/Name) alinhadas a 2 octetos
     rva_iat = rva_idata + 0x28
     rva_ilt = rva_idata + 0x68
     rva_dll = rva_idata + 0xA8
 
-    # Descritor de importação (IMAGE_IMPORT_DESCRIPTOR): aponta para a tabela de pesquisa de importação (ILT), o nome da biblioteca e a tabela de endereços de importação (IAT).
+    # Descritor de importação (IMAGE_IMPORT_DESCRIPTOR): aponta para a tabela de pesquisa de importação (ILT), o nome da biblioteca e a tabela de endereços de importação.
     struct.pack_into("<IIIII", buf, 0x00, rva_ilt, 0, 0, rva_dll, rva_iat)
 
     dll_bytes = b"KERNEL32.dll\x00"
@@ -53,8 +53,8 @@ def _construir_secao_idata(rva_idata: int, tamanho_raw: int) -> tuple[bytearray,
     if cursor % 2 != 0:
         cursor += 1
 
-    # Cada função importada recebe uma entrada de nome/índice (Hint/Name: 2 bytes de índice sugestivo + nome terminado em '\x00'),
-    # alinhada a fronteira par (2 bytes), cujo endereço virtual relativo (RVA) é gravado na tabela de endereços (IAT) e na tabela de pesquisa (ILT).
+    # Cada função importada recebe uma entrada de nome/índice (Hint/Name: 2 octetos de índice sugestivo + nome terminado em '\x00'),
+    # alinhada a fronteira par (2 octetos), cujo endereço virtual relativo é gravado na tabela de endereços e na tabela de pesquisa (ILT).
     nomes = [b"GetStdHandle", b"WriteFile", b"ExitProcess", b"ReadFile", b"VirtualAlloc", b"VirtualFree"]
     rvas_hints: list[int] = []
     for nome in nomes:
@@ -89,7 +89,7 @@ def empacotar_pe_executavel(
     com_importacoes_console: bool | None = None,
     abi: str | ConvencaoChamadaABI | None = None,
 ) -> bytes:
-    """Empacota código máquina de 64 bits num executável válido no Formato Executável Portátil de 64 bits (PE32+, extensão .exe)."""
+    """Empacota código máquina de 64 bits num executável válido no Formato Executável Portátil de 64 bits (PE32+, extensão.exe)."""
     if not resultado.codigo:
         raise ErroEmpacotamento("Não é possível gerar um executável PE sem código máquina.")
     if abi is not None:
@@ -117,7 +117,7 @@ def empacotar_pe_executavel(
             or "__alocar_memoria" in resultado.simbolos
         )
 
-    # Calcula o deslocamento (offset) do ponto de entrada relativamente ao início da secção de código (.text).
+    # Calcula o deslocamento do ponto de entrada relativamente ao início da secção de código (.text).
     offset_entrada = 0
     if ponto_entrada_simbolo is not None:
         if ponto_entrada_simbolo not in resultado.simbolos:
@@ -130,7 +130,7 @@ def empacotar_pe_executavel(
                 f"Deslocamento inválido ({offset_entrada}) para '{ponto_entrada_simbolo}'."
             )
 
-    # Deslocamento no ficheiro onde começa a assinatura PE ("PE\x00\x00"), logo após o cabeçalho legado de 128 bytes.
+    # Deslocamento no ficheiro onde começa a assinatura PE ("PE\x00\x00"), logo após o cabeçalho legado de 128 octetos.
     e_lfanew = 0x80
     tamanho_codigo = len(resultado.codigo)
     tamanho_raw_text = _alinhar(tamanho_codigo, alinhamento_ficheiro)
@@ -177,7 +177,7 @@ def empacotar_pe_executavel(
             for tipo_r, off_r in entradas:
                 bytes_reloc.extend(struct.pack("<H", (tipo_r << 12) | off_r))
 
-    # Calcula o número de secções e o tamanho total dos cabeçalhos alinhado ao tamanho de setor em disco (512 bytes).
+    # Calcula o número de secções e o tamanho total dos cabeçalhos alinhado ao tamanho de setor em disco (512 octetos).
     tem_reloc = len(bytes_reloc) > 0
     num_secoes = (2 if com_importacoes_console else 1) + (1 if tem_reloc else 0)
     tamanho_cabecalhos_bruto = e_lfanew + 4 + 20 + 240 + (num_secoes * 40)
@@ -205,15 +205,15 @@ def empacotar_pe_executavel(
         size_of_image = _alinhar(rva_text + tamanho_codigo, alinhamento_secao)
         size_of_init_data = tamanho_raw_idata
 
-    # 1. Cabeçalho mínimo do sistema de disco (MS-DOS): assinatura "MZ" e ponteiro do cabeçalho portátil (e_lfanew) no byte 60.
+    # 1. Cabeçalho mínimo do sistema de disco (MS-DOS): assinatura "MZ" e ponteiro do cabeçalho portátil (e_lfanew) no octeto 60.
     cabecalho_dos = bytearray(e_lfanew)
     cabecalho_dos[0:2] = b"MZ"
     struct.pack_into("<I", cabecalho_dos, 60, e_lfanew)
 
-    # 2. Assinatura de 4 bytes que identifica o formato executável portátil (PE) do Windows.
+    # 2. Assinatura de 4 octetos que identifica o formato executável portátil do Windows.
     assinatura_pe = b"PE\x00\x00"
 
-    # 3. Cabeçalho comum de ficheiro objeto (COFF, 20 bytes): máquina, contagem de secções, tamanho do cabeçalho opcional (240) e características (0x0022).
+    # 3. Cabeçalho comum de ficheiro objeto (COFF, 20 octetos): máquina, contagem de secções, tamanho do cabeçalho opcional (240) e características (0x0022).
     cabecalho_coff = struct.pack(
         "<HHIIIHH",
         maquina,
@@ -225,7 +225,7 @@ def empacotar_pe_executavel(
         0x0022,
     )
 
-    # 4. Diretórios de dados (16 entradas x 8 bytes = 128 bytes): tabela de importação (índice 1), relocações de base (índice 5) e tabela de endereços de importação (IAT, índice 12).
+    # 4. Diretórios de dados (16 entradas x 8 octetos = 128 octetos): tabela de importação (índice 1), relocações de base (índice 5) e tabela de endereços de importação (IAT, índice 12).
     diretorios = bytearray(128)
     if com_importacoes_console:
         struct.pack_into("<II", diretorios, 1 * 8, rva_idata, 40)
@@ -237,7 +237,7 @@ def empacotar_pe_executavel(
     # ativando aleatorização da disposição de endereços (ASLR) e prevenção de execução de dados (DEP) quando o código é independente de posição (PIC) ou inclui secção de relocações (.reloc).
     dll_chars = 0x0160 if (tem_reloc or not com_importacoes_console) else 0x0100
 
-    # 5. Cabeçalho opcional de 64 bits (PE32+, código mágico 0x020B, 112 bytes fixos + 128 bytes de diretórios = 240 bytes).
+    # 5. Cabeçalho opcional de 64 bits (PE32+, código mágico 0x020B, 112 octetos fixos + 128 octetos de diretórios = 240 octetos).
     cabecalho_opcional = (
         struct.pack(
             "<HBBIIIIIQIIHHHHHHIIIIHHQQQQII",
@@ -274,7 +274,7 @@ def empacotar_pe_executavel(
         + bytes(diretorios)
     )
 
-    # 6. Montagem sequencial: cabeçalhos principais + tabela de cabeçalhos de secção (40 bytes cada) + preenchimento de alinhamento (padding) + dados das secções.
+    # 6. Montagem sequencial: cabeçalhos principais + tabela de cabeçalhos de secção (40 octetos cada) + preenchimento de alinhamento + dados das secções.
     buffer = bytearray()
     buffer.extend(cabecalho_dos)
     buffer.extend(assinatura_pe)
@@ -282,7 +282,7 @@ def empacotar_pe_executavel(
     buffer.extend(cabecalho_opcional)
 
     if com_importacoes_console:
-        # Secção de importações (.idata): dados inicializados com permissão de leitura e escrita (0xC0000040) para o carregador preencher a tabela de endereços (IAT).
+        # Secção de importações (.idata): dados inicializados com permissão de leitura e escrita (0xC0000040) para o carregador preencher a tabela de endereços.
         secao_idata = struct.pack(
             "<8sIIIIIIHHI",
             b".idata\x00\x00",
@@ -331,7 +331,7 @@ def empacotar_pe_executavel(
         )
         buffer.extend(secao_reloc)
 
-    # Preenchimento (padding) até ao início da primeira secção em disco, seguido dos conteúdos alinhados.
+    # Preenchimento até ao início da primeira secção em disco, seguido dos conteúdos alinhados.
     buffer.extend(b"\x00" * (size_of_headers - len(buffer)))
     if com_importacoes_console:
         buffer.extend(bytes_idata)
@@ -351,7 +351,7 @@ def gravar_pe_executavel(
     com_importacoes_console: bool | None = None,
     abi: str | ConvencaoChamadaABI | None = None,
 ) -> Path:
-    """Grava o executável no Formato Executável Portátil de 64 bits (PE32+, extensão .exe) num ficheiro em disco."""
+    """Grava o executável no Formato Executável Portátil de 64 bits (PE32+, extensão.exe) num ficheiro em disco."""
     caminho_saida.parent.mkdir(parents=True, exist_ok=True)
     caminho_saida.write_bytes(
         empacotar_pe_executavel(

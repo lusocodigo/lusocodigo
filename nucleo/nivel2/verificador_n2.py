@@ -109,7 +109,7 @@ class _VerificadorTiposN2:
         return False
 
     def _bloco_tem_montador(self, instrucoes: tuple[Instrucao, ...]) -> bool:
-        """Deteta blocos embutidos em linguagem de montagem (Assembly) que podem tratar o retorno."""
+        """Deteta blocos embutidos em linguagem de montagem que podem tratar o retorno."""
         for inst in instrucoes:
             if isinstance(inst, BlocoMaquina):
                 return True

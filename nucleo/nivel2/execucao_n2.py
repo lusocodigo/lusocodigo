@@ -1,13 +1,13 @@
 """Rotinas de arranque e gestão de arena de memória dinâmica em blocos do Nível 2.
 
-Gera diretamente na representação intermédia (IR) do Nível 1 o ponto de entrada
-do programa (`__inicio_lusocodigo`) e o alocador de memória dinâmica (heap)
-baseado em grandes blocos pedidos ao sistema operativo (slabs), com:
+Gera diretamente na representação intermédia do Nível 1 o ponto de entrada
+do programa (`__inicio_lusocodigo`) e o alocador de memória dinâmica
+baseado em grandes blocos pedidos ao sistema operativo, com:
 - descritor de 32 octetos apontado por `base`:
-  `[base + 0]`  ponteiro atual de alocação sequencial (bump pointer);
+  `[base + 0]`  ponteiro atual de alocação sequencial (bump ponteiro);
   `[base + 8]`  limite superior do bloco grande atual;
   `[base + 16]` cabeça da lista ligada de blocos livres (free-list);
-  `[base + 24]` cabeça da lista ligada de grandes blocos (slabs) do sistema operativo;
+  `[base + 24]` cabeça da lista ligada de grandes blocos do sistema operativo;
 - reaproveitamento de blocos libertados com divisão (splitting) e fusão
   adjacente (coalescing);
 - libertação automática de todos os grandes blocos ao terminar o programa.
@@ -276,7 +276,7 @@ def gerar_rotinas_arena_n2(self: _SuporteRuntimeN2) -> None:
         self._emitir(_inst("comparar", _reg("índice_destino"), _reg("dados")))
         self._emitir(_inst("saltar_se_abaixo_ou_igual", _etq("__alocar_bump_ok")))
 
-    # Pede um novo bloco grande (slab) ao sistema operativo (mínimo 64 KiB ou pedido + 64, alinhado a 4 KiB)
+    # Pede um novo bloco grande (bloco de memória) ao sistema operativo (mínimo 64 KiB ou pedido + 64, alinhado a 4 KiB)
     self._emitir(_inst("mover_valor", _reg("contador"), _imm(1)))
     self._emitir(_inst("deslocar_esquerda", _reg("contador"), _imm(16)))
     self._emitir(_inst("mover_registo", _reg("dados"), _reg("índice_destino")))
@@ -388,7 +388,7 @@ def gerar_rotinas_arena_n2(self: _SuporteRuntimeN2) -> None:
     self._emitir(_inst("mover_registo", _reg("dados"), _reg("acumulador")))
     self._desempilhar("contador")
     self._desempilhar("acumulador")
-    # Cabeçalho de 16 octetos do novo bloco grande (slab): [bloco_anterior, tamanho_do_bloco]
+    # Cabeçalho de 16 octetos do novo bloco grande (bloco de memória): [bloco_anterior, tamanho_do_bloco]
     self._emitir(_inst("carregar_memória", _reg("índice_origem"), _mem("base", 24)))
     self._emitir(_inst("guardar_memória", _mem("dados", 0), _reg("índice_origem")))
     self._emitir(_inst("guardar_memória", _mem("dados", 8), _reg("contador")))

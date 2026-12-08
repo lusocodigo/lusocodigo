@@ -1,4 +1,4 @@
-"""Diretivas de cabeçalho e resolução de perfis de unidade central de processamento (CPU) e tabelas modulares.
+"""Diretivas de cabeçalho e resolução de perfis de unidade central de processamento e tabelas modulares.
 
 Antes de montar um programa de Nível 0.x ou Nível 1, o compilador lê as diretivas
 de cabeçalho (`.nível`, `.arquitetura`, `.modelo`, `.global`) e resolve qual o
@@ -212,7 +212,7 @@ def resolver_perfil_cpu(
     diretorio_perfis: Path | None = None,
     _visitados: tuple[str, ...] = (),
 ) -> PerfilCPUResolvido:
-    """Resolve um perfil de unidade central de processamento (CPU) em `perfis_processador/` com herança, deteção de ciclos e filtros de circuitos."""
+    """Resolve um perfil de unidade central de processamento em `perfis_processador/` com herança, deteção de ciclos e filtros de circuitos."""
     if modelo in _visitados:
         cadeia = " -> ".join([*_visitados, modelo])
         raise ErroCodificacao(

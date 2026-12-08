@@ -1,9 +1,9 @@
-"""Utilitários do protocolo de servidor de linguagem (LSP): mensagens, posições e símbolos.
+"""Utilitários do protocolo de servidor de linguagem: mensagens, posições e símbolos.
 
 Este módulo fornece as peças de baixo nível necessárias para o servidor comunicar com
 editores de código:
 - leitura e escrita de mensagens no formato de chamada de procedimento remoto em notação
-  de objetos (JSON-RPC), delimitadas pelo cabeçalho de comprimento do conteúdo (`Content-Length`);
+  de objetos, delimitadas pelo cabeçalho de comprimento do conteúdo (`Content-Length`);
 - conversão de colunas entre índices de texto em Python e unidades de codificação de
   16 bits (UTF-16), exigidas pela especificação do protocolo de editor;
 - extração de palavras sob o cursor e listagem de funções, estruturas e etiquetas.
@@ -38,7 +38,7 @@ _MAPA_COMPLETION_KIND: dict[str, int] = {
 
 
 def ler_mensagem_lsp(entrada: BinaryIO) -> dict[str, Any] | None:
-    """Lê uma mensagem em notação de objetos (JSON-RPC) com cabeçalho de comprimento (`Content-Length`) em codificação universal de texto (UTF-8)."""
+    """Lê uma mensagem em notação de objetos com cabeçalho de comprimento (`Content-Length`) em codificação universal de texto."""
     content_length: int | None = None
     erro_cabecalho: ValueError | None = None
     while True:
@@ -67,7 +67,7 @@ def ler_mensagem_lsp(entrada: BinaryIO) -> dict[str, Any] | None:
 
 
 def escrever_mensagem_lsp(saida: BinaryIO, mensagem: dict[str, Any]) -> None:
-    """Envia uma mensagem em notação de objetos (JSON-RPC) com o comprimento do conteúdo (`Content-Length`) em octetos (UTF-8)."""
+    """Envia uma mensagem em notação de objetos com o comprimento do conteúdo (`Content-Length`) em octetos."""
     corpo = json.dumps(mensagem, ensure_ascii=False).encode("utf-8")
     cabecalho = f"Content-Length: {len(corpo)}\r\n\r\n".encode("ascii")
     saida.write(cabecalho)

@@ -1,17 +1,17 @@
 """Verificador estático de tipos e análise semântica para o Nível 3.
 
 A análise semântica é a terceira fase do compilador: percorre a árvore
-sintática abstrata (AST) antes de gerar código executável para garantir que o
+sintática abstrata antes de gerar código executável para garantir que o
 programa faz sentido do ponto de vista dos tipos e das regras da linguagem.
 
 Em particular, este verificador assegura:
 - validade das declarações de ``estrutura`` e restrição do modificador
-  ``fraco`` apenas a tipos geridos por contagem automática de referências (ARC);
+  ``fraco`` apenas a tipos geridos por contagem automática de referências;
 - declaração prévia, unicidade no mesmo bloco e compatibilidade de tipos em
   variáveis, atribuições, parâmetros e valores devolvidos;
 - limites numéricos de literais inteiros conforme a largura do tipo destino;
 - utilização correta de ``quebrar``/``continuar`` apenas dentro de ciclos;
-- assinatura e tipos de argumentos das funções da biblioteca padrão (stdlib).
+- assinatura e tipos de argumentos das funções da biblioteca padrão.
 
 O resultado é o registo ``InfoTiposN3``, que associa a cada expressão o seu
 tipo inferido para orientar a tradução para o Nível 2.
@@ -61,7 +61,7 @@ from nucleo.nivel3.arvore_n3 import (
     ReferenciaVariavel,
 )
 
-# Nomes reservados das funções embutidas na biblioteca padrão (stdlib) do Nível 3.
+# Nomes reservados das funções embutidas na biblioteca padrão do Nível 3.
 FUNCOES_PADRAO_N3: frozenset[str] = frozenset(
     {
         "comprimento",
@@ -94,7 +94,7 @@ class InfoTiposN3:
 
     Guarda o catálogo de estruturas e funções do programa, bem como o mapa
     ``tipos_expressoes`` (indexado por ``id(expr)``), essencial para decidir que
-    expressões precisam de contagem automática de referências (ARC).
+    expressões precisam de contagem automática de referências.
     """
 
     estruturas: dict[str, DeclaracaoEstrutura]
@@ -102,7 +102,7 @@ class InfoTiposN3:
     tipos_expressoes: dict[int, str]
 
     def eh_tipo_arc(self, tipo: str) -> bool:
-        """Indica se o tipo é gerido na memória dinâmica (heap) por contagem automática de referências (ARC)."""
+        """Indica se o tipo é gerido na memória dinâmica por contagem automática de referências."""
         return tipo in TIPOS_DINAMICOS_N3 or tipo in self.estruturas
 
 
@@ -149,7 +149,7 @@ def _compativel(destino: str, origem: str, expr_origem: Expressao | None = None)
 
 
 class _VerificadorTiposN3:
-    """Percorre a árvore sintática abstrata (AST) aplicando as regras semânticas do Nível 3."""
+    """Percorre a árvore sintática abstrata aplicando as regras semânticas do Nível 3."""
 
     def __init__(self, programa: ProgramaN3, exigir_principal: bool = True) -> None:
         self.programa = programa
@@ -605,7 +605,7 @@ class _VerificadorTiposN3:
         raise ErroTipo("Expressão desconhecida na verificação de tipos Nível 3.")
 
     def _verificar_chamada_padrao(self, expr: ChamadaFuncao, escopos: list[dict[str, str]]) -> str:
-        """Valida o número e os tipos dos argumentos das funções da biblioteca padrão (stdlib)."""
+        """Valida o número e os tipos dos argumentos das funções da biblioteca padrão."""
         args_t = [self._inferir_expressao(a, escopos) for a in expr.argumentos]
         nome = expr.nome
 
@@ -703,5 +703,5 @@ class _VerificadorTiposN3:
 
 
 def verificar_tipos_nivel3(programa: ProgramaN3, exigir_principal: bool = True) -> InfoTiposN3:
-    """Valida tipos estáticos, estruturas e biblioteca padrão (stdlib) do Nível 3."""
+    """Valida tipos estáticos, estruturas e biblioteca padrão do Nível 3."""
     return _VerificadorTiposN3(programa, exigir_principal=exigir_principal).verificar()

@@ -1,13 +1,12 @@
-"""Gerador de código portátil do Nível 2 para a representação intermédia (IR) do Nível 1.
+"""Gerador de código portátil do Nível 2 para a representação intermédia do Nível 1.
 
-Traduz a árvore sintática abstrata (AST) verificada e otimizada para instruções
+Traduz a árvore sintática abstrata verificada e otimizada para instruções
 universais de baixo nível (alvos x86-64, ARM64 e RISC-V 64), gerindo:
 - alocação de registos preservados pela função chamada (callee-saved) via
   varrimento linear (linear-scan) para variáveis locais sem sobreposição;
-- construção do quadro de pilha (stack frame) alinhado a 16 octetos no prólogo
+- construção do quadro de pilha (pilha frame) alinhado a 16 octetos no prólogo
   e restauração no epílogo;
-- passagem de argumentos e valores de retorno segundo a convenção de chamada
-  (ABI) do sistema operativo e arquitetura alvo (Win64, System V AMD64,
+- passagem de argumentos e valores de retorno segundo a convenção de chamada do sistema operativo e arquitetura alvo (Win64, System V AMD64,
   AAPCS64 e LP64D).
 """
 
@@ -185,7 +184,7 @@ class _GeradorNivel2:
         self._eh_riscv = tabela.metadados.identificador == "riscv64"
 
     def _nome_abi_atual(self) -> str | None:
-        """Devolve o identificador da convenção de chamada (ABI) para o alvo corrente."""
+        """Devolve o identificador da convenção de chamada para o alvo corrente."""
         id_arq = self.tabela.metadados.identificador
         if id_arq == "x86_64":
             return "system_v_amd64" if self.alvo_so in {"linux_x86_64", "macho"} else "win64"
@@ -196,7 +195,7 @@ class _GeradorNivel2:
         return None
 
     def _regs_argumento(self) -> tuple[str, ...]:
-        """Obtém os registos destinados a argumentos inteiros segundo a convenção de chamada (ABI)."""
+        """Obtém os registos destinados a argumentos inteiros segundo a convenção de chamada."""
         if self._eh_riscv:
             return (
                 "registo_geral_10_64",
@@ -537,7 +536,7 @@ class _GeradorNivel2:
             )
         regs_salvos = sorted(regs_salvos_set)
 
-        # Prólogo do quadro de pilha (stack frame): guarda ponteiro_base (e ligação_retorno
+        # Prólogo do quadro de pilha (pilha frame): guarda ponteiro_base (e ligação_retorno
         # em arquiteturas com registo de ligação) e reserva espaço alinhado a 16 octetos
         self._emitir(DefinicaoEtiqueta(fn.nome, linha=fn.linha))
         self._empilhar("ponteiro_base", linha=fn.linha)
@@ -622,7 +621,7 @@ class _GeradorNivel2:
         proximo_slot_ref = [proximo_slot]
         self._gerar_bloco(fn.corpo, escopos, proximo_slot_ref, etiqueta_epilogo)
 
-        # Epílogo: devolve decimal no registo flutuante da convenção de chamada (ABI),
+        # Epílogo: devolve decimal no registo flutuante da convenção de chamada,
         # restaura registos preservados na ordem inversa e liberta o quadro de pilha
         self._emitir(DefinicaoEtiqueta(etiqueta_epilogo, linha=fn.linha))
         if fn.tipo_retorno == "decimal" and suporta_fp:
@@ -1304,7 +1303,7 @@ def compilar_ficheiro_nivel2(
     emitir_arranque: bool = True,
     otimizar: bool = True,
 ) -> ResultadoBinario:
-    """Lê um ficheiro `.luso` em UTF-8 e compila-o a partir do Nível 2."""
+    """Lê um ficheiro `.luso` em codificação universal de texto e compila-o a partir do Nível 2."""
     if caminho.suffix.lower() != ".luso":
         raise ErroLusoCodigo(
             f"Extensão de ficheiro inválida '{caminho.suffix}'. "

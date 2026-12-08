@@ -1,17 +1,17 @@
-"""Tradutor do Nível 3 para código-fonte Nível 2 com contagem automática de referências (ARC).
+"""Tradutor do Nível 3 para código-fonte Nível 2 com contagem automática de referências.
 
-Este módulo transforma a árvore sintática abstrata (AST) de alto nível (já
+Este módulo transforma a árvore sintática abstrata de alto nível (já
 validada pelo verificador de tipos) em código estruturado Nível 2. Para isso:
 - converte tipos dinâmicos (``texto``, ``lista``, ``dicionário``) e
-  ``estrutura`` em ponteiros geridos na memória dinâmica (heap);
+  ``estrutura`` em ponteiros geridos na memória dinâmica;
 - gera construtores, destrutores específicos e a rotina central
   ``__arc_libertar`` respeitando campos fortes e campos com referência fraca
   (``fraco``);
 - insere retenções (``__arc_reter``) e libertações (``__arc_libertar``) em
   declarações, atribuições, saídas de bloco, ``quebrar``, ``continuar`` e
   ``devolver``;
-- inclui a biblioteca de execução (runtime) de coleções, decimais e entrada e
-  saída (E/S) adequada ao sistema operativo (SO) alvo.
+- inclui a biblioteca de execução de coleções, decimais e entrada e
+  saída adequada ao sistema operativo alvo.
 """
 
 from __future__ import annotations
@@ -75,7 +75,7 @@ from nucleo.nivel3.execucao_n3 import (
 
 
 def _programa_usa_io(programa: ProgramaN3) -> bool:
-    """Deteta se o programa chama rotinas de entrada e saída (E/S) para evitar incluí-las sem necessidade."""
+    """Deteta se o programa chama rotinas de entrada e saída para evitar incluí-las sem necessidade."""
     def _expr_usa(e: Expressao) -> bool:
         if isinstance(e, ChamadaFuncao):
             if e.nome in {"escrever", "escrever_linha", "ler_linha"}:
@@ -181,7 +181,7 @@ class _TradutorNivel3:
         return not isinstance(expr, (ReferenciaVariavel, AcessoCampo))
 
     def _runtime_io_para_so(self) -> str:
-        """Seleciona o código Nível 2 de entrada e saída (E/S) específico do sistema operativo (SO) alvo."""
+        """Seleciona o código Nível 2 de entrada e saída específico do sistema operativo alvo."""
         if self.alvo_so == "linux_arm64":
             return _RUNTIME_IO_LINUX_ARM64_N2
         if self.alvo_so == "linux_riscv64":
@@ -193,7 +193,7 @@ class _TradutorNivel3:
         return _RUNTIME_IO_WINDOWS_PE_N2
 
     def traduzir(self, incluir_runtime: bool = True) -> str:
-        """Produz o código-fonte completo em Nível 2 (biblioteca de execução (runtime), fábricas, estruturas e funções)."""
+        """Produz o código-fonte completo em Nível 2 (biblioteca de execução, fábricas, estruturas e funções)."""
         partes: list[str] = []
         if incluir_runtime:
             partes.extend([_RUNTIME_ARC_E_STDLIB_N2])
@@ -203,7 +203,7 @@ class _TradutorNivel3:
             if _programa_usa_io(self.programa):
                 partes.append(self._runtime_io_para_so())
         else:
-            # Sem código de arranque (ex.: bibliotecas), declara apenas assinaturas externas.
+            # Sem código de arranque (por exemplo, bibliotecas), declara apenas assinaturas externas.
             import re as _re
             fontes_rt = [_RUNTIME_ARC_E_STDLIB_N2]
             if self.alvo_so != "linux_riscv64":
@@ -266,7 +266,7 @@ class _TradutorNivel3:
         return "\n".join(linhas)
 
     def _gerar_construtor_estrutura(self, est: DeclaracaoEstrutura, idx_est: int) -> str:
-        """Gera a função construtora da estrutura com cabeçalho de contagem automática de referências (ARC).
+        """Gera a função construtora da estrutura com cabeçalho de contagem automática de referências.
 
         Aloca ``(2 + número de campos) * 8`` octetos: posição 0 guarda contagem 1,
         posição 1 guarda a etiqueta ``100 + idx_est`` e as seguintes os campos
@@ -291,11 +291,10 @@ class _TradutorNivel3:
         return "\n".join(linhas)
 
     def _obter_fabrica_texto(self, texto: str) -> str:
-        """Cria (ou reutiliza) uma fábrica em Nível 2 que aloca um literal ``texto`` gerido por contagem automática de referências (ARC).
+        """Cria (ou reutiliza) uma fábrica em Nível 2 que aloca um literal ``texto`` gerido por contagem automática de referências.
 
         Cada ``texto`` tem cabeçalho de 24 octetos (contagem, etiqueta ``1`` e
-        comprimento em octetos) seguido da codificação em formato universal
-        (UTF-8) empacotada em palavras de 64 bits de ordem menor primeiro (little-endian).
+        comprimento em octetos) seguido da codificação em formato universal empacotada em palavras de 64 bits de ordem menor primeiro.
         """
         if texto in self._textos_internados:
             return self._textos_internados[texto]
@@ -519,7 +518,7 @@ class _TradutorNivel3:
             return False
 
         if isinstance(inst, InstrucaoEnquanto):
-            # Avalia a condição antes de entrar e no fim de cada iteração para libertar temporários geridos por contagem automática de referências (ARC).
+            # Avalia a condição antes de entrar e no fim de cada iteração para libertar temporários geridos por contagem automática de referências.
             cond_var = self._novo_id("enq_cond")
             cond_init = self._traduzir_expr(inst.condicao, linhas, indent, temps_arc)
             linhas.append(f"{pref}inteiro_64 {cond_var} = {cond_init}")
@@ -684,7 +683,7 @@ class _TradutorNivel3:
         indent: int,
         temps_arc: list[str],
     ) -> str:
-        """Traduz uma expressão gerida por contagem automática de referências (ARC) garantindo que o resultado devolvido tem posse própria."""
+        """Traduz uma expressão gerida por contagem automática de referências garantindo que o resultado devolvido tem posse própria."""
         codigo = self._traduzir_expr(expr, linhas, indent, temps_arc, suprimir_temp_posse=True)
         if not self._eh_expr_arc_posse(expr):
             return f"__arc_reter({codigo})"
@@ -863,7 +862,7 @@ class _TradutorNivel3:
         indent: int,
         temps_arc: list[str],
     ) -> str:
-        """Traduz chamadas à biblioteca padrão (stdlib), construtores de estruturas ou funções do utilizador."""
+        """Traduz chamadas à biblioteca padrão, construtores de estruturas ou funções do utilizador."""
         nome = expr.nome
         if nome == "comprimento":
             arg_s = self._traduzir_expr(expr.argumentos[0], linhas, indent, temps_arc)
@@ -962,7 +961,7 @@ def traduzir_nivel3_para_nivel2(
     diretorio_base: Path | None = None,
     emitir_arranque: bool = True,
 ) -> str:
-    """Traduz um programa Nível 3 para código-fonte Nível 2 com contagem automática de referências (ARC)."""
+    """Traduz um programa Nível 3 para código-fonte Nível 2 com contagem automática de referências."""
     codigo_resolvido = resolver_importacoes(codigo_fonte, diretorio_base=diretorio_base)
     programa = analisar_nivel3(codigo_resolvido)
     info = verificar_tipos_nivel3(programa, exigir_principal=emitir_arranque)
@@ -970,7 +969,7 @@ def traduzir_nivel3_para_nivel2(
 
 
 def _resolver_so_padrao_n3(tabela: TabelaArquitetura, alvo_so: str | None) -> str:
-    """Deduz o sistema operativo (SO) padrão a partir da tabela de arquitetura quando não é indicado."""
+    """Deduz o sistema operativo padrão a partir da tabela de arquitetura quando não é indicado."""
     if alvo_so is not None:
         return alvo_so
     id_arq = tabela.metadados.identificador
@@ -1016,7 +1015,7 @@ def compilar_ficheiro_nivel3(
     emitir_arranque: bool = True,
     otimizar: bool = True,
 ) -> ResultadoBinario:
-    """Lê um ficheiro ``.luso`` Nível 3 em formato universal (UTF-8) e compila-o para binário."""
+    """Lê um ficheiro ``.luso`` Nível 3 em formato universal e compila-o para binário."""
     if caminho.suffix.lower() != ".luso":
         raise ErroLusoCodigo(
             f"Extensão de ficheiro inválida '{caminho.suffix}'. "

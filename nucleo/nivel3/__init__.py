@@ -1,4 +1,4 @@
-"""Compilador da camada de alto nível Nível 3 (estilo Python + ARC) para LusoCódigo."""
+"""Compilador da camada de alto nível Nível 3 (estilo Python + contagem automática de referências) para LusoCódigo."""
 
 from __future__ import annotations
 

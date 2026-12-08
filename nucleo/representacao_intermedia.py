@@ -1,8 +1,7 @@
-"""Representação intermédia (IR) independente de texto para o Nível 0 e Nível 1.
+"""Representação intermédia independente de texto para o Nível 0 e Nível 1.
 
 Em vez de o codificador binário ou o simulador analisarem texto diretamente, o
-analisador sintático converte o código-fonte nesta representação intermédia
-(IR) tipada. Esta separação clássica de compiladores permite que diferentes
+analisador sintático converte o código-fonte nesta representação intermédia tipada. Esta separação clássica de compiladores permite que diferentes
 níveis da linguagem (montador de Nível 1 e gerador de Nível 2) produzam os
 mesmos objetos estruturados, consumidos uniformemente pelo motor binário e pelo
 simulador.
@@ -86,7 +85,7 @@ Operando = Union[
 
 
 # ---------------------------------------------------------------------------
-# Itens estruturais de um programa em representação intermédia (IR)
+# Itens estruturais de um programa em representação intermédia
 # ---------------------------------------------------------------------------
 
 @dataclass(frozen=True)
@@ -116,7 +115,7 @@ class DiretivaOrigem:
 
 @dataclass(frozen=True)
 class DiretivaDados:
-    """Diretiva de programação direta no equipamento físico (bare-metal) `octetos`/`palavras` que emite octetos (bytes) literais no binário."""
+    """Diretiva de programação direta no equipamento físico (bare-metal) `octetos`/`palavras` que emite octetos literais no binário."""
 
     dados: bytes
     linha: int = 0
@@ -131,7 +130,7 @@ ItemPrograma = Union[InstrucaoMontagem, DefinicaoEtiqueta, DiretivaOrigem, Diret
 
 @dataclass(frozen=True)
 class RelocacaoObjeto:
-    """Entrada de relocação para ficheiros objeto no formato executável e ligável de 64 bits (ELF64)."""
+    """Entrada de relocação para ficheiros objeto no formato executável e ligável de 64 bits."""
 
     offset: int
     simbolo: str

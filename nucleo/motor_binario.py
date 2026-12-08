@@ -2,14 +2,13 @@
 
 Este é o coração da geração de código de máquina no LusoCódigo: em vez de
 conter regras codificadas à mão para cada família de processadores, o
-`MotorBinario` lê a tabela da arquitetura em notação de objetos JavaScript
-(JSON) e aplica um algoritmo clássico de **montagem em duas passagens**:
+`MotorBinario` lê a tabela da arquitetura em notação de objetos JavaScript e aplica um algoritmo clássico de **montagem em duas passagens**:
 - **Passagem 1**: seleciona a variante compatível de cada instrução, calcula o
-  seu tamanho exato em octetos (bytes) usando valores provisórios para saltos,
+  seu tamanho exato em octetos usando valores provisórios para saltos,
   e regista na tabela de símbolos o endereço absoluto de cada etiqueta;
 - **Passagem 2**: reemite todas as instruções agora que todas as etiquetas (mesmo
   as definidas mais à frente no ficheiro) têm endereços definitivos, calculando
-  deslocamentos relativos ao contador de programa (PC) e registando entradas
+  deslocamentos relativos ao contador de programa e registando entradas
   de relocação para símbolos externos.
 """
 
@@ -79,7 +78,7 @@ def _validar_intervalo_inteiro(
     valor_minimo: int | None = None,
     valor_maximo: int | None = None,
 ) -> bool:
-    """Verifica se um valor cabe na largura em dígitos binários (bits) e nos limites explícitos."""
+    """Verifica se um valor cabe na largura em dígitos binários e nos limites explícitos."""
     if valor_minimo is not None and valor < valor_minimo:
         return False
     if valor_maximo is not None and valor > valor_maximo:
@@ -94,7 +93,7 @@ def _validar_intervalo_inteiro(
 
 
 class MotorBinario:
-    """Codificador binário universal que interpreta regras declarativas em notação de objetos JavaScript (JSON)."""
+    """Codificador binário universal que interpreta regras declarativas em notação de objetos JavaScript."""
 
     def __init__(self, tabela: TabelaArquitetura) -> None:
         self.tabela = tabela
@@ -109,7 +108,7 @@ class MotorBinario:
         endereco_atual: int = 0,
         endereco_base: int = 0,
     ) -> bytes:
-        """Codifica uma única instrução para octetos (bytes) segundo a tabela carregada."""
+        """Codifica uma única instrução para octetos segundo a tabela carregada."""
         variante = self._selecionar_variante(instrucao)
         mapa_operandos = {
             definicao.nome: operando
@@ -279,7 +278,7 @@ class MotorBinario:
         definicao: DefinicaoOperando,
         linha: int,
     ) -> bool:
-        """Verifica se um operando da representação intermédia (IR) satisfaz a definição da tabela."""
+        """Verifica se um operando da representação intermédia satisfaz a definição da tabela."""
         if definicao.tipo == "registo":
             if not isinstance(operando, OperandoRegisto):
                 return False
@@ -368,7 +367,7 @@ class MotorBinario:
         definicao: DefinicaoOperando,
         linha: int,
     ) -> bool:
-        """Valida largura em dígitos binários (bits), classe e listas de permissão/proibição do registo."""
+        """Valida largura em dígitos binários, classe e listas de permissão/proibição do registo."""
         try:
             nome_especifico = self.tabela.obter_nome_registo_especifico(nome_registo)
         except ErroCodificacao as erro:
@@ -432,9 +431,9 @@ class MotorBinario:
         linha: int,
         permitir_etiqueta_provisoria: bool,
     ) -> bytes:
-        """Serializa todos os segmentos de uma variante para octetos (bytes)."""
+        """Serializa todos os segmentos de uma variante para octetos."""
         # Primeiro calculamos o tamanho total da instrução porque saltos relativos ao contador de
-        # programa (PC) dependem frequentemente do endereço final (`fim_instrucao`). Na Passagem 1
+        # programa dependem frequentemente do endereço final (`fim_instrucao`). Na Passagem 1
         # (`permitir_etiqueta_provisoria=True`), etiquetas usam 0 e o tamanho obtido já é definitivo.
         tamanho_total = self._estimar_tamanho_variante(
             variante=variante,
@@ -470,7 +469,7 @@ class MotorBinario:
         endereco_base: int,
         linha: int,
     ) -> int:
-        """Calcula o comprimento exato em octetos (bytes) da variante, considerando octetos opcionais."""
+        """Calcula o comprimento exato em octetos da variante, considerando octetos opcionais."""
         total = 0
         for seg in variante.segmentos:
             if isinstance(seg, SegmentoConstanteBytes):
@@ -505,7 +504,7 @@ class MotorBinario:
         permitir_etiqueta_provisoria: bool,
         offset_segmento: int = 0,
     ) -> bytes:
-        """Codifica um único segmento binário (constante, byte composto, palavra de bits ou inteiro)."""
+        """Codifica um único segmento binário (constante, octeto composto, palavra de bits ou inteiro)."""
         if isinstance(segmento, SegmentoConstanteBytes):
             return bytes.fromhex("".join(segmento.bytes_hex))
 
@@ -673,7 +672,7 @@ class MotorBinario:
         largura_total_operando: int | None = None,
         menor_bit_origem: int | None = None,
     ) -> int:
-        """Calcula e posiciona um campo de dígitos binários (bits) dentro de um octeto ou palavra."""
+        """Calcula e posiciona um campo de dígitos binários dentro de um octeto ou palavra."""
         mascara = (1 << campo.largura_bits) - 1
         if isinstance(campo, CampoBitsConstante):
             return (campo.valor & mascara) << campo.bit_destino
@@ -770,7 +769,7 @@ class MotorBinario:
         permitir_etiqueta_provisoria: bool,
         offset_segmento: int = 0,
     ) -> int:
-        """Resolve o valor numérico de um operando, endereço absoluto ou salto relativo ao contador de programa (PC)."""
+        """Resolve o valor numérico de um operando, endereço absoluto ou salto relativo ao contador de programa."""
         if referencia == "valor":
             return self._extrair_propriedade_operando(operando, propriedade, linha)
 

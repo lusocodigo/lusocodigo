@@ -1,4 +1,4 @@
-"""Validação cruzada de código máquina e executáveis Linux (ELF64) com desmontador externo (GNU objdump)."""
+"""Validação cruzada de código máquina e executáveis Linux com desmontador externo (GNU objdump)."""
 
 from __future__ import annotations
 
@@ -59,7 +59,7 @@ def objdump_disponivel() -> tuple[bool, tuple[str, ...]]:
 
 
 def _executar_objdump(args: list[str], caminho_ficheiro: Path) -> str:
-    """Executa o desmontador binário (objdump) sobre um ficheiro, adaptando o caminho se usar WSL."""
+    """Executa o desmontador binário sobre um ficheiro, adaptando o caminho se usar WSL."""
     disponivel, prefixo = objdump_disponivel()
     if not disponivel:
         raise RuntimeError("GNU objdump não está disponível neste ambiente.")
@@ -79,7 +79,7 @@ def _executar_objdump(args: list[str], caminho_ficheiro: Path) -> str:
 
 
 def desmontar_binario_x86_64(codigo: bytes, pasta_temp: Path) -> str:
-    """Desmonta octetos (bytes) crus da arquitetura x86-64 usando sintaxe Intel no desmontador externo (objdump)."""
+    """Desmonta octetos crus da arquitetura x86-64 usando sintaxe Intel no desmontador externo."""
     caminho = pasta_temp / f"codigo_x86_64_{uuid.uuid4().hex}.bin"
     caminho.write_bytes(codigo)
     try:
@@ -89,7 +89,7 @@ def desmontar_binario_x86_64(codigo: bytes, pasta_temp: Path) -> str:
 
 
 def desmontar_elf(caminho_elf: Path) -> str:
-    """Inspeciona cabeçalhos e desmonta um ficheiro em formato executável e ligável de 64 bits (ELF64)."""
+    """Inspeciona cabeçalhos e desmonta um ficheiro em formato executável e ligável de 64 bits."""
     return _executar_objdump(["-f", "-d", "-M", "intel"], caminho_elf)
 
 
@@ -103,7 +103,7 @@ def validar_lote_x86_64(
     tabela: TabelaArquitetura,
     pasta_temp: Path,
 ) -> list[str]:
-    """Monta e valida um lote de instruções x86-64 comparando o binário com o desmontador externo (objdump)."""
+    """Monta e valida um lote de instruções x86-64 comparando o binário com o desmontador externo."""
     saidas: list[str] = []
     falhas: list[str] = []
     for indice, (codigo_luso, esperado_intel) in enumerate(casos):
@@ -123,7 +123,7 @@ def validar_lote_x86_64(
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Ponto de entrada na interface de linha de comandos (CLI) para validação cruzada com desmontador externo (objdump)."""
+    """Ponto de entrada na interface de linha de comandos para validação cruzada com desmontador externo."""
     configurar_terminal_utf8()
     parser = argparse.ArgumentParser(
         prog="lusocodigo-validacao-cruzada",

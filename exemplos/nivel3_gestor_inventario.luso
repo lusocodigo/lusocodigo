@@ -43,7 +43,7 @@ função calcular_valor_produto(Produto p) -> decimal:
 ;   nome_armazem  - designação do armazém.
 ;   quantidades   - lista com as quantidades de cada artigo.
 ;   total_liquido - soma dos valores sem imposto.
-;   taxa_iva      - taxa decimal do imposto (ex.: 0.23 para 23%).
+;   taxa_iva      - taxa decimal do imposto (por exemplo, 0.23 para 23%).
 ; Devolve: estrutura `RelatorioArmazem` preenchida com totais líquidos e com imposto.
 ; Conceito: função fábrica que agrega parâmetros num novo objeto estruturado.
 função gerar_relatorio(texto nome_armazem, lista quantidades, decimal total_liquido, decimal taxa_iva) -> RelatorioArmazem:

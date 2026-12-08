@@ -1,4 +1,4 @@
-"""Configuração automática da codificação universal de texto (UTF-8) para terminais."""
+"""Configuração automática da codificação universal de texto para terminais."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from typing import Any
 
 
 def configurar_terminal_utf8() -> None:
-    """Garante codificação universal de texto (UTF-8) na consola e nos fluxos padrão.
+    """Garante codificação universal de texto na consola e nos fluxos padrão.
 
     Em ambientes Windows (PowerShell 5.1 ou consola clássica), altera a página
     de código ativa para 65001 através da biblioteca do sistema `kernel32` antes
@@ -16,7 +16,7 @@ def configurar_terminal_utf8() -> None:
     interpretador Python. Isto evita que palavras acentuadas (por exemplo,
     `função`, `memória` ou `operação`) apareçam corrompidas no terminal.
     """
-    # Passo 1: no Windows, configurar a página de código da consola para UTF-8 (65001).
+    # Passo 1: no Windows, configurar a página de código da consola para codificação universal de texto (65001).
     if sys.platform == "win32":
         try:
             kernel32 = getattr(ctypes, "windll", None)
@@ -26,7 +26,7 @@ def configurar_terminal_utf8() -> None:
         except Exception:
             pass
 
-    # Passo 2: reconfigurar os fluxos de saída e de erro do Python para UTF-8.
+    # Passo 2: reconfigurar os fluxos de saída e de erro do Python para codificação universal de texto.
     for fluxo in (sys.stdout, sys.stderr):
         reconfigurar: Any = getattr(fluxo, "reconfigure", None)
         if callable(reconfigurar):

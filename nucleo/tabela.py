@@ -1,4 +1,4 @@
-"""Carregamento e validação de tabelas externas de arquitetura em notação de objetos JavaScript (JSON).
+"""Carregamento e validação de tabelas externas de arquitetura em notação de objetos JavaScript.
 
 Um compilador dirigido por tabelas separa o motor de codificação (código Python)
 das regras concretas de cada processador (dados externos em `tabelas_arquitetura/`).
@@ -51,7 +51,7 @@ class MetadadosArquitetura:
 
 @dataclass(frozen=True)
 class OrdemBytes:
-    """Ordem dos octetos (bytes) em memória (endianness) para dados e para instruções."""
+    """Ordem dos octetos em memória (endianness) para dados e para instruções."""
 
     dados: str
     instrucoes: str
@@ -86,7 +86,7 @@ class TransformacaoValor:
 
 @dataclass(frozen=True)
 class CampoBitsConstante:
-    """Campo de dígitos binários (bits) com valor constante fixo."""
+    """Campo de dígitos binários com valor constante fixo."""
 
     bit_destino: int
     largura_bits: int
@@ -95,7 +95,7 @@ class CampoBitsConstante:
 
 @dataclass(frozen=True)
 class CampoBitsDinamico:
-    """Campo de dígitos binários (bits) extraído dinamicamente de um operando ou endereço."""
+    """Campo de dígitos binários extraído dinamicamente de um operando ou endereço."""
 
     origem: str
     bit_destino: int
@@ -112,14 +112,14 @@ CampoBits = Union[CampoBitsConstante, CampoBitsDinamico]
 
 @dataclass(frozen=True)
 class SegmentoConstanteBytes:
-    """Sequência fixa de octetos (bytes) em hexadecimal (ex.: códigos de operação constantes)."""
+    """Sequência fixa de octetos em hexadecimal (por exemplo, códigos de operação constantes)."""
 
     bytes_hex: tuple[str, ...]
 
 
 @dataclass(frozen=True)
 class SegmentoByteComposto:
-    """Um octeto (byte) construído a partir de campos de dígitos binários (bits), com emissão opcional."""
+    """Um octeto construído a partir de campos de dígitos binários, com emissão opcional."""
 
     campos_bits: tuple[CampoBits, ...]
     nome: str | None = None
@@ -138,7 +138,7 @@ class SegmentoPalavraBits:
 
 @dataclass(frozen=True)
 class SegmentoInteiro:
-    """Valor inteiro completo serializado em octetos (bytes) na ordem configurada."""
+    """Valor inteiro completo serializado em octetos na ordem configurada."""
 
     operando: str
     largura_bytes: int
@@ -324,7 +324,7 @@ def _analisar_segmento(
     nomes_operandos: set[str],
     contexto: str,
 ) -> SegmentoCodificacao:
-    """Analisa um segmento de codificação binária da instrução (bytes fixos, campos de bits ou inteiro)."""
+    """Analisa um segmento de codificação binária da instrução (octetos fixos, campos de bits ou inteiro)."""
     tipo = _exigir_chave(dados, "tipo", contexto)
     if tipo == "constante_bytes":
         bytes_lista = _exigir_chave(dados, "bytes", contexto)
@@ -454,7 +454,7 @@ def carregar_tabela_dados(
     dados: dict[str, Any],
     extensoes_carregadas: tuple[str, ...] = (),
 ) -> TabelaArquitetura:
-    """Constrói e valida uma `TabelaArquitetura` a partir de um dicionário em notação de objetos JavaScript (JSON)."""
+    """Constrói e valida uma `TabelaArquitetura` a partir de um dicionário em notação de objetos JavaScript."""
     if not isinstance(dados, dict):
         raise ErroTabelaArquitetura("A raiz da tabela de arquitetura deve ser um objeto JSON.")
 
@@ -529,7 +529,7 @@ def carregar_tabela_dados(
             descricao=reg_dados.get("descricao"),
         )
 
-    # Garante a integridade da árvore de sub-registos (ex.: registos de 32/16/8 bits dentro de 64 bits).
+    # Garante a integridade da árvore de sub-registos (por exemplo, registos de 32/16/8 bits dentro de 64 bits).
     for nome_reg, def_reg in registos_especificos.items():
         if def_reg.registo_pai is not None and def_reg.registo_pai not in registos_especificos:
             raise ErroTabelaArquitetura(
@@ -604,7 +604,7 @@ def carregar_tabela_dados(
 
 
 def _ler_json_tabela(caminho: Path) -> dict[str, Any]:
-    """Lê e valida a raiz de um ficheiro de tabela em notação de objetos JavaScript (JSON)."""
+    """Lê e valida a raiz de um ficheiro de tabela em notação de objetos JavaScript."""
     if not caminho.is_file():
         raise ErroTabelaArquitetura(f"Tabela de arquitetura não encontrada: {caminho}")
     try:
@@ -669,7 +669,7 @@ def _mesclar_fragmento_dados(
             regs_base.setdefault("universais", {}).update(copy.deepcopy(regs_frag["universais"]))
 
     # Permite que uma extensão acrescente novas variantes a uma instrução existente
-    # (ex.: novos modos de endereçamento ou larguras) sem apagar a definição base.
+    # (por exemplo, novos modos de endereçamento ou larguras) sem apagar a definição base.
     if "instrucoes" in fragmento and isinstance(fragmento["instrucoes"], dict):
         insts_base = resultado.setdefault("instrucoes", {})
         for mnem, inst_frag in fragmento["instrucoes"].items():
@@ -800,7 +800,7 @@ def carregar_tabela_arquivo(
     caminho: Path,
     extensoes_extras: Sequence[str | Path] | None = None,
 ) -> TabelaArquitetura:
-    """Lê um ficheiro em notação de objetos JavaScript (JSON) com codificação universal de 8 bits (UTF-8) e devolve uma `TabelaArquitetura` validada."""
+    """Lê um ficheiro em notação de objetos JavaScript com codificação universal de 8 bits e devolve uma `TabelaArquitetura` validada."""
     dados, extensoes_carregadas = _carregar_dados_resolvidos(
         caminho=caminho,
         visitados=set(),

@@ -1,8 +1,8 @@
 # LusoCódigo (`.luso`)
 
-**Compilador multinível em Português de Portugal Clássico com tabelas externas de arquiteturas e zero dependências de runtime.**
+**Compilador multinível em Português de Portugal Clássico com tabelas externas de arquiteturas e zero dependências externas em tempo de execução.**
 
-O LusoCódigo separa rigorosamente a linguagem da máquina: o núcleo binário não contém *opcodes* nem registos *hardcoded* — toda a semântica de codificação, largura de bits, extensões modulares e perfis de processador reside em ficheiros JSON validados por esquema.
+O LusoCódigo separa rigorosamente a linguagem da máquina: o núcleo binário não contém códigos de operação nem registos fixos no código — toda a semântica de codificação, largura de dígitos binários, extensões modulares e perfis de processador reside em ficheiros de configuração em texto estruturado validados por esquema.
 
 ---
 
@@ -10,41 +10,50 @@ O LusoCódigo separa rigorosamente a linguagem da máquina: o núcleo binário n
 
 - **100% Português de Portugal com rigor ortográfico obrigatório:** palavras-chave, diretivas, mnemónicas, registos, funções padrão, nomes de módulos e ficheiros do projeto estão integralmente em Português correto com acentos e cedilhas (sem siglas em inglês na linguagem). Escritas sem diacríticos ou termos legados são detetadas e corrigidas com `lusocodigo corrigir`.
 - **100% Minúsculas uniformes em toda a linguagem `.luso`:** diretivas (`.nível`, `.arquitetura`, `.modelo`, `.global`), dados (`origem`, `octetos`, `palavras`), blocos (`montagem`, `montador_início`, `montador_fim`), palavras-chave (`função`, `inteiro_64`, `se_não`), instruções (`mover_valor`, `cifrar_bloco_128`), registos (`acumulador`, `registo_acumulador_64`) e biblioteca padrão (`importar "padrão/..."`, `é_par`, `potência`, `máximo_lista`) usam exclusivamente minúsculas.
-- **Consola Windows em UTF-8 automático e comentários pedagógicos:** `ferramentas/terminal_utf8.py` ativa a página de código UTF-8 (`65001`) no arranque para exibir acentos sem corrupção. Nos comentários do código-fonte e exemplos, prioriza-se o Português completo para autoaprendizagem (siglas internacionais aparecem apenas entre parênteses como referência educativa).
-- **Compilador multinível real (`0.1` a `3`):**
-  - **Nível 0.1 / 0.2 / 0.3 / 1 (Montagem):** registos universais (`acumulador`, `contador`, `dados`, `base`, `ponteiro_pilha`, …) ou registos nativos de hardware (ex.: `registo_acumulador_64`), com síntese portátil opcional no Nível 1 e rigor literal 1-para-1 no Nível 0.3 (sem ciclos ocultos).
+- **Consola Windows em codificação universal automática e comentários pedagógicos:** `ferramentas/terminal_utf8.py` ativa a página de código universal (`65001`) no arranque para exibir acentos sem corrupção. Nos comentários do código-fonte, documentação e exemplos, usa-se exclusivamente Português completo e claro para autoaprendizagem, sem siglas nem abreviaturas.
+- **Compilador multinível real (`0.1` a `3`) com conversão direta pedagógica:**
+  - **Nível 3 (Alto Nível):** `estrutura`, `lista`, `dicionário`, `texto`, `decimal`, referências `fraco`, gestão automática de memória por contagem automática de referências, biblioteca padrão (`biblioteca/`) e interoperabilidade com linguagem C (`externo`).
   - **Nível 2 (Estruturado):** tipagem estática (`inteiro_8`, `inteiro_16`, `inteiro_32`, `inteiro_64`, `decimal`, `ponteiro`, `caractere`, `booleano`), funções, `se`/`se_não_se`/`se_não`, `enquanto`, `para_cada`, alocação por blocos, otimizador de representação intermédia (varrimento linear) e blocos `montador_início` ... `montador_fim` embutidos.
-  - **Nível 3 (Alto Nível):** `estrutura`, `lista`, `dicionário`, `texto`, `decimal`, referências `fraco`, gestão automática de memória por contagem automática de referências (ARC), biblioteca padrão (`biblioteca/`) e interoperabilidade C (`externo`).
+  - **Nível 1 (Linguagem de Montagem Multi-Arquitetura / Portátil):** linguagem de montagem portátil com registos universais (`acumulador`, `contador`, `dados`, `base`, `ponteiro_pilha`, entre outros) e síntese automática entre arquiteturas (`x86_64`, `arm64`, `riscv64`, `avr`, `z80`, `mos6502`).
+  - **Nível 0.3 (Linguagem de Montagem Direta de Processador / Nativo Literal):** linguagem de montagem direta para **uma arquitetura e um modelo específico de processador** (`.arquitetura` e `.modelo`), usando exclusivamente os registos nativos, a lógica e os códigos de operação reais desse modelo (correspondência 1-para-1, sem registos universais nem síntese oculta).
+  - **Nível 0.2 (Hexadecimal Direto):** tradução direta, octeto a octeto, das instruções do Nível 0.3 para código hexadecimal literal (`0-9`, `A-F`).
+  - **Nível 0.1 (Binário Direto e Visual):** conversão direta do Nível 0.2 ou 0.3 para binário puro (`0` e `1` em octetos de oito dígitos binários), com opção de representação visual gráfica em texto (`█`/`░`) para inspeção pedagógica.
 - **Multi-arquitetura orientada a dados:** `x86_64`, `arm64`, `riscv64`, `avr`, `z80`, `mos6502` — com extensões modulares (`bits`, `sem_sinal`, `enderecamento_indexado`, `sub_larguras`, `multimedia_64`, `vetores_128`, `vetores_256`, `cifra_bloco`, `decimal_64`, `circuito_completo`) e perfis de processador com herança (`perfis_processador/`).
-- **Empacotadores nativos integrados:** `pe`, `elf`, `obj` (objeto relocável Linux), `coff` (objeto relocável Windows), `macho`, `macho-obj`, `bin` (binário puro) e `hex` (Intel HEX).
-- **Ferramentas de primeira classe:** interface de linha de comandos (`linha_comandos.py`) com configuração UTF-8 automática (`terminal_utf8.py`), simulador passo-a-passo, desmontador (`DesmontadorBinario`), Raio-X Pedagógico (`raio_x.py`), servidor de editor (`servidor_editor.py` / `lusocodigo-editor`), e validação cruzada contra ferramentas externas (`objdump`/`llvm-mc`/`qemu`).
+- **Empacotadores nativos integrados:** `pe` (executável Windows), `elf` (executável Linux), `obj` (objeto relocável Linux), `coff` (objeto relocável Windows), `macho` (executável macOS), `macho-obj` (objeto relocável macOS), `bin` (binário puro) e `hex` (formato hexadecimal Intel).
+- **Ferramentas de primeira classe:** interface de linha de comandos (`linha_comandos.py`) com configuração universal automática da consola (`terminal_utf8.py`), simulador passo-a-passo, desmontador (`DesmontadorBinario`), Raio-X Pedagógico (`raio_x.py`), servidor de editor (`servidor_editor.py` / `lusocodigo-editor`), e validação cruzada contra ferramentas externas (`objdump`, `llvm-mc` e `qemu`).
 
 ---
 
 ## Arquitetura do Compilador
 
 ```
-  Código .luso (Nível 3)
+  Código .luso (Nível 3 — Alto Nível)
         │  [lexico_n3 -> sintatico_n3 -> verificador_n3 -> tradutor_n3 + execucao_n3]
         ▼
-  Código .luso (Nível 2)  ◄── (ou entrada direta Nível 2)
+  Código .luso (Nível 2 — Estruturado)  ◄── (ou entrada direta Nível 2)
         │  [lexico_n2 -> sintatico_n2 -> verificador_n2 -> otimizador_n2 -> gerador_n2 + execucao_n2]
         ▼
-  IR de Montagem (Nível 1) ◄── (ou entrada direta Nível 0.1–1 via montador + sintese_nivel1)
-        │  [motor_binario + tabela + perfis]
-        ▼
-  Código Máquina + Símbolos + Relocações
+  Nível 1 — Linguagem de Montagem Multi-Arquitetura (Portátil)
+        ▲  │  [montador + sintese_nivel1 | traduzir --para ... --alvo ... --modelo ...]
+        │  ▼
+  Nível 0.3 — Linguagem de Montagem Direta de Processador (.arquitetura + .modelo, 1-para-1)
+        ▲  │  [motor_binario + tabela + perfis  ◄──►  desmontador + raio_x]
+        │  ▼
+  Nível 0.2 — Hexadecimal Direto (octeto a octeto)   ◄──►  verificação 1-para-1 contra 0.3
+        ▲  │
+        │  ▼
+  Nível 0.1 — Binário Direto e Visual em Texto (0/1 e █/░)
         │  [empacotadores: executavel_linux, executavel_windows, executavel_macos,
         │                  objeto_linux, objeto_windows, binario_puro, convencao_chamada]
         ▼
-  Executável / Objeto / Binário / Intel HEX
+  Executável / Objeto / Binário / Hexadecimal Intel
 ```
 
 ---
 
 ## Instalação
 
-Requer **Python >= 3.12**. O compilador em si tem **zero dependências externas de runtime**.
+Requer **Python >= 3.12**. O compilador em si tem **zero dependências externas em tempo de execução**.
 
 ```bash
 # Instalação em modo editável com ferramentas de desenvolvimento e testes
@@ -53,26 +62,36 @@ pip install -e ".[dev]"
 
 Comandos instalados:
 - `lusocodigo` — interface de linha de comandos principal (`ferramentas/linha_comandos.py`)
-- `lusocodigo-editor` — servidor Language Server Protocol (`ferramentas/servidor_editor.py`, stdio)
+- `lusocodigo-editor` — servidor de protocolo de editor (`ferramentas/servidor_editor.py`, entrada e saída padrão)
 
-> No Windows, `lusocodigo` configura automaticamente o terminal para UTF-8 (página de código `65001`) através de `ferramentas/terminal_utf8.py` para exibir acentos e cedilhas corretamente.
+> No Windows, `lusocodigo` configura automaticamente o terminal para codificação universal de texto (página de código `65001`) através de `ferramentas/terminal_utf8.py` para exibir acentos e cedilhas corretamente.
 
 ---
 
 ## Exemplos Rápidos
 
-### Nível 1 — Soma portátil (`exemplos/nivel1_soma_portatil.luso`)
+### Nível 1 → 0.3 → 0.2 → 0.1 — O mesmo programa em 4 camadas pedagógicas
+
+O exemplo de soma (`1 + 2 + ... + 10 = 55`) existe em quatro ficheiros equivalentes octeto a octeto:
+- **Nível 1 (Linguagem de Montagem Multi-Arquitetura):** [nivel1_soma_portatil.luso](file:///c:/Users/JPara/Desktop/Luso_Código/exemplos/nivel1_soma_portatil.luso)
+- **Nível 0.3 (Linguagem de Montagem Direta `x86_64_generico`):** [nivel03_soma_nativa_x86_64.luso](file:///c:/Users/JPara/Desktop/Luso_Código/exemplos/nivel03_soma_nativa_x86_64.luso)
+- **Nível 0.2 (Hexadecimal Direto):** [nivel02_soma_hexadecimal.luso](file:///c:/Users/JPara/Desktop/Luso_Código/exemplos/nivel02_soma_hexadecimal.luso)
+- **Nível 0.1 (Binário Direto e Visual `█`/`░`):** [nivel01_soma_binario.luso](file:///c:/Users/JPara/Desktop/Luso_Código/exemplos/nivel01_soma_binario.luso)
 
 ```luso
-.nível "1"
-.arquitetura "x86_64"
-
+; Nível 1 (portátil) — exemplos/nivel1_soma_portatil.luso
 inicio:
-    mover_valor(acumulador, 15)
-    mover_valor(contador, 27)
+    mover_valor(acumulador, 0)
+    mover_valor(contador, 10)
+ciclo:
     somar(acumulador, contador)
+    decrementar(contador)
+    comparar(contador, 0)
+    saltar_se_diferente(ciclo)
     retornar()
 ```
+
+> **Conversão sem alterar o ficheiro original:** `lusocodigo traduzir` nunca modifica o ficheiro de entrada — sem `-o` imprime diretamente no ecrã; com `-o novo.luso` cria um novo ficheiro.
 
 ### Nível 2 — Fatorial (`exemplos/nivel2_fatorial.luso`)
 
@@ -106,20 +125,20 @@ Veja também [nivel3_ola_mundo.luso](file:///c:/Users/JPara/Desktop/Luso_Código
 
 ---
 
-## Utilização da CLI (`lusocodigo`)
+## Utilização da Linha de Comandos (`lusocodigo`)
 
 | Subcomando | Descrição | Exemplo |
 |------------|-----------|---------|
-| `compilar` | Compila `.luso` para executável, objeto, binário ou HEX (aceita `--sem-otimizacao`, `--biblioteca`, `--formato`) | `lusocodigo compilar exemplos/nivel2_fatorial.luso --alvo x86_64 --formato elf -o fatorial` |
-| `traduzir` | Traduz Nível 3 para Nível 2 | `lusocodigo traduzir exemplos/nivel3_ola_mundo.luso -o out_n2.luso` |
-| `verificar` | Verifica ortografia, sintaxe, tipos e codificação | `lusocodigo verificar exemplos/nivel3_gestor_inventario.luso --modelo x86_64_moderno` |
-| `corrigir` | Corrige acentuação de palavras-chave/mnemónicas | `lusocodigo corrigir ficheiro.luso --aplicar` |
+| `compilar` | Compila `.luso` para executável, objeto, binário ou hexadecimal (aceita `--sem-otimizacao`, `--biblioteca`, `--formato`) | `lusocodigo compilar exemplos/nivel2_fatorial.luso --alvo x86_64 --formato elf -o fatorial` |
+| `traduzir` | Converte livremente entre níveis (`3 -> 2 -> 1 ↔ 0.3 ↔ 0.2 ↔ 0.1`, aceita `--para`, `--alvo`, `--modelo`, `--visual`) | `lusocodigo traduzir exemplos/nivel01_soma_binario.luso --para 0.3 --alvo x86_64 --modelo x86_64_generico` |
+| `verificar` | Verifica ortografia, tipos, codificação e equivalência de `0.1`/`0.2` contra `0.3` (`--contra`, `--alvo`, `--modelo`) | `lusocodigo verificar exemplos/nivel01_soma_binario.luso --contra exemplos/nivel03_soma_nativa_x86_64.luso` |
+| `corrigir` | Corrige acentuação de palavras-chave e mnemónicas | `lusocodigo corrigir ficheiro.luso --aplicar` |
 | `simular` | Executa passo-a-passo no simulador interno (aceita `--rastreio`) | `lusocodigo simular exemplos/nivel2_fatorial.luso --alvo x86_64 --rastreio` |
-| `inspecionar` | Relatório Raio-X Pedagógico (código, octetos e bits) | `lusocodigo inspecionar exemplos/nivel1_soma_portatil.luso` |
-| `desmontar` | Desmonta um binário puro para LusoCódigo Nível 1 (aceita `--largura-bits`) | `lusocodigo desmontar prog.bin --alvo avr --largura-bits` |
+| `inspecionar` | Relatório Raio-X Pedagógico (código, octetos, dígitos binários e `--visual`) | `lusocodigo inspecionar exemplos/nivel1_soma_portatil.luso --visual` |
+| `desmontar` | Desmonta um binário puro na cadeia ascendente `0.1 -> 0.2 -> 0.3 -> 1` (aceita `--largura-bits`) | `lusocodigo desmontar prog.bin --alvo avr --largura-bits` |
 | `ajuda` | Lista modelos de processador, categorias ou instruções | `lusocodigo ajuda --modelo x86_64_moderno` |
 | `comparar` | Compara dois perfis de processador | `lusocodigo comparar --modelos x86_64_classico x86_64_moderno` |
-| `servidor-editor` | Inicia o servidor LSP via `stdio` | `lusocodigo servidor-editor` |
+| `servidor-editor` | Inicia o servidor de editor via entrada e saída padrão | `lusocodigo servidor-editor` |
 
 ---
 
@@ -129,12 +148,12 @@ Veja também [nivel3_ola_mundo.luso](file:///c:/Users/JPara/Desktop/Luso_Código
 
 | Arquitetura | Largura | Extensões modulares disponíveis |
 |-------------|---------|---------------------------------|
-| `x86_64` | 64 bits | `bits`, `sem_sinal`, `enderecamento_indexado`, `sub_larguras`, `multimedia_64`, `vetores_128`, `vetores_256`, `cifra_bloco`, `decimal_64` |
-| `arm64` | 64 bits | `bits`, `sem_sinal`, `enderecamento_indexado`, `vetores_128`, `decimal_64` |
-| `riscv64` | 64-bit | Base + extensão M (`multiplicar`, `dividir`, `resto_divisão`) |
-| `avr` | 8-bit | Base + `circuito_completo` |
-| `z80` | 8-bit | Base (inclui portas E/S e `copiar_bloco`) |
-| `mos6502` | 8-bit | Base (acumulador, transporte, deslocamentos e interrupções) |
+| `x86_64` | 64 dígitos binários | `bits`, `sem_sinal`, `enderecamento_indexado`, `sub_larguras`, `multimedia_64`, `vetores_128`, `vetores_256`, `cifra_bloco`, `decimal_64` |
+| `arm64` | 64 dígitos binários | `bits`, `sem_sinal`, `enderecamento_indexado`, `vetores_128`, `decimal_64` |
+| `riscv64` | 64 dígitos binários | Base e extensão multiplicação (`multiplicar`, `dividir`, `resto_divisão`) |
+| `avr` | 8 dígitos binários | Base e `circuito_completo` |
+| `z80` | 8 dígitos binários | Base (inclui portas de entrada e saída e `copiar_bloco`) |
+| `mos6502` | 8 dígitos binários | Base (acumulador, transporte, deslocamentos e interrupções) |
 
 ### Perfis de Processador em `perfis_processador/`
 
@@ -142,7 +161,7 @@ Veja também [nivel3_ola_mundo.luso](file:///c:/Users/JPara/Desktop/Luso_Código
 
 ### Biblioteca Padrão (`biblioteca/`)
 
-Importável via `importar "padrão/<modulo>.luso" [como alias]`:
+Importável via `importar "padrão/<modulo>.luso" [como pseudonimo]`:
 - `padrão/matematica.luso` — `potência`, `fatorial`, `máximo_divisor_comum`, `mínimo_múltiplo_comum`, `é_par`, `limitar_intervalo`, `média_lista`
 - `padrão/colecoes.luso` — `máximo_lista`, `mínimo_lista`, `contém_inteiro`, `contar_ocorrências`, `índice_de`, `inverter_lista`, `filtrar_maiores_que`
 - `padrão/texto.luso` — `texto_vazio`, `começa_com`, `termina_com`, `contar_caractere`, `repetir_texto`
@@ -165,5 +184,5 @@ pytest -q
 ## Documentação Adicional
 
 - [MANUAL_INICIANTE.md](file:///c:/Users/JPara/Desktop/Luso_Código/documentacao/MANUAL_INICIANTE.md) — Manual passo a passo para iniciantes (com configuração de terminal Windows, biblioteca padrão, Raio-X e exercícios resolvidos).
-- [ESPECIFICACAO.md](file:///c:/Users/JPara/Desktop/Luso_Código/documentacao/ESPECIFICACAO.md) — Especificação formal da linguagem, gramática, tipos, ARC e contrato das tabelas JSON.
-- [CONTRIBUIR.md](file:///c:/Users/JPara/Desktop/Luso_Código/CONTRIBUIR.md) — Guia de contribuição, arquitetura de módulos e como adicionar arquiteturas/instruções.
+- [ESPECIFICACAO.md](file:///c:/Users/JPara/Desktop/Luso_Código/documentacao/ESPECIFICACAO.md) — Especificação formal da linguagem, gramática, tipos, contagem automática de referências e contrato das tabelas estruturadas.
+- [CONTRIBUIR.md](file:///c:/Users/JPara/Desktop/Luso_Código/CONTRIBUIR.md) — Guia de contribuição, arquitetura de módulos e como adicionar arquiteturas ou instruções.

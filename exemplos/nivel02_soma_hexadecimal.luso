@@ -1,0 +1,16 @@
+; ============================================================================
+; Exemplo Nível 0.2 — Tradução Direta para Hexadecimal (1 + 2 + ... + 10 = 55)
+; Conceito: tradução direta, octeto a octeto, de cada instrução do Nível 0.3
+;           (`nivel03_soma_nativa_x86_64.luso`) para dígitos hexadecimais.
+; ============================================================================
+
+.nível "0.2"
+.arquitetura "x86_64"
+
+48 C7 C0 00 00 00 00  ; mover_valor(registo_acumulador_64, 0)
+48 C7 C1 0A 00 00 00  ; mover_valor(registo_contador_64, 10)
+48 01 C8              ; somar(registo_acumulador_64, registo_contador_64)
+48 FF C9              ; decrementar(registo_contador_64)
+48 83 F9 00           ; comparar(registo_contador_64, 0)
+0F 85 F0 FF FF FF     ; saltar_se_diferente(ciclo)
+C3                    ; retornar()

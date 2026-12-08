@@ -1,4 +1,4 @@
-"""Empacotador de executáveis no Formato Executável e Ligável de 64 bits (ELF64) orientado pelos metadados da tabela."""
+"""Empacotador de executáveis no Formato Executável e Ligável de 64 bits orientado pelos metadados da tabela."""
 
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ def empacotar_elf64_executavel(
     endereco_base = int(str(cfg_elf.get("endereco_base_padrao", "0x400000")), 16)
     alinhamento_secao = int(cfg_elf.get("alinhamento_secao", 4096))
 
-    # Calcula o deslocamento (offset) do símbolo inicial dentro do código máquina, se indicado.
+    # Calcula o deslocamento do símbolo inicial dentro do código máquina, se indicado.
     offset_entrada = 0
     if ponto_entrada_simbolo is not None:
         if ponto_entrada_simbolo not in resultado.simbolos:
@@ -52,18 +52,18 @@ def empacotar_elf64_executavel(
                 f"Deslocamento inválido ({offset_entrada}) para '{ponto_entrada_simbolo}'."
             )
 
-    # Determina a ordenação dos bytes: pequeno-endian (little-endian) ou grande-endian (big-endian).
+    # Determina a ordenação dos octetos: pequeno-endian ou grande-endian.
     eh_little = resultado.tabela.ordem_bytes.dados == "little_endian"
     endian = "<" if eh_little else ">"
     ei_data = 1 if eh_little else 2
 
     # Disposição do executável em ficheiro e memória:
-    # [Cabeçalho principal (64 bytes)] + [2 cabeçalhos de segmento (112 bytes)] + [Código máquina].
-    tamanho_cabecalhos = 64 + 2 * 56  # Cabeçalho principal (Elf64_Ehdr, 64 bytes) + 2 cabeçalhos de programa (Elf64_Phdr, 56 bytes cada) = 176 bytes (0xB0)
+    # [Cabeçalho principal (64 octetos)] + [2 cabeçalhos de segmento (112 octetos)] + [Código máquina].
+    tamanho_cabecalhos = 64 + 2 * 56  # Cabeçalho principal (Elf64_Ehdr, 64 octetos) + 2 cabeçalhos de programa (Elf64_Phdr, 56 octetos cada) = 176 octetos (0xB0)
     tamanho_total = tamanho_cabecalhos + len(resultado.codigo)
     ponto_entrada = endereco_base + tamanho_cabecalhos + offset_entrada
 
-    # Identificação fixa de 16 bytes do cabeçalho: sequência mágica 0x7F 'E' 'L' 'F', classe, ordenação e preenchimento (padding).
+    # Identificação fixa de 16 octetos do cabeçalho: sequência mágica 0x7F 'E' 'L' 'F', classe, ordenação e preenchimento.
     e_ident = bytes(
         [
             0x7F,
@@ -71,13 +71,13 @@ def empacotar_elf64_executavel(
             ord("L"),
             ord("F"),
             2,        # Classe de 64 bits (ELFCLASS64)
-            ei_data,  # Ordem de bytes: pequeno-endian (ELFDATA2LSB) ou grande-endian (ELFDATA2MSB)
+            ei_data,  # Ordem de octetos: pequeno-endian (ELFDATA2LSB) ou grande-endian (ELFDATA2MSB)
             1,        # Versão atual da especificação (EV_CURRENT)
             0,        # Convenção genérica do sistema operativo (ELFOSABI_NONE)
         ]
     ) + (b"\x00" * 8)
 
-    # Cabeçalho principal do executável (Elf64_Ehdr, 64 bytes).
+    # Cabeçalho principal do executável (Elf64_Ehdr, 64 octetos).
     ehdr = struct.pack(
         f"{endian}16sHHIQQQIHHHHHH",
         e_ident,
@@ -88,8 +88,8 @@ def empacotar_elf64_executavel(
         64,                  # Deslocamento no ficheiro para a tabela de segmentos (e_phoff)
         0,                   # Deslocamento para a tabela de secções (e_shoff, omitida em executáveis mínimos)
         0,                   # Bandeiras específicas da arquitetura (e_flags)
-        64,                  # Tamanho deste cabeçalho principal em bytes (e_ehsize)
-        56,                  # Tamanho de cada cabeçalho de segmento em bytes (e_phentsize)
+        64,                  # Tamanho deste cabeçalho principal em octetos (e_ehsize)
+        56,                  # Tamanho de cada cabeçalho de segmento em octetos (e_phentsize)
         2,                   # Número de cabeçalhos de segmento (e_phnum: PT_LOAD + PT_GNU_STACK)
         64,                  # Tamanho nominal de cada cabeçalho de secção (e_shentsize)
         0,                   # Número de cabeçalhos de secção (e_shnum)
@@ -119,7 +119,7 @@ def empacotar_elf64_executavel(
         0,                  # Endereço físico (p_paddr)
         0,                  # Tamanho em ficheiro (p_filesz)
         0,                  # Tamanho em memória (p_memsz)
-        16,                 # Alinhamento mínimo da pilha em bytes (p_align)
+        16,                 # Alinhamento mínimo da pilha em octetos (p_align)
     )
 
     return ehdr + phdr_load + phdr_gnu_stack + resultado.codigo
@@ -131,7 +131,7 @@ def gravar_elf64_executavel(
     ponto_entrada_simbolo: str | None = None,
     abi: str | ConvencaoChamadaABI | None = None,
 ) -> Path:
-    """Grava o executável no Formato Executável e Ligável de 64 bits (ELF64) num ficheiro em disco."""
+    """Grava o executável no Formato Executável e Ligável de 64 bits num ficheiro em disco."""
     caminho_saida.parent.mkdir(parents=True, exist_ok=True)
     caminho_saida.write_bytes(
         empacotar_elf64_executavel(

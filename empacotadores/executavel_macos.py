@@ -12,7 +12,7 @@ from empacotadores.objeto_linux import _classificar_simbolos
 from nucleo.erros import ErroEmpacotamento
 from nucleo.representacao_intermedia import ResultadoBinario
 
-# Constantes do cabeçalho principal, tipos de processador e bandeiras de ficheiro do formato de objeto Mach de 64 bits (Mach-O).
+# Constantes do cabeçalho principal, tipos de processador e bandeiras de ficheiro do formato de objeto Mach de 64 bits.
 _MH_MAGIC_64 = 0xFEEDFACF                 # Assinatura mágica de 64 bits (MH_MAGIC_64)
 _MH_OBJECT = 1                            # Ficheiro objeto relocável (MH_OBJECT)
 _MH_EXECUTE = 2                           # Ficheiro executável (MH_EXECUTE)
@@ -43,7 +43,7 @@ _N_UNDF = 0x00                            # Símbolo indefinido (N_UNDF)
 _N_SECT = 0x0E                            # Símbolo definido numa secção (N_SECT)
 _N_EXT = 0x01                             # Símbolo visível externamente (N_EXT)
 
-# Mapeamento entre (tipo de CPU, tipo interno de relocação) e (r_type, r_pcrel, r_length) do formato Mach-O.
+# Mapeamento entre (tipo de processador, tipo interno de relocação) e (r_type, r_pcrel, r_length) do formato Mach-O.
 _MAPA_RELOCACOES_MACHO: dict[tuple[int, str], tuple[int, int, int]] = {
     (_CPU_TYPE_X86_64, "pc_rel_32"): (2, 1, 2),   # Ramificação relativa de 64 bits (x86-64, X86_64_RELOC_BRANCH)
     (_CPU_TYPE_X86_64, "abs_64"): (0, 0, 3),      # Endereço absoluto de 64 bits (x86-64, X86_64_RELOC_UNSIGNED)
@@ -70,7 +70,7 @@ def _construir_assinatura_adhoc(
     ident: bytes = b"lusocodigo\x00",
     exec_seg_limit: int = 0,
 ) -> bytes:
-    """Constrói um superbloco de assinatura digital local (SuperBlob LC_CODE_SIGNATURE ad-hoc) com resumos criptográficos (SHA-256) por página (versão 0x20400)."""
+    """Constrói um superbloco de assinatura digital local (SuperBlob LC_CODE_SIGNATURE ad-hoc) com resumos criptográficos por página (versão 0x20400)."""
     # Divide todo o executável anterior à assinatura em páginas de 4 KiB e calcula um resumo criptográfico por página.
     code_limit = len(dados_binario)
     page_size = 4096
@@ -85,7 +85,7 @@ def _construir_assinatura_adhoc(
         fim = min(inicio + page_size, code_limit)
         hashes.extend(hashlib.sha256(dados_binario[inicio:fim]).digest())
 
-    # O diretório de código (CodeDirectory) e o superbloco envolvente (SuperBlob) usam sempre ordem grande-endian (big-endian).
+    # O diretório de código (CodeDirectory) e o superbloco envolvente (SuperBlob) usam sempre ordem grande-endian.
     cd_header = struct.pack(
         ">IIIIIIIIIBBBBIIIIQQQQ",
         _CSMAGIC_CODEDIRECTORY,
@@ -97,10 +97,10 @@ def _construir_assinatura_adhoc(
         0,
         n_code_slots,
         code_limit,
-        32,   # Tamanho do resumo criptográfico em bytes (hashSize, SHA-256)
+        32,   # Tamanho do resumo criptográfico em octetos (hashSize, SHA-256)
         2,    # Algoritmo do resumo criptográfico (hashType: CS_HASHTYPE_SHA256)
         0,    # Identificador de plataforma (platform)
-        12,   # Tamanho de página em potência de dois: 2^12 = 4096 bytes (pageSize)
+        12,   # Tamanho de página em potência de dois: 2^12 = 4096 octetos (pageSize)
         0,    # Campo reservado (spare2)
         0,    # Deslocamento da tabela de dispersão, não usada (scatterOffset)
         0,    # Deslocamento do identificador de equipa, não usado (teamOffset)
@@ -154,19 +154,19 @@ def empacotar_macho64_executavel(
 
     # Caminhos do ligador dinâmico e da biblioteca padrão do sistema no macOS.
     dyld_path = b"/usr/lib/dyld\x00"
-    dylinker_size = _alinhar(12 + len(dyld_path), 8)  # 32 bytes alinhados a 8
+    dylinker_size = _alinhar(12 + len(dyld_path), 8)  # 32 octetos alinhados a 8
     dylib_path = b"/usr/lib/libSystem.B.dylib\x00"
-    dylib_size = _alinhar(24 + len(dylib_path), 8)    # 56 bytes alinhados a 8
+    dylib_size = _alinhar(24 + len(dylib_path), 8)    # 56 octetos alinhados a 8
 
     # Conjunto mínimo de 12 comandos de carregamento compatíveis com o ligador dinâmico moderno (dyld4, macOS 12+ e Apple Silicon):
     # __PAGEZERO (72) + __TEXT (152) + __LINKEDIT (72) + LC_DYLD_CHAINED_FIXUPS (16)
     # + LC_DYLD_EXPORTS_TRIE (16) + LC_SYMTAB (24) + LC_DYSYMTAB (80)
     # + LC_LOAD_DYLINKER (32) + LC_LOAD_DYLIB (56) + LC_BUILD_VERSION (24)
-    # + LC_MAIN (24) + LC_CODE_SIGNATURE (16) = 584 bytes.
+    # + LC_MAIN (24) + LC_CODE_SIGNATURE (16) = 584 octetos.
     sizeofcmds = 72 + 152 + 72 + 16 + 16 + 24 + 80 + dylinker_size + dylib_size + 24 + 24 + 16
-    offset_codigo = _alinhar(32 + sizeofcmds, 16)  # Deslocamento (offset) inicial do código alinhado a 16 bytes: 624 (0x270)
+    offset_codigo = _alinhar(32 + sizeofcmds, 16)  # Deslocamento inicial do código alinhado a 16 octetos: 624 (0x270)
     tamanho_codigo = len(resultado.codigo)
-    # No macOS em arquitetura ARM de 64 bits (ARM64) as páginas de memória virtual têm 16 KiB (16384 bytes); em arquitetura x86 de 64 bits (x86-64) têm 4 KiB (4096 bytes).
+    # No macOS em arquitetura ARM de 64 bits (ARM64) as páginas de memória virtual têm 16 KiB (16384 octetos); em arquitetura x86 de 64 bits (x86-64) têm 4 KiB (4096 octetos).
     alinhamento_pagina = 16384 if resultado.tabela.metadados.identificador == "arm64" else 4096
     offset_linkedit = _alinhar(offset_codigo + tamanho_codigo, alinhamento_pagina)
     vmsize_text = offset_linkedit
@@ -200,7 +200,7 @@ def empacotar_macho64_executavel(
     filesize_linkedit = (offset_codesig - offset_linkedit) + tamanho_codesig
     vmsize_linkedit = _alinhar(filesize_linkedit, alinhamento_pagina)
 
-    # Cabeçalho principal do executável (mach_header_64, 32 bytes).
+    # Cabeçalho principal do executável (mach_header_64, 32 octetos).
     mach_header = struct.pack(
         "<IiiIIIII",
         _MH_MAGIC_64,
@@ -253,7 +253,7 @@ def empacotar_macho64_executavel(
         vmaddr_base + offset_codigo,
         tamanho_codigo,
         offset_codigo,
-        4,              # Alinhamento em potência de dois: 2^4 = 16 bytes (align)
+        4,              # Alinhamento em potência de dois: 2^4 = 16 octetos (align)
         0,
         0,
         _S_ATTR_PURE_INSTRUCTIONS | _S_ATTR_SOME_INSTRUCTIONS,
@@ -323,7 +323,7 @@ def empacotar_macho64_executavel(
         tamanho_codesig,
     )
 
-    # Constrói o binário completo com preenchimento nulo (padding) entre blocos e anexa no fim a assinatura sobre os bytes anteriores.
+    # Constrói o binário completo com preenchimento nulo entre blocos e anexa no fim a assinatura sobre os octetos anteriores.
     buf = bytearray()
     buf.extend(mach_header)
     buf.extend(seg_pagezero)
@@ -389,7 +389,7 @@ def empacotar_macho64_objeto(
     tipo_cpu = int(cfg_macho["tipo_cpu"])
     subtipo_cpu = int(cfg_macho["subtipo_cpu"])
 
-    # Tabela de nomes de símbolos (strtab) e tabela de entradas de 16 bytes (nlist_64).
+    # Tabela de nomes de símbolos (strtab) e tabela de entradas de 16 octetos (nlist_64).
     strtab = bytearray(b"\x00")
     symtab = bytearray()
     mapa_sym_idx: dict[str, int] = {}
@@ -411,7 +411,7 @@ def empacotar_macho64_objeto(
     for nome in externos:
         _adicionar_nlist(nome, _N_UNDF | _N_EXT, 0, 0)
 
-    # Cada relocação (relocation_info, 8 bytes) empacota o índice do símbolo, o modo relativo ao contador de programa, o comprimento e o tipo em r_info.
+    # Cada relocação (relocation_info, 8 octetos) empacota o índice do símbolo, o modo relativo ao contador de programa, o comprimento e o tipo em r_info.
     relocs_bytes = bytearray()
     for rel in resultado.relocacoes:
         if rel.simbolo not in mapa_sym_idx:
@@ -434,12 +434,12 @@ def empacotar_macho64_objeto(
         )
         relocs_bytes.extend(struct.pack("<iI", rel.offset, r_info))
 
-    # Alinha a tabela de nomes a 4 bytes conforme exigido pelos ligadores do macOS.
+    # Alinha a tabela de nomes a 4 octetos conforme exigido pelos ligadores do macOS.
     while len(strtab) % 4 != 0:
         strtab.append(0)
 
     # Os ficheiros objeto têm apenas 2 comandos de carregamento: um segmento anónimo (LC_SEGMENT_64 com __text) e a tabela de símbolos (LC_SYMTAB).
-    sizeofcmds = 152 + 24  # Comando de segmento de 64 bits (LC_SEGMENT_64: 72 + 80 bytes) + tabela de símbolos (LC_SYMTAB: 24 bytes)
+    sizeofcmds = 152 + 24  # Comando de segmento de 64 bits (LC_SEGMENT_64: 72 + 80 octetos) + tabela de símbolos (LC_SYMTAB: 24 octetos)
     offset_codigo = _alinhar(32 + sizeofcmds, 16)
     tamanho_codigo = len(resultado.codigo)
     nreloc = len(resultado.relocacoes)
@@ -483,7 +483,7 @@ def empacotar_macho64_objeto(
         0,
         tamanho_codigo,
         offset_codigo,
-        4,  # Alinhamento em potência de dois: 2^4 = 16 bytes (align)
+        4,  # Alinhamento em potência de dois: 2^4 = 16 octetos (align)
         offset_relocs,
         nreloc,
         _S_ATTR_PURE_INSTRUCTIONS | _S_ATTR_SOME_INSTRUCTIONS,
@@ -524,7 +524,7 @@ def gravar_macho64_objeto(
     simbolos_globais: Iterable[str] | None = None,
     abi: str | ConvencaoChamadaABI | None = None,
 ) -> Path:
-    """Grava o ficheiro objeto relocável no Formato de Objeto Mach de 64 bits (Mach-O 64-bit, extensão .o) em disco."""
+    """Grava o ficheiro objeto relocável no Formato de Objeto Mach de 64 bits (Mach-O 64-bit, extensão.o) em disco."""
     caminho_saida.parent.mkdir(parents=True, exist_ok=True)
     caminho_saida.write_bytes(
         empacotar_macho64_objeto(

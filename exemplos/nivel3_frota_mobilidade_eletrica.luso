@@ -10,7 +10,7 @@
 ;   - Agregações, filtragem, classificação e indicadores compostos semelhantes
 ;     à eficácia global de equipamentos (OEE)
 ;   - Validação textual e configuração por dicionário
-;   - Contagem automática de referências (ARC) para inspeção de memória
+;   - Contagem automática de referências para inspeção de memória
 ;   - Bloco `montador_início` para consulta da largura da palavra de máquina
 ;   - Relatório formatado completo na saída padrão
 ;
@@ -247,7 +247,7 @@ função classificar_severidade(inteiro_64 pontuacao) -> texto:
 ; Relatórios
 ; --------------------------------------------------------------------------
 
-; Imprime o cabeçalho institucional com a cidade operativa e a largura da unidade central de processamento (CPU).
+; Imprime o cabeçalho institucional com a cidade operativa e a largura do processador.
 ; Parâmetros:
 ;   cidade   - nome da área metropolitana analisada.
 ;   bits_cpu - largura da palavra de máquina detetada.
@@ -346,7 +346,7 @@ função imprimir_indicadores(IndicadoresFrota ind) -> vazio:
 ; Parâmetros: nenhum.
 ; Devolve: 0 se a frota cumprir os parâmetros; 1 se exigir intervenção; 2 se houver erro de matrícula.
 ; Conceito: fluxo completo com configuração em dicionário, validação, métricas,
-;           alertas, relatório, inspeção de referências (ARC) e estatísticas auxiliares.
+;           alertas, relatório, inspeção de referências e estatísticas auxiliares.
 função analisar_frota() -> inteiro_64:
     ; ---- Configuração operacional (limiares de alerta e meta) ----
     dicionário cfg = {"limiar_ciclos": 1200, "limiar_odometro": 180000, "carga_media_pct": 72, "limiar_energia_estacao": 400, "meta_disponibilidade": 92}
@@ -486,7 +486,7 @@ função analisar_frota() -> inteiro_64:
     imprimir_alerta(a4)
     imprimir_alerta(a5)
 
-    ; ---- Inspeção da contagem automática de referências (ARC) ----
+    ; ---- Inspeção da contagem automática de referências ----
     linha_separadora(52)
     escrever_linha("--- INSPECAO ARC (contagem de referencias) ---")
     escrever("  Veiculo v1 refs : ")

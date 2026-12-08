@@ -2,8 +2,7 @@
 
 A análise sintática constitui a segunda fase do compilador: recebe a lista
 linear de unidades léxicas (tokens) produzida pelo analisador léxico e verifica
-se obedecem à gramática da linguagem, construindo a árvore sintática abstrata
-(AST).
+se obedecem à gramática da linguagem, construindo a árvore sintática abstrata.
 
 Cada regra gramatical corresponde a um método da classe privada, respeitando
 naturalmente a precedência dos operadores (do ``ou`` lógico, menos prioritário,
@@ -606,6 +605,6 @@ class _AnalisadorSintaticoN3:
 
 
 def analisar_nivel3(codigo_fonte: str) -> ProgramaN3:
-    """Analisa código-fonte Nível 3 e devolve a sua árvore sintática abstrata (AST)."""
+    """Analisa código-fonte Nível 3 e devolve a sua árvore sintática abstrata."""
     tokens = analisar_lexico_nivel3(codigo_fonte)
     return _AnalisadorSintaticoN3(tokens).analisar_programa()

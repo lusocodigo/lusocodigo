@@ -1,8 +1,12 @@
 ; ============================================================================
 ; Exemplo Nível 1 — Soma portátil (1 + 2 + ... + 10 = 55)
-; Conceito: programação em linguagem de montagem portátil com registos universais
-;           (`acumulador` e `contador`), compilável sem alterações para x86-64,
-;           ARM64 e AVR.
+; Conceito: linguagem de montagem multi-arquitetura portátil com registos
+;           universais (`acumulador` e `contador`), compilável sem alterações
+;           para x86_64, arm64, riscv64 e avr.
+; Cadeia pedagógica equivalente (mesmos octetos em x86_64_generico):
+;   - Nível 0.3 (processador específico) : exemplos/nivel03_soma_nativa_x86_64.luso
+;   - Nível 0.2 (hexadecimal)            : exemplos/nivel02_soma_hexadecimal.luso
+;   - Nível 0.1 (binário e visual)       : exemplos/nivel01_soma_binario.luso
 ; ============================================================================
 
 ; Etiqueta de arranque: inicializa o somatório a 0 e o contador decrescente a 10.

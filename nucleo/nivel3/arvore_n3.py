@@ -1,4 +1,4 @@
-"""Árvore sintática abstrata (AST) da camada de alto nível Nível 3 (LusoCódigo).
+"""Árvore sintática abstrata da camada de alto nível Nível 3 (LusoCódigo).
 
 Este módulo define todos os nós estruturais que representam um programa escrito
 em Nível 3 após a análise sintática: expressões (literais, operações, chamadas
@@ -18,9 +18,9 @@ from typing import Union
 TIPOS_INTEIROS_N3: frozenset[str] = frozenset(
     {"inteiro_8", "inteiro_16", "inteiro_32", "inteiro_64", "caractere", "booleano"}
 )
-# Tipos primitivos que não são geridos por contagem automática de referências (ARC).
+# Tipos primitivos que não são geridos por contagem automática de referências.
 TIPOS_PRIMITIVOS_N3: frozenset[str] = TIPOS_INTEIROS_N3 | {"decimal", "ponteiro", "vazio"}
-# Tipos dinâmicos alocados na memória dinâmica (heap) e geridos automaticamente por ARC.
+# Tipos dinâmicos alocados na memória dinâmica e geridos automaticamente por contagem automática de referências.
 TIPOS_DINAMICOS_N3: frozenset[str] = frozenset({"texto", "lista", "dicionário"})
 # Conjunto completo de tipos pré-definidos reconhecidos pela sintaxe da linguagem.
 TIPOS_BASE_N3: frozenset[str] = TIPOS_PRIMITIVOS_N3 | TIPOS_DINAMICOS_N3
@@ -28,7 +28,7 @@ TIPOS_BASE_N3: frozenset[str] = TIPOS_PRIMITIVOS_N3 | TIPOS_DINAMICOS_N3
 
 @dataclass(frozen=True)
 class LiteralInteiro:
-    """Nó que representa um número inteiro literal no código-fonte (ex.: ``42``, ``0xFF``)."""
+    """Nó que representa um número inteiro literal no código-fonte (por exemplo, ``42``, ``0xFF``)."""
 
     valor: int
     linha: int
@@ -36,7 +36,7 @@ class LiteralInteiro:
 
 @dataclass(frozen=True)
 class LiteralDecimal:
-    """Nó que representa um número decimal em vírgula flutuante (ex.: ``3.14``)."""
+    """Nó que representa um número decimal em vírgula flutuante (por exemplo, ``3.14``)."""
 
     valor: float
     linha: int
@@ -60,7 +60,7 @@ class LiteralBooleano:
 
 @dataclass(frozen=True)
 class LiteralTexto:
-    """Nó que representa uma cadeia de caracteres literal (ex.: ``"Olá"``)."""
+    """Nó que representa uma cadeia de caracteres literal (por exemplo, ``"Olá"``)."""
 
     valor: str
     linha: int
@@ -68,7 +68,7 @@ class LiteralTexto:
 
 @dataclass(frozen=True)
 class LiteralLista:
-    """Nó que representa uma lista dinâmica literal (ex.: ``[1, 2, 3]``)."""
+    """Nó que representa uma lista dinâmica literal (por exemplo, ``[1, 2, 3]``)."""
 
     elementos: tuple[Expressao, ...]
     linha: int
@@ -76,7 +76,7 @@ class LiteralLista:
 
 @dataclass(frozen=True)
 class LiteralDicionario:
-    """Nó que representa um dicionário literal de pares chave-valor (ex.: ``{"a": 1}``)."""
+    """Nó que representa um dicionário literal de pares chave-valor (por exemplo, ``{"a": 1}``)."""
 
     pares: tuple[tuple[Expressao, Expressao], ...]
     linha: int
@@ -223,7 +223,7 @@ class InstrucaoEnquanto:
 
 @dataclass(frozen=True)
 class InstrucaoParaCadaIntervalo:
-    """Ciclo de iteração sobre um intervalo numérico (ex.: ``para_cada inteiro_64 i em 0..10``)."""
+    """Ciclo de iteração sobre um intervalo numérico (por exemplo, ``para_cada inteiro_64 i em 0..10``)."""
 
     tipo_variavel: str
     nome_variavel: str
@@ -284,7 +284,7 @@ class InstrucaoExpressao:
 
 @dataclass(frozen=True)
 class BlocoMaquina:
-    """Bloco embutido de linguagem de montagem (assembly) de baixo nível entre ``montador_início`` e ``montador_fim``."""
+    """Bloco embutido de linguagem de montagem de baixo nível entre ``montador_início`` e ``montador_fim``."""
 
     codigo_montagem: str
     linha: int
@@ -356,7 +356,7 @@ class DeclaracaoFuncao:
 
 @dataclass(frozen=True)
 class ProgramaN3:
-    """Nó raiz da árvore sintática abstrata (AST), agrupando estruturas e funções do programa."""
+    """Nó raiz da árvore sintática abstrata, agrupando estruturas e funções do programa."""
 
     estruturas: tuple[DeclaracaoEstrutura, ...]
     funcoes: tuple[DeclaracaoFuncao, ...]

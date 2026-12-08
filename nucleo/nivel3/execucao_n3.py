@@ -1,14 +1,14 @@
-"""Biblioteca de execução (runtime) em Nível 2 para o Nível 3.
+"""Biblioteca de execução em Nível 2 para o Nível 3.
 
 Este módulo contém os blocos de código-fonte Nível 2 incorporados pelo
 tradutor nos programas Nível 3 para assegurar:
-- gestão automática de memória por contagem automática de referências (ARC);
-- manipulação de cadeias de texto em formato universal (UTF-8), listas
-  dinâmicas e dicionários na memória dinâmica (heap);
+- gestão automática de memória por contagem automática de referências;
+- manipulação de cadeias de texto em formato universal, listas
+  dinâmicas e dicionários na memória dinâmica;
 - conversão de inteiros e decimais para texto e operações matemáticas básicas;
-- entrada e saída (E/S) na consola específica de cada sistema operativo (SO).
+- entrada e saída na consola específica de cada sistema operativo.
 
-Disposição em memória (layout) dos objetos geridos por ARC (palavras de 64 bits):
+Disposição em memória dos objetos geridos por contagem automática de referências (palavras de 64 bits):
 - ``obj[0]``: contagem de referências ativa (libertada ao atingir 0);
 - ``obj[1]``: etiqueta de tipo (``1`` = ``texto``, ``2`` = ``lista``,
   ``3`` = ``dicionário``, ``>= 100`` = ``estrutura`` definida pelo utilizador);
@@ -21,17 +21,17 @@ Disposição em memória (layout) dos objetos geridos por ARC (palavras de 64 bi
 
 from __future__ import annotations
 
-# Núcleo da biblioteca de execução (runtime) e da biblioteca padrão (stdlib):
+# Núcleo da biblioteca de execução e da biblioteca padrão:
 # - __arc_reter / __contagem_referencias: incrementam e consultam obj[0] na
-#   contagem automática de referências (ARC).
+#   contagem automática de referências.
 # - __ler_ponteiro / __ler_decimal / __ler_byte / __gravar_byte: leituras e escritas
-#   portáteis em memória dinâmica (heap) para arquiteturas de 64 bits (x86-64, ARM64 e RISC-V 64).
+#   portáteis em memória dinâmica para arquiteturas de 64 bits (x86-64, ARM64 e RISC-V 64).
 # - __comprimento, __comprimento_octetos, __caractere_em, __concatenar, __textos_iguais:
-#   operações sobre textos codificados em formato universal (UTF-8).
+#   operações sobre textos codificados em formato universal.
 # - __lista_*: vetor dinâmico com duplicação automática da capacidade quando esgotada.
 # - __dic_*: tabela associativa com entradas de 32 octetos
 #   [tipo_chave (0=inteiro, 1=texto), chave_ou_ponteiro, código_dispersão (hash), valor],
-#   retendo e libertando chaves de tipo 'texto' através de contagem automática de referências (ARC).
+#   retendo e libertando chaves de tipo 'texto' através de contagem automática de referências.
 # - __maximo, __minimo, __valor_absoluto e __inteiro_para_texto.
 _RUNTIME_ARC_E_STDLIB_N2 = """
 função __arc_reter(ponteiro obj) -> ponteiro:
@@ -711,10 +711,10 @@ função __decimal_para_texto(decimal x) -> ponteiro:
 """.strip()
 
 
-# Entrada e saída (E/S) para Windows no formato executável do Windows (PE):
+# Entrada e saída para Windows no formato executável do Windows:
 # invoca funções do sistema Windows (GetStdHandle, WriteFile e ReadFile) através dos endereços fixos da
-# tabela de endereços de importação (IAT), alinhando a pilha de execução (stack)
-# a 16 octetos segundo a convenção de chamada do sistema (ABI).
+# tabela de endereços de importação, alinhando a pilha de execução
+# a 16 octetos segundo a convenção de chamada do sistema.
 _RUNTIME_IO_WINDOWS_PE_N2 = """
 função __escrever_stdout_pe(ponteiro buf, inteiro_64 tam) -> vazio:
     inteiro_64 rsp_salvo = 0
@@ -831,7 +831,7 @@ função __ler_linha() -> ponteiro:
     devolver res
 """.strip()
 
-# Entrada e saída (E/S) para Linux em arquitetura de 64 bits (x86-64) usando
+# Entrada e saída para Linux em arquitetura de 64 bits (x86-64) usando
 # chamadas ao sistema operativo (syscalls) diretas de escrita (1) e leitura (0).
 _RUNTIME_IO_LINUX_X86_64_N2 = """
 função __escrever_stdout_linux_x64(ponteiro buf, inteiro_64 tam) -> vazio:
@@ -919,7 +919,7 @@ função __ler_linha() -> ponteiro:
     devolver res
 """.strip()
 
-# Entrada e saída (E/S) para Linux em arquitetura ARM de 64 bits (ARM64) usando
+# Entrada e saída para Linux em arquitetura ARM de 64 bits (ARM64) usando
 # chamadas ao sistema operativo (syscalls) de escrita (64) e leitura (63).
 _RUNTIME_IO_LINUX_ARM64_N2 = """
 função __escrever_stdout_arm64(ponteiro buf, inteiro_64 tam) -> vazio:
@@ -1008,7 +1008,7 @@ função __ler_linha() -> ponteiro:
 """.strip()
 
 
-# Entrada e saída (E/S) para Linux em arquitetura RISC-V de 64 bits (RISC-V 64)
+# Entrada e saída para Linux em arquitetura RISC-V de 64 bits (RISC-V 64)
 # usando chamadas ao sistema operativo (syscalls) de escrita (64) e leitura (63).
 _RUNTIME_IO_LINUX_RISCV64_N2 = """
 função __escrever_stdout_riscv64(ponteiro buf, inteiro_64 tam) -> vazio:
@@ -1097,7 +1097,7 @@ função __ler_linha() -> ponteiro:
 """.strip()
 
 
-# Entrada e saída (E/S) para macOS no formato executável do macOS (Mach-O),
+# Entrada e saída para macOS no formato executável do macOS,
 # com blocos condicionais de chamadas ao sistema operativo (syscalls) para
 # arquitetura de 64 bits (x86-64) e arquitetura ARM de 64 bits (ARM64).
 _RUNTIME_IO_MACHO_N2 = """

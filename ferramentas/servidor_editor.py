@@ -1,9 +1,9 @@
-"""Servidor de editor segundo o protocolo de servidor de linguagem (LSP 3.17) para LusoCódigo (`.luso`).
+"""Servidor de editor segundo o protocolo de servidor de linguagem para LusoCódigo (`.luso`).
 
 Para compreender o seu funcionamento de forma simples:
 - O editor de código inicia este servidor e comunica através dos fluxos padrão de entrada
-  e saída (`stdio`) usando mensagens em formato de chamada de procedimento remoto em
-  notação de objetos (`JSON-RPC`).
+  e saída usando mensagens em formato de chamada de procedimento remoto em
+  notação de objetos.
 - Sempre que um ficheiro `.luso` é aberto ou alterado (`didOpen` / `didChange`), o servidor
   guarda o texto em memória, analisa a ortografia, os estrangeirismos e a compilação, e
   devolve os diagnósticos (`publishDiagnostics`).
@@ -73,7 +73,7 @@ _PALAVRAS_SECCAO_DADOS_NORM = {
 
 
 class ServidorLSP:
-    """Motor de eventos do protocolo de servidor de linguagem (LSP) para autocompletar, correção e diagnósticos."""
+    """Motor de eventos do protocolo de servidor de linguagem para autocompletar, correção e diagnósticos."""
 
     def __init__(
         self,
@@ -89,7 +89,7 @@ class ServidorLSP:
         self.encerrado = False
 
     def processar_mensagem(self, mensagem: dict[str, Any]) -> list[dict[str, Any]]:
-        """Processa uma mensagem de chamada remota (JSON-RPC) e devolve as respostas ou notificações."""
+        """Processa uma mensagem de chamada remota e devolve as respostas ou notificações."""
         metodo = mensagem.get("method")
         req_id = mensagem.get("id")
         params: dict[str, Any] = mensagem.get("params") or {}
@@ -894,7 +894,7 @@ def executar_servidor_stdio(
     entrada: BinaryIO | None = None,
     saida: BinaryIO | None = None,
 ) -> int:
-    """Executa o ciclo principal do servidor de editor sobre entrada e saída padrão (`stdio`)."""
+    """Executa o ciclo principal do servidor de editor sobre entrada e saída padrão."""
     in_stream = entrada or sys.stdin.buffer
     out_stream = saida or sys.stdout.buffer
     servidor = ServidorLSP()

@@ -1,6 +1,6 @@
-"""Árvore sintática abstrata (AST) da camada estruturada Nível 2 (LusoCódigo).
+"""Árvore sintática abstrata da camada estruturada Nível 2 (LusoCódigo).
 
-A árvore sintática abstrata (AST) representa a estrutura hierárquica de um
+A árvore sintática abstrata representa a estrutura hierárquica de um
 programa depois de o analisador sintático validar a gramática: cada expressão,
 instrução, parâmetro e função torna-se um nó imutável, pronto para verificação
 de tipos, otimização e geração de código.
@@ -220,7 +220,7 @@ class InstrucaoLibertarMemoria:
 
 @dataclass(frozen=True)
 class InstrucaoExpressao:
-    """Expressão executada como instrução (ex.: chamada de função)."""
+    """Expressão executada como instrução (por exemplo, chamada de função)."""
 
     expressao: Expressao
     linha: int
@@ -228,7 +228,7 @@ class InstrucaoExpressao:
 
 @dataclass(frozen=True)
 class BlocoMaquina:
-    """Bloco embutido em linguagem de montagem (Assembly) do Nível 1."""
+    """Bloco embutido em linguagem de montagem do Nível 1."""
 
     codigo_montagem: str
     linha: int

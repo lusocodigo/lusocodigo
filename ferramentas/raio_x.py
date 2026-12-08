@@ -1,14 +1,21 @@
-"""Modo Raio-X Pedagógico: relaciona código-fonte, camadas intermédias, código máquina e campos de bits.
+"""Modo Raio-X Pedagógico, conversão direta entre níveis e verificação 1-para-1.
 
-Este módulo educativo permite observar como o compilador transforma código de alto nível
-em bits executáveis pelo processador e vice-versa:
+Este módulo educativo concretiza a escada pedagógica do LusoCódigo
+(`Nível 3 → Nível 2 → Nível 1 ↔ Nível 0.3 ↔ Nível 0.2 ↔ Nível 0.1`):
 - **Inspeção descendente** (`inspecionar_descendente`): parte de código-fonte (Nível 3, 2,
-  1 ou 0.3), mostra as representações intermédias geradas, compila para código máquina e
-  apresenta cada instrução alinhada com o seu equivalente literal (Nível 0.3), hexadecimal
-  (Nível 0.2) e binário com mapa de bits (Nível 0.1).
+  1, 0.3, 0.2 ou 0.1), mostra as representações intermédias geradas, compila para código
+  máquina e apresenta cada instrução alinhada com o seu equivalente literal (Nível 0.3),
+  hexadecimal (Nível 0.2), binário com mapa de bits (Nível 0.1) e, opcionalmente, a vista
+  binária visual gráfica em texto (`formatar_binario_visual`, com `█` para `1` e `░` para `0`).
 - **Inspeção ascendente** (`inspecionar_ascendente`): parte de octetos ou bits em bruto
   (Nível 0.1), descodifica-os em hexadecimal (Nível 0.2) e mnemónicas nativas (Nível 0.3),
   e reconstrói uma aproximação portátil em Nível 1 com registos universais.
+- **Conversão direta livre** (`converter_para_nivel`): converte código `.luso` para o nível
+  pedido (`2`, `1`, `0.3`, `0.2` ou `0.1`) segundo a arquitetura e o modelo de processador escolhidos,
+  sem modificar o ficheiro original.
+- **Verificação contra o Nível 0.3** (`verificar_contra_nivel03` e `comparar_com_referencia`):
+  valida se um ficheiro Nível 0.1/0.2 descodifica integralmente em instruções válidas de
+  Nível 0.3 para o modelo de processador escolhido, ou compara-o 1-para-1 com um ficheiro de referência.
 """
 
 from __future__ import annotations
@@ -17,7 +24,7 @@ from pathlib import Path
 
 from ferramentas.dicionario_ortografico import detetar_nivel_codigo
 from nucleo.desmontador import DesmontadorBinario, InstrucaoDesmontada, _formatar_operando
-from nucleo.erros import ErroLusoCodigo
+from nucleo.erros import ErroCodificacao, ErroLusoCodigo
 from nucleo.representacao_intermedia import (
     DefinicaoEtiqueta,
     DiretivaDados,
@@ -38,6 +45,7 @@ from nucleo.montador import (
     analisar_montagem,
     extrair_diretivas_cabecalho,
     montar_codigo_fonte,
+    resolver_perfil_cpu,
 )
 from nucleo.motor_binario import MotorBinario
 from nucleo.nivel2.gerador_n2 import _GeradorNivel2
@@ -58,7 +66,7 @@ def _formatar_mnemonica_luso(inst: InstrucaoDesmontada) -> str:
 
 
 def _formatar_item_ir_n1(item: ItemPrograma) -> str:
-    """Converte um item da representação intermédia (IR) de Nível 1 para texto legível."""
+    """Converte um item da representação intermédia de Nível 1 para texto legível."""
     if isinstance(item, DefinicaoEtiqueta):
         return f"{item.nome}:"
     if isinstance(item, DiretivaOrigem):
@@ -105,6 +113,14 @@ def _formatar_instrucao_nivel1_elevada(
     return f"{inst.mnemonica}({ops_txt})"
 
 
+def formatar_binario_visual(dados: bytes | bytearray) -> str:
+    """Representa octetos em binário gráfico textual (`█` para `1`, `░` para `0`)."""
+    return " ".join(
+        "".join("█" if ch == "1" else "░" for ch in f"{b:08b}")
+        for b in dados
+    )
+
+
 def _normalizar_entrada_binaria(entrada_binaria: bytes | bytearray | str) -> bytes:
     """Converte uma sequência de octetos (`bytes`/`bytearray`) ou uma cadeia de bits (`'0'`/`'1'`) para octetos puros."""
     if isinstance(entrada_binaria, (bytes, bytearray)):
@@ -120,7 +136,7 @@ def _normalizar_entrada_binaria(entrada_binaria: bytes | bytearray | str) -> byt
         return bytes(int(bits[i : i + 8], 2) for i in range(0, len(bits), 8))
     raise TypeError("A entrada binária deve ser do tipo bytes, bytearray ou cadeia de bits.")
 def _filtrar_funcoes_utilizador_n2(codigo_n2: str) -> tuple[list[str], int]:
-    """Separa as funções escritas pelo utilizador das rotinas internas (`__...`) do ambiente de execução (runtime)."""
+    """Separa as funções escritas pelo utilizador das rotinas internas (`__...`) do ambiente de execução."""
     linhas_utilizador: list[str] = []
     funcoes_runtime = 0
     em_runtime = False
@@ -141,7 +157,7 @@ def _compilar_n2_com_ir(
     alvo_so: str,
     diretorio_base: Path | None = None,
 ) -> tuple[ResultadoBinario, list[ItemPrograma], set[str], set[str]]:
-    """Compila código de Nível 2 devolvendo o binário final, a representação intermédia (IR) e os nomes das funções."""
+    """Compila código de Nível 2 devolvendo o binário final, a representação intermédia e os nomes das funções."""
     codigo_resolvido = resolver_importacoes(codigo_fonte, diretorio_base=diretorio_base)
     programa = analisar_nivel2(codigo_resolvido)
     tipos = verificar_tipos(programa, exigir_principal=True)
@@ -164,7 +180,7 @@ def _filtrar_ir_utilizador_n1(
     nomes_usr: set[str],
     nomes_rt: set[str],
 ) -> list[str]:
-    """Filtra os itens da representação intermédia (IR) de Nível 1 para destacar apenas o código do utilizador."""
+    """Filtra os itens da representação intermédia de Nível 1 para destacar apenas o código do utilizador."""
     linhas: list[str] = []
     em_rt = False
     for item in itens:
@@ -187,9 +203,10 @@ def gerar_relatorio_raio_x(
     alvo_so: str | None = None,
     diretorio_base: Path | None = None,
     incluir_mapa_bits: bool = True,
+    binario_visual: bool = False,
 ) -> str:
     """Compila e desmonta um programa, gerando um relatório pedagógico completo passo a passo."""
-    # 1. Resolver importações e diretivas de cabeçalho (.arquitetura, .modelo, .nível).
+    # 1. Resolver importações e diretivas de cabeçalho (.arquitetura,.modelo,.nível).
     codigo_res = resolver_importacoes(codigo_fonte, diretorio_base=diretorio_base)
     try:
         cabecalho, _ = extrair_diretivas_cabecalho(codigo_res)
@@ -295,6 +312,8 @@ def gerar_relatorio_raio_x(
         hex_str = " ".join(f"{b:02X}" for b in inst.bytes_brutos)
         bits_str = " ".join(f"{b:08b}" for b in inst.bytes_brutos)
         secoes.append(f"0x{inst.endereco:08X} | 0.3: {mnem_luso} | 0.2: {hex_str} | 0.1: {bits_str}")
+        if binario_visual:
+            secoes.append(f"             visual (0.1): {formatar_binario_visual(inst.bytes_brutos)}")
 
     secoes.append("")
     secoes.append("--- Código Máquina e Mapa de Bits ---")
@@ -309,6 +328,7 @@ def inspecionar_descendente(
     alvo_so: str | None = None,
     diretorio_base: Path | None = None,
     incluir_mapa_bits: bool = True,
+    binario_visual: bool = False,
 ) -> str:
     """Executa a inspeção descendente completa: Nível 3/2/1 -> Nível 0.3 -> Nível 0.2 -> Nível 0.1."""
     return gerar_relatorio_raio_x(
@@ -318,6 +338,293 @@ def inspecionar_descendente(
         alvo_so=alvo_so,
         diretorio_base=diretorio_base,
         incluir_mapa_bits=incluir_mapa_bits,
+        binario_visual=binario_visual,
+    )
+
+
+def converter_para_nivel(
+    codigo_fonte: str,
+    nivel_destino: str,
+    tabela: TabelaArquitetura,
+    modelo: str | None = None,
+    visual: bool = False,
+    alvo_so: str | None = None,
+    diretorio_base: Path | None = None,
+) -> str:
+    """Converte diretamente código `.luso` para o nível pedagógico pedido (`2`, `1`, `0.3`, `0.2`, `0.1`)."""
+    destino = str(nivel_destino).strip()
+    if destino not in {"2", "1", "0.3", "0.2", "0.1"}:
+        raise ErroLusoCodigo(
+            f"Nível de destino inválido '{nivel_destino}'. "
+            "Use um dos níveis suportados: '2', '1', '0.3', '0.2' ou '0.1'."
+        )
+
+    codigo_res = resolver_importacoes(codigo_fonte, diretorio_base=diretorio_base)
+    try:
+        cabecalho, _ = extrair_diretivas_cabecalho(codigo_res)
+    except ErroLusoCodigo:
+        cabecalho = DiretivasCabecalho()
+
+    if cabecalho.nivel in {"0.1", "0.2", "0.3"}:
+        nivel_origem_str = cabecalho.nivel
+    else:
+        nivel_origem_str = str(detetar_nivel_codigo(codigo_res))
+
+    if destino == "2":
+        if nivel_origem_str == "3":
+            return traduzir_nivel3_para_nivel2(
+                codigo_res,
+                alvo_so=alvo_so or ("linux_arm64" if tabela.metadados.identificador == "arm64" else "windows_pe"),
+                diretorio_base=diretorio_base,
+            )
+        if nivel_origem_str == "2":
+            return codigo_fonte
+        raise ErroLusoCodigo(
+            f"Conversão direta de Nível {nivel_origem_str} para Nível 2 não é aplicável."
+        )
+
+    so_efetivo = alvo_so or ("linux_arm64" if tabela.metadados.identificador == "arm64" else "windows_pe")
+    arq_id = tabela.metadados.identificador
+    modelo_efetivo = modelo or cabecalho.modelo
+    if not modelo_efetivo:
+        candidato_generico = f"{arq_id}_generico"
+        if (_DIR_PERFIS_PADRAO / f"{candidato_generico}.json").is_file():
+            modelo_efetivo = candidato_generico
+
+    if nivel_origem_str == "1" and destino == "1":
+        return codigo_fonte
+
+    itens_n1: list[ItemPrograma] | None = None
+    if nivel_origem_str == "3":
+        codigo_n2 = traduzir_nivel3_para_nivel2(codigo_res, alvo_so=so_efetivo, diretorio_base=diretorio_base)
+        resultado, itens_n1, nomes_usr, nomes_rt = _compilar_n2_com_ir(codigo_n2, tabela, so_efetivo)
+        if destino == "1":
+            linhas_ir = _filtrar_ir_utilizador_n1(itens_n1, nomes_usr, nomes_rt)
+            return f'.nível "1"\n.arquitetura "{arq_id}"\n\n' + "\n".join(linhas_ir) + "\n"
+    elif nivel_origem_str == "2":
+        resultado, itens_n1, nomes_usr, nomes_rt = _compilar_n2_com_ir(
+            codigo_res, tabela, so_efetivo, diretorio_base=diretorio_base
+        )
+        if destino == "1":
+            linhas_ir = _filtrar_ir_utilizador_n1(itens_n1, nomes_usr, nomes_rt)
+            return f'.nível "1"\n.arquitetura "{arq_id}"\n\n' + "\n".join(linhas_ir) + "\n"
+    elif nivel_origem_str == "1":
+        perfil_ativo = resolver_perfil_cpu(modelo_efetivo) if modelo_efetivo else None
+        _, corpo_limpo = extrair_diretivas_cabecalho(codigo_res)
+        codigo_n1 = f'.nível "1"\n.arquitetura "{arq_id}"\n{corpo_limpo}'
+        resultado = montar_codigo_fonte(codigo_n1, tabela, perfil=perfil_ativo)
+    else:
+        perfil_ativo = resolver_perfil_cpu(modelo_efetivo) if modelo_efetivo else None
+        _, corpo_limpo = extrair_diretivas_cabecalho(codigo_res)
+        codigo_baixo = f'.nível "{nivel_origem_str}"\n.arquitetura "{arq_id}"\n'
+        if modelo_efetivo:
+            codigo_baixo += f'.modelo "{modelo_efetivo}"\n'
+        codigo_baixo += corpo_limpo
+        resultado = montar_codigo_fonte(codigo_baixo, tabela, perfil=perfil_ativo)
+
+    tabela_efetiva = resultado.tabela
+    desmontador = DesmontadorBinario(tabela_efetiva)
+    instrucoes = desmontador.desmontar(
+        resultado.codigo,
+        endereco_base=resultado.endereco_base,
+        simbolos=resultado.simbolos,
+    )
+
+    if destino == "0.3" and nivel_origem_str in {"0.1", "0.2"}:
+        for inst in instrucoes:
+            if inst.variante_id == "dados_brutos":
+                hex_inv = " ".join(f"{b:02X}" for b in inst.bytes_brutos)
+                modelo_desc = modelo_efetivo or "padrão"
+                raise ErroCodificacao(
+                    f"Os octetos [{hex_inv}] em 0x{inst.endereco:08X} não correspondem a nenhuma instrução "
+                    f"válida de Nível 0.3 na arquitetura '{arq_id}' (modelo '{modelo_desc}')."
+                )
+
+    etiquetas_referenciadas: set[str] = set()
+    for inst in instrucoes:
+        for op in inst.operandos:
+            if isinstance(op, OperandoEtiqueta):
+                etiquetas_referenciadas.add(op.nome)
+
+    simb_por_endereco: dict[int, list[str]] = {}
+    for nome_s, end_s in resultado.simbolos.items():
+        if nome_s in etiquetas_referenciadas or destino in {"0.3", "1"}:
+            simb_por_endereco.setdefault(end_s, []).append(nome_s)
+
+    def _etiquetas_para_instrucao(inst_atual: InstrucaoDesmontada) -> list[str]:
+        nomes: list[str] = []
+        for nome_s in simb_por_endereco.get(inst_atual.endereco, ()):
+            if nome_s not in nomes:
+                nomes.append(nome_s)
+        etq_padrao = f"etq_0x{inst_atual.endereco:X}"
+        if etq_padrao in etiquetas_referenciadas and etq_padrao not in nomes:
+            nomes.append(etq_padrao)
+        return nomes
+
+    if destino == "1":
+        mapa_inverso: dict[str, str] = {}
+        for reg_univ, reg_esp in tabela_efetiva.registos_universais.items():
+            if reg_esp is not None and reg_esp not in mapa_inverso:
+                mapa_inverso[reg_esp] = reg_univ
+        linhas = [f'.nível "1"', f'.arquitetura "{arq_id}"', ""]
+        for inst in instrucoes:
+            for etq in _etiquetas_para_instrucao(inst):
+                linhas.append(f"{etq}:")
+            linhas.append(f"    {_formatar_instrucao_nivel1_elevada(inst, mapa_inverso)}")
+        return "\n".join(linhas) + "\n"
+
+    if destino == "0.3":
+        linhas = [f'.nível "0.3"', f'.arquitetura "{arq_id}"']
+        if modelo_efetivo:
+            linhas.append(f'.modelo "{modelo_efetivo}"')
+        linhas.append("")
+        for inst in instrucoes:
+            for etq in _etiquetas_para_instrucao(inst):
+                linhas.append(f"{etq}:")
+            linhas.append(f"    {_formatar_mnemonica_luso(inst)}")
+        return "\n".join(linhas) + "\n"
+
+    if destino == "0.2":
+        linhas = [f'.nível "0.2"', f'.arquitetura "{arq_id}"']
+        if modelo_efetivo:
+            linhas.append(f'.modelo "{modelo_efetivo}"')
+        linhas.append("")
+        for inst in instrucoes:
+            hex_str = " ".join(f"{b:02X}" for b in inst.bytes_brutos)
+            mnem_luso = _formatar_mnemonica_luso(inst)
+            linhas.append(f"{hex_str:<24} ; {mnem_luso}")
+        return "\n".join(linhas) + "\n"
+
+    # destino == "0.1"
+    linhas = [f'.nível "0.1"', f'.arquitetura "{arq_id}"']
+    if modelo_efetivo:
+        linhas.append(f'.modelo "{modelo_efetivo}"')
+    linhas.append("")
+    for inst in instrucoes:
+        bits_str = " ".join(f"{b:08b}" for b in inst.bytes_brutos)
+        hex_str = " ".join(f"{b:02X}" for b in inst.bytes_brutos)
+        mnem_luso = _formatar_mnemonica_luso(inst)
+        if visual:
+            vis_str = formatar_binario_visual(inst.bytes_brutos)
+            linhas.append(f"{bits_str}  ; {hex_str} | {mnem_luso} | {vis_str}")
+        else:
+            linhas.append(f"{bits_str}  ; {hex_str} | {mnem_luso}")
+    return "\n".join(linhas) + "\n"
+
+
+def _compilar_qualquer_nivel(
+    codigo_fonte: str,
+    tabela: TabelaArquitetura,
+    modelo: str | None = None,
+    alvo_so: str | None = None,
+    diretorio_base: Path | None = None,
+) -> ResultadoBinario:
+    """Compila ou monta qualquer nível (`3`, `2`, `1`, `0.3`, `0.2`, `0.1`) para octetos binários."""
+    codigo_res = resolver_importacoes(codigo_fonte, diretorio_base=diretorio_base)
+    try:
+        cabecalho, corpo_limpo = extrair_diretivas_cabecalho(codigo_res)
+    except ErroLusoCodigo:
+        cabecalho = DiretivasCabecalho()
+        corpo_limpo = codigo_res
+
+    nivel_str = cabecalho.nivel if cabecalho.nivel in {"0.1", "0.2", "0.3"} else str(detetar_nivel_codigo(codigo_res))
+    so_efetivo = alvo_so or ("linux_arm64" if tabela.metadados.identificador == "arm64" else "windows_pe")
+    arq_id = tabela.metadados.identificador
+    modelo_efetivo = modelo or cabecalho.modelo
+    perfil_ativo = resolver_perfil_cpu(modelo_efetivo) if modelo_efetivo else None
+
+    if nivel_str == "3":
+        codigo_n2 = traduzir_nivel3_para_nivel2(codigo_res, alvo_so=so_efetivo, diretorio_base=diretorio_base)
+        resultado, _, _, _ = _compilar_n2_com_ir(codigo_n2, tabela, so_efetivo)
+        return resultado
+    if nivel_str == "2":
+        resultado, _, _, _ = _compilar_n2_com_ir(codigo_res, tabela, so_efetivo, diretorio_base=diretorio_base)
+        return resultado
+
+    cab_recomp = f'.nível "{nivel_str}"\n.arquitetura "{arq_id}"\n'
+    if modelo_efetivo:
+        cab_recomp += f'.modelo "{modelo_efetivo}"\n'
+    return montar_codigo_fonte(cab_recomp + corpo_limpo, tabela, perfil=perfil_ativo)
+
+
+def verificar_contra_nivel03(
+    codigo_fonte: str,
+    tabela: TabelaArquitetura,
+    modelo: str | None = None,
+    diretorio_base: Path | None = None,
+) -> list[InstrucaoDesmontada]:
+    """Verifica se código Nível 0.1/0.2/0.3/1 descodifica integralmente em instruções válidas de Nível 0.3."""
+    resultado = _compilar_qualquer_nivel(
+        codigo_fonte=codigo_fonte,
+        tabela=tabela,
+        modelo=modelo,
+        diretorio_base=diretorio_base,
+    )
+    desmontador = DesmontadorBinario(resultado.tabela)
+    instrucoes = desmontador.desmontar(
+        resultado.codigo,
+        endereco_base=resultado.endereco_base,
+        simbolos=resultado.simbolos,
+    )
+    arq_id = resultado.tabela.metadados.identificador
+    modelo_desc = modelo or "padrão"
+    for inst in instrucoes:
+        if inst.variante_id == "dados_brutos":
+            hex_inv = " ".join(f"{b:02X}" for b in inst.bytes_brutos)
+            raise ErroCodificacao(
+                f"Os octetos [{hex_inv}] em 0x{inst.endereco:08X} não correspondem a nenhuma instrução "
+                f"válida de Nível 0.3 na arquitetura '{arq_id}' (modelo '{modelo_desc}')."
+            )
+    return instrucoes
+
+
+def comparar_com_referencia(
+    codigo_fonte: str,
+    codigo_referencia: str,
+    tabela: TabelaArquitetura,
+    modelo: str | None = None,
+    diretorio_base: Path | None = None,
+    diretorio_ref: Path | None = None,
+) -> tuple[bool, str]:
+    """Compara um ficheiro (por exemplo, Nível 0.1 ou 0.2) contra outro (por exemplo, Nível 0.3) na arquitetura/modelo ativos."""
+    res_a = _compilar_qualquer_nivel(
+        codigo_fonte=codigo_fonte,
+        tabela=tabela,
+        modelo=modelo,
+        diretorio_base=diretorio_base,
+    )
+    res_b = _compilar_qualquer_nivel(
+        codigo_fonte=codigo_referencia,
+        tabela=tabela,
+        modelo=modelo,
+        diretorio_base=diretorio_ref,
+    )
+    arq_id = res_a.tabela.metadados.identificador
+    modelo_desc = modelo or "padrão"
+
+    if res_a.codigo == res_b.codigo:
+        return (
+            True,
+            f"Verificação 1-para-1 concluída ({arq_id}, modelo '{modelo_desc}'): "
+            f"equivalência exata em {len(res_a.codigo)} octeto(s).",
+        )
+
+    limite = min(len(res_a.codigo), len(res_b.codigo))
+    pos_div = limite
+    for i in range(limite):
+        if res_a.codigo[i] != res_b.codigo[i]:
+            pos_div = i
+            break
+
+    hex_a = " ".join(f"{b:02X}" for b in res_a.codigo[pos_div : pos_div + 8]) or "(fim)"
+    hex_b = " ".join(f"{b:02X}" for b in res_b.codigo[pos_div : pos_div + 8]) or "(fim)"
+    bits_a = " ".join(f"{b:08b}" for b in res_a.codigo[pos_div : pos_div + 4]) or "(fim)"
+    bits_b = " ".join(f"{b:08b}" for b in res_b.codigo[pos_div : pos_div + 4]) or "(fim)"
+    return (
+        False,
+        f"Divergência detetada no octeto 0x{pos_div:04X} ({arq_id}, modelo '{modelo_desc}'):\n"
+        f"  Ficheiro    : {len(res_a.codigo)} octeto(s) | hex: {hex_a} | bits: {bits_a}\n"
+        f"  Referência  : {len(res_b.codigo)} octeto(s) | hex: {hex_b} | bits: {bits_b}",
     )
 
 

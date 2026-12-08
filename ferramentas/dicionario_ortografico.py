@@ -6,10 +6,11 @@ linguagem:
   biblioteca padrão e instruções/registos das tabelas em `tabelas_arquitetura/`;
 - normaliza acentos e cedilhas apenas para comparação, conseguindo assim sugerir a grafia
   oficial correta quando alguém escreve sem acentos ou usa termos antigos;
-- deteta o nível da linguagem do código-fonte (Nível 1, 2 ou 3) ignorando comentários e
-  cadeias de texto;
-- executa a análise léxica, sintática e de tipos para devolver diagnósticos estruturados
-  prontos para a linha de comandos e para o servidor de editor.
+- deteta o nível da linguagem do código-fonte (`0.1`, `0.2`, `0.3`, `1`, `2` ou `3`) ignorando
+  comentários e cadeias de texto;
+- executa a análise léxica, sintática, de tipos e — nos níveis `0.1` e `0.2` — a verificação
+  de descodificação contra o Nível `0.3` do modelo de processador ativo, devolvendo diagnósticos
+  estruturados prontos para a linha de comandos e para o servidor de editor.
 """
 
 from __future__ import annotations
@@ -20,9 +21,10 @@ import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
-from nucleo.erros import ErroLusoCodigo
+from nucleo.desmontador import DesmontadorBinario
+from nucleo.erros import ErroCodificacao, ErroLusoCodigo
 from nucleo.modulos import resolver_importacoes_com_mapa
-from nucleo.montador import montar_codigo_fonte
+from nucleo.montador import DiretivasCabecalho, extrair_diretivas_cabecalho, montar_codigo_fonte
 from nucleo.nivel2.sintatico_n2 import analisar_nivel2
 from nucleo.nivel2.verificador_n2 import verificar_tipos
 from nucleo.nivel3.arvore_n3 import TIPOS_BASE_N3
@@ -204,7 +206,7 @@ class EntradaVocabulario:
 
 @dataclass(frozen=True)
 class DiagnosticoLuso:
-    """Diagnóstico estruturado com posições indexadas a partir de zero (0-based) compatíveis com o servidor de editor (LSP)."""
+    """Diagnóstico estruturado com posições indexadas a partir de zero compatíveis com o servidor de editor."""
 
     linha: int
     col_inicio: int
@@ -364,7 +366,7 @@ class VocabularioLusoCodigo:
         nome_nativo: str | None,
         largura_bits: int | None,
     ) -> None:
-        """Regista um sinónimo alternativo (ex.: `registo_rax_64`) apontando para o registo oficial."""
+        """Regista um sinónimo alternativo (por exemplo, `registo_rax_64`) apontando para o registo oficial."""
         if not nome_nativo or not largura_bits:
             return
         alias = f"registo_{nome_nativo.strip().lower()}_{int(largura_bits)}"
@@ -690,8 +692,17 @@ class VocabularioLusoCodigo:
         identificador_alvo: str = "x86_64",
         diretorio_base: Path | None = None,
     ) -> list[DiagnosticoLuso]:
-        """Executa o diagnóstico ortográfico completo seguido da validação sintática e semântica do compilador."""
+        """Executa o diagnóstico ortográfico completo seguido da validação sintática, semântica e de máquina."""
         nivel_str = str(nivel).strip()
+        try:
+            cabecalho_doc, _ = extrair_diretivas_cabecalho(codigo_fonte)
+        except ErroLusoCodigo:
+            cabecalho_doc = DiretivasCabecalho()
+
+        eh_baixo_bruto = nivel_str in {"0.1", "0.2"} or (
+            nivel_str == "auto" and cabecalho_doc.nivel in {"0.1", "0.2"}
+        )
+
         if nivel_str == "auto":
             nivel_resolvido = detetar_nivel_codigo(codigo_fonte)
         elif nivel_str in {"0.1", "0.2", "0.3"}:
@@ -699,8 +710,14 @@ class VocabularioLusoCodigo:
         else:
             nivel_resolvido = int(nivel_str)
 
-        diagnosticos = self.encontrar_erros_acentuacao(codigo_fonte, nivel=nivel_resolvido)
-        diagnosticos.extend(self._encontrar_estrangeirismos_e_delimitadores(codigo_fonte))
+        # Nos Níveis 0.1 (binário) e 0.2 (hexadecimal), o corpo contém dígitos literais
+        # e comentários, pelo que validamos diretamente a sintaxe de bits/hexadecimal e a sua
+        # correspondência 1-para-1 com instruções válidas de Nível 0.3 na tabela/modelo ativo.
+        if eh_baixo_bruto:
+            diagnosticos: list[DiagnosticoLuso] = []
+        else:
+            diagnosticos = self.encontrar_erros_acentuacao(codigo_fonte, nivel=nivel_resolvido)
+            diagnosticos.extend(self._encontrar_estrangeirismos_e_delimitadores(codigo_fonte))
         linhas_com_diagnostico = {d.linha for d in diagnosticos}
 
         tabela = self.tabelas.get(identificador_alvo)
@@ -711,7 +728,21 @@ class VocabularioLusoCodigo:
         try:
             if nivel_resolvido == 1:
                 if tabela is not None:
-                    montar_codigo_fonte(codigo_fonte, tabela)
+                    resultado = montar_codigo_fonte(codigo_fonte, tabela)
+                    if eh_baixo_bruto:
+                        instrucoes_dec = DesmontadorBinario(resultado.tabela).desmontar(
+                            resultado.codigo,
+                            endereco_base=resultado.endereco_base,
+                            simbolos=resultado.simbolos,
+                        )
+                        for inst in instrucoes_dec:
+                            if inst.variante_id == "dados_brutos":
+                                hex_inv = " ".join(f"{b:02X}" for b in inst.bytes_brutos)
+                                arq_id = resultado.tabela.metadados.identificador
+                                raise ErroCodificacao(
+                                    f"Os octetos [{hex_inv}] em 0x{inst.endereco:08X} não correspondem "
+                                    f"a nenhuma instrução válida de Nível 0.3 na arquitetura '{arq_id}'."
+                                )
             elif nivel_resolvido == 2:
                 codigo_res, deslocamento_linhas = resolver_importacoes_com_mapa(
                     codigo_fonte, diretorio_base=diretorio_base

@@ -6,7 +6,7 @@ sintática principal:
   padrão do compilador (diretório `biblioteca/`);
 - Caminhos relativos locais procuram primeiro junto do ficheiro que importa e,
   caso não existam localmente, recorrem à biblioteca padrão;
-- Quando é indicado um pseudónimo (`importar "..." como alias`), os símbolos de
+- Quando é indicado um pseudónimo (`importar "..." como pseudonimo`), os símbolos de
   topo do módulo importado são isolados com o prefixo `alias__` para criar um
   espaço de nomes (namespace) próprio sem colisões;
 - É mantido um mapa linha-a-linha (`MapaOrigem`) para que quaisquer erros no
@@ -204,7 +204,7 @@ def _resolver_com_origem_rec(
             continue
 
         linha_out = linha
-        # Converte referências qualificadas `alias.simbolo` para o identificador interno `alias__simbolo`.
+        # Converte referências qualificadas `pseudonimo.simbolo` para o identificador interno `pseudonimo__simbolo`.
         if aliases_ativos:
             for al in aliases_ativos:
                 padrao_al = re.compile(

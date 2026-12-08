@@ -1,17 +1,16 @@
 """Simulador e micro-emulador passo-a-passo para programas de Nível 1, Nível 2 e Nível 3.
 
 Este módulo simula o ciclo buscar-descodificar-executar de um processador
-diretamente sobre a representação intermédia (IR), permitindo testar e depurar
+diretamente sobre a representação intermédia, permitindo testar e depurar
 programas sem depender do sistema operativo anfitrião. Modela:
-- Um banco de registos que respeita larguras em dígitos binários (bits) e
+- Um banco de registos que respeita larguras em dígitos binários e
   particularidades arquiteturais (como o registo zero fixo em RISC-V ou pares
   de registos de 16 bits sobrepostos a registos de 8 bits no Z80);
 - Os sinalizadores de estado do processador: Zero (`Z`), Negativo (`N`),
   Transporte (`C`), Transbordo com sinal (`V`), Paridade (`P`) e Interrupções (`I`);
-- Memória endereçável por octeto (byte) respeitando a ordem dos octetos
+- Memória endereçável por octeto respeitando a ordem dos octetos
   configurada na tabela, portas de entrada/saída e pilha de chamadas;
-- Chamadas ao sistema operativo simuladas para alocação dinâmica de memória
-  (heap), leitura/escrita e terminação limpa do programa.
+- Chamadas ao sistema operativo simuladas para alocação dinâmica de memória, leitura/escrita e terminação limpa do programa.
 """
 
 from __future__ import annotations
@@ -48,7 +47,7 @@ from nucleo.tabela import TabelaArquitetura
 
 @dataclass
 class EstadoMaquina:
-    """Estado arquitetural da unidade central de processamento (CPU) simulada."""
+    """Estado arquitetural da unidade central de processamento simulada."""
 
     pc: int = 0
     registos: dict[str, int] = field(default_factory=dict)
@@ -74,7 +73,7 @@ class PassoSimulacao:
 
 @dataclass
 class ResultadoSimulacao:
-    """Resultado completo de uma execução simulada, incluindo o rasto de execução (trace)."""
+    """Resultado completo de uma execução simulada, incluindo o rasto de execução."""
 
     estado: EstadoMaquina
     passos_executados: int
@@ -83,7 +82,7 @@ class ResultadoSimulacao:
 
 
 class SimuladorNivel1:
-    """Micro-emulador passo-a-passo sobre a representação intermédia (IR) do Nível 1 multi-arquitetura."""
+    """Micro-emulador passo-a-passo sobre a representação intermédia do Nível 1 multi-arquitetura."""
 
     def __init__(self, tabela: TabelaArquitetura, tamanho_memoria: int = 262144) -> None:
         self.tabela = tabela
@@ -103,7 +102,7 @@ class SimuladorNivel1:
             self._passo_pilha = max(max(1, self._largura_padrao // 8), tabela.metadados.alinhamento_pilha_bytes)
 
     def _largura_reg(self, nome: str) -> int:
-        """Obtém a largura física em dígitos binários (bits) de um registo."""
+        """Obtém a largura física em dígitos binários de um registo."""
         return self.tabela.resolver_registo(nome).largura_bits
 
     def _mascara_reg(self, nome: str) -> int:
@@ -132,7 +131,7 @@ class SimuladorNivel1:
             return
         val_mask = valor & self._mascara_reg(nome)
         estado.registos[esp] = val_mask
-        # No Z80, os pares de 16 dígitos binários (bits) (`BC`, `DE`, `HL`) partilham fisicamente
+        # No Z80, os pares de 16 dígitos binários (`BC`, `DE`, `HL`) partilham fisicamente
         # os mesmos dígitos binários que os respetivos registos de 8 dígitos alto e baixo; mantemos ambos sincronizados.
         if self._id_arq == "z80":
             pares = {
@@ -198,9 +197,9 @@ class SimuladorNivel1:
         reg_mmap_len: str,
         reg_write_len: str,
     ) -> int:
-        """Executa chamadas ao sistema operativo Linux (syscall) segundo a interface binária de aplicação (ABI) em ARM64 ou RISC-V 64."""
+        """Executa chamadas ao sistema operativo Linux (syscall) segundo a interface binária de aplicação em ARM64 ou RISC-V 64."""
         sys_num = self._ler_reg(estado, reg_num)
-        # 222 = mmap (reserva blocos alinhados a 16 octetos na memória dinâmica simulada / heap)
+        # 222 = mmap (reserva blocos alinhados a 16 octetos na memória dinâmica simulada / memória dinâmica)
         if sys_num == 222:
             tam_req = max(16, (self._ler_reg(estado, reg_mmap_len) + 15) & ~15)
             limite_heap = max(0x10000, len(estado.memoria) - 65536)
@@ -237,7 +236,7 @@ class SimuladorNivel1:
         registar_trace: bool = True,
         etiqueta_inicial: str | None = None,
     ) -> ResultadoSimulacao:
-        """Executa uma lista de itens da representação intermédia (IR) passo-a-passo."""
+        """Executa uma lista de itens da representação intermédia passo-a-passo."""
         # Valida previamente com o `MotorBinario` para garantir que o programa é codificável e bem-formado.
         MotorBinario(self.tabela).codificar_programa(itens)
 
@@ -709,7 +708,7 @@ def simular_codigo_nivel2(
     tamanho_memoria: int = 2097152,
     alvo_so: str | None = None,
 ) -> ResultadoSimulacao:
-    """Compila um programa de Nível 2 para representação intermédia (IR) e simula-o passo-a-passo."""
+    """Compila um programa de Nível 2 para representação intermédia e simula-o passo-a-passo."""
     codigo_res = resolver_importacoes(codigo_fonte, diretorio_base=diretorio_base)
     programa = analisar_nivel2(codigo_res)
     tipos = verificar_tipos(programa)
@@ -736,7 +735,7 @@ def simular_codigo_nivel3(
     alvo_so: str | None = None,
     tamanho_memoria: int = 2097152,
 ) -> ResultadoSimulacao:
-    """Traduz um programa de Nível 3 para Nível 2 / representação intermédia (IR) e simula-o passo-a-passo."""
+    """Traduz um programa de Nível 3 para Nível 2 / representação intermédia e simula-o passo-a-passo."""
     if alvo_so is not None:
         so_efetivo = alvo_so
     elif tabela.metadados.identificador == "arm64":

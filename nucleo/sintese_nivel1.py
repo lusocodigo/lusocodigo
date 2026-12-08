@@ -61,7 +61,7 @@ def _instrucao_nativa_disponivel(
 
 
 def _indice_registo_vetor(nome_reg: str) -> int | None:
-    """Extrai o índice numérico de um registo vetorial (ex.: `registo_vetor_0_128` -> `0`)."""
+    """Extrai o índice numérico de um registo vetorial (por exemplo, `registo_vetor_0_128` -> `0`)."""
     for prefixo in ("registo_vetor_largo_", "registo_vetor_"):
         if nome_reg.startswith(prefixo):
             resto = nome_reg[len(prefixo) :]
@@ -82,7 +82,7 @@ def _mapear_registo_sintese(
     largura_alvo: int | None,
     tabela: TabelaArquitetura,
 ) -> str:
-    """Adapta um registo vetorial largo para um registo de 128 dígitos binários (bits) ou escalar equivalente durante a síntese."""
+    """Adapta um registo vetorial largo para um registo de 128 dígitos binários ou escalar equivalente durante a síntese."""
     idx_vec = _indice_registo_vetor(nome_reg)
     if idx_vec is None:
         return nome_reg
@@ -102,7 +102,7 @@ def _mapear_registo_sintese(
 
 
 def _largura_esperada_instrucao(mnem_alvo: str, tabela: TabelaArquitetura) -> int | None:
-    """Consulta a largura em dígitos binários (bits) esperada no primeiro operando da instrução alvo."""
+    """Consulta a largura em dígitos binários esperada no primeiro operando da instrução alvo."""
     if mnem_alvo not in tabela.instrucoes:
         return None
     for var in tabela.instrucoes[mnem_alvo].variantes:
