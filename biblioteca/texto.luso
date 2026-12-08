@@ -1,49 +1,81 @@
 ; ============================================================================
-; Biblioteca Padrão LusoCódigo — Texto (std/texto.luso)
+; Biblioteca Padrão LusoCódigo — Texto (padrão/texto.luso)
+;
+; Fornece operações de inspeção e construção sobre cadeias de caracteres (`texto`)
+; em codificação universal de texto (UTF-8).
 ; ============================================================================
 
-FUNÇÃO texto_vazio(TEXTO t) -> BOOLEANO:
-    DEVOLVER comprimento_bytes(t) == 0
+; Verifica se uma cadeia de texto não contém quaisquer octetos.
+; Parâmetros:
+;   t - texto a verificar.
+; Devolve: verdadeiro se o texto estiver vazio; falso caso contrário.
+; Conceito: verificação rápida de comprimento nulo com `comprimento_octetos`.
+função texto_vazio(texto t) -> booleano:
+    devolver comprimento_octetos(t) == 0
 
-FUNÇÃO comeca_com(TEXTO texto, TEXTO prefixo) -> BOOLEANO:
-    INTEIRO_64 n_texto = comprimento_bytes(texto)
-    INTEIRO_64 n_pref = comprimento_bytes(prefixo)
-    SE n_pref > n_texto:
-        DEVOLVER FALSO
-    INTEIRO_64 i = 0
-    ENQUANTO i < n_pref:
-        SE caractere_em(texto, i) != caractere_em(prefixo, i):
-            DEVOLVER FALSO
+; Verifica se um texto começa exatamente com um determinado prefixo.
+; Parâmetros:
+;   t       - texto completo a analisar.
+;   prefixo - sequência inicial esperada.
+; Devolve: verdadeiro se `t` começar por `prefixo`; falso caso contrário.
+; Conceito: comparação octeto a octeto após validar que o prefixo cabe no texto.
+função começa_com(texto t, texto prefixo) -> booleano:
+    inteiro_64 n_texto = comprimento_octetos(t)
+    inteiro_64 n_pref = comprimento_octetos(prefixo)
+    se n_pref > n_texto:
+        devolver falso
+    inteiro_64 i = 0
+    enquanto i < n_pref:
+        se caractere_em(t, i) != caractere_em(prefixo, i):
+            devolver falso
         i = i + 1
-    DEVOLVER VERDADEIRO
+    devolver verdadeiro
 
-FUNÇÃO termina_com(TEXTO texto, TEXTO sufixo) -> BOOLEANO:
-    INTEIRO_64 n_texto = comprimento_bytes(texto)
-    INTEIRO_64 n_suf = comprimento_bytes(sufixo)
-    SE n_suf > n_texto:
-        DEVOLVER FALSO
-    INTEIRO_64 offset = n_texto - n_suf
-    INTEIRO_64 i = 0
-    ENQUANTO i < n_suf:
-        SE caractere_em(texto, offset + i) != caractere_em(sufixo, i):
-            DEVOLVER FALSO
+; Verifica se um texto termina exatamente com um determinado sufixo.
+; Parâmetros:
+;   t      - texto completo a analisar.
+;   sufixo - sequência final esperada.
+; Devolve: verdadeiro se `t` terminar por `sufixo`; falso caso contrário.
+; Conceito: cálculo de deslocamento inicial (`n_texto - n_suf`) para comparar o fim do texto.
+função termina_com(texto t, texto sufixo) -> booleano:
+    inteiro_64 n_texto = comprimento_octetos(t)
+    inteiro_64 n_suf = comprimento_octetos(sufixo)
+    se n_suf > n_texto:
+        devolver falso
+    inteiro_64 offset = n_texto - n_suf
+    inteiro_64 i = 0
+    enquanto i < n_suf:
+        se caractere_em(t, offset + i) != caractere_em(sufixo, i):
+            devolver falso
         i = i + 1
-    DEVOLVER VERDADEIRO
+    devolver verdadeiro
 
-FUNÇÃO contar_caractere(TEXTO texto, CARACTERE alvo) -> INTEIRO_64:
-    INTEIRO_64 n = comprimento_bytes(texto)
-    INTEIRO_64 total = 0
-    INTEIRO_64 i = 0
-    ENQUANTO i < n:
-        SE caractere_em(texto, i) == alvo:
+; Conta quantas vezes um caractere ocorre dentro de um texto.
+; Parâmetros:
+;   t    - texto a percorrer.
+;   alvo - caractere procurado.
+; Devolve: número de ocorrências de `alvo` em `t`.
+; Conceito: acesso indexado a caracteres com `caractere_em` num ciclo `enquanto`.
+função contar_caractere(texto t, caractere alvo) -> inteiro_64:
+    inteiro_64 n = comprimento_octetos(t)
+    inteiro_64 total = 0
+    inteiro_64 i = 0
+    enquanto i < n:
+        se caractere_em(t, i) == alvo:
             total = total + 1
         i = i + 1
-    DEVOLVER total
+    devolver total
 
-FUNÇÃO repetir_texto(TEXTO texto, INTEIRO_64 vezes) -> TEXTO:
-    TEXTO resultado = ""
-    INTEIRO_64 i = 0
-    ENQUANTO i < vezes:
-        resultado = concatenar(resultado, texto)
+; Constrói um novo texto repetindo o texto original um certo número de vezes.
+; Parâmetros:
+;   t     - texto base a repetir.
+;   vezes - número de repetições desejadas.
+; Devolve: cadeia resultante da concatenação repetida de `t`.
+; Conceito: acumulação de texto com `concatenar` gerida automaticamente em memória.
+função repetir_texto(texto t, inteiro_64 vezes) -> texto:
+    texto resultado = ""
+    inteiro_64 i = 0
+    enquanto i < vezes:
+        resultado = concatenar(resultado, t)
         i = i + 1
-    DEVOLVER resultado
+    devolver resultado

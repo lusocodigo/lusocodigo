@@ -32,7 +32,9 @@
       "type": "object",
       "description": "Metadados identificadores de um módulo de extensão de arquitetura.",
       "additionalProperties": false,
-      "required": ["identificador"],
+      "required": [
+        "identificador"
+      ],
       "properties": {
         "identificador": {
           "type": "string",
@@ -83,22 +85,46 @@
         "familia": {
           "type": "string",
           "description": "Família de arquitetura de processador.",
-          "enum": ["x86", "arm", "avr", "riscv", "mips", "mos6502", "z80", "m68k", "outra"]
+          "enum": [
+            "x86",
+            "arm",
+            "avr",
+            "riscv",
+            "mips",
+            "mos6502",
+            "z80",
+            "m68k",
+            "outra"
+          ]
         },
         "largura_palavra_bits": {
           "type": "integer",
           "description": "Largura nativa da palavra do processador em bits.",
-          "enum": [8, 16, 32, 64]
+          "enum": [
+            8,
+            16,
+            32,
+            64
+          ]
         },
         "largura_endereco_bits": {
           "type": "integer",
           "description": "Largura do espaço de endereçamento em bits.",
-          "enum": [8, 16, 24, 32, 64]
+          "enum": [
+            8,
+            16,
+            24,
+            32,
+            64
+          ]
         },
         "largura_instrucao_modo": {
           "type": "string",
           "description": "Indica se as instruções têm tamanho fixo ou variável.",
-          "enum": ["fixa", "variavel"]
+          "enum": [
+            "fixa",
+            "variavel"
+          ]
         },
         "largura_instrucao_minima_bytes": {
           "type": "integer",
@@ -123,7 +149,11 @@
         "unidade_enderecamento_codigo": {
           "type": "string",
           "description": "Unidade usada pelo contador de programa na memória de instruções (suporta arquiteturas Harvard como AVR).",
-          "enum": ["byte", "palavra_16", "palavra_32"]
+          "enum": [
+            "byte",
+            "palavra_16",
+            "palavra_32"
+          ]
         },
         "descricao": {
           "type": "string",
@@ -135,17 +165,26 @@
       "type": "object",
       "description": "Ordenação de bytes (endianness) independente para dados e para instruções.",
       "additionalProperties": false,
-      "required": ["dados", "instrucoes"],
+      "required": [
+        "dados",
+        "instrucoes"
+      ],
       "properties": {
         "dados": {
           "type": "string",
           "description": "Ordem de bytes utilizada para valores imediatos e dados em memória.",
-          "enum": ["little_endian", "big_endian"]
+          "enum": [
+            "little_endian",
+            "big_endian"
+          ]
         },
         "instrucoes": {
           "type": "string",
           "description": "Ordem de bytes utilizada para palavras de instrução codificadas.",
-          "enum": ["little_endian", "big_endian"]
+          "enum": [
+            "little_endian",
+            "big_endian"
+          ]
         }
       }
     },
@@ -158,7 +197,10 @@
           "type": "object",
           "description": "Configuração por omissão para imagem binária plana (.bin / .hex).",
           "additionalProperties": false,
-          "required": ["endereco_origem_padrao", "preenchimento_padrao"],
+          "required": [
+            "endereco_origem_padrao",
+            "preenchimento_padrao"
+          ],
           "properties": {
             "endereco_origem_padrao": {
               "type": "string",
@@ -192,7 +234,10 @@
             "classe_bits": {
               "type": "integer",
               "description": "Classe ELF (32 ou 64 bits).",
-              "enum": [32, 64]
+              "enum": [
+                32,
+                64
+              ]
             },
             "endereco_base_padrao": {
               "type": "string",
@@ -249,7 +294,11 @@
           "type": "object",
           "description": "Configuração por omissão para ficheiros Mach-O (macOS).",
           "additionalProperties": false,
-          "required": ["tipo_cpu", "subtipo_cpu", "endereco_base_padrao"],
+          "required": [
+            "tipo_cpu",
+            "subtipo_cpu",
+            "endereco_base_padrao"
+          ],
           "properties": {
             "tipo_cpu": {
               "type": "integer",
@@ -272,41 +321,144 @@
       "type": "object",
       "description": "Modelo híbrido de registos: mapeamento universal por função e definições específicas de hardware.",
       "additionalProperties": false,
-      "required": ["universais", "especificos"],
+      "required": [
+        "universais",
+        "especificos"
+      ],
       "properties": {
         "universais": {
           "type": "object",
           "description": "Mapeamento dos nomes universais canónicos para o nome completo do registo específico em 'especificos' (ou null se inexistente).",
           "additionalProperties": false,
           "required": [
-            "ACUMULADOR",
-            "BASE",
-            "CONTADOR",
-            "DADOS",
-            "PONTEIRO_PILHA",
-            "PONTEIRO_BASE"
+            "acumulador",
+            "base",
+            "contador",
+            "dados",
+            "ponteiro_pilha",
+            "ponteiro_base"
           ],
           "properties": {
-            "ACUMULADOR": { "type": ["string", "null"] },
-            "BASE": { "type": ["string", "null"] },
-            "CONTADOR": { "type": ["string", "null"] },
-            "DADOS": { "type": ["string", "null"] },
-            "PONTEIRO_PILHA": { "type": ["string", "null"] },
-            "PONTEIRO_BASE": { "type": ["string", "null"] },
-            "ÍNDICE_ORIGEM": { "type": ["string", "null"] },
-            "ÍNDICE_DESTINO": { "type": ["string", "null"] },
-            "LIGAÇÃO_RETORNO": { "type": ["string", "null"] },
-            "CONTADOR_PROGRAMA": { "type": ["string", "null"] },
-            "ESTADO_PROCESSADOR": { "type": ["string", "null"] },
-            "RESULTADO": { "type": ["string", "null"] },
-            "ARGUMENTO_1": { "type": ["string", "null"] },
-            "ARGUMENTO_2": { "type": ["string", "null"] },
-            "ARGUMENTO_3": { "type": ["string", "null"] },
-            "ARGUMENTO_4": { "type": ["string", "null"] },
-            "DECIMAL_0": { "type": ["string", "null"] },
-            "DECIMAL_1": { "type": ["string", "null"] },
-            "DECIMAL_2": { "type": ["string", "null"] },
-            "DECIMAL_3": { "type": ["string", "null"] }
+            "acumulador": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "base": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "contador": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "dados": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "ponteiro_pilha": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "ponteiro_base": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "índice_origem": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "índice_destino": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "ligação_retorno": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "contador_programa": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "estado_processador": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "resultado": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "argumento_1": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "argumento_2": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "argumento_3": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "argumento_4": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "decimal_0": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "decimal_1": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "decimal_2": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "decimal_3": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
           }
         },
         "especificos": {
@@ -314,7 +466,7 @@
           "description": "Mapa de nomes completos de registos específicos do chip em Português de Portugal para a respetiva definição de hardware.",
           "propertyNames": {
             "type": "string",
-            "pattern": "^[A-ZÁÀÂÃÉÊÍÓÔÕÚÇ][A-ZÁÀÂÃÉÊÍÓÔÕÚÇ0-9_]*$"
+            "pattern": "^[a-záàâãéêíóôõúç][a-záàâãéêíóôõúç0-9_]*$"
           },
           "additionalProperties": {
             "$ref": "#/$defs/definicao_registo"
@@ -327,7 +479,7 @@
       "description": "Catálogo de instruções suportadas, indexado pela mnemónica por extenso em Português de Portugal Clássico.",
       "propertyNames": {
         "type": "string",
-        "pattern": "^[A-ZÁÀÂÃÉÊÍÓÔÕÚÇ][A-ZÁÀÂÃÉÊÍÓÔÕÚÇ0-9_]*$"
+        "pattern": "^[a-záàâãéêíóôõúç][a-záàâãéêíóôõúç0-9_]*$"
       },
       "additionalProperties": {
         "$ref": "#/$defs/definicao_instrucao"
@@ -339,7 +491,11 @@
       "type": "object",
       "description": "Descrição física de um registo específico do processador.",
       "additionalProperties": false,
-      "required": ["codigo_hardware", "largura_bits", "classe"],
+      "required": [
+        "codigo_hardware",
+        "largura_bits",
+        "classe"
+      ],
       "properties": {
         "codigo_hardware": {
           "type": "integer",
@@ -349,7 +505,16 @@
         "largura_bits": {
           "type": "integer",
           "description": "Largura do registo em bits.",
-          "enum": [1, 8, 16, 32, 64, 128, 256, 512]
+          "enum": [
+            1,
+            8,
+            16,
+            32,
+            64,
+            128,
+            256,
+            512
+          ]
         },
         "classe": {
           "type": "string",
@@ -367,7 +532,10 @@
           ]
         },
         "registo_pai": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "Nome do registo físico completo do qual este é sub-registo (se aplicável)."
         },
         "deslocamento_bits_no_pai": {
@@ -399,11 +567,26 @@
       "type": "object",
       "description": "Definição semântica e variantes de codificação de uma instrução.",
       "additionalProperties": false,
-      "required": ["categoria", "descricao"],
+      "required": [
+        "categoria",
+        "descricao"
+      ],
       "anyOf": [
-        { "required": ["variantes"] },
-        { "required": ["nativo"] },
-        { "required": ["portatil"] }
+        {
+          "required": [
+            "variantes"
+          ]
+        },
+        {
+          "required": [
+            "nativo"
+          ]
+        },
+        {
+          "required": [
+            "portatil"
+          ]
+        }
       ],
       "properties": {
         "categoria": {
@@ -446,7 +629,10 @@
         "posicao_variantes": {
           "type": "string",
           "description": "Posição onde inserir variantes mescladas.",
-          "enum": ["inicio", "fim"]
+          "enum": [
+            "inicio",
+            "fim"
+          ]
         },
         "substituir_variantes": {
           "type": "boolean",
@@ -505,7 +691,9 @@
       "type": "object",
       "description": "Estratégia de portabilidade e síntese por ciclos quando a instrução está ausente no metal (Nível 1).",
       "additionalProperties": false,
-      "required": ["estrategia"],
+      "required": [
+        "estrategia"
+      ],
       "properties": {
         "estrategia": {
           "type": "string",
@@ -544,7 +732,11 @@
       "type": "object",
       "description": "Uma forma específica de assinatura de operandos e respetiva sequência de segmentos binários.",
       "additionalProperties": false,
-      "required": ["identificador", "operandos", "segmentos"],
+      "required": [
+        "identificador",
+        "operandos",
+        "segmentos"
+      ],
       "properties": {
         "identificador": {
           "type": "string",
@@ -576,7 +768,10 @@
       "type": "object",
       "description": "Restrições de tipo, largura e domínio para um operando da instrução.",
       "additionalProperties": false,
-      "required": ["nome", "tipo"],
+      "required": [
+        "nome",
+        "tipo"
+      ],
       "properties": {
         "nome": {
           "type": "string",
@@ -599,7 +794,19 @@
         "largura_bits": {
           "type": "integer",
           "description": "Largura esperada do operando em bits.",
-          "enum": [4, 6, 8, 12, 16, 20, 32, 64, 128, 256, 512]
+          "enum": [
+            4,
+            6,
+            8,
+            12,
+            16,
+            20,
+            32,
+            64,
+            128,
+            256,
+            512
+          ]
         },
         "sinalizado": {
           "type": "boolean",
@@ -609,11 +816,15 @@
         "classe_registo": {
           "description": "Classe ou lista de classes de registo aceites quando o operando envolve registo.",
           "oneOf": [
-            { "type": "string" },
+            {
+              "type": "string"
+            },
             {
               "type": "array",
               "minItems": 1,
-              "items": { "type": "string" }
+              "items": {
+                "type": "string"
+              }
             }
           ]
         },
@@ -621,35 +832,50 @@
           "type": "array",
           "description": "Lista explícita de registos específicos permitidos para este operando.",
           "minItems": 1,
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         },
         "registos_proibidos": {
           "type": "array",
           "description": "Lista explícita de registos específicos proibidos para este operando.",
           "minItems": 1,
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         },
         "classe_indice": {
           "description": "Classe ou lista de classes de registo aceites para o registo índice em memoria_indexada.",
           "oneOf": [
-            { "type": "string" },
+            {
+              "type": "string"
+            },
             {
               "type": "array",
               "minItems": 1,
-              "items": { "type": "string" }
+              "items": {
+                "type": "string"
+              }
             }
           ]
         },
         "largura_indice_bits": {
           "type": "integer",
           "description": "Largura esperada do registo índice em bits.",
-          "enum": [8, 16, 32, 64]
+          "enum": [
+            8,
+            16,
+            32,
+            64
+          ]
         },
         "indices_proibidos": {
           "type": "array",
           "description": "Lista explícita de registos proibidos como índice em memoria_indexada.",
           "minItems": 1,
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         },
         "escalas_permitidas": {
           "type": "array",
@@ -657,7 +883,12 @@
           "minItems": 1,
           "items": {
             "type": "integer",
-            "enum": [1, 2, 4, 8]
+            "enum": [
+              1,
+              2,
+              4,
+              8
+            ]
           }
         },
         "valor_minimo": {
@@ -712,18 +943,34 @@
     "campo_bits": {
       "description": "Campo de bits dentro de um byte composto ou de uma palavra de instrução.",
       "oneOf": [
-        { "$ref": "#/$defs/campo_bits_constante" },
-        { "$ref": "#/$defs/campo_bits_dinamico" }
+        {
+          "$ref": "#/$defs/campo_bits_constante"
+        },
+        {
+          "$ref": "#/$defs/campo_bits_dinamico"
+        }
       ]
     },
     "campo_bits_constante": {
       "type": "object",
       "description": "Campo de bits preenchido com um valor constante fixo.",
       "additionalProperties": false,
-      "required": ["origem", "bit_destino", "largura_bits"],
+      "required": [
+        "origem",
+        "bit_destino",
+        "largura_bits"
+      ],
       "oneOf": [
-        { "required": ["valor"] },
-        { "required": ["bits"] }
+        {
+          "required": [
+            "valor"
+          ]
+        },
+        {
+          "required": [
+            "bits"
+          ]
+        }
       ],
       "properties": {
         "origem": {
@@ -756,12 +1003,21 @@
       "type": "object",
       "description": "Campo de bits extraído dinamicamente de um operando, código de registo ou cálculo de endereço.",
       "additionalProperties": false,
-      "required": ["origem", "bit_destino", "largura_bits", "operando"],
+      "required": [
+        "origem",
+        "bit_destino",
+        "largura_bits",
+        "operando"
+      ],
       "properties": {
         "origem": {
           "type": "string",
           "description": "Origem do valor a codificar.",
-          "enum": ["operando", "relativo_pc", "absoluto"]
+          "enum": [
+            "operando",
+            "relativo_pc",
+            "absoluto"
+          ]
         },
         "bit_destino": {
           "type": "integer",
@@ -802,7 +1058,10 @@
         "base_pc_relativo": {
           "type": "string",
           "description": "Referência do contador de programa quando origem = relativo_pc.",
-          "enum": ["inicio_instrucao", "fim_instrucao"],
+          "enum": [
+            "inicio_instrucao",
+            "fim_instrucao"
+          ],
           "default": "fim_instrucao"
         },
         "transformacao": {
@@ -813,17 +1072,28 @@
     "segmento_codificacao": {
       "description": "Unidade declarativa de emissão binária. Cobre desde opcodes CISC variáveis até palavras RISC de largura fixa.",
       "oneOf": [
-        { "$ref": "#/$defs/segmento_constante_bytes" },
-        { "$ref": "#/$defs/segmento_byte_composto" },
-        { "$ref": "#/$defs/segmento_palavra_bits" },
-        { "$ref": "#/$defs/segmento_inteiro" }
+        {
+          "$ref": "#/$defs/segmento_constante_bytes"
+        },
+        {
+          "$ref": "#/$defs/segmento_byte_composto"
+        },
+        {
+          "$ref": "#/$defs/segmento_palavra_bits"
+        },
+        {
+          "$ref": "#/$defs/segmento_inteiro"
+        }
       ]
     },
     "segmento_constante_bytes": {
       "type": "object",
       "description": "Sequência fixa de bytes constantes em hexadecimal.",
       "additionalProperties": false,
-      "required": ["tipo", "bytes"],
+      "required": [
+        "tipo",
+        "bytes"
+      ],
       "properties": {
         "tipo": {
           "const": "constante_bytes"
@@ -843,7 +1113,10 @@
       "type": "object",
       "description": "Um byte montado a partir de campos de bits (ex.: prefixo REX, byte ModR/M, byte SIB ou opcode com registo embutido).",
       "additionalProperties": false,
-      "required": ["tipo", "campos_bits"],
+      "required": [
+        "tipo",
+        "campos_bits"
+      ],
       "properties": {
         "tipo": {
           "const": "byte_composto"
@@ -855,7 +1128,11 @@
         "emitir_se": {
           "type": "string",
           "description": "Condição de emissão do byte composto.",
-          "enum": ["sempre", "se_nao_zero", "se_diferente_valor_base"],
+          "enum": [
+            "sempre",
+            "se_nao_zero",
+            "se_diferente_valor_base"
+          ],
           "default": "sempre"
         },
         "valor_base_omissao": {
@@ -878,7 +1155,11 @@
       "type": "object",
       "description": "Palavra binária de largura fixa montada a partir de campos de bits (ideal para ARM64, RISC-V, AVR).",
       "additionalProperties": false,
-      "required": ["tipo", "largura_bits", "campos_bits"],
+      "required": [
+        "tipo",
+        "largura_bits",
+        "campos_bits"
+      ],
       "properties": {
         "tipo": {
           "const": "palavra_bits"
@@ -886,12 +1167,20 @@
         "largura_bits": {
           "type": "integer",
           "description": "Largura total da palavra de instrução em bits.",
-          "enum": [16, 32, 64]
+          "enum": [
+            16,
+            32,
+            64
+          ]
         },
         "ordem_bytes": {
           "type": "string",
           "description": "Ordenação de bytes na serialização desta palavra.",
-          "enum": ["little_endian", "big_endian", "padrao_instrucoes"],
+          "enum": [
+            "little_endian",
+            "big_endian",
+            "padrao_instrucoes"
+          ],
           "default": "padrao_instrucoes"
         },
         "campos_bits": {
@@ -908,7 +1197,11 @@
       "type": "object",
       "description": "Valor inteiro completo (imediato, deslocamento ou endereço) serializado em bytes.",
       "additionalProperties": false,
-      "required": ["tipo", "operando", "largura_bytes"],
+      "required": [
+        "tipo",
+        "operando",
+        "largura_bytes"
+      ],
       "properties": {
         "tipo": {
           "const": "inteiro"
@@ -920,13 +1213,22 @@
         "propriedade_operando": {
           "type": "string",
           "description": "Propriedade extraída do operando.",
-          "enum": ["valor", "deslocamento", "endereco"],
+          "enum": [
+            "valor",
+            "deslocamento",
+            "endereco"
+          ],
           "default": "valor"
         },
         "largura_bytes": {
           "type": "integer",
           "description": "Número de bytes a emitir.",
-          "enum": [1, 2, 4, 8]
+          "enum": [
+            1,
+            2,
+            4,
+            8
+          ]
         },
         "sinalizado": {
           "type": "boolean",
@@ -947,13 +1249,20 @@
         "referencia": {
           "type": "string",
           "description": "Modo de resolução do valor antes da serialização.",
-          "enum": ["valor", "relativo_pc", "absoluto"],
+          "enum": [
+            "valor",
+            "relativo_pc",
+            "absoluto"
+          ],
           "default": "valor"
         },
         "base_pc_relativo": {
           "type": "string",
           "description": "Referência do contador de programa quando referencia = relativo_pc.",
-          "enum": ["inicio_instrucao", "fim_instrucao"],
+          "enum": [
+            "inicio_instrucao",
+            "fim_instrucao"
+          ],
           "default": "fim_instrucao"
         },
         "transformacao": {

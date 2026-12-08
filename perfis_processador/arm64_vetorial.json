@@ -1,0 +1,18 @@
+{
+  "versao_esquema": "1.0.0",
+  "modelo": "arm64_vetorial",
+  "nome_completo": "Processador ARM64 vetorial de 128 bits",
+  "descricao": "Perfil derivado de arm64_generico com suporte nativo à extensão vetorial de 128 bits (ARM64 NEON / Advanced SIMD).",
+  "arquitetura": "arm64",
+  "herda_de": "arm64_generico",
+  "modulos_ativos": [
+    "vetores_128"
+  ],
+  "circuitos_extra": [
+    "mover_vetor_avançado_128",
+    "somar_vetor_avançado_128_32",
+    "subtrair_vetor_avançado_128_32",
+    "ou_exclusivo_vetor_avançado_128"
+  ],
+  "circuitos_desativados": []
+}

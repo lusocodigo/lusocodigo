@@ -1,0 +1,635 @@
+{
+  "extensao": {
+    "identificador": "x86_64_cifra_bloco",
+    "arquitetura_alvo": "x86_64",
+    "descricao": "Extensão criptográfica AES-NI de 128 bits sobre registos XMM para x86-64."
+  },
+  "registos": {
+    "especificos": {}
+  },
+  "instrucoes": {
+    "cifrar_bloco_128": {
+      "categoria": "criptografia",
+      "descricao": "Executa uma ronda intermédia de cifragem AES de 128 bits entre registos XMM (AESENC).",
+      "nativo": {
+        "suportado": true,
+        "mnemonica_metal": "aesenc",
+        "requer_modulo": "cifra_bloco",
+        "ciclos_estimados": 4
+      },
+      "portatil": {
+        "estrategia": "sintese_ciclos",
+        "ciclos_sintese": 32,
+        "preserva_estado": false,
+        "sequencia_equivalente": [
+          "ou_exclusivo_vetor_128",
+          "somar_vetor_128_32"
+        ],
+        "descricao_estrategia": "Emulação por sequência escalar de substituição e mistura de bytes quando o módulo AES-NI não estiver ativo."
+      },
+      "variantes": [
+        {
+          "identificador": "xmm_xmm",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 128,
+              "classe_registo": [
+                "vetor",
+                "virgula_flutuante"
+              ]
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 128,
+              "classe_registo": [
+                "vetor",
+                "virgula_flutuante"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "66"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "prefixo_rex",
+              "emitir_se": "se_diferente_valor_base",
+              "valor_base_omissao": 64,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 5,
+                  "bits": "01000"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 2,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 1,
+                  "largura_bits": 1,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 0,
+                  "largura_bits": 1
+                }
+              ]
+            },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "0F",
+                "38",
+                "DC"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "modrm",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "cifrar_último_bloco_128": {
+      "categoria": "criptografia",
+      "descricao": "Executa a ronda final de cifragem AES de 128 bits entre registos XMM (AESENCLAST).",
+      "nativo": {
+        "suportado": true,
+        "mnemonica_metal": "aesenclast",
+        "requer_modulo": "cifra_bloco",
+        "ciclos_estimados": 4
+      },
+      "portatil": {
+        "estrategia": "sintese_ciclos",
+        "ciclos_sintese": 24,
+        "preserva_estado": false,
+        "sequencia_equivalente": [
+          "ou_exclusivo_vetor_128"
+        ],
+        "descricao_estrategia": "Emulação por substituição final e adição de chave de ronda quando o módulo AES-NI não estiver ativo."
+      },
+      "variantes": [
+        {
+          "identificador": "xmm_xmm",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 128,
+              "classe_registo": [
+                "vetor",
+                "virgula_flutuante"
+              ]
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 128,
+              "classe_registo": [
+                "vetor",
+                "virgula_flutuante"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "66"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "prefixo_rex",
+              "emitir_se": "se_diferente_valor_base",
+              "valor_base_omissao": 64,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 5,
+                  "bits": "01000"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 2,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 1,
+                  "largura_bits": 1,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 0,
+                  "largura_bits": 1
+                }
+              ]
+            },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "0F",
+                "38",
+                "DD"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "modrm",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "decifrar_bloco_128": {
+      "categoria": "criptografia",
+      "descricao": "Executa uma ronda intermédia de decifragem AES de 128 bits entre registos XMM (AESDEC).",
+      "nativo": {
+        "suportado": true,
+        "mnemonica_metal": "aesdec",
+        "requer_modulo": "cifra_bloco",
+        "ciclos_estimados": 4
+      },
+      "portatil": {
+        "estrategia": "sintese_ciclos",
+        "ciclos_sintese": 32,
+        "preserva_estado": false,
+        "sequencia_equivalente": [
+          "ou_exclusivo_vetor_128",
+          "subtrair_vetor_128_32"
+        ],
+        "descricao_estrategia": "Emulação por sequência escalar inversa de mistura e substituição quando o módulo AES-NI não estiver ativo."
+      },
+      "variantes": [
+        {
+          "identificador": "xmm_xmm",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 128,
+              "classe_registo": [
+                "vetor",
+                "virgula_flutuante"
+              ]
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 128,
+              "classe_registo": [
+                "vetor",
+                "virgula_flutuante"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "66"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "prefixo_rex",
+              "emitir_se": "se_diferente_valor_base",
+              "valor_base_omissao": 64,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 5,
+                  "bits": "01000"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 2,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 1,
+                  "largura_bits": 1,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 0,
+                  "largura_bits": 1
+                }
+              ]
+            },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "0F",
+                "38",
+                "DE"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "modrm",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "decifrar_último_bloco_128": {
+      "categoria": "criptografia",
+      "descricao": "Executa a ronda final de decifragem AES de 128 bits entre registos XMM (AESDECLAST).",
+      "nativo": {
+        "suportado": true,
+        "mnemonica_metal": "aesdeclast",
+        "requer_modulo": "cifra_bloco",
+        "ciclos_estimados": 4
+      },
+      "portatil": {
+        "estrategia": "sintese_ciclos",
+        "ciclos_sintese": 24,
+        "preserva_estado": false,
+        "sequencia_equivalente": [
+          "ou_exclusivo_vetor_128"
+        ],
+        "descricao_estrategia": "Emulação por substituição inversa final e adição de chave de ronda quando o módulo AES-NI não estiver ativo."
+      },
+      "variantes": [
+        {
+          "identificador": "xmm_xmm",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 128,
+              "classe_registo": [
+                "vetor",
+                "virgula_flutuante"
+              ]
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 128,
+              "classe_registo": [
+                "vetor",
+                "virgula_flutuante"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "66"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "prefixo_rex",
+              "emitir_se": "se_diferente_valor_base",
+              "valor_base_omissao": 64,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 5,
+                  "bits": "01000"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 2,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 1,
+                  "largura_bits": 1,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 0,
+                  "largura_bits": 1
+                }
+              ]
+            },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "0F",
+                "38",
+                "DF"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "modrm",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "inverter_colunas_bloco_128": {
+      "categoria": "criptografia",
+      "descricao": "Aplica a transformação inversa de mistura de colunas AES sobre uma chave de ronda (AESIMC).",
+      "nativo": {
+        "suportado": true,
+        "mnemonica_metal": "aesimc",
+        "requer_modulo": "cifra_bloco",
+        "ciclos_estimados": 4
+      },
+      "portatil": {
+        "estrategia": "sintese_ciclos",
+        "ciclos_sintese": 16,
+        "preserva_estado": false,
+        "sequencia_equivalente": [
+          "mover_vetor_128",
+          "ou_exclusivo_vetor_128"
+        ],
+        "descricao_estrategia": "Emulação por transformação matricial em corpo finito quando o módulo AES-NI não estiver ativo."
+      },
+      "variantes": [
+        {
+          "identificador": "xmm_xmm",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 128,
+              "classe_registo": [
+                "vetor",
+                "virgula_flutuante"
+              ]
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 128,
+              "classe_registo": [
+                "vetor",
+                "virgula_flutuante"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "66"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "prefixo_rex",
+              "emitir_se": "se_diferente_valor_base",
+              "valor_base_omissao": 64,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 5,
+                  "bits": "01000"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 2,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 1,
+                  "largura_bits": 1,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 0,
+                  "largura_bits": 1
+                }
+              ]
+            },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "0F",
+                "38",
+                "DB"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "modrm",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,4 +1,18 @@
-"""Tradutor do Nível 3 para código-fonte Nível 2 com ARC e biblioteca padrão."""
+"""Tradutor do Nível 3 para código-fonte Nível 2 com contagem automática de referências (ARC).
+
+Este módulo transforma a árvore sintática abstrata (AST) de alto nível (já
+validada pelo verificador de tipos) em código estruturado Nível 2. Para isso:
+- converte tipos dinâmicos (``texto``, ``lista``, ``dicionário``) e
+  ``estrutura`` em ponteiros geridos na memória dinâmica (heap);
+- gera construtores, destrutores específicos e a rotina central
+  ``__arc_libertar`` respeitando campos fortes e campos com referência fraca
+  (``fraco``);
+- insere retenções (``__arc_reter``) e libertações (``__arc_libertar``) em
+  declarações, atribuições, saídas de bloco, ``quebrar``, ``continuar`` e
+  ``devolver``;
+- inclui a biblioteca de execução (runtime) de coleções, decimais e entrada e
+  saída (E/S) adequada ao sistema operativo (SO) alvo.
+"""
 
 from __future__ import annotations
 
@@ -6,10 +20,10 @@ from pathlib import Path
 from typing import cast
 
 from nucleo.erros import ErroLexico, ErroLusoCodigo, ErroSintatico, ErroTipo
-from nucleo.modelo_ir import ResultadoBinario
+from nucleo.representacao_intermedia import ResultadoBinario
 from nucleo.modulos import resolver_importacoes, resolver_importacoes_com_origem
 from nucleo.nivel2 import compilar_nivel2
-from nucleo.nivel3.ast_n3 import (
+from nucleo.nivel3.arvore_n3 import (
     TIPOS_INTEIROS_N3,
     AcessoCampo,
     AcessoIndice,
@@ -49,7 +63,7 @@ from nucleo.nivel3.sintatico_n3 import analisar_nivel3
 from nucleo.nivel3.verificador_n3 import InfoTiposN3, verificar_tipos_nivel3
 from nucleo.tabela import TabelaArquitetura
 
-from nucleo.nivel3.runtime_n3 import (
+from nucleo.nivel3.execucao_n3 import (
     _RUNTIME_ARC_E_STDLIB_N2 as _RUNTIME_ARC_E_STDLIB_N2,
     _RUNTIME_DECIMAL_N2 as _RUNTIME_DECIMAL_N2,
     _RUNTIME_IO_LINUX_ARM64_N2 as _RUNTIME_IO_LINUX_ARM64_N2,
@@ -61,6 +75,7 @@ from nucleo.nivel3.runtime_n3 import (
 
 
 def _programa_usa_io(programa: ProgramaN3) -> bool:
+    """Deteta se o programa chama rotinas de entrada e saída (E/S) para evitar incluí-las sem necessidade."""
     def _expr_usa(e: Expressao) -> bool:
         if isinstance(e, ChamadaFuncao):
             if e.nome in {"escrever", "escrever_linha", "ler_linha"}:
@@ -125,12 +140,15 @@ def _programa_usa_io(programa: ProgramaN3) -> bool:
 
 
 def _mapear_tipo_n2(tipo_n3: str, info: InfoTiposN3) -> str:
+    """Traduz tipos do Nível 3 para Nível 2: tipos dinâmicos e estruturas passam a ``ponteiro``."""
     if info.eh_tipo_arc(tipo_n3):
-        return "PONTEIRO"
+        return "ponteiro"
     return tipo_n3
 
 
 class _TradutorNivel3:
+    """Gera código Nível 2 equivalente para um programa Nível 3 com gestão automática de memória."""
+
     def __init__(self, programa: ProgramaN3, info: InfoTiposN3, alvo_so: str = "windows_pe") -> None:
         self.programa = programa
         self.info = info
@@ -142,20 +160,28 @@ class _TradutorNivel3:
         self._pilha_ciclos_n3: list[tuple[int, str, object]] = []
 
     def _novo_id(self, prefixo: str) -> str:
+        """Gera um nome único para variáveis auxiliares e fábricas internas."""
         self._contador += 1
         return f"__{prefixo}_{self._contador}"
 
     def _tipo_expr(self, expr: Expressao) -> str:
+        """Consulta o tipo previamente inferido pelo verificador estático."""
         return self.info.tipos_expressoes[id(expr)]
 
     def _eh_expr_arc_posse(self, expr: Expressao) -> bool:
-        """Indica se a expressão produz uma nova referência com contagem própria (rc=1)."""
+        """Indica se a expressão produz uma nova referência com posse própria (contagem inicial igual a 1).
+
+        Literais alocados de novo, concatenações e chamadas devolvem uma posse
+        nova; já ler uma variável ou campo devolve apenas um empréstimo que
+        exige ``__arc_reter`` quando guardado noutro local forte.
+        """
         t = self._tipo_expr(expr)
         if not self.info.eh_tipo_arc(t):
             return False
         return not isinstance(expr, (ReferenciaVariavel, AcessoCampo))
 
     def _runtime_io_para_so(self) -> str:
+        """Seleciona o código Nível 2 de entrada e saída (E/S) específico do sistema operativo (SO) alvo."""
         if self.alvo_so == "linux_arm64":
             return _RUNTIME_IO_LINUX_ARM64_N2
         if self.alvo_so == "linux_riscv64":
@@ -167,6 +193,7 @@ class _TradutorNivel3:
         return _RUNTIME_IO_WINDOWS_PE_N2
 
     def traduzir(self, incluir_runtime: bool = True) -> str:
+        """Produz o código-fonte completo em Nível 2 (biblioteca de execução (runtime), fábricas, estruturas e funções)."""
         partes: list[str] = []
         if incluir_runtime:
             partes.extend([_RUNTIME_ARC_E_STDLIB_N2])
@@ -176,18 +203,20 @@ class _TradutorNivel3:
             if _programa_usa_io(self.programa):
                 partes.append(self._runtime_io_para_so())
         else:
+            # Sem código de arranque (ex.: bibliotecas), declara apenas assinaturas externas.
             import re as _re
             fontes_rt = [_RUNTIME_ARC_E_STDLIB_N2]
             if self.alvo_so != "linux_riscv64":
                 fontes_rt.append(_RUNTIME_DECIMAL_N2)
             if _programa_usa_io(self.programa):
                 fontes_rt.append(self._runtime_io_para_so())
-            ext_decls = ["EXTERNO FUNÇÃO __arc_libertar(PONTEIRO obj) -> VAZIO"]
+            ext_decls = ["externo função __arc_libertar(ponteiro obj) -> vazio"]
             for bloco_rt in fontes_rt:
-                for m in _re.finditer(r"^FUNÇÃO\s+(__\w+\([^)]*\)\s*->\s*\w+):", bloco_rt, _re.MULTILINE):
-                    ext_decls.append(f"EXTERNO FUNÇÃO {m.group(1)}")
+                for m in _re.finditer(r"^função\s+(__\w+\([^)]*\)\s*->\s*\w+):", bloco_rt, _re.MULTILINE):
+                    ext_decls.append(f"externo função {m.group(1)}")
             partes.append("\n".join(ext_decls))
 
+        # Estruturas com até 4 campos recebem função construtora dedicada; maiores são alocadas em linha (inline).
         for idx_est, est in enumerate(self.programa.estruturas):
             self.fabricas.append(self._gerar_destrutor_estrutura(est, idx_est))
             if len(est.campos) <= 4:
@@ -201,43 +230,56 @@ class _TradutorNivel3:
         return "\n\n".join(partes) + "\n"
 
     def _gerar_arc_libertar(self) -> str:
+        """Gera a rotina central ``__arc_libertar`` que decrementa referências e destrói objetos a zero.
+
+        Quando ``obj[0]`` atinge zero, inspeciona a etiqueta de tipo em ``obj[1]``:
+        ``2`` liberta o vetor interno da lista, ``3`` liberta as entradas do
+        dicionário e etiquetas ``>= 100`` invocam o destrutor da estrutura respetiva.
+        """
         linhas = [
-            "FUNÇÃO __arc_libertar(PONTEIRO obj) -> VAZIO:",
-            "    SE obj != 0:",
+            "função __arc_libertar(ponteiro obj) -> vazio:",
+            "    se obj != 0:",
             "        obj[0] = obj[0] - 1",
-            "        SE obj[0] <= 0:",
-            "            INTEIRO_64 tipo_obj = obj[1]",
-            "            SE tipo_obj == 2:",
-            "                LIBERTAR_MEMÓRIA(__ler_ponteiro(obj, 4))",
-            "            SE tipo_obj == 3:",
+            "        se obj[0] <= 0:",
+            "            inteiro_64 tipo_obj = obj[1]",
+            "            se tipo_obj == 2:",
+            "                libertar_memória(__ler_ponteiro(obj, 4))",
+            "            se tipo_obj == 3:",
             "                __dic_destruir_entradas(obj)",
         ]
         for idx_est, est in enumerate(self.programa.estruturas):
-            linhas.append(f"            SE tipo_obj == {100 + idx_est}:")
+            linhas.append(f"            se tipo_obj == {100 + idx_est}:")
             linhas.append(f"                __destruir_{est.nome}(obj)")
-        linhas.append("            LIBERTAR_MEMÓRIA(obj)")
+        linhas.append("            libertar_memória(obj)")
         return "\n".join(linhas)
 
     def _gerar_destrutor_estrutura(self, est: DeclaracaoEstrutura, idx_est: int) -> str:
-        linhas = [f"FUNÇÃO __destruir_{est.nome}(PONTEIRO obj) -> VAZIO:"]
+        """Gera o destrutor da estrutura, libertando apenas campos fortes (ignora ``fraco``)."""
+        linhas = [f"função __destruir_{est.nome}(ponteiro obj) -> vazio:"]
         tem_arc = False
         for idx, campo in enumerate(est.campos):
             if self.info.eh_tipo_arc(campo.tipo) and not campo.fraco:
                 tem_arc = True
                 linhas.append(f"    __arc_libertar(__ler_ponteiro(obj, {2 + idx}))")
         if not tem_arc:
-            linhas.append("    DEVOLVER")
+            linhas.append("    devolver")
         return "\n".join(linhas)
 
     def _gerar_construtor_estrutura(self, est: DeclaracaoEstrutura, idx_est: int) -> str:
+        """Gera a função construtora da estrutura com cabeçalho de contagem automática de referências (ARC).
+
+        Aloca ``(2 + número de campos) * 8`` octetos: posição 0 guarda contagem 1,
+        posição 1 guarda a etiqueta ``100 + idx_est`` e as seguintes os campos
+        (retendo campos fortes e copiando diretamente campos ``fraco`` ou primitivos).
+        """
         params = ", ".join(
             f"{_mapear_tipo_n2(c.tipo, self.info)} {c.nome}" for c in est.campos
         )
-        linhas = [f"FUNÇÃO __criar_{est.nome}({params}) -> PONTEIRO:"]
+        linhas = [f"função __criar_{est.nome}({params}) -> ponteiro:"]
         total_slots = 2 + len(est.campos)
-        linhas.append(f"    PONTEIRO __obj = ALOCAR_MEMÓRIA({total_slots * 8})")
-        linhas.append("    SE __obj == 0:")
-        linhas.append("        DEVOLVER 0")
+        linhas.append(f"    ponteiro __obj = alocar_memória({total_slots * 8})")
+        linhas.append("    se __obj == 0:")
+        linhas.append("        devolver 0")
         linhas.append("    __obj[0] = 1")
         linhas.append(f"    __obj[1] = {100 + idx_est}")
         for idx, campo in enumerate(est.campos):
@@ -245,10 +287,16 @@ class _TradutorNivel3:
                 linhas.append(f"    __obj[{2 + idx}] = __arc_reter({campo.nome})")
             else:
                 linhas.append(f"    __obj[{2 + idx}] = {campo.nome}")
-        linhas.append("    DEVOLVER __obj")
+        linhas.append("    devolver __obj")
         return "\n".join(linhas)
 
     def _obter_fabrica_texto(self, texto: str) -> str:
+        """Cria (ou reutiliza) uma fábrica em Nível 2 que aloca um literal ``texto`` gerido por contagem automática de referências (ARC).
+
+        Cada ``texto`` tem cabeçalho de 24 octetos (contagem, etiqueta ``1`` e
+        comprimento em octetos) seguido da codificação em formato universal
+        (UTF-8) empacotada em palavras de 64 bits de ordem menor primeiro (little-endian).
+        """
         if texto in self._textos_internados:
             return self._textos_internados[texto]
         nome_fn = self._novo_id("lit_texto")
@@ -256,10 +304,10 @@ class _TradutorNivel3:
         dados_bytes = texto.encode("utf-8")
         total_bytes = 24 + len(dados_bytes)
         linhas = [
-            f"FUNÇÃO {nome_fn}() -> PONTEIRO:",
-            f"    PONTEIRO __t = ALOCAR_MEMÓRIA({total_bytes})",
-            "    SE __t == 0:",
-            "        DEVOLVER 0",
+            f"função {nome_fn}() -> ponteiro:",
+            f"    ponteiro __t = alocar_memória({total_bytes})",
+            "    se __t == 0:",
+            "        devolver 0",
             "    __t[0] = 1",
             "    __t[1] = 1",
             f"    __t[2] = {len(dados_bytes)}",
@@ -268,18 +316,19 @@ class _TradutorNivel3:
             bloco = dados_bytes[pos : pos + 8].ljust(8, b"\x00")
             palavra = int.from_bytes(bloco, "little", signed=True)
             linhas.append(f"    __t[{3 + pos // 8}] = {palavra}")
-        linhas.append("    DEVOLVER __t")
+        linhas.append("    devolver __t")
         self.fabricas.append("\n".join(linhas))
         return nome_fn
 
     def _traduzir_funcao(self, fn: DeclaracaoFuncao) -> str:
+        """Traduz uma função Nível 3, retendo parâmetros dinâmicos à entrada e libertando-os à saída."""
         params_n2 = ", ".join(
             f"{_mapear_tipo_n2(p.tipo, self.info)} {p.nome}" for p in fn.parametros
         )
         ret_n2 = _mapear_tipo_n2(fn.tipo_retorno, self.info)
         if fn.eh_externa:
-            return f"EXTERNO FUNÇÃO {fn.nome}({params_n2}) -> {ret_n2}"
-        linhas: list[str] = [f"FUNÇÃO {fn.nome}({params_n2}) -> {ret_n2}:"]
+            return f"externo função {fn.nome}({params_n2}) -> {ret_n2}"
+        linhas: list[str] = [f"função {fn.nome}({params_n2}) -> {ret_n2}:"]
 
         escopos_arc: list[list[str]] = [[]]
         escopos_tipos: list[dict[str, str]] = [{}]
@@ -302,6 +351,7 @@ class _TradutorNivel3:
         return "\n".join(linhas)
 
     def _emitir_libertacoes(self, nomes_arc: list[str], linhas: list[str], indent: int) -> None:
+        """Emite chamadas ``__arc_libertar`` pela ordem inversa à da criação."""
         pref = "    " * indent
         for nome in reversed(nomes_arc):
             linhas.append(f"{pref}__arc_libertar({nome})")
@@ -312,10 +362,12 @@ class _TradutorNivel3:
         linhas: list[str],
         indent: int,
     ) -> None:
+        """Liberta todas as variáveis dinâmicas ativas desde o bloco interno até à raiz da função."""
         for escopo in reversed(escopos_arc):
             self._emitir_libertacoes(escopo, linhas, indent)
 
     def _procurar_tipo_var(self, nome: str, escopos_tipos: list[dict[str, str]]) -> str:
+        """Obtém o tipo Nível 3 de uma variável nos escopos ativos da função."""
         for esc in reversed(escopos_tipos):
             if nome in esc:
                 return esc[nome]
@@ -330,6 +382,7 @@ class _TradutorNivel3:
         escopos_tipos: list[dict[str, str]],
         tipo_retorno: str,
     ) -> bool:
+        """Traduz um bloco de instruções e indica se termina garantidamente por salto/retorno."""
         terminou = False
         for inst in instrucoes:
             terminou = self._traduzir_instrucao(
@@ -346,6 +399,7 @@ class _TradutorNivel3:
         escopos_tipos: list[dict[str, str]],
         tipo_retorno: str,
     ) -> bool:
+        """Traduz uma instrução Nível 3 inserindo retenções e libertações de memória necessárias."""
         pref = "    " * indent
         temps_arc: list[str] = []
 
@@ -366,9 +420,10 @@ class _TradutorNivel3:
         if isinstance(inst, Atribuicao):
             tipo_var = self._procurar_tipo_var(inst.nome, escopos_tipos)
             if self.info.eh_tipo_arc(tipo_var):
+                # Avalia e retém o novo valor antes de libertar o antigo para evitar uso após libertação.
                 expr_str = self._traduzir_expr_com_posse(inst.valor, linhas, indent, temps_arc)
                 novo_tmp = self._novo_id("novo")
-                linhas.append(f"{pref}PONTEIRO {novo_tmp} = {expr_str}")
+                linhas.append(f"{pref}ponteiro {novo_tmp} = {expr_str}")
                 self._emitir_libertacoes(temps_arc, linhas, indent)
                 linhas.append(f"{pref}__arc_libertar({inst.nome})")
                 linhas.append(f"{pref}{inst.nome} = {novo_tmp}")
@@ -387,15 +442,15 @@ class _TradutorNivel3:
                 tipo_alvo = self._tipo_expr(inst.alvo)
                 alvo_str = self._traduzir_expr(inst.alvo, linhas, indent, temps_alvo)
                 alvo_nome = self._novo_id("alvo")
-                linhas.append(f"{pref}PONTEIRO {alvo_nome} = {alvo_str}")
+                linhas.append(f"{pref}ponteiro {alvo_nome} = {alvo_str}")
             val_str = self._traduzir_expr(inst.valor, linhas, indent, temps_arc)
-            if tipo_alvo == "LISTA":
+            if tipo_alvo == "lista":
                 idx_str = self._traduzir_expr(inst.indice, linhas, indent, temps_arc)
                 linhas.append(f"{pref}__lista_definir({alvo_nome}, {idx_str}, {val_str})")
-            elif tipo_alvo == "DICIONÁRIO":
+            elif tipo_alvo == "dicionário":
                 t_chave = self._tipo_expr(inst.indice)
                 chave_str = self._traduzir_expr(inst.indice, linhas, indent, temps_arc)
-                fn_ins = "__dic_inserir_texto" if t_chave == "TEXTO" else "__dic_inserir_int"
+                fn_ins = "__dic_inserir_texto" if t_chave == "texto" else "__dic_inserir_int"
                 linhas.append(f"{pref}{fn_ins}({alvo_nome}, {chave_str}, {val_str})")
             else:
                 idx_str = self._traduzir_expr(inst.indice, linhas, indent, temps_arc)
@@ -413,14 +468,15 @@ class _TradutorNivel3:
                 tipo_alvo = self._tipo_expr(inst.alvo)
                 alvo_str = self._traduzir_expr(inst.alvo, linhas, indent, temps_alvo_c)
                 alvo_nome = self._novo_id("alvo")
-                linhas.append(f"{pref}PONTEIRO {alvo_nome} = {alvo_str}")
+                linhas.append(f"{pref}ponteiro {alvo_nome} = {alvo_str}")
             est = self.info.estruturas[tipo_alvo]
             idx_campo = next(i for i, c in enumerate(est.campos) if c.nome == inst.campo)
             campo_def = est.campos[idx_campo]
             if self.info.eh_tipo_arc(campo_def.tipo) and not campo_def.fraco:
+                # Campos fortes transferem posse e libertam o valor anterior; campos 'fraco' apenas copiam o ponteiro.
                 val_str = self._traduzir_expr_com_posse(inst.valor, linhas, indent, temps_arc)
                 novo_tmp = self._novo_id("campo")
-                linhas.append(f"{pref}PONTEIRO {novo_tmp} = {val_str}")
+                linhas.append(f"{pref}ponteiro {novo_tmp} = {val_str}")
                 self._emitir_libertacoes(temps_arc, linhas, indent)
                 linhas.append(f"{pref}__arc_libertar(__ler_ponteiro({alvo_nome}, {2 + idx_campo}))")
                 linhas.append(f"{pref}{alvo_nome}[{2 + idx_campo}] = {novo_tmp}")
@@ -434,9 +490,9 @@ class _TradutorNivel3:
         if isinstance(inst, InstrucaoSe):
             cond_str = self._traduzir_expr(inst.condicao, linhas, indent, temps_arc)
             cond_tmp = self._novo_id("cond")
-            linhas.append(f"{pref}INTEIRO_64 {cond_tmp} = {cond_str}")
+            linhas.append(f"{pref}inteiro_64 {cond_tmp} = {cond_str}")
             self._emitir_libertacoes(temps_arc, linhas, indent)
-            linhas.append(f"{pref}SE {cond_tmp}:")
+            linhas.append(f"{pref}se {cond_tmp}:")
 
             escopos_arc.append([])
             escopos_tipos.append({})
@@ -449,7 +505,7 @@ class _TradutorNivel3:
             escopos_tipos.pop()
 
             if inst.bloco_senao:
-                linhas.append(f"{pref}SE_NÃO:")
+                linhas.append(f"{pref}se_não:")
                 escopos_arc.append([])
                 escopos_tipos.append({})
                 ret_senao = self._traduzir_bloco(
@@ -463,12 +519,12 @@ class _TradutorNivel3:
             return False
 
         if isinstance(inst, InstrucaoEnquanto):
-            # Avaliamos condição antes de entrar e no fim de cada iteração para libertar temporários ARC
+            # Avalia a condição antes de entrar e no fim de cada iteração para libertar temporários geridos por contagem automática de referências (ARC).
             cond_var = self._novo_id("enq_cond")
             cond_init = self._traduzir_expr(inst.condicao, linhas, indent, temps_arc)
-            linhas.append(f"{pref}INTEIRO_64 {cond_var} = {cond_init}")
+            linhas.append(f"{pref}inteiro_64 {cond_var} = {cond_init}")
             self._emitir_libertacoes(temps_arc, linhas, indent)
-            linhas.append(f"{pref}ENQUANTO {cond_var}:")
+            linhas.append(f"{pref}enquanto {cond_var}:")
 
             escopos_arc.append([])
             escopos_tipos.append({})
@@ -494,10 +550,10 @@ class _TradutorNivel3:
             fim_str = self._traduzir_expr(inst.fim, linhas, indent, temps_arc)
             ini_tmp = self._novo_id("para_ini")
             fim_tmp = self._novo_id("para_fim")
-            linhas.append(f"{pref}INTEIRO_64 {ini_tmp} = {ini_str}")
-            linhas.append(f"{pref}INTEIRO_64 {fim_tmp} = {fim_str}")
+            linhas.append(f"{pref}inteiro_64 {ini_tmp} = {ini_str}")
+            linhas.append(f"{pref}inteiro_64 {fim_tmp} = {fim_str}")
             self._emitir_libertacoes(temps_arc, linhas, indent)
-            linhas.append(f"{pref}PARA_CADA {inst.tipo_variavel} {inst.nome_variavel} EM {ini_tmp}..{fim_tmp}:")
+            linhas.append(f"{pref}para_cada {inst.tipo_variavel} {inst.nome_variavel} em {ini_tmp}..{fim_tmp}:")
             escopos_arc.append([])
             escopos_tipos.append({inst.nome_variavel: inst.tipo_variavel})
             self._pilha_ciclos_n3.append((len(escopos_arc) - 1, "para_intervalo", None))
@@ -514,17 +570,18 @@ class _TradutorNivel3:
             return False
 
         if isinstance(inst, InstrucaoParaCadaColecao):
+            # Converte a iteração sobre lista ou texto num ciclo indexado de 0 até ao comprimento.
             col_expr = self._traduzir_expr(inst.colecao, linhas, indent, temps_arc)
             col_tmp = self._novo_id("col")
             t_col = self._tipo_expr(inst.colecao)
-            linhas.append(f"{pref}PONTEIRO {col_tmp} = {col_expr}")
+            linhas.append(f"{pref}ponteiro {col_tmp} = {col_expr}")
             idx_var = self._novo_id("idx")
             comp_var = self._novo_id("comp")
-            linhas.append(f"{pref}INTEIRO_64 {idx_var} = 0")
-            linhas.append(f"{pref}INTEIRO_64 {comp_var} = __comprimento({col_tmp})")
+            linhas.append(f"{pref}inteiro_64 {idx_var} = 0")
+            linhas.append(f"{pref}inteiro_64 {comp_var} = __comprimento({col_tmp})")
             escopos_arc.append(list(temps_arc))
-            linhas.append(f"{pref}ENQUANTO {idx_var} < {comp_var}:")
-            fn_obter = "__lista_obter" if t_col == "LISTA" else "__caractere_em"
+            linhas.append(f"{pref}enquanto {idx_var} < {comp_var}:")
+            fn_obter = "__lista_obter" if t_col == "lista" else "__caractere_em"
             linhas.append(f"{'    ' * (indent + 1)}{inst.tipo_variavel} {inst.nome_variavel} = {fn_obter}({col_tmp}, {idx_var})")
             escopos_arc.append([])
             escopos_tipos.append({inst.nome_variavel: inst.tipo_variavel})
@@ -544,13 +601,15 @@ class _TradutorNivel3:
             return False
 
         if isinstance(inst, InstrucaoQuebrar):
+            # Antes de sair do ciclo, liberta apenas os escopos criados dentro do ciclo.
             prof_ciclo, _, _ = self._pilha_ciclos_n3[-1]
             for esc in reversed(escopos_arc[prof_ciclo:]):
                 self._emitir_libertacoes(esc, linhas, indent)
-            linhas.append(f"{pref}QUEBRAR")
+            linhas.append(f"{pref}quebrar")
             return True
 
         if isinstance(inst, InstrucaoContinuar):
+            # Limpa escopos da iteração atual e atualiza a condição ou índice antes de saltar.
             prof_ciclo, tipo_ciclo, extra_ciclo = self._pilha_ciclos_n3[-1]
             for esc in reversed(escopos_arc[prof_ciclo:]):
                 self._emitir_libertacoes(esc, linhas, indent)
@@ -563,40 +622,41 @@ class _TradutorNivel3:
             elif tipo_ciclo == "para_colecao":
                 idx_var = extra_ciclo  # type: ignore[assignment]
                 linhas.append(f"{pref}{idx_var} = {idx_var} + 1")
-            linhas.append(f"{pref}CONTINUAR")
+            linhas.append(f"{pref}continuar")
             return True
 
         if isinstance(inst, InstrucaoDevolver):
             if inst.valor is None:
                 self._emitir_libertacoes_todos_escopos(escopos_arc, linhas, indent)
-                linhas.append(f"{pref}DEVOLVER")
+                linhas.append(f"{pref}devolver")
                 return True
 
             ret_n2 = _mapear_tipo_n2(tipo_retorno, self.info)
             ret_tmp = self._novo_id("ret")
             if self.info.eh_tipo_arc(tipo_retorno):
+                # Garante posse própria do valor devolvido antes de libertar as variáveis locais da função.
                 val_str = self._traduzir_expr_com_posse(inst.valor, linhas, indent, temps_arc)
-                linhas.append(f"{pref}PONTEIRO {ret_tmp} = {val_str}")
+                linhas.append(f"{pref}ponteiro {ret_tmp} = {val_str}")
                 self._emitir_libertacoes(temps_arc, linhas, indent)
                 self._emitir_libertacoes_todos_escopos(escopos_arc, linhas, indent)
-                linhas.append(f"{pref}DEVOLVER {ret_tmp}")
+                linhas.append(f"{pref}devolver {ret_tmp}")
             else:
                 val_str = self._traduzir_expr(inst.valor, linhas, indent, temps_arc)
                 linhas.append(f"{pref}{ret_n2} {ret_tmp} = {val_str}")
                 self._emitir_libertacoes(temps_arc, linhas, indent)
                 self._emitir_libertacoes_todos_escopos(escopos_arc, linhas, indent)
-                linhas.append(f"{pref}DEVOLVER {ret_tmp}")
+                linhas.append(f"{pref}devolver {ret_tmp}")
             return True
 
         if isinstance(inst, InstrucaoLibertarMemoria):
             ptr_str = self._traduzir_expr(inst.ponteiro, linhas, indent, temps_arc)
-            linhas.append(f"{pref}LIBERTAR_MEMÓRIA({ptr_str})")
+            linhas.append(f"{pref}libertar_memória({ptr_str})")
             self._emitir_libertacoes(temps_arc, linhas, indent)
             return False
 
         if isinstance(inst, InstrucaoExpressao):
             expr_str = self._traduzir_expr(inst.expressao, linhas, indent, temps_arc)
-            if isinstance(inst.expressao, ChamadaFuncao) and self._tipo_expr(inst.expressao) == "VAZIO":
+            if isinstance(inst.expressao, ChamadaFuncao) and self._tipo_expr(inst.expressao) == "vazio":
                 linhas.append(f"{pref}{expr_str}")
             else:
                 desc_tmp = self._novo_id("desc")
@@ -607,12 +667,12 @@ class _TradutorNivel3:
 
         if isinstance(inst, BlocoMaquina):
             if inst.arquitetura_alvo is not None:
-                linhas.append(f'{pref}MONTADOR_INÍCIO("{inst.arquitetura_alvo}"):')
+                linhas.append(f'{pref}montador_início("{inst.arquitetura_alvo}"):')
             else:
-                linhas.append(f"{pref}MONTADOR_INÍCIO:")
+                linhas.append(f"{pref}montador_início:")
             for l_asm in inst.codigo_montagem.splitlines():
                 linhas.append(f"{pref}    {l_asm.strip()}")
-            linhas.append(f"{pref}MONTADOR_FIM")
+            linhas.append(f"{pref}montador_fim")
             return False
 
         return False
@@ -624,7 +684,7 @@ class _TradutorNivel3:
         indent: int,
         temps_arc: list[str],
     ) -> str:
-        """Traduz uma expressão ARC garantindo que o resultado devolvido tem posse própria."""
+        """Traduz uma expressão gerida por contagem automática de referências (ARC) garantindo que o resultado devolvido tem posse própria."""
         codigo = self._traduzir_expr(expr, linhas, indent, temps_arc, suprimir_temp_posse=True)
         if not self._eh_expr_arc_posse(expr):
             return f"__arc_reter({codigo})"
@@ -638,6 +698,7 @@ class _TradutorNivel3:
         temps_arc: list[str],
         suprimir_temp_posse: bool = False,
     ) -> str:
+        """Traduz uma expressão Nível 3 e regista temporários dinâmicos para libertação posterior."""
         pref = "    " * indent
 
         if isinstance(expr, LiteralInteiro):
@@ -647,7 +708,7 @@ class _TradutorNivel3:
         if isinstance(expr, LiteralCaractere):
             return str(expr.codigo)
         if isinstance(expr, LiteralBooleano):
-            return "VERDADEIRO" if expr.valor else "FALSO"
+            return "verdadeiro" if expr.valor else "falso"
         if isinstance(expr, ReferenciaVariavel):
             return expr.nome
 
@@ -657,14 +718,14 @@ class _TradutorNivel3:
             if suprimir_temp_posse:
                 return chamada
             tmp = self._novo_id("tmp_arc")
-            linhas.append(f"{pref}PONTEIRO {tmp} = {chamada}")
+            linhas.append(f"{pref}ponteiro {tmp} = {chamada}")
             temps_arc.append(tmp)
             return tmp
 
         if isinstance(expr, LiteralLista):
             cap = max(8, len(expr.elementos) * 2)
             tmp_lst = self._novo_id("lst")
-            linhas.append(f"{pref}PONTEIRO {tmp_lst} = __lista_nova({cap})")
+            linhas.append(f"{pref}ponteiro {tmp_lst} = __lista_nova({cap})")
             for elem in expr.elementos:
                 el_str = self._traduzir_expr(elem, linhas, indent, temps_arc)
                 linhas.append(f"{pref}__lista_adicionar({tmp_lst}, {el_str})")
@@ -676,12 +737,12 @@ class _TradutorNivel3:
         if isinstance(expr, LiteralDicionario):
             cap = max(8, len(expr.pares) * 2)
             tmp_dic = self._novo_id("dic")
-            linhas.append(f"{pref}PONTEIRO {tmp_dic} = __dic_novo({cap})")
+            linhas.append(f"{pref}ponteiro {tmp_dic} = __dic_novo({cap})")
             for k_expr, v_expr in expr.pares:
                 t_k = self._tipo_expr(k_expr)
                 k_str = self._traduzir_expr(k_expr, linhas, indent, temps_arc)
                 v_str = self._traduzir_expr(v_expr, linhas, indent, temps_arc)
-                fn_ins = "__dic_inserir_texto" if t_k == "TEXTO" else "__dic_inserir_int"
+                fn_ins = "__dic_inserir_texto" if t_k == "texto" else "__dic_inserir_int"
                 linhas.append(f"{pref}{fn_ins}({tmp_dic}, {k_str}, {v_str})")
             if suprimir_temp_posse:
                 return tmp_dic
@@ -690,25 +751,25 @@ class _TradutorNivel3:
 
         if isinstance(expr, AlocarMemoria):
             tam_str = self._traduzir_expr(expr.tamanho, linhas, indent, temps_arc)
-            return f"ALOCAR_MEMÓRIA({tam_str})"
+            return f"alocar_memória({tam_str})"
 
         if isinstance(expr, AcessoIndice):
             t_alvo = self._tipo_expr(expr.alvo)
             alvo_str = self._traduzir_expr(expr.alvo, linhas, indent, temps_arc)
-            if t_alvo == "LISTA":
+            if t_alvo == "lista":
                 idx_str = self._traduzir_expr(expr.indice, linhas, indent, temps_arc)
                 return f"__lista_obter({alvo_str}, {idx_str})"
-            if t_alvo == "TEXTO":
+            if t_alvo == "texto":
                 idx_str = self._traduzir_expr(expr.indice, linhas, indent, temps_arc)
                 return f"__caractere_em({alvo_str}, {idx_str})"
-            if t_alvo == "DICIONÁRIO":
+            if t_alvo == "dicionário":
                 t_chave = self._tipo_expr(expr.indice)
                 chave_str = self._traduzir_expr(expr.indice, linhas, indent, temps_arc)
-                fn_obt = "__dic_obter_texto" if t_chave == "TEXTO" else "__dic_obter_int"
+                fn_obt = "__dic_obter_texto" if t_chave == "texto" else "__dic_obter_int"
                 return f"{fn_obt}({alvo_str}, {chave_str})"
             if not alvo_str.isidentifier():
                 tmp_base = self._novo_id("tmp")
-                linhas.append(f"{pref}PONTEIRO {tmp_base} = {alvo_str}")
+                linhas.append(f"{pref}ponteiro {tmp_base} = {alvo_str}")
                 alvo_str = tmp_base
             idx_str = self._traduzir_expr(expr.indice, linhas, indent, temps_arc)
             return f"{alvo_str}[{idx_str}]"
@@ -719,40 +780,41 @@ class _TradutorNivel3:
             idx_campo = next(i for i, c in enumerate(est.campos) if c.nome == expr.campo)
             campo_def = est.campos[idx_campo]
             alvo_str = self._traduzir_expr(expr.alvo, linhas, indent, temps_arc)
-            if self.info.eh_tipo_arc(campo_def.tipo) or campo_def.tipo == "PONTEIRO":
+            if self.info.eh_tipo_arc(campo_def.tipo) or campo_def.tipo == "ponteiro":
                 return f"__ler_ponteiro({alvo_str}, {2 + idx_campo})"
-            if campo_def.tipo == "DECIMAL":
+            if campo_def.tipo == "decimal":
                 return f"__ler_decimal({alvo_str}, {2 + idx_campo})"
             if not alvo_str.isidentifier():
                 tmp_base = self._novo_id("tmp")
-                linhas.append(f"{pref}PONTEIRO {tmp_base} = {alvo_str}")
+                linhas.append(f"{pref}ponteiro {tmp_base} = {alvo_str}")
                 alvo_str = tmp_base
             return f"{alvo_str}[{2 + idx_campo}]"
 
         if isinstance(expr, ExpressaoUnaria):
             op_str = self._traduzir_expr(expr.operando, linhas, indent, temps_arc)
-            if expr.operador == "NÃO":
-                return f"(NÃO {op_str})"
+            if expr.operador == "não":
+                return f"(não {op_str})"
             if expr.operador == "~":
                 return f"(~{op_str})"
             return f"(-{op_str})"
 
         if isinstance(expr, ExpressaoBinaria):
-            if expr.operador in {"E", "OU"}:
+            if expr.operador in {"e", "ou"}:
+                # Avaliação em curto-circuito (short-circuit): o lado direito só corre se necessário.
                 res_bool = self._novo_id("bool_cc")
                 temps_esq: list[str] = []
                 esq_s = self._traduzir_expr(expr.esquerda, linhas, indent, temps_esq)
-                if expr.operador == "E":
-                    linhas.append(f"{pref}INTEIRO_64 {res_bool} = 0")
-                    linhas.append(f"{pref}SE {esq_s}:")
+                if expr.operador == "e":
+                    linhas.append(f"{pref}inteiro_64 {res_bool} = 0")
+                    linhas.append(f"{pref}se {esq_s}:")
                 else:
-                    linhas.append(f"{pref}INTEIRO_64 {res_bool} = 1")
-                    linhas.append(f"{pref}SE NÃO {esq_s}:")
+                    linhas.append(f"{pref}inteiro_64 {res_bool} = 1")
+                    linhas.append(f"{pref}se não {esq_s}:")
                 temps_dir: list[str] = []
                 dir_s = self._traduzir_expr(expr.direita, linhas, indent + 1, temps_dir)
-                linhas.append(f"{pref}    SE {dir_s}:")
+                linhas.append(f"{pref}    se {dir_s}:")
                 linhas.append(f"{pref}        {res_bool} = 1")
-                linhas.append(f"{pref}    SE_NÃO:")
+                linhas.append(f"{pref}    se_não:")
                 linhas.append(f"{pref}        {res_bool} = 0")
                 self._emitir_libertacoes(temps_dir, linhas, indent + 1)
                 self._emitir_libertacoes(temps_esq, linhas, indent)
@@ -760,23 +822,23 @@ class _TradutorNivel3:
 
             t_esq = self._tipo_expr(expr.esquerda)
             t_dir = self._tipo_expr(expr.direita)
-            if expr.operador == "+" and t_esq == "TEXTO" and t_dir == "TEXTO":
+            if expr.operador == "+" and t_esq == "texto" and t_dir == "texto":
                 esq_s = self._traduzir_expr(expr.esquerda, linhas, indent, temps_arc)
                 dir_s = self._traduzir_expr(expr.direita, linhas, indent, temps_arc)
                 chamada = f"__concatenar({esq_s}, {dir_s})"
                 if suprimir_temp_posse:
                     return chamada
                 tmp = self._novo_id("tmp_arc")
-                linhas.append(f"{pref}PONTEIRO {tmp} = {chamada}")
+                linhas.append(f"{pref}ponteiro {tmp} = {chamada}")
                 temps_arc.append(tmp)
                 return tmp
 
-            if expr.operador in {"==", "!="} and t_esq == "TEXTO" and t_dir == "TEXTO":
+            if expr.operador in {"==", "!="} and t_esq == "texto" and t_dir == "texto":
                 esq_s = self._traduzir_expr(expr.esquerda, linhas, indent, temps_arc)
                 dir_s = self._traduzir_expr(expr.direita, linhas, indent, temps_arc)
                 if expr.operador == "==":
                     return f"__textos_iguais({esq_s}, {dir_s})"
-                return f"(NÃO __textos_iguais({esq_s}, {dir_s}))"
+                return f"(não __textos_iguais({esq_s}, {dir_s}))"
 
             esq_s = self._traduzir_expr(expr.esquerda, linhas, indent, temps_arc)
             dir_s = self._traduzir_expr(expr.direita, linhas, indent, temps_arc)
@@ -787,7 +849,7 @@ class _TradutorNivel3:
             t_ret = self._tipo_expr(expr)
             if self.info.eh_tipo_arc(t_ret) and not suprimir_temp_posse:
                 tmp = self._novo_id("tmp_arc")
-                linhas.append(f"{pref}PONTEIRO {tmp} = {chamada}")
+                linhas.append(f"{pref}ponteiro {tmp} = {chamada}")
                 temps_arc.append(tmp)
                 return tmp
             return chamada
@@ -801,18 +863,19 @@ class _TradutorNivel3:
         indent: int,
         temps_arc: list[str],
     ) -> str:
+        """Traduz chamadas à biblioteca padrão (stdlib), construtores de estruturas ou funções do utilizador."""
         nome = expr.nome
         if nome == "comprimento":
             arg_s = self._traduzir_expr(expr.argumentos[0], linhas, indent, temps_arc)
             return f"__comprimento({arg_s})"
-        if nome == "comprimento_bytes":
+        if nome == "comprimento_octetos":
             arg_s = self._traduzir_expr(expr.argumentos[0], linhas, indent, temps_arc)
-            return f"__comprimento_bytes({arg_s})"
+            return f"__comprimento_octetos({arg_s})"
         if nome == "adicionar":
             a0 = self._traduzir_expr(expr.argumentos[0], linhas, indent, temps_arc)
             a1 = self._traduzir_expr(expr.argumentos[1], linhas, indent, temps_arc)
             return f"__lista_adicionar({a0}, {a1})"
-        if nome in {"remover_último", "remover_ultimo"}:
+        if nome == "remover_último":
             a0 = self._traduzir_expr(expr.argumentos[0], linhas, indent, temps_arc)
             return f"__lista_remover_ultimo({a0})"
         if nome == "somar_lista":
@@ -822,7 +885,7 @@ class _TradutorNivel3:
             a0 = self._traduzir_expr(expr.argumentos[0], linhas, indent, temps_arc)
             t_k = self._tipo_expr(expr.argumentos[1])
             a1 = self._traduzir_expr(expr.argumentos[1], linhas, indent, temps_arc)
-            fn_cont = "__dic_contem_texto" if t_k == "TEXTO" else "__dic_contem_int"
+            fn_cont = "__dic_contem_texto" if t_k == "texto" else "__dic_contem_int"
             return f"{fn_cont}({a0}, {a1})"
         if nome == "caractere_em":
             a0 = self._traduzir_expr(expr.argumentos[0], linhas, indent, temps_arc)
@@ -836,7 +899,7 @@ class _TradutorNivel3:
             a0 = self._traduzir_expr(expr.argumentos[0], linhas, indent, temps_arc)
             a1 = self._traduzir_expr(expr.argumentos[1], linhas, indent, temps_arc)
             return f"__textos_iguais({a0}, {a1})"
-        if nome in {"contagem_referências", "contagem_referencias"}:
+        if nome == "contagem_referências":
             a0 = self._traduzir_expr(expr.argumentos[0], linhas, indent, temps_arc)
             return f"__contagem_referencias({a0})"
         if nome == "máximo":
@@ -880,8 +943,8 @@ class _TradutorNivel3:
             tmp_obj = self._novo_id("obj")
             pref = "    " * indent
             total_slots = 2 + len(est.campos)
-            linhas.append(f"{pref}PONTEIRO {tmp_obj} = ALOCAR_MEMÓRIA({total_slots * 8})")
-            linhas.append(f"{pref}SE {tmp_obj} != 0:")
+            linhas.append(f"{pref}ponteiro {tmp_obj} = alocar_memória({total_slots * 8})")
+            linhas.append(f"{pref}se {tmp_obj} != 0:")
             linhas.append(f"{pref}    {tmp_obj}[0] = 1")
             linhas.append(f"{pref}    {tmp_obj}[1] = {100 + idx_est}")
             for idx_c, (campo, arg_s) in enumerate(zip(est.campos, args_s_lista)):
@@ -899,7 +962,7 @@ def traduzir_nivel3_para_nivel2(
     diretorio_base: Path | None = None,
     emitir_arranque: bool = True,
 ) -> str:
-    """Traduz um programa Nível 3 para código-fonte Nível 2 com ARC embutido."""
+    """Traduz um programa Nível 3 para código-fonte Nível 2 com contagem automática de referências (ARC)."""
     codigo_resolvido = resolver_importacoes(codigo_fonte, diretorio_base=diretorio_base)
     programa = analisar_nivel3(codigo_resolvido)
     info = verificar_tipos_nivel3(programa, exigir_principal=emitir_arranque)
@@ -907,6 +970,7 @@ def traduzir_nivel3_para_nivel2(
 
 
 def _resolver_so_padrao_n3(tabela: TabelaArquitetura, alvo_so: str | None) -> str:
+    """Deduz o sistema operativo (SO) padrão a partir da tabela de arquitetura quando não é indicado."""
     if alvo_so is not None:
         return alvo_so
     id_arq = tabela.metadados.identificador
@@ -926,7 +990,7 @@ def compilar_nivel3(
     emitir_arranque: bool = True,
     otimizar: bool = True,
 ) -> ResultadoBinario:
-    """Compila código Nível 3 através do Nível 2 até binário multi-arquitetura."""
+    """Compila código Nível 3 através do Nível 2 até binário para múltiplas arquiteturas."""
     so_resolvido = _resolver_so_padrao_n3(tabela, alvo_so)
     codigo_n2 = traduzir_nivel3_para_nivel2(
         codigo_fonte,
@@ -952,7 +1016,7 @@ def compilar_ficheiro_nivel3(
     emitir_arranque: bool = True,
     otimizar: bool = True,
 ) -> ResultadoBinario:
-    """Lê um ficheiro `.luso` Nível 3 em UTF-8 e compila-o para binário."""
+    """Lê um ficheiro ``.luso`` Nível 3 em formato universal (UTF-8) e compila-o para binário."""
     if caminho.suffix.lower() != ".luso":
         raise ErroLusoCodigo(
             f"Extensão de ficheiro inválida '{caminho.suffix}'. "

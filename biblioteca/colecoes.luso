@@ -1,66 +1,108 @@
 ; ============================================================================
-; Biblioteca Padrão LusoCódigo — Coleções (std/colecoes.luso)
+; Biblioteca Padrão LusoCódigo — Coleções (padrão/colecoes.luso)
+;
+; Fornece algoritmos essenciais para trabalhar com listas dinâmicas (`lista`)
+; de inteiros geridas por contagem automática de referências (ARC).
 ; ============================================================================
 
-FUNÇÃO maximo_lista(LISTA valores) -> INTEIRO_64:
-    INTEIRO_64 n = comprimento(valores)
-    SE n == 0:
-        DEVOLVER 0
-    INTEIRO_64 maior = valores[0]
-    INTEIRO_64 i = 1
-    ENQUANTO i < n:
-        INTEIRO_64 atual = valores[i]
-        SE atual > maior:
+; Devolve o maior valor inteiro existente numa lista.
+; Parâmetros:
+;   valores - lista de inteiros a inspecionar.
+; Devolve: o maior elemento encontrado (ou 0 se a lista estiver vazia).
+; Conceito: pesquisa linear com guarda para lista vazia e atualização de máximo.
+função máximo_lista(lista valores) -> inteiro_64:
+    inteiro_64 n = comprimento(valores)
+    se n == 0:
+        devolver 0
+    inteiro_64 maior = valores[0]
+    inteiro_64 i = 1
+    enquanto i < n:
+        inteiro_64 atual = valores[i]
+        se atual > maior:
             maior = atual
         i = i + 1
-    DEVOLVER maior
+    devolver maior
 
-FUNÇÃO minimo_lista(LISTA valores) -> INTEIRO_64:
-    INTEIRO_64 n = comprimento(valores)
-    SE n == 0:
-        DEVOLVER 0
-    INTEIRO_64 menor = valores[0]
-    INTEIRO_64 i = 1
-    ENQUANTO i < n:
-        INTEIRO_64 atual = valores[i]
-        SE atual < menor:
+; Devolve o menor valor inteiro existente numa lista.
+; Parâmetros:
+;   valores - lista de inteiros a inspecionar.
+; Devolve: o menor elemento encontrado (ou 0 se a lista estiver vazia).
+; Conceito: pesquisa linear com atualização de mínimo ao longo dos índices.
+função mínimo_lista(lista valores) -> inteiro_64:
+    inteiro_64 n = comprimento(valores)
+    se n == 0:
+        devolver 0
+    inteiro_64 menor = valores[0]
+    inteiro_64 i = 1
+    enquanto i < n:
+        inteiro_64 atual = valores[i]
+        se atual < menor:
             menor = atual
         i = i + 1
-    DEVOLVER menor
+    devolver menor
 
-FUNÇÃO contem_inteiro(LISTA valores, INTEIRO_64 alvo) -> BOOLEANO:
-    PARA_CADA INTEIRO_64 item EM valores:
-        SE item == alvo:
-            DEVOLVER VERDADEIRO
-    DEVOLVER FALSO
+; Verifica se um determinado valor inteiro existe dentro de uma lista.
+; Parâmetros:
+;   valores - lista onde procurar.
+;   alvo    - valor inteiro procurado.
+; Devolve: verdadeiro se o valor existir na lista; falso caso contrário.
+; Conceito: ciclo `para_cada` e devolução antecipada assim que o alvo é encontrado.
+função contém_inteiro(lista valores, inteiro_64 alvo) -> booleano:
+    para_cada inteiro_64 item em valores:
+        se item == alvo:
+            devolver verdadeiro
+    devolver falso
 
-FUNÇÃO contar_ocorrencias(LISTA valores, INTEIRO_64 alvo) -> INTEIRO_64:
-    INTEIRO_64 total = 0
-    PARA_CADA INTEIRO_64 item EM valores:
-        SE item == alvo:
+; Conta quantas vezes um valor inteiro aparece numa lista.
+; Parâmetros:
+;   valores - lista de inteiros a percorrer.
+;   alvo    - valor cuja frequência se pretende contar.
+; Devolve: número total de ocorrências de `alvo` na lista.
+; Conceito: acumulação de um contador durante a travessia completa da lista.
+função contar_ocorrências(lista valores, inteiro_64 alvo) -> inteiro_64:
+    inteiro_64 total = 0
+    para_cada inteiro_64 item em valores:
+        se item == alvo:
             total = total + 1
-    DEVOLVER total
+    devolver total
 
-FUNÇÃO indice_de(LISTA valores, INTEIRO_64 alvo) -> INTEIRO_64:
-    INTEIRO_64 n = comprimento(valores)
-    INTEIRO_64 i = 0
-    ENQUANTO i < n:
-        SE valores[i] == alvo:
-            DEVOLVER i
+; Procura a primeira posição (índice a partir de zero) de um valor na lista.
+; Parâmetros:
+;   valores - lista onde procurar.
+;   alvo    - valor inteiro procurado.
+; Devolve: o índice da primeira ocorrência ou -1 se não existir na lista.
+; Conceito: pesquisa sequencial por índice com retorno de sentinela (-1).
+função índice_de(lista valores, inteiro_64 alvo) -> inteiro_64:
+    inteiro_64 n = comprimento(valores)
+    inteiro_64 i = 0
+    enquanto i < n:
+        se valores[i] == alvo:
+            devolver i
         i = i + 1
-    DEVOLVER -1
+    devolver -1
 
-FUNÇÃO inverter_lista(LISTA valores) -> LISTA:
-    LISTA resultado = []
-    INTEIRO_64 i = comprimento(valores) - 1
-    ENQUANTO i >= 0:
+; Cria uma nova lista com os elementos pela ordem inversa, sem alterar a original.
+; Parâmetros:
+;   valores - lista de entrada.
+; Devolve: nova lista com os mesmos elementos do fim para o início.
+; Conceito: indexação decrescente e construção de coleção com `adicionar`.
+função inverter_lista(lista valores) -> lista:
+    lista resultado = []
+    inteiro_64 i = comprimento(valores) - 1
+    enquanto i >= 0:
         adicionar(resultado, valores[i])
         i = i - 1
-    DEVOLVER resultado
+    devolver resultado
 
-FUNÇÃO filtrar_maiores_que(LISTA valores, INTEIRO_64 limite) -> LISTA:
-    LISTA resultado = []
-    PARA_CADA INTEIRO_64 item EM valores:
-        SE item > limite:
+; Seleciona apenas os elementos estritamente superiores a um limiar.
+; Parâmetros:
+;   valores - lista de inteiros a filtrar.
+;   limite  - valor mínimo de referência (exclusivo).
+; Devolve: nova lista contendo apenas os elementos maiores do que `limite`.
+; Conceito: filtragem condicional de coleções para uma nova lista.
+função filtrar_maiores_que(lista valores, inteiro_64 limite) -> lista:
+    lista resultado = []
+    para_cada inteiro_64 item em valores:
+        se item > limite:
             adicionar(resultado, item)
-    DEVOLVER resultado
+    devolver resultado

@@ -1,4 +1,11 @@
-"""Diretivas de cabeçalho e resolução de perfis de CPU e tabelas modulares."""
+"""Diretivas de cabeçalho e resolução de perfis de unidade central de processamento (CPU) e tabelas modulares.
+
+Antes de montar um programa de Nível 0.x ou Nível 1, o compilador lê as diretivas
+de cabeçalho (`.nível`, `.arquitetura`, `.modelo`, `.global`) e resolve qual o
+perfil exato de processador em `perfis_processador/`. Um perfil pode herdar de outro
+(`herda_de`), ativar módulos de extensão (`modulos_ativos`), ativar instruções
+isoladas (`circuitos_extra`) ou desativar circuitos (`circuitos_desativados`).
+"""
 
 from __future__ import annotations
 
@@ -21,7 +28,7 @@ from nucleo.tabela import (
 
 NIVEIS_SUPORTADOS: tuple[str, ...] = ("0.1", "0.2", "0.3", "1", "2", "3")
 _RAIZ_PROJETO = Path(__file__).resolve().parent.parent
-_DIR_PERFIS_PADRAO = _RAIZ_PROJETO / "perfis_cpu"
+_DIR_PERFIS_PADRAO = _RAIZ_PROJETO / "perfis_processador"
 _DIR_TABELAS_PADRAO = _RAIZ_PROJETO / "tabelas_arquitetura"
 
 
@@ -40,7 +47,7 @@ class DiretivasCabecalho:
 
 @dataclass(frozen=True)
 class PerfilCPUResolvido:
-    """Perfil de processador resolvido após herança e subtração de circuitos."""
+    """Perfil de processador resolvido após herança e subtração de circuitos desativados."""
 
     modelo: str
     arquitetura: str
@@ -51,11 +58,12 @@ class PerfilCPUResolvido:
 
     @property
     def circuitos_ativos(self) -> tuple[str, ...]:
-        """União de módulos ativos e circuitos extra sem os desativados."""
+        """União ordenada de módulos ativos e circuitos extra (já filtrados dos desativados)."""
         return _unir_ordenado(self.modulos_ativos, self.circuitos_extra)
 
 
 def _unir_ordenado(*sequencias: Iterable[str]) -> tuple[str, ...]:
+    """Une múltiplas sequências preservando a ordem da primeira ocorrência sem duplicados."""
     resultado: list[str] = []
     vistos: set[str] = set()
     for seq in sequencias:
@@ -95,7 +103,12 @@ def _limpar_argumento_diretiva(texto: str) -> str:
 
 
 def extrair_diretivas_cabecalho(codigo_fonte: str) -> tuple[DiretivasCabecalho, str]:
-    """Extrai `.nível`, `.arquitetura`, `.modelo` e `.global`/`.globl`, preservando linhas."""
+    """Extrai `.nível`, `.arquitetura`, `.modelo` e `.global`, preservando o número das linhas.
+
+    Cada linha ocupada por uma diretiva é substituída por uma linha vazia no texto
+    resultante, garantindo que as mensagens de erro nas fases seguintes reportem
+    exatamente os mesmos números de linha do ficheiro original.
+    """
     nivel: str | None = None
     arquitetura: str | None = None
     modelo: str | None = None
@@ -114,12 +127,13 @@ def extrair_diretivas_cabecalho(codigo_fonte: str) -> tuple[DiretivasCabecalho, 
 
         partes = recortada.split(None, 1)
         diretiva = partes[0]
+        # Rejeita explicitamente '.nivel' sem acento para reforçar o rigor ortográfico.
         if diretiva == ".nivel":
             raise ErroCodificacao(
                 "Diretiva '.nivel' escrita sem rigor ortográfico. Use exatamente '.nível'.",
                 linha=num_linha,
             )
-        if diretiva not in {".nível", ".arquitetura", ".modelo", ".global", ".globl"}:
+        if diretiva not in {".nível", ".arquitetura", ".modelo", ".global"}:
             raise ErroSintatico(
                 f"Diretiva desconhecida '{diretiva}'.",
                 linha=num_linha,
@@ -198,7 +212,7 @@ def resolver_perfil_cpu(
     diretorio_perfis: Path | None = None,
     _visitados: tuple[str, ...] = (),
 ) -> PerfilCPUResolvido:
-    """Resolve um perfil de CPU em `perfis_cpu/` com herança, ciclos e circuitos."""
+    """Resolve um perfil de unidade central de processamento (CPU) em `perfis_processador/` com herança, deteção de ciclos e filtros de circuitos."""
     if modelo in _visitados:
         cadeia = " -> ".join([*_visitados, modelo])
         raise ErroCodificacao(
@@ -254,6 +268,7 @@ def resolver_perfil_cpu(
         [str(x) for x in (dados.get("circuitos_extra") or ())],
     )
 
+    # A subtração de `circuitos_desativados` prevalece sempre sobre os módulos e extras herdados.
     modulos_ativos = tuple(m for m in modulos_brutos if m not in desativados_set)
     circuitos_extra = tuple(c for c in extras_brutos if c not in desativados_set)
 
@@ -268,6 +283,7 @@ def resolver_perfil_cpu(
 
 
 def _identificador_extensao_modulo(caminho_mod: Path) -> str:
+    """Lê o identificador declarado no bloco `extensao` de um módulo ou usa o nome do ficheiro."""
     try:
         dados = json.loads(caminho_mod.read_text(encoding="utf-8"))
         ext = dados.get("extensao")
@@ -279,6 +295,7 @@ def _identificador_extensao_modulo(caminho_mod: Path) -> str:
 
 
 def _carregar_dados_base_sem_extensoes(caminho: Path, visitados: set[Path]) -> dict[str, Any]:
+    """Carrega apenas a tabela base da arquitetura (seguindo `estende`), sem extensões opcionais."""
     resolvido = caminho.resolve()
     if resolvido in visitados:
         raise ErroCodificacao(f"Ciclo de herança detetado ao carregar '{caminho}'.")
@@ -299,7 +316,7 @@ def carregar_tabela_para_perfil(
     tabela_base: TabelaArquitetura | None = None,
     diretorio_tabelas: Path | None = None,
 ) -> TabelaArquitetura:
-    """Carrega a tabela da arquitetura com os módulos ativos do perfil de CPU."""
+    """Carrega a tabela da arquitetura ativando apenas os módulos suportados pelo perfil de processador."""
     dir_tabs = diretorio_tabelas or _DIR_TABELAS_PADRAO
     caminho_base = dir_tabs / f"{perfil.arquitetura}.json"
 
@@ -332,6 +349,8 @@ def carregar_tabela_para_perfil(
         if cam_mod.is_file():
             extensoes_existentes.append((mod, _identificador_extensao_modulo(cam_mod)))
 
+    # Quando `tabela_base` não foi fornecida, carregamos a arquitetura de raiz e aplicamos
+    # exclusivamente os módulos solicitados pelo perfil (em vez de todos os da tabela base).
     if tabela_base is None:
         dados_atuais = _carregar_dados_base_sem_extensoes(caminho_base, set())
         id_arq = str(dados_atuais.get("metadados", {}).get("identificador", perfil.arquitetura))
@@ -364,7 +383,7 @@ def _obter_metadados_arquitetura(
     arquitetura: str,
     diretorio_tabelas: str,
 ) -> tuple[dict[str, dict[str, Any]], frozenset[str]]:
-    """Lê metadados `nativo`/`portatil` e registos de extensões da arquitetura."""
+    """Lê metadados `nativo`/`portatil` e registos de extensões da arquitetura com memória intermédia (cache)."""
     dir_tabs = Path(diretorio_tabelas)
     instrucoes_meta: dict[str, dict[str, Any]] = {}
     registos_extra: set[str] = set()
@@ -413,6 +432,7 @@ def _modulo_requerido_instrucao(
     mnemonica: str,
     instrucoes_meta: dict[str, dict[str, Any]],
 ) -> str | None:
+    """Determina o módulo de extensão necessário para executar nativamente uma instrução."""
     meta = instrucoes_meta.get(mnemonica, {})
     nativo = meta.get("nativo")
     if isinstance(nativo, dict) and nativo.get("requer_modulo") is not None:

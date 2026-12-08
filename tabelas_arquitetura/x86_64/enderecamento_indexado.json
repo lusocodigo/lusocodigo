@@ -5,22 +5,49 @@
     "descricao": "Endereçamento indexado com escala (SIB) e CARREGAR_ENDEREÇO_EFETIVO (LEA) para x86-64."
   },
   "instrucoes": {
-    "CARREGAR_MEMÓRIA": {
+    "carregar_memória": {
       "mesclar_variantes": true,
       "variantes": [
         {
           "identificador": "reg64_mem_indexada_disp0",
           "operandos": [
-            { "nome": "destino", "tipo": "registo", "largura_bits": 64, "classe_registo": ["geral", "ponteiro", "indice"] },
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ]
+            },
             {
               "nome": "memoria",
               "tipo": "memoria_indexada",
               "largura_bits": 64,
-              "classe_registo": ["geral", "ponteiro", "indice"],
-              "registos_proibidos": ["REGISTO_RBP_64", "REGISTO_R13_64"],
-              "classe_indice": ["geral", "ponteiro", "indice"],
-              "indices_proibidos": ["REGISTO_RSP_64"],
-              "escalas_permitidas": [1, 2, 4, 8],
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ],
+              "registos_proibidos": [
+                "registo_ponteiro_base_64",
+                "registo_geral_13_64"
+              ],
+              "classe_indice": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ],
+              "indices_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ],
+              "escalas_permitidas": [
+                1,
+                2,
+                4,
+                8
+              ],
               "sinalizado": true,
               "valor_minimo": 0,
               "valor_maximo": 0
@@ -31,29 +58,98 @@
               "tipo": "byte_composto",
               "nome": "prefixo_rex",
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 3, "largura_bits": 5, "bits": "01001" },
-                { "origem": "operando", "operando": "destino", "propriedade_operando": "codigo_hardware", "bit_origem": 3, "bit_destino": 2, "largura_bits": 1 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_indice", "bit_origem": 3, "bit_destino": 1, "largura_bits": 1 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_base", "bit_origem": 3, "bit_destino": 0, "largura_bits": 1 }
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 5,
+                  "bits": "01001"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 2,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_indice",
+                  "bit_origem": 3,
+                  "bit_destino": 1,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_base",
+                  "bit_origem": 3,
+                  "bit_destino": 0,
+                  "largura_bits": 1
+                }
               ]
             },
-            { "tipo": "constante_bytes", "bytes": ["8B"] },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "8B"
+              ]
+            },
             {
               "tipo": "byte_composto",
               "nome": "modrm",
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 6, "largura_bits": 2, "valor": 0 },
-                { "origem": "operando", "operando": "destino", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 3, "largura_bits": 3 },
-                { "origem": "constante", "bit_destino": 0, "largura_bits": 3, "valor": 4 }
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 3,
+                  "valor": 4
+                }
               ]
             },
             {
               "tipo": "byte_composto",
               "nome": "sib",
               "campos_bits": [
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "log2_escala", "bit_origem": 0, "bit_destino": 6, "largura_bits": 2 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_indice", "bit_origem": 0, "bit_destino": 3, "largura_bits": 3 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_base", "bit_origem": 0, "bit_destino": 0, "largura_bits": 3 }
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "log2_escala",
+                  "bit_origem": 0,
+                  "bit_destino": 6,
+                  "largura_bits": 2
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_indice",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_base",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
               ]
             }
           ]
@@ -61,15 +157,39 @@
         {
           "identificador": "reg64_mem_indexada_disp8",
           "operandos": [
-            { "nome": "destino", "tipo": "registo", "largura_bits": 64, "classe_registo": ["geral", "ponteiro", "indice"] },
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ]
+            },
             {
               "nome": "memoria",
               "tipo": "memoria_indexada",
               "largura_bits": 64,
-              "classe_registo": ["geral", "ponteiro", "indice"],
-              "classe_indice": ["geral", "ponteiro", "indice"],
-              "indices_proibidos": ["REGISTO_RSP_64"],
-              "escalas_permitidas": [1, 2, 4, 8],
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ],
+              "classe_indice": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ],
+              "indices_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ],
+              "escalas_permitidas": [
+                1,
+                2,
+                4,
+                8
+              ],
               "sinalizado": true,
               "valor_minimo": -128,
               "valor_maximo": 127
@@ -80,46 +200,145 @@
               "tipo": "byte_composto",
               "nome": "prefixo_rex",
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 3, "largura_bits": 5, "bits": "01001" },
-                { "origem": "operando", "operando": "destino", "propriedade_operando": "codigo_hardware", "bit_origem": 3, "bit_destino": 2, "largura_bits": 1 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_indice", "bit_origem": 3, "bit_destino": 1, "largura_bits": 1 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_base", "bit_origem": 3, "bit_destino": 0, "largura_bits": 1 }
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 5,
+                  "bits": "01001"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 2,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_indice",
+                  "bit_origem": 3,
+                  "bit_destino": 1,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_base",
+                  "bit_origem": 3,
+                  "bit_destino": 0,
+                  "largura_bits": 1
+                }
               ]
             },
-            { "tipo": "constante_bytes", "bytes": ["8B"] },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "8B"
+              ]
+            },
             {
               "tipo": "byte_composto",
               "nome": "modrm",
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 6, "largura_bits": 2, "valor": 1 },
-                { "origem": "operando", "operando": "destino", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 3, "largura_bits": 3 },
-                { "origem": "constante", "bit_destino": 0, "largura_bits": 3, "valor": 4 }
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 3,
+                  "valor": 4
+                }
               ]
             },
             {
               "tipo": "byte_composto",
               "nome": "sib",
               "campos_bits": [
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "log2_escala", "bit_origem": 0, "bit_destino": 6, "largura_bits": 2 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_indice", "bit_origem": 0, "bit_destino": 3, "largura_bits": 3 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_base", "bit_origem": 0, "bit_destino": 0, "largura_bits": 3 }
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "log2_escala",
+                  "bit_origem": 0,
+                  "bit_destino": 6,
+                  "largura_bits": 2
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_indice",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_base",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
               ]
             },
-            { "tipo": "inteiro", "operando": "memoria", "propriedade_operando": "deslocamento", "largura_bytes": 1, "sinalizado": true }
+            {
+              "tipo": "inteiro",
+              "operando": "memoria",
+              "propriedade_operando": "deslocamento",
+              "largura_bytes": 1,
+              "sinalizado": true
+            }
           ]
         },
         {
           "identificador": "reg64_mem_indexada_disp32",
           "operandos": [
-            { "nome": "destino", "tipo": "registo", "largura_bits": 64, "classe_registo": ["geral", "ponteiro", "indice"] },
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ]
+            },
             {
               "nome": "memoria",
               "tipo": "memoria_indexada",
               "largura_bits": 64,
-              "classe_registo": ["geral", "ponteiro", "indice"],
-              "classe_indice": ["geral", "ponteiro", "indice"],
-              "indices_proibidos": ["REGISTO_RSP_64"],
-              "escalas_permitidas": [1, 2, 4, 8],
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ],
+              "classe_indice": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ],
+              "indices_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ],
+              "escalas_permitidas": [
+                1,
+                2,
+                4,
+                8
+              ],
               "sinalizado": true,
               "valor_minimo": -2147483648,
               "valor_maximo": 2147483647
@@ -130,37 +349,112 @@
               "tipo": "byte_composto",
               "nome": "prefixo_rex",
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 3, "largura_bits": 5, "bits": "01001" },
-                { "origem": "operando", "operando": "destino", "propriedade_operando": "codigo_hardware", "bit_origem": 3, "bit_destino": 2, "largura_bits": 1 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_indice", "bit_origem": 3, "bit_destino": 1, "largura_bits": 1 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_base", "bit_origem": 3, "bit_destino": 0, "largura_bits": 1 }
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 5,
+                  "bits": "01001"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 2,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_indice",
+                  "bit_origem": 3,
+                  "bit_destino": 1,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_base",
+                  "bit_origem": 3,
+                  "bit_destino": 0,
+                  "largura_bits": 1
+                }
               ]
             },
-            { "tipo": "constante_bytes", "bytes": ["8B"] },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "8B"
+              ]
+            },
             {
               "tipo": "byte_composto",
               "nome": "modrm",
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 6, "largura_bits": 2, "valor": 2 },
-                { "origem": "operando", "operando": "destino", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 3, "largura_bits": 3 },
-                { "origem": "constante", "bit_destino": 0, "largura_bits": 3, "valor": 4 }
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 2
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 3,
+                  "valor": 4
+                }
               ]
             },
             {
               "tipo": "byte_composto",
               "nome": "sib",
               "campos_bits": [
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "log2_escala", "bit_origem": 0, "bit_destino": 6, "largura_bits": 2 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_indice", "bit_origem": 0, "bit_destino": 3, "largura_bits": 3 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_base", "bit_origem": 0, "bit_destino": 0, "largura_bits": 3 }
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "log2_escala",
+                  "bit_origem": 0,
+                  "bit_destino": 6,
+                  "largura_bits": 2
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_indice",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_base",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
               ]
             },
-            { "tipo": "inteiro", "operando": "memoria", "propriedade_operando": "deslocamento", "largura_bytes": 4, "sinalizado": true }
+            {
+              "tipo": "inteiro",
+              "operando": "memoria",
+              "propriedade_operando": "deslocamento",
+              "largura_bytes": 4,
+              "sinalizado": true
+            }
           ]
         }
       ]
     },
-    "GUARDAR_MEMÓRIA": {
+    "guardar_memória": {
       "mesclar_variantes": true,
       "variantes": [
         {
@@ -170,45 +464,141 @@
               "nome": "memoria",
               "tipo": "memoria_indexada",
               "largura_bits": 64,
-              "classe_registo": ["geral", "ponteiro", "indice"],
-              "registos_proibidos": ["REGISTO_RBP_64", "REGISTO_R13_64"],
-              "classe_indice": ["geral", "ponteiro", "indice"],
-              "indices_proibidos": ["REGISTO_RSP_64"],
-              "escalas_permitidas": [1, 2, 4, 8],
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ],
+              "registos_proibidos": [
+                "registo_ponteiro_base_64",
+                "registo_geral_13_64"
+              ],
+              "classe_indice": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ],
+              "indices_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ],
+              "escalas_permitidas": [
+                1,
+                2,
+                4,
+                8
+              ],
               "sinalizado": true,
               "valor_minimo": 0,
               "valor_maximo": 0
             },
-            { "nome": "origem", "tipo": "registo", "largura_bits": 64, "classe_registo": ["geral", "ponteiro", "indice"] }
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ]
+            }
           ],
           "segmentos": [
             {
               "tipo": "byte_composto",
               "nome": "prefixo_rex",
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 3, "largura_bits": 5, "bits": "01001" },
-                { "origem": "operando", "operando": "origem", "propriedade_operando": "codigo_hardware", "bit_origem": 3, "bit_destino": 2, "largura_bits": 1 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_indice", "bit_origem": 3, "bit_destino": 1, "largura_bits": 1 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_base", "bit_origem": 3, "bit_destino": 0, "largura_bits": 1 }
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 5,
+                  "bits": "01001"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 2,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_indice",
+                  "bit_origem": 3,
+                  "bit_destino": 1,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_base",
+                  "bit_origem": 3,
+                  "bit_destino": 0,
+                  "largura_bits": 1
+                }
               ]
             },
-            { "tipo": "constante_bytes", "bytes": ["89"] },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "89"
+              ]
+            },
             {
               "tipo": "byte_composto",
               "nome": "modrm",
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 6, "largura_bits": 2, "valor": 0 },
-                { "origem": "operando", "operando": "origem", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 3, "largura_bits": 3 },
-                { "origem": "constante", "bit_destino": 0, "largura_bits": 3, "valor": 4 }
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 3,
+                  "valor": 4
+                }
               ]
             },
             {
               "tipo": "byte_composto",
               "nome": "sib",
               "campos_bits": [
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "log2_escala", "bit_origem": 0, "bit_destino": 6, "largura_bits": 2 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_indice", "bit_origem": 0, "bit_destino": 3, "largura_bits": 3 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_base", "bit_origem": 0, "bit_destino": 0, "largura_bits": 3 }
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "log2_escala",
+                  "bit_origem": 0,
+                  "bit_destino": 6,
+                  "largura_bits": 2
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_indice",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_base",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
               ]
             }
           ]
@@ -220,47 +610,146 @@
               "nome": "memoria",
               "tipo": "memoria_indexada",
               "largura_bits": 64,
-              "classe_registo": ["geral", "ponteiro", "indice"],
-              "classe_indice": ["geral", "ponteiro", "indice"],
-              "indices_proibidos": ["REGISTO_RSP_64"],
-              "escalas_permitidas": [1, 2, 4, 8],
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ],
+              "classe_indice": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ],
+              "indices_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ],
+              "escalas_permitidas": [
+                1,
+                2,
+                4,
+                8
+              ],
               "sinalizado": true,
               "valor_minimo": -128,
               "valor_maximo": 127
             },
-            { "nome": "origem", "tipo": "registo", "largura_bits": 64, "classe_registo": ["geral", "ponteiro", "indice"] }
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ]
+            }
           ],
           "segmentos": [
             {
               "tipo": "byte_composto",
               "nome": "prefixo_rex",
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 3, "largura_bits": 5, "bits": "01001" },
-                { "origem": "operando", "operando": "origem", "propriedade_operando": "codigo_hardware", "bit_origem": 3, "bit_destino": 2, "largura_bits": 1 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_indice", "bit_origem": 3, "bit_destino": 1, "largura_bits": 1 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_base", "bit_origem": 3, "bit_destino": 0, "largura_bits": 1 }
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 5,
+                  "bits": "01001"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 2,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_indice",
+                  "bit_origem": 3,
+                  "bit_destino": 1,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_base",
+                  "bit_origem": 3,
+                  "bit_destino": 0,
+                  "largura_bits": 1
+                }
               ]
             },
-            { "tipo": "constante_bytes", "bytes": ["89"] },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "89"
+              ]
+            },
             {
               "tipo": "byte_composto",
               "nome": "modrm",
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 6, "largura_bits": 2, "valor": 1 },
-                { "origem": "operando", "operando": "origem", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 3, "largura_bits": 3 },
-                { "origem": "constante", "bit_destino": 0, "largura_bits": 3, "valor": 4 }
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 3,
+                  "valor": 4
+                }
               ]
             },
             {
               "tipo": "byte_composto",
               "nome": "sib",
               "campos_bits": [
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "log2_escala", "bit_origem": 0, "bit_destino": 6, "largura_bits": 2 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_indice", "bit_origem": 0, "bit_destino": 3, "largura_bits": 3 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_base", "bit_origem": 0, "bit_destino": 0, "largura_bits": 3 }
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "log2_escala",
+                  "bit_origem": 0,
+                  "bit_destino": 6,
+                  "largura_bits": 2
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_indice",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_base",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
               ]
             },
-            { "tipo": "inteiro", "operando": "memoria", "propriedade_operando": "deslocamento", "largura_bytes": 1, "sinalizado": true }
+            {
+              "tipo": "inteiro",
+              "operando": "memoria",
+              "propriedade_operando": "deslocamento",
+              "largura_bytes": 1,
+              "sinalizado": true
+            }
           ]
         },
         {
@@ -270,52 +759,151 @@
               "nome": "memoria",
               "tipo": "memoria_indexada",
               "largura_bits": 64,
-              "classe_registo": ["geral", "ponteiro", "indice"],
-              "classe_indice": ["geral", "ponteiro", "indice"],
-              "indices_proibidos": ["REGISTO_RSP_64"],
-              "escalas_permitidas": [1, 2, 4, 8],
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ],
+              "classe_indice": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ],
+              "indices_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ],
+              "escalas_permitidas": [
+                1,
+                2,
+                4,
+                8
+              ],
               "sinalizado": true,
               "valor_minimo": -2147483648,
               "valor_maximo": 2147483647
             },
-            { "nome": "origem", "tipo": "registo", "largura_bits": 64, "classe_registo": ["geral", "ponteiro", "indice"] }
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ]
+            }
           ],
           "segmentos": [
             {
               "tipo": "byte_composto",
               "nome": "prefixo_rex",
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 3, "largura_bits": 5, "bits": "01001" },
-                { "origem": "operando", "operando": "origem", "propriedade_operando": "codigo_hardware", "bit_origem": 3, "bit_destino": 2, "largura_bits": 1 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_indice", "bit_origem": 3, "bit_destino": 1, "largura_bits": 1 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_base", "bit_origem": 3, "bit_destino": 0, "largura_bits": 1 }
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 5,
+                  "bits": "01001"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 2,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_indice",
+                  "bit_origem": 3,
+                  "bit_destino": 1,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_base",
+                  "bit_origem": 3,
+                  "bit_destino": 0,
+                  "largura_bits": 1
+                }
               ]
             },
-            { "tipo": "constante_bytes", "bytes": ["89"] },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "89"
+              ]
+            },
             {
               "tipo": "byte_composto",
               "nome": "modrm",
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 6, "largura_bits": 2, "valor": 2 },
-                { "origem": "operando", "operando": "origem", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 3, "largura_bits": 3 },
-                { "origem": "constante", "bit_destino": 0, "largura_bits": 3, "valor": 4 }
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 2
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 3,
+                  "valor": 4
+                }
               ]
             },
             {
               "tipo": "byte_composto",
               "nome": "sib",
               "campos_bits": [
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "log2_escala", "bit_origem": 0, "bit_destino": 6, "largura_bits": 2 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_indice", "bit_origem": 0, "bit_destino": 3, "largura_bits": 3 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_base", "bit_origem": 0, "bit_destino": 0, "largura_bits": 3 }
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "log2_escala",
+                  "bit_origem": 0,
+                  "bit_destino": 6,
+                  "largura_bits": 2
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_indice",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_base",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
               ]
             },
-            { "tipo": "inteiro", "operando": "memoria", "propriedade_operando": "deslocamento", "largura_bytes": 4, "sinalizado": true }
+            {
+              "tipo": "inteiro",
+              "operando": "memoria",
+              "propriedade_operando": "deslocamento",
+              "largura_bytes": 4,
+              "sinalizado": true
+            }
           ]
         }
       ]
     },
-    "CARREGAR_ENDEREÇO_EFETIVO": {
+    "carregar_endereço_efetivo": {
       "categoria": "memoria",
       "descricao": "Calcula um endereço efetivo de memória sem aceder à RAM (LEA).",
       "altera_estado": false,
@@ -323,13 +911,29 @@
         {
           "identificador": "lea_base_disp8",
           "operandos": [
-            { "nome": "destino", "tipo": "registo", "largura_bits": 64, "classe_registo": ["geral", "ponteiro", "indice"] },
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ]
+            },
             {
               "nome": "memoria",
               "tipo": "memoria_base_deslocamento",
               "largura_bits": 64,
-              "classe_registo": ["geral", "ponteiro", "indice"],
-              "registos_proibidos": ["REGISTO_RSP_64", "REGISTO_R12_64"],
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ],
+              "registos_proibidos": [
+                "registo_ponteiro_pilha_64",
+                "registo_geral_12_64"
+              ],
               "sinalizado": true,
               "valor_minimo": -128,
               "valor_maximo": 127
@@ -340,38 +944,119 @@
               "tipo": "byte_composto",
               "nome": "prefixo_rex",
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 3, "largura_bits": 5, "bits": "01001" },
-                { "origem": "operando", "operando": "destino", "propriedade_operando": "codigo_hardware", "bit_origem": 3, "bit_destino": 2, "largura_bits": 1 },
-                { "origem": "constante", "bit_destino": 1, "largura_bits": 1, "valor": 0 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_base", "bit_origem": 3, "bit_destino": 0, "largura_bits": 1 }
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 5,
+                  "bits": "01001"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 2,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 1,
+                  "largura_bits": 1,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_base",
+                  "bit_origem": 3,
+                  "bit_destino": 0,
+                  "largura_bits": 1
+                }
               ]
             },
-            { "tipo": "constante_bytes", "bytes": ["8D"] },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "8D"
+              ]
+            },
             {
               "tipo": "byte_composto",
               "nome": "modrm",
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 6, "largura_bits": 2, "valor": 1 },
-                { "origem": "operando", "operando": "destino", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 3, "largura_bits": 3 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_base", "bit_origem": 0, "bit_destino": 0, "largura_bits": 3 }
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_base",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
               ]
             },
-            { "tipo": "inteiro", "operando": "memoria", "propriedade_operando": "deslocamento", "largura_bytes": 1, "sinalizado": true }
+            {
+              "tipo": "inteiro",
+              "operando": "memoria",
+              "propriedade_operando": "deslocamento",
+              "largura_bytes": 1,
+              "sinalizado": true
+            }
           ]
         },
         {
           "identificador": "lea_indexada_disp0",
           "operandos": [
-            { "nome": "destino", "tipo": "registo", "largura_bits": 64, "classe_registo": ["geral", "ponteiro", "indice"] },
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ]
+            },
             {
               "nome": "memoria",
               "tipo": "memoria_indexada",
               "largura_bits": 64,
-              "classe_registo": ["geral", "ponteiro", "indice"],
-              "registos_proibidos": ["REGISTO_RBP_64", "REGISTO_R13_64"],
-              "classe_indice": ["geral", "ponteiro", "indice"],
-              "indices_proibidos": ["REGISTO_RSP_64"],
-              "escalas_permitidas": [1, 2, 4, 8],
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ],
+              "registos_proibidos": [
+                "registo_ponteiro_base_64",
+                "registo_geral_13_64"
+              ],
+              "classe_indice": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ],
+              "indices_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ],
+              "escalas_permitidas": [
+                1,
+                2,
+                4,
+                8
+              ],
               "sinalizado": true,
               "valor_minimo": 0,
               "valor_maximo": 0
@@ -382,29 +1067,98 @@
               "tipo": "byte_composto",
               "nome": "prefixo_rex",
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 3, "largura_bits": 5, "bits": "01001" },
-                { "origem": "operando", "operando": "destino", "propriedade_operando": "codigo_hardware", "bit_origem": 3, "bit_destino": 2, "largura_bits": 1 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_indice", "bit_origem": 3, "bit_destino": 1, "largura_bits": 1 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_base", "bit_origem": 3, "bit_destino": 0, "largura_bits": 1 }
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 5,
+                  "bits": "01001"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 2,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_indice",
+                  "bit_origem": 3,
+                  "bit_destino": 1,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_base",
+                  "bit_origem": 3,
+                  "bit_destino": 0,
+                  "largura_bits": 1
+                }
               ]
             },
-            { "tipo": "constante_bytes", "bytes": ["8D"] },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "8D"
+              ]
+            },
             {
               "tipo": "byte_composto",
               "nome": "modrm",
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 6, "largura_bits": 2, "valor": 0 },
-                { "origem": "operando", "operando": "destino", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 3, "largura_bits": 3 },
-                { "origem": "constante", "bit_destino": 0, "largura_bits": 3, "valor": 4 }
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 3,
+                  "valor": 4
+                }
               ]
             },
             {
               "tipo": "byte_composto",
               "nome": "sib",
               "campos_bits": [
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "log2_escala", "bit_origem": 0, "bit_destino": 6, "largura_bits": 2 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_indice", "bit_origem": 0, "bit_destino": 3, "largura_bits": 3 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_base", "bit_origem": 0, "bit_destino": 0, "largura_bits": 3 }
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "log2_escala",
+                  "bit_origem": 0,
+                  "bit_destino": 6,
+                  "largura_bits": 2
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_indice",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_base",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
               ]
             }
           ]
@@ -412,15 +1166,39 @@
         {
           "identificador": "lea_indexada_disp8",
           "operandos": [
-            { "nome": "destino", "tipo": "registo", "largura_bits": 64, "classe_registo": ["geral", "ponteiro", "indice"] },
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ]
+            },
             {
               "nome": "memoria",
               "tipo": "memoria_indexada",
               "largura_bits": 64,
-              "classe_registo": ["geral", "ponteiro", "indice"],
-              "classe_indice": ["geral", "ponteiro", "indice"],
-              "indices_proibidos": ["REGISTO_RSP_64"],
-              "escalas_permitidas": [1, 2, 4, 8],
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ],
+              "classe_indice": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ],
+              "indices_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ],
+              "escalas_permitidas": [
+                1,
+                2,
+                4,
+                8
+              ],
               "sinalizado": true,
               "valor_minimo": -128,
               "valor_maximo": 127
@@ -431,46 +1209,145 @@
               "tipo": "byte_composto",
               "nome": "prefixo_rex",
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 3, "largura_bits": 5, "bits": "01001" },
-                { "origem": "operando", "operando": "destino", "propriedade_operando": "codigo_hardware", "bit_origem": 3, "bit_destino": 2, "largura_bits": 1 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_indice", "bit_origem": 3, "bit_destino": 1, "largura_bits": 1 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_base", "bit_origem": 3, "bit_destino": 0, "largura_bits": 1 }
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 5,
+                  "bits": "01001"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 2,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_indice",
+                  "bit_origem": 3,
+                  "bit_destino": 1,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_base",
+                  "bit_origem": 3,
+                  "bit_destino": 0,
+                  "largura_bits": 1
+                }
               ]
             },
-            { "tipo": "constante_bytes", "bytes": ["8D"] },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "8D"
+              ]
+            },
             {
               "tipo": "byte_composto",
               "nome": "modrm",
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 6, "largura_bits": 2, "valor": 1 },
-                { "origem": "operando", "operando": "destino", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 3, "largura_bits": 3 },
-                { "origem": "constante", "bit_destino": 0, "largura_bits": 3, "valor": 4 }
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 3,
+                  "valor": 4
+                }
               ]
             },
             {
               "tipo": "byte_composto",
               "nome": "sib",
               "campos_bits": [
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "log2_escala", "bit_origem": 0, "bit_destino": 6, "largura_bits": 2 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_indice", "bit_origem": 0, "bit_destino": 3, "largura_bits": 3 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_base", "bit_origem": 0, "bit_destino": 0, "largura_bits": 3 }
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "log2_escala",
+                  "bit_origem": 0,
+                  "bit_destino": 6,
+                  "largura_bits": 2
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_indice",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_base",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
               ]
             },
-            { "tipo": "inteiro", "operando": "memoria", "propriedade_operando": "deslocamento", "largura_bytes": 1, "sinalizado": true }
+            {
+              "tipo": "inteiro",
+              "operando": "memoria",
+              "propriedade_operando": "deslocamento",
+              "largura_bytes": 1,
+              "sinalizado": true
+            }
           ]
         },
         {
           "identificador": "lea_indexada_disp32",
           "operandos": [
-            { "nome": "destino", "tipo": "registo", "largura_bits": 64, "classe_registo": ["geral", "ponteiro", "indice"] },
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ]
+            },
             {
               "nome": "memoria",
               "tipo": "memoria_indexada",
               "largura_bits": 64,
-              "classe_registo": ["geral", "ponteiro", "indice"],
-              "classe_indice": ["geral", "ponteiro", "indice"],
-              "indices_proibidos": ["REGISTO_RSP_64"],
-              "escalas_permitidas": [1, 2, 4, 8],
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ],
+              "classe_indice": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ],
+              "indices_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ],
+              "escalas_permitidas": [
+                1,
+                2,
+                4,
+                8
+              ],
               "sinalizado": true,
               "valor_minimo": -2147483648,
               "valor_maximo": 2147483647
@@ -481,32 +1358,107 @@
               "tipo": "byte_composto",
               "nome": "prefixo_rex",
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 3, "largura_bits": 5, "bits": "01001" },
-                { "origem": "operando", "operando": "destino", "propriedade_operando": "codigo_hardware", "bit_origem": 3, "bit_destino": 2, "largura_bits": 1 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_indice", "bit_origem": 3, "bit_destino": 1, "largura_bits": 1 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_base", "bit_origem": 3, "bit_destino": 0, "largura_bits": 1 }
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 5,
+                  "bits": "01001"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 2,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_indice",
+                  "bit_origem": 3,
+                  "bit_destino": 1,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_base",
+                  "bit_origem": 3,
+                  "bit_destino": 0,
+                  "largura_bits": 1
+                }
               ]
             },
-            { "tipo": "constante_bytes", "bytes": ["8D"] },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "8D"
+              ]
+            },
             {
               "tipo": "byte_composto",
               "nome": "modrm",
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 6, "largura_bits": 2, "valor": 2 },
-                { "origem": "operando", "operando": "destino", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 3, "largura_bits": 3 },
-                { "origem": "constante", "bit_destino": 0, "largura_bits": 3, "valor": 4 }
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 2
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 3,
+                  "valor": 4
+                }
               ]
             },
             {
               "tipo": "byte_composto",
               "nome": "sib",
               "campos_bits": [
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "log2_escala", "bit_origem": 0, "bit_destino": 6, "largura_bits": 2 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_indice", "bit_origem": 0, "bit_destino": 3, "largura_bits": 3 },
-                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_base", "bit_origem": 0, "bit_destino": 0, "largura_bits": 3 }
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "log2_escala",
+                  "bit_origem": 0,
+                  "bit_destino": 6,
+                  "largura_bits": 2
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_indice",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_base",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
               ]
             },
-            { "tipo": "inteiro", "operando": "memoria", "propriedade_operando": "deslocamento", "largura_bytes": 4, "sinalizado": true }
+            {
+              "tipo": "inteiro",
+              "operando": "memoria",
+              "propriedade_operando": "deslocamento",
+              "largura_bytes": 4,
+              "sinalizado": true
+            }
           ]
         }
       ]

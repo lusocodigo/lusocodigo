@@ -1,4 +1,11 @@
-"""Carregamento e validação de tabelas externas de arquitetura (JSON)."""
+"""Carregamento e validação de tabelas externas de arquitetura em notação de objetos JavaScript (JSON).
+
+Um compilador dirigido por tabelas separa o motor de codificação (código Python)
+das regras concretas de cada processador (dados externos em `tabelas_arquitetura/`).
+Este módulo lê os ficheiros de tabela das arquiteturas, resolve herança (`estende`) e
+módulos opcionais (`extensoes`), e valida a integridade estrutural de registos,
+operandos e segmentos binários antes da montagem.
+"""
 
 from __future__ import annotations
 
@@ -12,12 +19,12 @@ from typing import Any, Union
 from nucleo.erros import ErroCodificacao, ErroTabelaArquitetura
 
 _REGISTOS_UNIVERSAIS_OBRIGATORIOS: tuple[str, ...] = (
-    "ACUMULADOR",
-    "BASE",
-    "CONTADOR",
-    "DADOS",
-    "PONTEIRO_PILHA",
-    "PONTEIRO_BASE",
+    "acumulador",
+    "base",
+    "contador",
+    "dados",
+    "ponteiro_pilha",
+    "ponteiro_base",
 )
 
 _ORDENS_BYTES_VALIDAS = {"little_endian", "big_endian"}
@@ -44,7 +51,7 @@ class MetadadosArquitetura:
 
 @dataclass(frozen=True)
 class OrdemBytes:
-    """Ordem dos bytes para dados e para instruções."""
+    """Ordem dos octetos (bytes) em memória (endianness) para dados e para instruções."""
 
     dados: str
     instrucoes: str
@@ -52,7 +59,7 @@ class OrdemBytes:
 
 @dataclass(frozen=True)
 class DefinicaoRegisto:
-    """Descrição física de um registo específico do hardware."""
+    """Descrição física de um registo específico do equipamento físico (hardware)."""
 
     codigo_hardware: int
     largura_bits: int
@@ -79,7 +86,7 @@ class TransformacaoValor:
 
 @dataclass(frozen=True)
 class CampoBitsConstante:
-    """Campo de bits com valor constante fixo."""
+    """Campo de dígitos binários (bits) com valor constante fixo."""
 
     bit_destino: int
     largura_bits: int
@@ -88,7 +95,7 @@ class CampoBitsConstante:
 
 @dataclass(frozen=True)
 class CampoBitsDinamico:
-    """Campo de bits extraído dinamicamente de um operando ou endereço."""
+    """Campo de dígitos binários (bits) extraído dinamicamente de um operando ou endereço."""
 
     origem: str
     bit_destino: int
@@ -105,14 +112,14 @@ CampoBits = Union[CampoBitsConstante, CampoBitsDinamico]
 
 @dataclass(frozen=True)
 class SegmentoConstanteBytes:
-    """Sequência fixa de bytes hexadecimais."""
+    """Sequência fixa de octetos (bytes) em hexadecimal (ex.: códigos de operação constantes)."""
 
     bytes_hex: tuple[str, ...]
 
 
 @dataclass(frozen=True)
 class SegmentoByteComposto:
-    """Um byte construído a partir de campos de bits, com emissão opcional."""
+    """Um octeto (byte) construído a partir de campos de dígitos binários (bits), com emissão opcional."""
 
     campos_bits: tuple[CampoBits, ...]
     nome: str | None = None
@@ -122,7 +129,7 @@ class SegmentoByteComposto:
 
 @dataclass(frozen=True)
 class SegmentoPalavraBits:
-    """Palavra binária de largura fixa (16, 32 ou 64 bits) montada por campos."""
+    """Palavra binária de largura fixa (16, 32 ou 64 bits) montada por campos de dígitos binários."""
 
     largura_bits: int
     campos_bits: tuple[CampoBits, ...]
@@ -131,7 +138,7 @@ class SegmentoPalavraBits:
 
 @dataclass(frozen=True)
 class SegmentoInteiro:
-    """Valor inteiro completo serializado em bytes."""
+    """Valor inteiro completo serializado em octetos (bytes) na ordem configurada."""
 
     operando: str
     largura_bytes: int
@@ -226,7 +233,7 @@ class TabelaArquitetura:
         )
 
     def resolver_registo(self, nome: str) -> DefinicaoRegisto:
-        """Devolve a definição de hardware para um registo universal ou específico."""
+        """Devolve a definição física para um registo universal ou específico."""
         nome_especifico = self.obter_nome_registo_especifico(nome)
         return self.registos_especificos[nome_especifico]
 
@@ -241,6 +248,7 @@ class TabelaArquitetura:
 
 
 def _exigir_chave(dados: dict[str, Any], chave: str, contexto: str) -> Any:
+    """Obtém uma chave obrigatória do dicionário ou lança `ErroTabelaArquitetura`."""
     if chave not in dados:
         raise ErroTabelaArquitetura(
             f"Campo obrigatório '{chave}' em falta em {contexto}."
@@ -249,6 +257,7 @@ def _exigir_chave(dados: dict[str, Any], chave: str, contexto: str) -> Any:
 
 
 def _analisar_transformacao(dados: dict[str, Any] | None) -> TransformacaoValor | None:
+    """Constrói uma especificação opcional de transformação aritmética ou binária."""
     if dados is None:
         return None
     return TransformacaoValor(
@@ -266,6 +275,7 @@ def _analisar_campo_bits(
     nomes_operandos: set[str],
     contexto: str,
 ) -> CampoBits:
+    """Valida e converte um campo de dígitos binários (constante, operando ou endereço)."""
     origem = _exigir_chave(dados, "origem", contexto)
     bit_destino = int(_exigir_chave(dados, "bit_destino", contexto))
     largura_bits = int(_exigir_chave(dados, "largura_bits", contexto))
@@ -314,6 +324,7 @@ def _analisar_segmento(
     nomes_operandos: set[str],
     contexto: str,
 ) -> SegmentoCodificacao:
+    """Analisa um segmento de codificação binária da instrução (bytes fixos, campos de bits ou inteiro)."""
     tipo = _exigir_chave(dados, "tipo", contexto)
     if tipo == "constante_bytes":
         bytes_lista = _exigir_chave(dados, "bytes", contexto)
@@ -378,6 +389,7 @@ def _analisar_segmento(
 
 
 def _analisar_operando(dados: dict[str, Any], contexto: str) -> DefinicaoOperando:
+    """Analisa a assinatura e restrições de um operando de variante de instrução."""
     nome = str(_exigir_chave(dados, "nome", contexto))
     tipo = str(_exigir_chave(dados, "tipo", contexto))
     classe_raw = dados.get("classe_registo")
@@ -442,7 +454,7 @@ def carregar_tabela_dados(
     dados: dict[str, Any],
     extensoes_carregadas: tuple[str, ...] = (),
 ) -> TabelaArquitetura:
-    """Constrói e valida uma TabelaArquitetura a partir de um dicionário JSON."""
+    """Constrói e valida uma `TabelaArquitetura` a partir de um dicionário em notação de objetos JavaScript (JSON)."""
     if not isinstance(dados, dict):
         raise ErroTabelaArquitetura("A raiz da tabela de arquitetura deve ser um objeto JSON.")
 
@@ -517,6 +529,7 @@ def carregar_tabela_dados(
             descricao=reg_dados.get("descricao"),
         )
 
+    # Garante a integridade da árvore de sub-registos (ex.: registos de 32/16/8 bits dentro de 64 bits).
     for nome_reg, def_reg in registos_especificos.items():
         if def_reg.registo_pai is not None and def_reg.registo_pai not in registos_especificos:
             raise ErroTabelaArquitetura(
@@ -591,6 +604,7 @@ def carregar_tabela_dados(
 
 
 def _ler_json_tabela(caminho: Path) -> dict[str, Any]:
+    """Lê e valida a raiz de um ficheiro de tabela em notação de objetos JavaScript (JSON)."""
     if not caminho.is_file():
         raise ErroTabelaArquitetura(f"Tabela de arquitetura não encontrada: {caminho}")
     try:
@@ -654,6 +668,8 @@ def _mesclar_fragmento_dados(
         if "universais" in regs_frag and isinstance(regs_frag["universais"], dict):
             regs_base.setdefault("universais", {}).update(copy.deepcopy(regs_frag["universais"]))
 
+    # Permite que uma extensão acrescente novas variantes a uma instrução existente
+    # (ex.: novos modos de endereçamento ou larguras) sem apagar a definição base.
     if "instrucoes" in fragmento and isinstance(fragmento["instrucoes"], dict):
         insts_base = resultado.setdefault("instrucoes", {})
         for mnem, inst_frag in fragmento["instrucoes"].items():
@@ -713,6 +729,7 @@ def _resolver_caminho_extensao(
     id_arquitetura: str | None,
     referencia: str | Path,
 ) -> Path:
+    """Localiza um módulo de extensão procurando no diretório base e na subpasta da arquitetura."""
     ref_path = Path(referencia)
     if ref_path.is_file():
         return ref_path
@@ -734,6 +751,7 @@ def _carregar_dados_resolvidos(
     visitados: set[Path],
     extensoes_extras: Sequence[str | Path] | None = None,
 ) -> tuple[dict[str, Any], list[str]]:
+    """Carrega uma tabela aplicando herança (`estende`) e módulos (`extensoes`), evitando ciclos."""
     resolvido = caminho.resolve()
     if resolvido in visitados:
         raise ErroTabelaArquitetura(
@@ -782,7 +800,7 @@ def carregar_tabela_arquivo(
     caminho: Path,
     extensoes_extras: Sequence[str | Path] | None = None,
 ) -> TabelaArquitetura:
-    """Lê um ficheiro JSON UTF-8 (com herança/extensões) e devolve TabelaArquitetura validada."""
+    """Lê um ficheiro em notação de objetos JavaScript (JSON) com codificação universal de 8 bits (UTF-8) e devolve uma `TabelaArquitetura` validada."""
     dados, extensoes_carregadas = _carregar_dados_resolvidos(
         caminho=caminho,
         visitados=set(),

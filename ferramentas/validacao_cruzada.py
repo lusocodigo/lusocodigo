@@ -1,4 +1,4 @@
-"""Validação cruzada de código máquina e ELF64 contra GNU objdump."""
+"""Validação cruzada de código máquina e executáveis Linux (ELF64) com desmontador externo (GNU objdump)."""
 
 from __future__ import annotations
 
@@ -13,12 +13,13 @@ import uuid
 from collections.abc import Sequence
 from pathlib import Path
 
+from ferramentas.terminal_utf8 import configurar_terminal_utf8
 from nucleo.montador import montar_codigo_fonte
 from nucleo.tabela import TabelaArquitetura, carregar_tabela_arquivo
 
 
 def _caminho_para_wsl(caminho: Path) -> str:
-    """Converte um caminho Windows (C:\\...) para caminho WSL (/mnt/c/...)."""
+    """Converte um caminho Windows (C:\\...) para o formato do Subsistema Windows para Linux (WSL)."""
     resolvido = caminho.resolve()
     drive = resolvido.drive.rstrip(":").lower()
     if drive:
@@ -29,7 +30,7 @@ def _caminho_para_wsl(caminho: Path) -> str:
 
 @functools.lru_cache(maxsize=1)
 def objdump_disponivel() -> tuple[bool, tuple[str, ...]]:
-    """Deteta objdump nativo ou via WSL (Ubuntu ou distro padrão)."""
+    """Deteta se o desmontador binário (GNU objdump) existe nativamente ou via Subsistema Windows para Linux (WSL)."""
     nativo = shutil.which("objdump")
     if nativo:
         return True, (nativo,)
@@ -58,6 +59,7 @@ def objdump_disponivel() -> tuple[bool, tuple[str, ...]]:
 
 
 def _executar_objdump(args: list[str], caminho_ficheiro: Path) -> str:
+    """Executa o desmontador binário (objdump) sobre um ficheiro, adaptando o caminho se usar WSL."""
     disponivel, prefixo = objdump_disponivel()
     if not disponivel:
         raise RuntimeError("GNU objdump não está disponível neste ambiente.")
@@ -77,7 +79,7 @@ def _executar_objdump(args: list[str], caminho_ficheiro: Path) -> str:
 
 
 def desmontar_binario_x86_64(codigo: bytes, pasta_temp: Path) -> str:
-    """Desmonta bytes crus x86-64 usando GNU objdump em sintaxe Intel."""
+    """Desmonta octetos (bytes) crus da arquitetura x86-64 usando sintaxe Intel no desmontador externo (objdump)."""
     caminho = pasta_temp / f"codigo_x86_64_{uuid.uuid4().hex}.bin"
     caminho.write_bytes(codigo)
     try:
@@ -87,11 +89,12 @@ def desmontar_binario_x86_64(codigo: bytes, pasta_temp: Path) -> str:
 
 
 def desmontar_elf(caminho_elf: Path) -> str:
-    """Inspeciona e desmonta um executável ELF64 usando GNU objdump."""
+    """Inspeciona cabeçalhos e desmonta um ficheiro em formato executável e ligável de 64 bits (ELF64)."""
     return _executar_objdump(["-f", "-d", "-M", "intel"], caminho_elf)
 
 
 def _normalizar_espacos(texto: str) -> str:
+    """Colapsa sequências de espaços em branco para facilitar a comparação textual."""
     return re.sub(r"\s+", " ", texto).strip()
 
 
@@ -100,7 +103,7 @@ def validar_lote_x86_64(
     tabela: TabelaArquitetura,
     pasta_temp: Path,
 ) -> list[str]:
-    """Monta e valida em massa instruções x86-64 contra GNU objdump."""
+    """Monta e valida um lote de instruções x86-64 comparando o binário com o desmontador externo (objdump)."""
     saidas: list[str] = []
     falhas: list[str] = []
     for indice, (codigo_luso, esperado_intel) in enumerate(casos):
@@ -120,7 +123,8 @@ def validar_lote_x86_64(
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Ponto de entrada CLI para validação cruzada com GNU objdump."""
+    """Ponto de entrada na interface de linha de comandos (CLI) para validação cruzada com desmontador externo (objdump)."""
+    configurar_terminal_utf8()
     parser = argparse.ArgumentParser(
         prog="lusocodigo-validacao-cruzada",
         description="Validação cruzada de código máquina e ELF64 contra GNU objdump.",

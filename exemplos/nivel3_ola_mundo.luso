@@ -1,13 +1,24 @@
-; Exemplo Nível 3 — Olá, Mundo! com ARC, ESTRUTURA, LISTA e saída padrão
-ESTRUTURA Pessoa:
-    TEXTO nome
-    INTEIRO_64 idade
+; ============================================================================
+; Exemplo Nível 3 — Olá, Mundo!
+; Conceito: estruturas compostas, gestão automática de memória por contagem de
+;           referências (ARC), listas dinâmicas, concatenação de texto e saída padrão.
+; ============================================================================
 
-FUNÇÃO principal() -> INTEIRO_64:
+; Define um tipo composto `Pessoa` com dois campos tipados.
+; Conceito: agregação de dados heterogéneos (`texto` e `inteiro_64`) numa `estrutura`.
+estrutura Pessoa:
+    texto nome
+    inteiro_64 idade
+
+; Ponto de entrada do programa em Nível 3.
+; Parâmetros: nenhum.
+; Devolve: 0 se a verificação lógica final for bem-sucedida; 1 caso contrário.
+; Conceito: instanciação automática de estruturas, listas e escrita formatada na consola.
+função principal() -> inteiro_64:
     Pessoa p = Pessoa("LusoCódigo", 1)
-    LISTA valores = [10, 20, 12]
-    TEXTO saudação = "Olá, Mundo em " + p.nome + "!"
+    lista valores = [10, 20, 12]
+    texto saudação = "Olá, Mundo em " + p.nome + "!"
     escrever_linha(saudação)
-    SE somar_lista(valores) == 42 E p.idade == 1:
-        DEVOLVER 0
-    DEVOLVER 1
+    se somar_lista(valores) == 42 e p.idade == 1:
+        devolver 0
+    devolver 1

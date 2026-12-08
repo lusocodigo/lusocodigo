@@ -1,0 +1,83 @@
+"""Testes da biblioteca padrão (biblioteca/) e do exemplo realista de inventário."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from nucleo.erros import ErroLexico, formatar_erro_com_contexto
+from nucleo.nivel3 import compilar_ficheiro_nivel3
+from nucleo.simulador import simular_codigo_nivel3
+from nucleo.tabela import carregar_tabela_arquivo
+
+
+def test_stdlib_matematica_e_colecoes_em_simulador() -> None:
+    tabela = carregar_tabela_arquivo(Path("tabelas_arquitetura/x86_64.json"))
+    codigo = """
+importar "padrão/matematica.luso" como mat
+importar "padrão/colecoes.luso" como col
+
+função principal() -> inteiro_64:
+    lista xs = [4, 9, 4, 2, 15]
+    inteiro_64 p = mat.potência(3, 4)
+    inteiro_64 f = mat.fatorial(5)
+    inteiro_64 g = mat.máximo_divisor_comum(48, 18)
+    inteiro_64 m = mat.mínimo_múltiplo_comum(12, 18)
+    inteiro_64 lim = mat.limitar_intervalo(50, 0, 20)
+    inteiro_64 mx = col.máximo_lista(xs)
+    inteiro_64 mn = col.mínimo_lista(xs)
+    inteiro_64 oc = col.contar_ocorrências(xs, 4)
+    inteiro_64 idx = col.índice_de(xs, 15)
+    lista inv = col.inverter_lista(xs)
+    lista filt = col.filtrar_maiores_que(xs, 5)
+    se mat.é_par(10) e col.contém_inteiro(xs, 9) e inv[0] == 15 e comprimento(filt) == 2:
+        devolver p + f + g + m + lim + mx + mn + oc + idx
+    devolver -1
+"""
+    res = simular_codigo_nivel3(codigo, tabela, passos_max=250_000)
+    assert res.parou_normalmente
+    acc = tabela.registos_universais["acumulador"]
+    assert acc is not None
+    # 81 + 120 + 6 + 36 + 20 + 15 + 2 + 2 + 4 = 286
+    assert res.estado.registos[acc] == 286
+
+
+def test_stdlib_texto_em_simulador() -> None:
+    tabela = carregar_tabela_arquivo(Path("tabelas_arquitetura/x86_64.json"))
+    codigo = """
+importar "padrão/texto.luso" como txt
+
+função principal() -> inteiro_64:
+    se txt.texto_vazio("") e não txt.texto_vazio("abc"):
+        se txt.começa_com("LusoCodigo", "Luso") e txt.termina_com("LusoCodigo", "digo"):
+            inteiro_64 c = txt.contar_caractere("banana", 'a')
+            texto rep = txt.repetir_texto("ab", 3)
+            se c == 3 e textos_iguais(rep, "ababab"):
+                devolver 1
+    devolver 0
+"""
+    res = simular_codigo_nivel3(codigo, tabela, passos_max=250_000)
+    assert res.parou_normalmente
+    acc = tabela.registos_universais["acumulador"]
+    assert acc is not None
+    assert res.estado.registos[acc] == 1
+
+
+def test_exemplo_gestor_inventario_compila_multi_arquitetura() -> None:
+    caminho = Path("exemplos/nivel3_gestor_inventario.luso")
+    for arq, ext in [("x86_64", "decimal_64"), ("arm64", "decimal_64")]:
+        tab = carregar_tabela_arquivo(
+            Path(f"tabelas_arquitetura/{arq}.json"),
+            extensoes_extras=[ext],
+        )
+        res = compilar_ficheiro_nivel3(caminho, tab)
+        assert len(res.codigo) > 1000
+        assert "principal" in res.simbolos
+
+
+def test_formatar_erro_com_contexto() -> None:
+    codigo = "funcao principal() -> inteiro_64:\n    devolver 0\n"
+    erro = ErroLexico("Palavra sem rigor ortográfico.", linha=1, coluna=1)
+    texto = formatar_erro_com_contexto(erro, codigo, "teste.luso")
+    assert "teste.luso:1:" in texto
+    assert "1 | funcao principal() -> inteiro_64:" in texto
+    assert "^" in texto

@@ -1,0 +1,34 @@
+{
+  "versao_esquema": "1.0.0",
+  "modelo": "x86_64_classico",
+  "nome_completo": "Processador x86-64 Clássico (Multimédia e Vetores 128)",
+  "descricao": "Perfil derivado de x86_64_generico com suporte nativo a multimédia de 64 bits (MMX) e vetores de 128 bits (SSE2), bloqueando vetores de 256 bits (AVX2) e cifragem por bloco (AES-NI).",
+  "arquitetura": "x86_64",
+  "herda_de": "x86_64_generico",
+  "modulos_ativos": [
+    "multimedia_64",
+    "vetores_128",
+    "decimal_64"
+  ],
+  "circuitos_extra": [
+    "mover_multimédia_64",
+    "somar_multimédia_32",
+    "subtrair_multimédia_32",
+    "ou_exclusivo_multimédia_64",
+    "esvaziar_multimédia",
+    "mover_vetor_128",
+    "somar_vetor_128_32",
+    "subtrair_vetor_128_32",
+    "ou_exclusivo_vetor_128"
+  ],
+  "circuitos_desativados": [
+    "mover_vetor_256",
+    "somar_vetor_256_32",
+    "ou_exclusivo_vetor_256",
+    "cifrar_bloco_128",
+    "cifrar_último_bloco_128",
+    "decifrar_bloco_128",
+    "decifrar_último_bloco_128",
+    "inverter_colunas_bloco_128"
+  ]
+}

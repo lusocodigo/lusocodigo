@@ -19,7 +19,7 @@
     "instrucoes": "little_endian"
   },
   "extensoes": [
-    "avr/hardware_completo.json"
+    "avr/circuito_completo.json"
   ],
   "formatos_binarios": {
     "binario_puro": {
@@ -29,60 +29,220 @@
   },
   "registos": {
     "universais": {
-      "ACUMULADOR": "REGISTO_R16_8",
-      "BASE": "REGISTO_R17_8",
-      "CONTADOR": "REGISTO_R18_8",
-      "DADOS": "REGISTO_R19_8",
-      "PONTEIRO_PILHA": null,
-      "PONTEIRO_BASE": "REGISTO_R29_8",
-      "ÍNDICE_ORIGEM": null,
-      "ÍNDICE_DESTINO": null,
-      "LIGAÇÃO_RETORNO": null,
-      "CONTADOR_PROGRAMA": null,
-      "ESTADO_PROCESSADOR": null,
-      "RESULTADO": "REGISTO_R16_8",
-      "ARGUMENTO_1": "REGISTO_R24_8",
-      "ARGUMENTO_2": "REGISTO_R22_8",
-      "ARGUMENTO_3": "REGISTO_R20_8",
-      "ARGUMENTO_4": "REGISTO_R18_8"
+      "acumulador": "registo_geral_16_8",
+      "base": "registo_geral_17_8",
+      "contador": "registo_geral_18_8",
+      "dados": "registo_geral_19_8",
+      "ponteiro_pilha": null,
+      "ponteiro_base": "registo_geral_29_8",
+      "índice_origem": null,
+      "índice_destino": null,
+      "ligação_retorno": null,
+      "contador_programa": null,
+      "estado_processador": null,
+      "resultado": "registo_geral_16_8",
+      "argumento_1": "registo_geral_24_8",
+      "argumento_2": "registo_geral_22_8",
+      "argumento_3": "registo_geral_20_8",
+      "argumento_4": "registo_geral_18_8"
     },
     "especificos": {
-      "REGISTO_R0_8": { "codigo_hardware": 0, "largura_bits": 8, "classe": "geral", "nome_nativo_referencia": "r0" },
-      "REGISTO_R1_8": { "codigo_hardware": 1, "largura_bits": 8, "classe": "geral", "nome_nativo_referencia": "r1" },
-      "REGISTO_R2_8": { "codigo_hardware": 2, "largura_bits": 8, "classe": "geral", "nome_nativo_referencia": "r2" },
-      "REGISTO_R3_8": { "codigo_hardware": 3, "largura_bits": 8, "classe": "geral", "nome_nativo_referencia": "r3" },
-      "REGISTO_R4_8": { "codigo_hardware": 4, "largura_bits": 8, "classe": "geral", "nome_nativo_referencia": "r4" },
-      "REGISTO_R5_8": { "codigo_hardware": 5, "largura_bits": 8, "classe": "geral", "nome_nativo_referencia": "r5" },
-      "REGISTO_R6_8": { "codigo_hardware": 6, "largura_bits": 8, "classe": "geral", "nome_nativo_referencia": "r6" },
-      "REGISTO_R7_8": { "codigo_hardware": 7, "largura_bits": 8, "classe": "geral", "nome_nativo_referencia": "r7" },
-      "REGISTO_R8_8": { "codigo_hardware": 8, "largura_bits": 8, "classe": "geral", "nome_nativo_referencia": "r8" },
-      "REGISTO_R9_8": { "codigo_hardware": 9, "largura_bits": 8, "classe": "geral", "nome_nativo_referencia": "r9" },
-      "REGISTO_R10_8": { "codigo_hardware": 10, "largura_bits": 8, "classe": "geral", "nome_nativo_referencia": "r10" },
-      "REGISTO_R11_8": { "codigo_hardware": 11, "largura_bits": 8, "classe": "geral", "nome_nativo_referencia": "r11" },
-      "REGISTO_R12_8": { "codigo_hardware": 12, "largura_bits": 8, "classe": "geral", "nome_nativo_referencia": "r12" },
-      "REGISTO_R13_8": { "codigo_hardware": 13, "largura_bits": 8, "classe": "geral", "nome_nativo_referencia": "r13" },
-      "REGISTO_R14_8": { "codigo_hardware": 14, "largura_bits": 8, "classe": "geral", "nome_nativo_referencia": "r14" },
-      "REGISTO_R15_8": { "codigo_hardware": 15, "largura_bits": 8, "classe": "geral", "nome_nativo_referencia": "r15" },
-      "REGISTO_R16_8": { "codigo_hardware": 16, "largura_bits": 8, "classe": "geral", "nome_nativo_referencia": "r16" },
-      "REGISTO_R17_8": { "codigo_hardware": 17, "largura_bits": 8, "classe": "geral", "nome_nativo_referencia": "r17" },
-      "REGISTO_R18_8": { "codigo_hardware": 18, "largura_bits": 8, "classe": "geral", "nome_nativo_referencia": "r18" },
-      "REGISTO_R19_8": { "codigo_hardware": 19, "largura_bits": 8, "classe": "geral", "nome_nativo_referencia": "r19" },
-      "REGISTO_R20_8": { "codigo_hardware": 20, "largura_bits": 8, "classe": "geral", "nome_nativo_referencia": "r20" },
-      "REGISTO_R21_8": { "codigo_hardware": 21, "largura_bits": 8, "classe": "geral", "nome_nativo_referencia": "r21" },
-      "REGISTO_R22_8": { "codigo_hardware": 22, "largura_bits": 8, "classe": "geral", "nome_nativo_referencia": "r22" },
-      "REGISTO_R23_8": { "codigo_hardware": 23, "largura_bits": 8, "classe": "geral", "nome_nativo_referencia": "r23" },
-      "REGISTO_R24_8": { "codigo_hardware": 24, "largura_bits": 8, "classe": "geral", "nome_nativo_referencia": "r24" },
-      "REGISTO_R25_8": { "codigo_hardware": 25, "largura_bits": 8, "classe": "geral", "nome_nativo_referencia": "r25" },
-      "REGISTO_R26_8": { "codigo_hardware": 26, "largura_bits": 8, "classe": "ponteiro", "nome_nativo_referencia": "r26" },
-      "REGISTO_R27_8": { "codigo_hardware": 27, "largura_bits": 8, "classe": "ponteiro", "nome_nativo_referencia": "r27" },
-      "REGISTO_R28_8": { "codigo_hardware": 28, "largura_bits": 8, "classe": "ponteiro", "nome_nativo_referencia": "r28" },
-      "REGISTO_R29_8": { "codigo_hardware": 29, "largura_bits": 8, "classe": "ponteiro", "nome_nativo_referencia": "r29" },
-      "REGISTO_R30_8": { "codigo_hardware": 30, "largura_bits": 8, "classe": "ponteiro", "nome_nativo_referencia": "r30" },
-      "REGISTO_R31_8": { "codigo_hardware": 31, "largura_bits": 8, "classe": "ponteiro", "nome_nativo_referencia": "r31" }
+      "registo_geral_0_8": {
+        "codigo_hardware": 0,
+        "largura_bits": 8,
+        "classe": "geral",
+        "nome_nativo_referencia": "r0"
+      },
+      "registo_geral_1_8": {
+        "codigo_hardware": 1,
+        "largura_bits": 8,
+        "classe": "geral",
+        "nome_nativo_referencia": "r1"
+      },
+      "registo_geral_2_8": {
+        "codigo_hardware": 2,
+        "largura_bits": 8,
+        "classe": "geral",
+        "nome_nativo_referencia": "r2"
+      },
+      "registo_geral_3_8": {
+        "codigo_hardware": 3,
+        "largura_bits": 8,
+        "classe": "geral",
+        "nome_nativo_referencia": "r3"
+      },
+      "registo_geral_4_8": {
+        "codigo_hardware": 4,
+        "largura_bits": 8,
+        "classe": "geral",
+        "nome_nativo_referencia": "r4"
+      },
+      "registo_geral_5_8": {
+        "codigo_hardware": 5,
+        "largura_bits": 8,
+        "classe": "geral",
+        "nome_nativo_referencia": "r5"
+      },
+      "registo_geral_6_8": {
+        "codigo_hardware": 6,
+        "largura_bits": 8,
+        "classe": "geral",
+        "nome_nativo_referencia": "r6"
+      },
+      "registo_geral_7_8": {
+        "codigo_hardware": 7,
+        "largura_bits": 8,
+        "classe": "geral",
+        "nome_nativo_referencia": "r7"
+      },
+      "registo_geral_8_8": {
+        "codigo_hardware": 8,
+        "largura_bits": 8,
+        "classe": "geral",
+        "nome_nativo_referencia": "r8"
+      },
+      "registo_geral_9_8": {
+        "codigo_hardware": 9,
+        "largura_bits": 8,
+        "classe": "geral",
+        "nome_nativo_referencia": "r9"
+      },
+      "registo_geral_10_8": {
+        "codigo_hardware": 10,
+        "largura_bits": 8,
+        "classe": "geral",
+        "nome_nativo_referencia": "r10"
+      },
+      "registo_geral_11_8": {
+        "codigo_hardware": 11,
+        "largura_bits": 8,
+        "classe": "geral",
+        "nome_nativo_referencia": "r11"
+      },
+      "registo_geral_12_8": {
+        "codigo_hardware": 12,
+        "largura_bits": 8,
+        "classe": "geral",
+        "nome_nativo_referencia": "r12"
+      },
+      "registo_geral_13_8": {
+        "codigo_hardware": 13,
+        "largura_bits": 8,
+        "classe": "geral",
+        "nome_nativo_referencia": "r13"
+      },
+      "registo_geral_14_8": {
+        "codigo_hardware": 14,
+        "largura_bits": 8,
+        "classe": "geral",
+        "nome_nativo_referencia": "r14"
+      },
+      "registo_geral_15_8": {
+        "codigo_hardware": 15,
+        "largura_bits": 8,
+        "classe": "geral",
+        "nome_nativo_referencia": "r15"
+      },
+      "registo_geral_16_8": {
+        "codigo_hardware": 16,
+        "largura_bits": 8,
+        "classe": "geral",
+        "nome_nativo_referencia": "r16"
+      },
+      "registo_geral_17_8": {
+        "codigo_hardware": 17,
+        "largura_bits": 8,
+        "classe": "geral",
+        "nome_nativo_referencia": "r17"
+      },
+      "registo_geral_18_8": {
+        "codigo_hardware": 18,
+        "largura_bits": 8,
+        "classe": "geral",
+        "nome_nativo_referencia": "r18"
+      },
+      "registo_geral_19_8": {
+        "codigo_hardware": 19,
+        "largura_bits": 8,
+        "classe": "geral",
+        "nome_nativo_referencia": "r19"
+      },
+      "registo_geral_20_8": {
+        "codigo_hardware": 20,
+        "largura_bits": 8,
+        "classe": "geral",
+        "nome_nativo_referencia": "r20"
+      },
+      "registo_geral_21_8": {
+        "codigo_hardware": 21,
+        "largura_bits": 8,
+        "classe": "geral",
+        "nome_nativo_referencia": "r21"
+      },
+      "registo_geral_22_8": {
+        "codigo_hardware": 22,
+        "largura_bits": 8,
+        "classe": "geral",
+        "nome_nativo_referencia": "r22"
+      },
+      "registo_geral_23_8": {
+        "codigo_hardware": 23,
+        "largura_bits": 8,
+        "classe": "geral",
+        "nome_nativo_referencia": "r23"
+      },
+      "registo_geral_24_8": {
+        "codigo_hardware": 24,
+        "largura_bits": 8,
+        "classe": "geral",
+        "nome_nativo_referencia": "r24"
+      },
+      "registo_geral_25_8": {
+        "codigo_hardware": 25,
+        "largura_bits": 8,
+        "classe": "geral",
+        "nome_nativo_referencia": "r25"
+      },
+      "registo_geral_26_8": {
+        "codigo_hardware": 26,
+        "largura_bits": 8,
+        "classe": "ponteiro",
+        "nome_nativo_referencia": "r26"
+      },
+      "registo_geral_27_8": {
+        "codigo_hardware": 27,
+        "largura_bits": 8,
+        "classe": "ponteiro",
+        "nome_nativo_referencia": "r27"
+      },
+      "registo_geral_28_8": {
+        "codigo_hardware": 28,
+        "largura_bits": 8,
+        "classe": "ponteiro",
+        "nome_nativo_referencia": "r28"
+      },
+      "registo_geral_29_8": {
+        "codigo_hardware": 29,
+        "largura_bits": 8,
+        "classe": "ponteiro",
+        "nome_nativo_referencia": "r29"
+      },
+      "registo_geral_30_8": {
+        "codigo_hardware": 30,
+        "largura_bits": 8,
+        "classe": "ponteiro",
+        "nome_nativo_referencia": "r30"
+      },
+      "registo_geral_31_8": {
+        "codigo_hardware": 31,
+        "largura_bits": 8,
+        "classe": "ponteiro",
+        "nome_nativo_referencia": "r31"
+      }
     }
   },
   "instrucoes": {
-    "MOVER_VALOR": {
+    "mover_valor": {
       "categoria": "movimentacao",
       "descricao": "Carrega um imediato de 8 bits num registo R16..R31 (LDI Rd, K).",
       "variantes": [
@@ -94,63 +254,133 @@
               "tipo": "registo",
               "largura_bits": 8,
               "registos_permitidos": [
-                "REGISTO_R16_8", "REGISTO_R17_8", "REGISTO_R18_8", "REGISTO_R19_8",
-                "REGISTO_R20_8", "REGISTO_R21_8", "REGISTO_R22_8", "REGISTO_R23_8",
-                "REGISTO_R24_8", "REGISTO_R25_8", "REGISTO_R26_8", "REGISTO_R27_8",
-                "REGISTO_R28_8", "REGISTO_R29_8", "REGISTO_R30_8", "REGISTO_R31_8"
+                "registo_geral_16_8",
+                "registo_geral_17_8",
+                "registo_geral_18_8",
+                "registo_geral_19_8",
+                "registo_geral_20_8",
+                "registo_geral_21_8",
+                "registo_geral_22_8",
+                "registo_geral_23_8",
+                "registo_geral_24_8",
+                "registo_geral_25_8",
+                "registo_geral_26_8",
+                "registo_geral_27_8",
+                "registo_geral_28_8",
+                "registo_geral_29_8",
+                "registo_geral_30_8",
+                "registo_geral_31_8"
               ]
             },
-            { "nome": "valor", "tipo": "imediato", "largura_bits": 8, "sinalizado": false }
+            {
+              "nome": "valor",
+              "tipo": "imediato",
+              "largura_bits": 8,
+              "sinalizado": false
+            }
           ],
           "segmentos": [
             {
               "tipo": "palavra_bits",
               "largura_bits": 16,
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 12, "largura_bits": 4, "bits": "1110" },
-                { "origem": "operando", "operando": "valor", "bit_origem": 4, "bit_destino": 8, "largura_bits": 4 },
+                {
+                  "origem": "constante",
+                  "bit_destino": 12,
+                  "largura_bits": 4,
+                  "bits": "1110"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "valor",
+                  "bit_origem": 4,
+                  "bit_destino": 8,
+                  "largura_bits": 4
+                },
                 {
                   "origem": "operando",
                   "operando": "destino",
                   "propriedade_operando": "codigo_hardware",
-                  "transformacao": { "subtrair": 16 },
+                  "transformacao": {
+                    "subtrair": 16
+                  },
                   "bit_origem": 0,
                   "bit_destino": 4,
                   "largura_bits": 4
                 },
-                { "origem": "operando", "operando": "valor", "bit_origem": 0, "bit_destino": 0, "largura_bits": 4 }
+                {
+                  "origem": "operando",
+                  "operando": "valor",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 4
+                }
               ]
             }
           ]
         }
       ]
     },
-    "MOVER_REGISTO": {
+    "mover_registo": {
       "categoria": "movimentacao",
       "descricao": "Copia o conteúdo de um registo de 8 bits para outro (MOV Rd, Rr).",
       "variantes": [
         {
           "identificador": "r8_r8",
           "operandos": [
-            { "nome": "destino", "tipo": "registo", "largura_bits": 8 },
-            { "nome": "origem", "tipo": "registo", "largura_bits": 8 }
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 8
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 8
+            }
           ],
           "segmentos": [
             {
               "tipo": "palavra_bits",
               "largura_bits": 16,
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 10, "largura_bits": 6, "bits": "001011" },
-                { "origem": "operando", "operando": "origem", "propriedade_operando": "codigo_hardware", "bit_origem": 4, "bit_destino": 9, "largura_bits": 1 },
-                { "origem": "operando", "operando": "destino", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 4, "largura_bits": 5 },
-                { "origem": "operando", "operando": "origem", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 0, "largura_bits": 4 }
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "bits": "001011"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 4,
+                  "bit_destino": 9,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 4,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 4
+                }
               ]
             }
           ]
         }
       ]
     },
-    "SOMAR": {
+    "somar": {
       "categoria": "aritmetica",
       "descricao": "Soma dois registos de 8 bits sem transporte (ADD Rd, Rr).",
       "altera_estado": true,
@@ -158,25 +388,59 @@
         {
           "identificador": "r8_r8",
           "operandos": [
-            { "nome": "destino", "tipo": "registo", "largura_bits": 8 },
-            { "nome": "origem", "tipo": "registo", "largura_bits": 8 }
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 8
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 8
+            }
           ],
           "segmentos": [
             {
               "tipo": "palavra_bits",
               "largura_bits": 16,
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 10, "largura_bits": 6, "bits": "000011" },
-                { "origem": "operando", "operando": "origem", "propriedade_operando": "codigo_hardware", "bit_origem": 4, "bit_destino": 9, "largura_bits": 1 },
-                { "origem": "operando", "operando": "destino", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 4, "largura_bits": 5 },
-                { "origem": "operando", "operando": "origem", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 0, "largura_bits": 4 }
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "bits": "000011"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 4,
+                  "bit_destino": 9,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 4,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 4
+                }
               ]
             }
           ]
         }
       ]
     },
-    "SUBTRAIR": {
+    "subtrair": {
       "categoria": "aritmetica",
       "descricao": "Subtrai um registo ou imediato de 8 bits (SUB / SUBI).",
       "altera_estado": true,
@@ -184,18 +448,52 @@
         {
           "identificador": "r8_r8",
           "operandos": [
-            { "nome": "destino", "tipo": "registo", "largura_bits": 8 },
-            { "nome": "origem", "tipo": "registo", "largura_bits": 8 }
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 8
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 8
+            }
           ],
           "segmentos": [
             {
               "tipo": "palavra_bits",
               "largura_bits": 16,
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 10, "largura_bits": 6, "bits": "000110" },
-                { "origem": "operando", "operando": "origem", "propriedade_operando": "codigo_hardware", "bit_origem": 4, "bit_destino": 9, "largura_bits": 1 },
-                { "origem": "operando", "operando": "destino", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 4, "largura_bits": 5 },
-                { "origem": "operando", "operando": "origem", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 0, "largura_bits": 4 }
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "bits": "000110"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 4,
+                  "bit_destino": 9,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 4,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 4
+                }
               ]
             }
           ]
@@ -208,82 +506,164 @@
               "tipo": "registo",
               "largura_bits": 8,
               "registos_permitidos": [
-                "REGISTO_R16_8", "REGISTO_R17_8", "REGISTO_R18_8", "REGISTO_R19_8",
-                "REGISTO_R20_8", "REGISTO_R21_8", "REGISTO_R22_8", "REGISTO_R23_8",
-                "REGISTO_R24_8", "REGISTO_R25_8", "REGISTO_R26_8", "REGISTO_R27_8",
-                "REGISTO_R28_8", "REGISTO_R29_8", "REGISTO_R30_8", "REGISTO_R31_8"
+                "registo_geral_16_8",
+                "registo_geral_17_8",
+                "registo_geral_18_8",
+                "registo_geral_19_8",
+                "registo_geral_20_8",
+                "registo_geral_21_8",
+                "registo_geral_22_8",
+                "registo_geral_23_8",
+                "registo_geral_24_8",
+                "registo_geral_25_8",
+                "registo_geral_26_8",
+                "registo_geral_27_8",
+                "registo_geral_28_8",
+                "registo_geral_29_8",
+                "registo_geral_30_8",
+                "registo_geral_31_8"
               ]
             },
-            { "nome": "valor", "tipo": "imediato", "largura_bits": 8, "sinalizado": false }
+            {
+              "nome": "valor",
+              "tipo": "imediato",
+              "largura_bits": 8,
+              "sinalizado": false
+            }
           ],
           "segmentos": [
             {
               "tipo": "palavra_bits",
               "largura_bits": 16,
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 12, "largura_bits": 4, "bits": "0101" },
-                { "origem": "operando", "operando": "valor", "bit_origem": 4, "bit_destino": 8, "largura_bits": 4 },
+                {
+                  "origem": "constante",
+                  "bit_destino": 12,
+                  "largura_bits": 4,
+                  "bits": "0101"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "valor",
+                  "bit_origem": 4,
+                  "bit_destino": 8,
+                  "largura_bits": 4
+                },
                 {
                   "origem": "operando",
                   "operando": "destino",
                   "propriedade_operando": "codigo_hardware",
-                  "transformacao": { "subtrair": 16 },
+                  "transformacao": {
+                    "subtrair": 16
+                  },
                   "bit_origem": 0,
                   "bit_destino": 4,
                   "largura_bits": 4
                 },
-                { "origem": "operando", "operando": "valor", "bit_origem": 0, "bit_destino": 0, "largura_bits": 4 }
+                {
+                  "origem": "operando",
+                  "operando": "valor",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 4
+                }
               ]
             }
           ]
         }
       ]
     },
-    "INCREMENTAR": {
+    "incrementar": {
       "categoria": "aritmetica",
       "descricao": "Incrementa o registo em 1 (INC Rd).",
       "altera_estado": true,
       "variantes": [
         {
           "identificador": "r8",
-          "operandos": [{ "nome": "destino", "tipo": "registo", "largura_bits": 8 }],
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 8
+            }
+          ],
           "segmentos": [
             {
               "tipo": "palavra_bits",
               "largura_bits": 16,
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 9, "largura_bits": 7, "bits": "1001010" },
-                { "origem": "operando", "operando": "destino", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 4, "largura_bits": 5 },
-                { "origem": "constante", "bit_destino": 0, "largura_bits": 4, "bits": "0011" }
+                {
+                  "origem": "constante",
+                  "bit_destino": 9,
+                  "largura_bits": 7,
+                  "bits": "1001010"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 4,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 4,
+                  "bits": "0011"
+                }
               ]
             }
           ]
         }
       ]
     },
-    "DECREMENTAR": {
+    "decrementar": {
       "categoria": "aritmetica",
       "descricao": "Decrementa o registo em 1 (DEC Rd).",
       "altera_estado": true,
       "variantes": [
         {
           "identificador": "r8",
-          "operandos": [{ "nome": "destino", "tipo": "registo", "largura_bits": 8 }],
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 8
+            }
+          ],
           "segmentos": [
             {
               "tipo": "palavra_bits",
               "largura_bits": 16,
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 9, "largura_bits": 7, "bits": "1001010" },
-                { "origem": "operando", "operando": "destino", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 4, "largura_bits": 5 },
-                { "origem": "constante", "bit_destino": 0, "largura_bits": 4, "bits": "1010" }
+                {
+                  "origem": "constante",
+                  "bit_destino": 9,
+                  "largura_bits": 7,
+                  "bits": "1001010"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 4,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 4,
+                  "bits": "1010"
+                }
               ]
             }
           ]
         }
       ]
     },
-    "E_LÓGICO": {
+    "e_lógico": {
       "categoria": "logica",
       "descricao": "Executa E bit-a-bit entre dois registos (AND Rd, Rr).",
       "altera_estado": true,
@@ -291,25 +671,59 @@
         {
           "identificador": "r8_r8",
           "operandos": [
-            { "nome": "destino", "tipo": "registo", "largura_bits": 8 },
-            { "nome": "origem", "tipo": "registo", "largura_bits": 8 }
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 8
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 8
+            }
           ],
           "segmentos": [
             {
               "tipo": "palavra_bits",
               "largura_bits": 16,
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 10, "largura_bits": 6, "bits": "001000" },
-                { "origem": "operando", "operando": "origem", "propriedade_operando": "codigo_hardware", "bit_origem": 4, "bit_destino": 9, "largura_bits": 1 },
-                { "origem": "operando", "operando": "destino", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 4, "largura_bits": 5 },
-                { "origem": "operando", "operando": "origem", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 0, "largura_bits": 4 }
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "bits": "001000"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 4,
+                  "bit_destino": 9,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 4,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 4
+                }
               ]
             }
           ]
         }
       ]
     },
-    "OU_LÓGICO": {
+    "ou_lógico": {
       "categoria": "logica",
       "descricao": "Executa OU inclusivo bit-a-bit entre dois registos (OR Rd, Rr).",
       "altera_estado": true,
@@ -317,25 +731,59 @@
         {
           "identificador": "r8_r8",
           "operandos": [
-            { "nome": "destino", "tipo": "registo", "largura_bits": 8 },
-            { "nome": "origem", "tipo": "registo", "largura_bits": 8 }
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 8
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 8
+            }
           ],
           "segmentos": [
             {
               "tipo": "palavra_bits",
               "largura_bits": 16,
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 10, "largura_bits": 6, "bits": "001010" },
-                { "origem": "operando", "operando": "origem", "propriedade_operando": "codigo_hardware", "bit_origem": 4, "bit_destino": 9, "largura_bits": 1 },
-                { "origem": "operando", "operando": "destino", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 4, "largura_bits": 5 },
-                { "origem": "operando", "operando": "origem", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 0, "largura_bits": 4 }
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "bits": "001010"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 4,
+                  "bit_destino": 9,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 4,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 4
+                }
               ]
             }
           ]
         }
       ]
     },
-    "OU_EXCLUSIVO": {
+    "ou_exclusivo": {
       "categoria": "logica",
       "descricao": "Executa OU exclusivo bit-a-bit entre dois registos (EOR Rd, Rr).",
       "altera_estado": true,
@@ -343,25 +791,59 @@
         {
           "identificador": "r8_r8",
           "operandos": [
-            { "nome": "destino", "tipo": "registo", "largura_bits": 8 },
-            { "nome": "origem", "tipo": "registo", "largura_bits": 8 }
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 8
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 8
+            }
           ],
           "segmentos": [
             {
               "tipo": "palavra_bits",
               "largura_bits": 16,
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 10, "largura_bits": 6, "bits": "001001" },
-                { "origem": "operando", "operando": "origem", "propriedade_operando": "codigo_hardware", "bit_origem": 4, "bit_destino": 9, "largura_bits": 1 },
-                { "origem": "operando", "operando": "destino", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 4, "largura_bits": 5 },
-                { "origem": "operando", "operando": "origem", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 0, "largura_bits": 4 }
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "bits": "001001"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 4,
+                  "bit_destino": 9,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 4,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 4
+                }
               ]
             }
           ]
         }
       ]
     },
-    "COMPARAR": {
+    "comparar": {
       "categoria": "comparacao",
       "descricao": "Compara dois registos ou registo com imediato (CP / CPI).",
       "altera_estado": true,
@@ -369,18 +851,52 @@
         {
           "identificador": "r8_r8",
           "operandos": [
-            { "nome": "esquerda", "tipo": "registo", "largura_bits": 8 },
-            { "nome": "direita", "tipo": "registo", "largura_bits": 8 }
+            {
+              "nome": "esquerda",
+              "tipo": "registo",
+              "largura_bits": 8
+            },
+            {
+              "nome": "direita",
+              "tipo": "registo",
+              "largura_bits": 8
+            }
           ],
           "segmentos": [
             {
               "tipo": "palavra_bits",
               "largura_bits": 16,
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 10, "largura_bits": 6, "bits": "000101" },
-                { "origem": "operando", "operando": "direita", "propriedade_operando": "codigo_hardware", "bit_origem": 4, "bit_destino": 9, "largura_bits": 1 },
-                { "origem": "operando", "operando": "esquerda", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 4, "largura_bits": 5 },
-                { "origem": "operando", "operando": "direita", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 0, "largura_bits": 4 }
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "bits": "000101"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "direita",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 4,
+                  "bit_destino": 9,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "esquerda",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 4,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "direita",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 4
+                }
               ]
             }
           ]
@@ -393,162 +909,322 @@
               "tipo": "registo",
               "largura_bits": 8,
               "registos_permitidos": [
-                "REGISTO_R16_8", "REGISTO_R17_8", "REGISTO_R18_8", "REGISTO_R19_8",
-                "REGISTO_R20_8", "REGISTO_R21_8", "REGISTO_R22_8", "REGISTO_R23_8",
-                "REGISTO_R24_8", "REGISTO_R25_8", "REGISTO_R26_8", "REGISTO_R27_8",
-                "REGISTO_R28_8", "REGISTO_R29_8", "REGISTO_R30_8", "REGISTO_R31_8"
+                "registo_geral_16_8",
+                "registo_geral_17_8",
+                "registo_geral_18_8",
+                "registo_geral_19_8",
+                "registo_geral_20_8",
+                "registo_geral_21_8",
+                "registo_geral_22_8",
+                "registo_geral_23_8",
+                "registo_geral_24_8",
+                "registo_geral_25_8",
+                "registo_geral_26_8",
+                "registo_geral_27_8",
+                "registo_geral_28_8",
+                "registo_geral_29_8",
+                "registo_geral_30_8",
+                "registo_geral_31_8"
               ]
             },
-            { "nome": "valor", "tipo": "imediato", "largura_bits": 8, "sinalizado": false }
+            {
+              "nome": "valor",
+              "tipo": "imediato",
+              "largura_bits": 8,
+              "sinalizado": false
+            }
           ],
           "segmentos": [
             {
               "tipo": "palavra_bits",
               "largura_bits": 16,
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 12, "largura_bits": 4, "bits": "0011" },
-                { "origem": "operando", "operando": "valor", "bit_origem": 4, "bit_destino": 8, "largura_bits": 4 },
+                {
+                  "origem": "constante",
+                  "bit_destino": 12,
+                  "largura_bits": 4,
+                  "bits": "0011"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "valor",
+                  "bit_origem": 4,
+                  "bit_destino": 8,
+                  "largura_bits": 4
+                },
                 {
                   "origem": "operando",
                   "operando": "esquerda",
                   "propriedade_operando": "codigo_hardware",
-                  "transformacao": { "subtrair": 16 },
+                  "transformacao": {
+                    "subtrair": 16
+                  },
                   "bit_origem": 0,
                   "bit_destino": 4,
                   "largura_bits": 4
                 },
-                { "origem": "operando", "operando": "valor", "bit_origem": 0, "bit_destino": 0, "largura_bits": 4 }
+                {
+                  "origem": "operando",
+                  "operando": "valor",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 4
+                }
               ]
             }
           ]
         }
       ]
     },
-    "EMPILHAR": {
+    "empilhar": {
       "categoria": "pilha",
       "descricao": "Coloca um registo de 8 bits na pilha (PUSH Rr).",
       "variantes": [
         {
           "identificador": "r8",
-          "operandos": [{ "nome": "registo", "tipo": "registo", "largura_bits": 8 }],
+          "operandos": [
+            {
+              "nome": "registo",
+              "tipo": "registo",
+              "largura_bits": 8
+            }
+          ],
           "segmentos": [
             {
               "tipo": "palavra_bits",
               "largura_bits": 16,
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 9, "largura_bits": 7, "bits": "1001001" },
-                { "origem": "operando", "operando": "registo", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 4, "largura_bits": 5 },
-                { "origem": "constante", "bit_destino": 0, "largura_bits": 4, "bits": "1111" }
+                {
+                  "origem": "constante",
+                  "bit_destino": 9,
+                  "largura_bits": 7,
+                  "bits": "1001001"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "registo",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 4,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 4,
+                  "bits": "1111"
+                }
               ]
             }
           ]
         }
       ]
     },
-    "DESEMPILHAR": {
+    "desempilhar": {
       "categoria": "pilha",
       "descricao": "Retira um byte do topo da pilha para um registo (POP Rd).",
       "variantes": [
         {
           "identificador": "r8",
-          "operandos": [{ "nome": "registo", "tipo": "registo", "largura_bits": 8 }],
+          "operandos": [
+            {
+              "nome": "registo",
+              "tipo": "registo",
+              "largura_bits": 8
+            }
+          ],
           "segmentos": [
             {
               "tipo": "palavra_bits",
               "largura_bits": 16,
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 9, "largura_bits": 7, "bits": "1001000" },
-                { "origem": "operando", "operando": "registo", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 4, "largura_bits": 5 },
-                { "origem": "constante", "bit_destino": 0, "largura_bits": 4, "bits": "1111" }
+                {
+                  "origem": "constante",
+                  "bit_destino": 9,
+                  "largura_bits": 7,
+                  "bits": "1001000"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "registo",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 4,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 4,
+                  "bits": "1111"
+                }
               ]
             }
           ]
         }
       ]
     },
-    "SALTAR": {
+    "saltar": {
       "categoria": "controlo_fluxo",
       "descricao": "Salto relativo incondicional em palavras de 16 bits (RJMP).",
       "variantes": [
         {
           "identificador": "etiqueta_rjmp12",
-          "operandos": [{ "nome": "alvo", "tipo": "etiqueta" }],
+          "operandos": [
+            {
+              "nome": "alvo",
+              "tipo": "etiqueta"
+            }
+          ],
           "segmentos": [
             {
               "tipo": "palavra_bits",
               "largura_bits": 16,
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 12, "largura_bits": 4, "bits": "1100" },
-                { "origem": "relativo_pc", "operando": "alvo", "base_pc_relativo": "fim_instrucao", "bit_origem": 0, "bit_destino": 0, "largura_bits": 12 }
+                {
+                  "origem": "constante",
+                  "bit_destino": 12,
+                  "largura_bits": 4,
+                  "bits": "1100"
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "fim_instrucao",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 12
+                }
               ]
             }
           ]
         }
       ]
     },
-    "SALTAR_SE_IGUAL": {
+    "saltar_se_igual": {
       "categoria": "controlo_fluxo",
       "descricao": "Salto condicional relativo se Z=1 (BREQ).",
       "variantes": [
         {
           "identificador": "etiqueta_breq7",
-          "operandos": [{ "nome": "alvo", "tipo": "etiqueta" }],
+          "operandos": [
+            {
+              "nome": "alvo",
+              "tipo": "etiqueta"
+            }
+          ],
           "segmentos": [
             {
               "tipo": "palavra_bits",
               "largura_bits": 16,
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 10, "largura_bits": 6, "bits": "111100" },
-                { "origem": "relativo_pc", "operando": "alvo", "base_pc_relativo": "fim_instrucao", "bit_origem": 0, "bit_destino": 3, "largura_bits": 7 },
-                { "origem": "constante", "bit_destino": 0, "largura_bits": 3, "bits": "001" }
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "bits": "111100"
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "fim_instrucao",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 7
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 3,
+                  "bits": "001"
+                }
               ]
             }
           ]
         }
       ]
     },
-    "SALTAR_SE_DIFERENTE": {
+    "saltar_se_diferente": {
       "categoria": "controlo_fluxo",
       "descricao": "Salto condicional relativo se Z=0 (BRNE).",
       "variantes": [
         {
           "identificador": "etiqueta_brne7",
-          "operandos": [{ "nome": "alvo", "tipo": "etiqueta" }],
+          "operandos": [
+            {
+              "nome": "alvo",
+              "tipo": "etiqueta"
+            }
+          ],
           "segmentos": [
             {
               "tipo": "palavra_bits",
               "largura_bits": 16,
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 10, "largura_bits": 6, "bits": "111101" },
-                { "origem": "relativo_pc", "operando": "alvo", "base_pc_relativo": "fim_instrucao", "bit_origem": 0, "bit_destino": 3, "largura_bits": 7 },
-                { "origem": "constante", "bit_destino": 0, "largura_bits": 3, "bits": "001" }
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "bits": "111101"
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "fim_instrucao",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 7
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 3,
+                  "bits": "001"
+                }
               ]
             }
           ]
         }
       ]
     },
-    "CHAMAR_ROTINA": {
+    "chamar_rotina": {
       "categoria": "controlo_fluxo",
       "descricao": "Chamada relativa de sub-rotina em palavras de 16 bits (RCALL).",
       "variantes": [
         {
           "identificador": "etiqueta_rcall12",
-          "operandos": [{ "nome": "alvo", "tipo": "etiqueta" }],
+          "operandos": [
+            {
+              "nome": "alvo",
+              "tipo": "etiqueta"
+            }
+          ],
           "segmentos": [
             {
               "tipo": "palavra_bits",
               "largura_bits": 16,
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 12, "largura_bits": 4, "bits": "1101" },
-                { "origem": "relativo_pc", "operando": "alvo", "base_pc_relativo": "fim_instrucao", "bit_origem": 0, "bit_destino": 0, "largura_bits": 12 }
+                {
+                  "origem": "constante",
+                  "bit_destino": 12,
+                  "largura_bits": 4,
+                  "bits": "1101"
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "fim_instrucao",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 12
+                }
               ]
             }
           ]
         }
       ]
     },
-    "RETORNAR": {
+    "retornar": {
       "categoria": "controlo_fluxo",
       "descricao": "Retorna da sub-rotina (RET).",
       "variantes": [
@@ -560,14 +1236,19 @@
               "tipo": "palavra_bits",
               "largura_bits": 16,
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 0, "largura_bits": 16, "valor": 38152 }
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 16,
+                  "valor": 38152
+                }
               ]
             }
           ]
         }
       ]
     },
-    "NENHUMA_OPERAÇÃO": {
+    "nenhuma_operação": {
       "categoria": "sistema",
       "descricao": "Não efetua qualquer operação (NOP).",
       "variantes": [
@@ -579,7 +1260,12 @@
               "tipo": "palavra_bits",
               "largura_bits": 16,
               "campos_bits": [
-                { "origem": "constante", "bit_destino": 0, "largura_bits": 16, "valor": 0 }
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 16,
+                  "valor": 0
+                }
               ]
             }
           ]

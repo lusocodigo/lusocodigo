@@ -1,33 +1,61 @@
 ; ============================================================================
-; Biblioteca Padrão LusoCódigo — Formatação e E/S (std/formatacao.luso)
+; Biblioteca Padrão LusoCódigo — Formatação e Entrada/Saída (padrão/formatacao.luso)
+;
+; Reúne funções auxiliares para converter números para texto e apresentá-los
+; de forma legível na consola através da saída padrão.
 ; ============================================================================
 
-FUNÇÃO escrever_inteiro(INTEIRO_64 n) -> VAZIO:
+; Escreve um número inteiro na consola sem mudar de linha no final.
+; Parâmetros:
+;   n - valor inteiro de 64 bits a apresentar.
+; Devolve: vazio (apenas produz saída na consola).
+; Conceito: conversão explícita de inteiro para texto antes da escrita.
+função escrever_inteiro(inteiro_64 n) -> vazio:
     escrever(inteiro_para_texto(n))
 
-FUNÇÃO escrever_inteiro_linha(INTEIRO_64 n) -> VAZIO:
+; Escreve um número inteiro na consola seguido de uma quebra de linha.
+; Parâmetros:
+;   n - valor inteiro de 64 bits a apresentar.
+; Devolve: vazio.
+; Conceito: combinação de conversão numérica com saída de linha completa.
+função escrever_inteiro_linha(inteiro_64 n) -> vazio:
     escrever_linha(inteiro_para_texto(n))
 
-FUNÇÃO escrever_decimal_2(DECIMAL valor) -> VAZIO:
-    SE valor < 0.0:
+; Escreve um número decimal arredondado exatamente a duas casas decimais.
+; Parâmetros:
+;   valor - número em vírgula flutuante a formatar.
+; Devolve: vazio.
+; Conceito: arredondamento em centésimos, divisão inteira (/), resto (%) e zero à esquerda.
+função escrever_decimal_2(decimal valor) -> vazio:
+    se valor < 0.0:
         escrever("-")
         valor = -valor
-    INTEIRO_64 centesimos = para_inteiro(valor * 100.0 + 0.5)
-    INTEIRO_64 parte_int = centesimos / 100
-    INTEIRO_64 parte_dec = centesimos % 100
+    inteiro_64 centesimos = para_inteiro(valor * 100.0 + 0.5)
+    inteiro_64 parte_int = centesimos / 100
+    inteiro_64 parte_dec = centesimos % 100
     escrever_inteiro(parte_int)
     escrever(".")
-    SE parte_dec < 10:
+    se parte_dec < 10:
         escrever("0")
     escrever_inteiro(parte_dec)
 
-FUNÇÃO escrever_decimal_linha(DECIMAL valor) -> VAZIO:
+; Escreve um número decimal com duas casas decimais seguido de quebra de linha.
+; Parâmetros:
+;   valor - número em vírgula flutuante a formatar.
+; Devolve: vazio.
+; Conceito: composição de funções de formatação para reutilização de lógica.
+função escrever_decimal_linha(decimal valor) -> vazio:
     escrever_decimal_2(valor)
     escrever_linha("")
 
-FUNÇÃO escrever_separador(INTEIRO_64 largura) -> VAZIO:
-    INTEIRO_64 i = 0
-    ENQUANTO i < largura:
+; Imprime uma linha horizontal de traços para organizar visualmente relatórios.
+; Parâmetros:
+;   largura - número de traços '-' a escrever antes da quebra de linha.
+; Devolve: vazio.
+; Conceito: ciclo `enquanto` controlado por contador para repetição de texto.
+função escrever_separador(inteiro_64 largura) -> vazio:
+    inteiro_64 i = 0
+    enquanto i < largura:
         escrever("-")
         i = i + 1
     escrever_linha("")

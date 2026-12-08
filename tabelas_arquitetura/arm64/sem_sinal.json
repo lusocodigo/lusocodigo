@@ -5,7 +5,7 @@
     "descricao": "Saltos e divisão sem sinal, além de leitura de byte sem sinal em ARM64."
   },
   "instrucoes": {
-    "SALTAR_SE_ACIMA": {
+    "saltar_se_acima": {
       "categoria": "controlo_fluxo",
       "descricao": "Salta se maior na comparação sem sinal ou vírgula flutuante (B.HI).",
       "variantes": [
@@ -51,7 +51,7 @@
         }
       ]
     },
-    "SALTAR_SE_ACIMA_OU_IGUAL": {
+    "saltar_se_acima_ou_igual": {
       "categoria": "controlo_fluxo",
       "descricao": "Salta se maior ou igual na comparação sem sinal ou vírgula flutuante (B.HS).",
       "variantes": [
@@ -97,7 +97,7 @@
         }
       ]
     },
-    "SALTAR_SE_ABAIXO": {
+    "saltar_se_abaixo": {
       "categoria": "controlo_fluxo",
       "descricao": "Salta se menor na comparação sem sinal ou vírgula flutuante (B.LO).",
       "variantes": [
@@ -143,7 +143,7 @@
         }
       ]
     },
-    "SALTAR_SE_ABAIXO_OU_IGUAL": {
+    "saltar_se_abaixo_ou_igual": {
       "categoria": "controlo_fluxo",
       "descricao": "Salta se menor ou igual na comparação sem sinal ou vírgula flutuante (B.LS).",
       "variantes": [
@@ -189,7 +189,7 @@
         }
       ]
     },
-    "DIVIDIR_SEM_SINAL": {
+    "dividir_sem_sinal": {
       "categoria": "aritmetica",
       "descricao": "Divide dois registos de 64 bits sem sinal (UDIV).",
       "altera_estado": false,
@@ -206,7 +206,7 @@
                 "ponteiro"
               ],
               "registos_proibidos": [
-                "REGISTO_SP_64"
+                "registo_ponteiro_pilha_64"
               ]
             },
             {
@@ -218,7 +218,7 @@
                 "ponteiro"
               ],
               "registos_proibidos": [
-                "REGISTO_SP_64"
+                "registo_ponteiro_pilha_64"
               ]
             }
           ],
@@ -269,7 +269,7 @@
         }
       ]
     },
-    "CARREGAR_BYTE_SEM_SINAL": {
+    "carregar_octeto_sem_sinal": {
       "categoria": "memoria",
       "descricao": "Carrega 1 byte da memória com extensão por zero (LDRB / LDURB).",
       "variantes": [
@@ -285,7 +285,7 @@
                 "ponteiro"
               ],
               "registos_proibidos": [
-                "REGISTO_SP_64"
+                "registo_ponteiro_pilha_64"
               ]
             },
             {
@@ -341,7 +341,7 @@
                 "ponteiro"
               ],
               "registos_proibidos": [
-                "REGISTO_SP_64"
+                "registo_ponteiro_pilha_64"
               ]
             },
             {

@@ -1,55 +1,98 @@
 ; ============================================================================
-; Biblioteca Padrão LusoCódigo — Matemática (std/matematica.luso)
+; Biblioteca Padrão LusoCódigo — Matemática (padrão/matematica.luso)
+;
+; Disponibiliza operações aritméticas e estatísticas básicas sobre inteiros,
+; decimais e listas numéricas.
 ; ============================================================================
 
-FUNÇÃO potencia(INTEIRO_64 base, INTEIRO_64 exp) -> INTEIRO_64:
-    SE exp < 0:
-        DEVOLVER 0
-    INTEIRO_64 res = 1
-    INTEIRO_64 i = 0
-    ENQUANTO i < exp:
+; Calcula a potência inteira `base` elevada a `exp` (para expoentes não negativos).
+; Parâmetros:
+;   base - valor inteiro da base.
+;   exp  - expoente inteiro (>= 0; devolve 0 se for negativo).
+; Devolve: resultado de `base` multiplicado por si mesmo `exp` vezes.
+; Conceito: acumulação multiplicativa iterativa com validação de entrada.
+função potência(inteiro_64 base, inteiro_64 exp) -> inteiro_64:
+    se exp < 0:
+        devolver 0
+    inteiro_64 res = 1
+    inteiro_64 i = 0
+    enquanto i < exp:
         res = res * base
         i = i + 1
-    DEVOLVER res
+    devolver res
 
-FUNÇÃO fatorial(INTEIRO_64 n) -> INTEIRO_64:
-    SE n <= 1:
-        DEVOLVER 1
-    INTEIRO_64 res = 1
-    INTEIRO_64 i = 2
-    ENQUANTO i <= n:
+; Calcula o fatorial de um número inteiro não negativo (n!).
+; Parâmetros:
+;   n - inteiro cujo fatorial se pretende calcular (para n <= 1 devolve 1).
+; Devolve: o produto 1 * 2 * ... * n.
+; Conceito: cálculo iterativo de fatorial como alternativa económica à recursão.
+função fatorial(inteiro_64 n) -> inteiro_64:
+    se n <= 1:
+        devolver 1
+    inteiro_64 res = 1
+    inteiro_64 i = 2
+    enquanto i <= n:
         res = res * i
         i = i + 1
-    DEVOLVER res
+    devolver res
 
-FUNÇÃO mdc(INTEIRO_64 a, INTEIRO_64 b) -> INTEIRO_64:
-    INTEIRO_64 x = valor_absoluto(a)
-    INTEIRO_64 y = valor_absoluto(b)
-    ENQUANTO y != 0:
-        INTEIRO_64 resto = x % y
+; Calcula o máximo divisor comum entre dois inteiros pelo algoritmo de Euclides.
+; Parâmetros:
+;   a - primeiro número inteiro.
+;   b - segundo número inteiro.
+; Devolve: maior inteiro positivo que divide simultaneamente `a` e `b`.
+; Conceito: algoritmo de Euclides por divisões sucessivas usando o operador de resto (%).
+função máximo_divisor_comum(inteiro_64 a, inteiro_64 b) -> inteiro_64:
+    inteiro_64 x = valor_absoluto(a)
+    inteiro_64 y = valor_absoluto(b)
+    enquanto y != 0:
+        inteiro_64 resto = x % y
         x = y
         y = resto
-    DEVOLVER x
+    devolver x
 
-FUNÇÃO mmc(INTEIRO_64 a, INTEIRO_64 b) -> INTEIRO_64:
-    SE a == 0 OU b == 0:
-        DEVOLVER 0
-    INTEIRO_64 d = mdc(a, b)
-    DEVOLVER valor_absoluto((a / d) * b)
+; Calcula o mínimo múltiplo comum entre dois inteiros.
+; Parâmetros:
+;   a - primeiro número inteiro.
+;   b - segundo número inteiro.
+; Devolve: menor múltiplo comum positivo (ou 0 se algum dos valores for 0).
+; Conceito: divisão antes da multiplicação `(a / d) * b` para reduzir risco de transbordo.
+função mínimo_múltiplo_comum(inteiro_64 a, inteiro_64 b) -> inteiro_64:
+    se a == 0 ou b == 0:
+        devolver 0
+    inteiro_64 d = máximo_divisor_comum(a, b)
+    devolver valor_absoluto((a / d) * b)
 
-FUNÇÃO eh_par(INTEIRO_64 n) -> BOOLEANO:
-    DEVOLVER (n % 2) == 0
+; Verifica se um número inteiro é par.
+; Parâmetros:
+;   n - número inteiro a testar.
+; Devolve: verdadeiro se `n` for divisível por 2; falso caso contrário.
+; Conceito: teste de paridade através do resto da divisão inteira por 2.
+função é_par(inteiro_64 n) -> booleano:
+    devolver (n % 2) == 0
 
-FUNÇÃO limitar_intervalo(INTEIRO_64 valor, INTEIRO_64 limite_inferior, INTEIRO_64 limite_superior) -> INTEIRO_64:
-    SE valor < limite_inferior:
-        DEVOLVER limite_inferior
-    SE valor > limite_superior:
-        DEVOLVER limite_superior
-    DEVOLVER valor
+; Restringe um valor inteiro ao intervalo fechado [limite_inferior, limite_superior].
+; Parâmetros:
+;   valor           - número original a ajustar.
+;   limite_inferior - valor mínimo permitido.
+;   limite_superior - valor máximo permitido.
+; Devolve: `valor` se estiver dentro dos limites, ou o extremo mais próximo caso contrário.
+; Conceito: saturação numérica (limitação de gama) com guardas condicionais.
+função limitar_intervalo(inteiro_64 valor, inteiro_64 limite_inferior, inteiro_64 limite_superior) -> inteiro_64:
+    se valor < limite_inferior:
+        devolver limite_inferior
+    se valor > limite_superior:
+        devolver limite_superior
+    devolver valor
 
-FUNÇÃO media_lista(LISTA valores) -> DECIMAL:
-    INTEIRO_64 n = comprimento(valores)
-    SE n == 0:
-        DEVOLVER 0.0
-    INTEIRO_64 total = somar_lista(valores)
-    DEVOLVER para_decimal(total) / para_decimal(n)
+; Calcula a média aritmética dos inteiros contidos numa lista.
+; Parâmetros:
+;   valores - lista de números inteiros.
+; Devolve: média em tipo decimal (ou 0.0 se a lista estiver vazia).
+; Conceito: conversão de inteiro para decimal (`para_decimal`) antes da divisão real.
+função média_lista(lista valores) -> decimal:
+    inteiro_64 n = comprimento(valores)
+    se n == 0:
+        devolver 0.0
+    inteiro_64 total = somar_lista(valores)
+    devolver para_decimal(total) / para_decimal(n)

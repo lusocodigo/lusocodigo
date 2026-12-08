@@ -1,27 +1,36 @@
-"""Síntese portátil de instruções para o Nível 1 do montador LusoCódigo."""
+"""Síntese portátil de instruções para o Nível 1 do montador LusoCódigo.
+
+Enquanto o Nível 0.3 (Nativo Literal) garante correspondência estrita de 1-para-1
+com os circuitos físicos do processador — recusando qualquer instrução ausente
+no perfil ativo —, o Nível 1 oferece portabilidade através da síntese automática:
+quando uma instrução não existe nativamente no modelo de processador escolhido,
+o compilador consulta a sua receita `portatil.sequencia_equivalente` na tabela da
+arquitetura e expande-a numa sequência equivalente de instruções nativas,
+adaptando também registos vetoriais e formas de 3 operandos para 2 operandos.
+"""
 
 from __future__ import annotations
 
 from typing import Any
 
 from nucleo.erros import ErroCodificacao
-from nucleo.modelo_ir import InstrucaoMontagem, Operando, OperandoRegisto
+from nucleo.representacao_intermedia import InstrucaoMontagem, Operando, OperandoRegisto
 from nucleo.perfis import PerfilCPUResolvido, _modulo_requerido_instrucao
 from nucleo.tabela import TabelaArquitetura
 
 _REGISTOS_ESCALARES_SINTESE: tuple[str, ...] = (
-    "ACUMULADOR",
-    "CONTADOR",
-    "DADOS",
-    "BASE",
-    "REGISTO_R8_64",
-    "REGISTO_R9_64",
-    "REGISTO_R10_64",
-    "REGISTO_R11_64",
-    "REGISTO_R12_64",
-    "REGISTO_R13_64",
-    "REGISTO_R14_64",
-    "REGISTO_R15_64",
+    "acumulador",
+    "contador",
+    "dados",
+    "base",
+    "registo_geral_8_64",
+    "registo_geral_9_64",
+    "registo_geral_10_64",
+    "registo_geral_11_64",
+    "registo_geral_12_64",
+    "registo_geral_13_64",
+    "registo_geral_14_64",
+    "registo_geral_15_64",
 )
 
 
@@ -31,6 +40,7 @@ def _instrucao_nativa_disponivel(
     perfil: PerfilCPUResolvido | None,
     instrucoes_meta: dict[str, dict[str, Any]],
 ) -> bool:
+    """Verifica se uma instrução existe nativamente no circuito do perfil ativo."""
     meta = instrucoes_meta.get(mnemonica, {})
     nativo = meta.get("nativo")
     if isinstance(nativo, dict) and nativo.get("suportado") is False:
@@ -51,16 +61,19 @@ def _instrucao_nativa_disponivel(
 
 
 def _indice_registo_vetor(nome_reg: str) -> int | None:
-    if nome_reg.startswith(("REGISTO_XMM", "REGISTO_YMM")):
-        resto = nome_reg[len("REGISTO_XMM") :]
-        digitos = ""
-        for ch in resto:
-            if ch.isdigit():
-                digitos += ch
-            else:
-                break
-        if digitos:
-            return int(digitos)
+    """Extrai o índice numérico de um registo vetorial (ex.: `registo_vetor_0_128` -> `0`)."""
+    for prefixo in ("registo_vetor_largo_", "registo_vetor_"):
+        if nome_reg.startswith(prefixo):
+            resto = nome_reg[len(prefixo) :]
+            digitos = ""
+            for ch in resto:
+                if ch.isdigit():
+                    digitos += ch
+                else:
+                    break
+            if digitos:
+                return int(digitos)
+            return None
     return None
 
 
@@ -69,16 +82,19 @@ def _mapear_registo_sintese(
     largura_alvo: int | None,
     tabela: TabelaArquitetura,
 ) -> str:
+    """Adapta um registo vetorial largo para um registo de 128 dígitos binários (bits) ou escalar equivalente durante a síntese."""
     idx_vec = _indice_registo_vetor(nome_reg)
     if idx_vec is None:
         return nome_reg
 
+    # Se a instrução nativa de destino trabalhar a 128 dígitos binários, rebaixa o registo vetorial largo.
     if largura_alvo == 128:
-        cand = f"REGISTO_XMM{idx_vec}_128"
+        cand = f"registo_vetor_{idx_vec}_128"
         if tabela.existe_registo(cand):
             return cand
         return nome_reg
 
+    # Caso o processador não possua extensão vetorial ativa, projeta o índice num registo escalar.
     disponiveis = [r for r in _REGISTOS_ESCALARES_SINTESE if tabela.existe_registo(r)]
     if disponiveis:
         return disponiveis[idx_vec % len(disponiveis)]
@@ -86,6 +102,7 @@ def _mapear_registo_sintese(
 
 
 def _largura_esperada_instrucao(mnem_alvo: str, tabela: TabelaArquitetura) -> int | None:
+    """Consulta a largura em dígitos binários (bits) esperada no primeiro operando da instrução alvo."""
     if mnem_alvo not in tabela.instrucoes:
         return None
     for var in tabela.instrucoes[mnem_alvo].variantes:
@@ -99,6 +116,7 @@ def _adaptar_operando_sintese(
     largura_alvo: int | None,
     tabela: TabelaArquitetura,
 ) -> Operando:
+    """Adapta um operando de registo para a largura exigida pela instrução sintetizada."""
     if isinstance(operando, OperandoRegisto):
         return OperandoRegisto(nome=_mapear_registo_sintese(operando.nome, largura_alvo, tabela))
     return operando
@@ -110,6 +128,7 @@ def _emitir_instrucao_adaptada(
     linha: int,
     tabela: TabelaArquitetura,
 ) -> list[InstrucaoMontagem]:
+    """Emite uma instrução nativa ajustando aridade (3 para 2 operandos) e registos quando necessário."""
     if mnem_alvo not in tabela.instrucoes:
         return [InstrucaoMontagem(mnemonica=mnem_alvo, operandos=operandos, linha=linha)]
 
@@ -124,11 +143,13 @@ def _emitir_instrucao_adaptada(
     if 0 in contagens_validas:
         return [InstrucaoMontagem(mnemonica=mnem_alvo, operandos=(), linha=linha)]
 
+    # Em arquiteturas de dois operandos (como x86-64), uma operação de três operandos
+    # `op(dst, esq, dir)` é traduzida em `mover(dst, esq)` seguido de `op(dst, dir)`.
     if len(adaptados) == 3 and 2 in contagens_validas:
         dst, esq, dir_op = adaptados
         geradas: list[InstrucaoMontagem] = []
         if dst != esq:
-            mnem_mov = "MOVER_VETOR_128" if largura_alvo == 128 else "MOVER_REGISTO"
+            mnem_mov = "mover_vetor_128" if largura_alvo == 128 else "mover_registo"
             if mnem_mov in tabela.instrucoes:
                 geradas.append(
                     InstrucaoMontagem(mnemonica=mnem_mov, operandos=(dst, esq), linha=linha)
@@ -148,6 +169,8 @@ def _sintetizar_instrucao_nivel1(
     instrucoes_meta: dict[str, dict[str, Any]],
     _visitados: frozenset[str] = frozenset(),
 ) -> list[InstrucaoMontagem]:
+    """Expande recursivamente uma instrução indisponível no equipamento físico (hardware) na sua sequência equivalente."""
+    # Previne recursão infinita caso as tabelas definam receitas circulares.
     if mnemonica in _visitados:
         raise ErroCodificacao(
             f"Ciclo de síntese portátil detetado para a instrução '{mnemonica}'.",
@@ -167,7 +190,12 @@ def _sintetizar_instrucao_nivel1(
     resultado: list[InstrucaoMontagem] = []
     novos_visitados = _visitados | {mnemonica}
     for item_seq in sequencia:
-        mnem_passo = str(item_seq)
+        mnem_bruto = str(item_seq)
+        mnem_passo = (
+            mnem_bruto
+            if (mnem_bruto in instrucoes_meta or mnem_bruto in tabela.instrucoes)
+            else mnem_bruto.lower()
+        )
         if _instrucao_nativa_disponivel(mnem_passo, tabela, perfil, instrucoes_meta):
             resultado.extend(_emitir_instrucao_adaptada(mnem_passo, operandos, linha, tabela))
         else:

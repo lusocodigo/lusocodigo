@@ -1,4 +1,16 @@
-"""Motor ortográfico, completamento e diagnóstico para LusoCódigo (.luso)."""
+"""Motor ortográfico, de completamento automático e de diagnóstico para LusoCódigo (`.luso`).
+
+Para quem está a começar, este módulo funciona como um revisor e dicionário vivo da
+linguagem:
+- carrega todas as palavras reservadas, tipos de dados, diretivas de montagem, funções da
+  biblioteca padrão e instruções/registos das tabelas em `tabelas_arquitetura/`;
+- normaliza acentos e cedilhas apenas para comparação, conseguindo assim sugerir a grafia
+  oficial correta quando alguém escreve sem acentos ou usa termos antigos;
+- deteta o nível da linguagem do código-fonte (Nível 1, 2 ou 3) ignorando comentários e
+  cadeias de texto;
+- executa a análise léxica, sintática e de tipos para devolver diagnósticos estruturados
+  prontos para a linha de comandos e para o servidor de editor.
+"""
 
 from __future__ import annotations
 
@@ -13,7 +25,7 @@ from nucleo.modulos import resolver_importacoes_com_mapa
 from nucleo.montador import montar_codigo_fonte
 from nucleo.nivel2.sintatico_n2 import analisar_nivel2
 from nucleo.nivel2.verificador_n2 import verificar_tipos
-from nucleo.nivel3.ast_n3 import TIPOS_BASE_N3
+from nucleo.nivel3.arvore_n3 import TIPOS_BASE_N3
 from nucleo.nivel3.lexico_n3 import PALAVRAS_CHAVE_N3
 from nucleo.nivel3.sintatico_n3 import analisar_nivel3
 from nucleo.nivel3.verificador_n3 import FUNCOES_PADRAO_N3, verificar_tipos_nivel3
@@ -43,76 +55,147 @@ _PALAVRAS_INGLESAS_PROIBIDAS: frozenset[str] = frozenset(
 )
 
 _DESCRICOES_PALAVRAS: dict[str, str] = {
-    "FUNÇÃO": "Declara uma função tipada.",
-    "EXTERNO": "Declara uma função externa resolvida na ligação (FFI).",
-    "FRACO": "Marca um campo de estrutura como referência fraca sem retenção ARC.",
-    "ESTRUTURA": "Declara um tipo estruturado composto por campos.",
-    "DEVOLVER": "Retorna da função atual com ou sem valor.",
-    "SE": "Bloco condicional.",
-    "SE_NÃO_SE": "Ramo condicional intermédio após SE.",
-    "SE_NÃO": "Ramo alternativo de uma condição SE.",
-    "ENQUANTO": "Ciclo condicional.",
-    "PARA_CADA": "Ciclo por intervalo (inicio..fim) ou coleção (LISTA/TEXTO).",
-    "QUEBRAR": "Interrompe imediatamente o ciclo atual.",
-    "CONTINUAR": "Avança imediatamente para a próxima iteração do ciclo.",
-    "EM": "Associa a variável ao intervalo ou coleção em PARA_CADA.",
-    "E": "Conjunção lógica com curto-circuito.",
-    "OU": "Disjunção lógica com curto-circuito.",
-    "NÃO": "Negação lógica.",
-    "IMPORTAR": "Importa funções e estruturas de outro ficheiro .luso.",
-    "ALOCAR_MEMÓRIA": "Aloca um bloco de memória em bytes e devolve PONTEIRO.",
-    "LIBERTAR_MEMÓRIA": "Liberta um bloco previamente alocado.",
-    "MONTADOR_INÍCIO": "Inicia um bloco embutido de Assembly Nível 1 (aceita alvo opcional).",
-    "MONTADOR_FIM": "Termina o bloco embutido de Assembly Nível 1.",
-    "INTEIRO_8": "Inteiro com sinal de 8 bits.",
-    "INTEIRO_16": "Inteiro com sinal de 16 bits.",
-    "INTEIRO_32": "Inteiro com sinal de 32 bits.",
-    "INTEIRO_64": "Inteiro com sinal de 64 bits.",
-    "DECIMAL": "Número em vírgula flutuante.",
-    "PONTEIRO": "Endereço de memória.",
-    "CARACTERE": "Código de caractere (8 bits).",
-    "BOOLEANO": "Tipo lógico booleano (VERDADEIRO ou FALSO).",
-    "VERDADEIRO": "Literal booleano verdadeiro (1).",
-    "FALSO": "Literal booleano falso (0).",
-    "VAZIO": "Ausência de valor de retorno.",
-    "TEXTO": "Cadeia de caracteres UTF-8 gerida por ARC.",
-    "LISTA": "Lista dinâmica de inteiros gerida por ARC.",
-    "DICIONÁRIO": "Mapa associativo dinâmico gerido por ARC.",
+    "função": "Declara uma função tipada.",
+    "externo": "Declara uma função externa resolvida na ligação (FFI).",
+    "fraco": "Marca um campo de estrutura como referência fraca sem retenção ARC.",
+    "estrutura": "Declara um tipo estruturado composto por campos.",
+    "devolver": "Retorna da função atual com ou sem valor.",
+    "se": "Bloco condicional.",
+    "se_não_se": "Ramo condicional intermédio após se.",
+    "se_não": "Ramo alternativo de uma condição se.",
+    "enquanto": "Ciclo condicional.",
+    "para_cada": "Ciclo por intervalo (inicio..fim) ou coleção (lista/texto).",
+    "quebrar": "Interrompe imediatamente o ciclo atual.",
+    "continuar": "Avança imediatamente para a próxima iteração do ciclo.",
+    "em": "Associa a variável ao intervalo ou coleção em para_cada.",
+    "e": "Conjunção lógica com curto-circuito.",
+    "ou": "Disjunção lógica com curto-circuito.",
+    "não": "Negação lógica.",
+    "importar": "Importa funções e estruturas de outro ficheiro .luso.",
+    "como": "Define um alias de módulo numa diretiva importar.",
+    "alocar_memória": "Aloca um bloco de memória em octetos e devolve ponteiro.",
+    "libertar_memória": "Liberta um bloco previamente alocado.",
+    "montagem": "Inicia um bloco de código de montagem Nível 1.",
+    "nativo": "Inicia um bloco nativo Nível 0.3.",
+    "fim": "Termina um bloco montagem ou nativo.",
+    "montador_início": "Inicia um bloco embutido de Assembly Nível 1 (aceita alvo opcional).",
+    "montador_fim": "Termina o bloco embutido de Assembly Nível 1.",
+    "inteiro_8": "Inteiro com sinal de 8 bits.",
+    "inteiro_16": "Inteiro com sinal de 16 bits.",
+    "inteiro_32": "Inteiro com sinal de 32 bits.",
+    "inteiro_64": "Inteiro com sinal de 64 bits.",
+    "decimal": "Número em vírgula flutuante.",
+    "ponteiro": "Endereço de memória.",
+    "caractere": "Código de caractere (8 bits).",
+    "booleano": "Tipo lógico booleano (verdadeiro ou falso).",
+    "verdadeiro": "Literal booleano verdadeiro (1).",
+    "falso": "Literal booleano falso (0).",
+    "vazio": "Ausência de valor de retorno.",
+    "texto": "Cadeia de caracteres UTF-8 gerida por ARC.",
+    "lista": "Lista dinâmica de inteiros gerida por ARC.",
+    "dicionário": "Mapa associativo dinâmico gerido por ARC.",
+}
+
+_TIPOS_OFICIAIS_N3: frozenset[str] = frozenset(
+    {
+        "inteiro_8",
+        "inteiro_16",
+        "inteiro_32",
+        "inteiro_64",
+        "decimal",
+        "ponteiro",
+        "caractere",
+        "booleano",
+        "vazio",
+        "texto",
+        "lista",
+        "dicionário",
+    }
+    | {t.lower() for t in TIPOS_BASE_N3}
+)
+
+_DESCRICOES_DIRETIVAS_MONTAGEM: dict[str, str] = {
+    "origem": "Define ou avança o endereço base de montagem.",
+    "octetos": "Emite literais de octetos (8 bits) ou cadeias UTF-8 em dados.",
+    "palavras": "Emite literais de palavras de 16 bits em dados.",
 }
 
 _DESCRICOES_STDLIB: dict[str, str] = {
-    "comprimento": "Devolve o número de elementos/caracteres de TEXTO, LISTA ou DICIONÁRIO.",
-    "comprimento_bytes": "Devolve o número de bytes UTF-8 de um TEXTO.",
-    "adicionar": "Adiciona um elemento inteiro no fim da LISTA.",
-    "remover_ultimo": "Remove e devolve o último elemento da LISTA.",
-    "somar_lista": "Soma todos os elementos inteiros de uma LISTA.",
-    "contém_chave": "Verifica (1 ou 0) se a chave existe no DICIONÁRIO.",
-    "caractere_em": "Obtém o caractere na posição indicada do TEXTO.",
-    "concatenar": "Concatena dois valores TEXTO e devolve um novo TEXTO.",
-    "textos_iguais": "Compara dois valores TEXTO (1 se iguais, 0 caso contrário).",
-    "contagem_referencias": "Devolve a contagem de referências ARC atual do objeto.",
+    "comprimento": "Devolve o número de elementos/caracteres de texto, lista ou dicionário.",
+    "comprimento_octetos": "Devolve o número de octetos UTF-8 de um texto.",
+    "adicionar": "Adiciona um elemento inteiro no fim da lista.",
+    "remover_último": "Remove e devolve o último elemento da lista.",
+    "somar_lista": "Soma todos os elementos inteiros de uma lista.",
+    "contém_chave": "Verifica (1 ou 0) se a chave existe no dicionário.",
+    "caractere_em": "Obtém o caractere na posição indicada do texto.",
+    "concatenar": "Concatena dois valores texto e devolve um novo texto.",
+    "textos_iguais": "Compara dois valores texto (1 se iguais, 0 caso contrário).",
+    "contagem_referências": "Devolve a contagem de referências ARC atual do objeto.",
     "máximo": "Devolve o maior de dois inteiros.",
     "mínimo": "Devolve o menor de dois inteiros.",
     "valor_absoluto": "Devolve o valor absoluto de um inteiro.",
-    "escrever": "Escreve um valor TEXTO na saída padrão (stdout).",
-    "escrever_linha": "Escreve um valor TEXTO seguido de quebra de linha na saída padrão.",
-    "ler_linha": "Lê uma linha de texto da entrada padrão (stdin) e devolve TEXTO.",
-    "inteiro_para_texto": "Converte um inteiro de 64 bits para TEXTO decimal.",
-    "decimal_para_texto": "Converte um valor DECIMAL para TEXTO.",
-    "para_decimal": "Converte um inteiro de 64 bits para DECIMAL (vírgula flutuante IEEE-754).",
-    "para_inteiro": "Converte um valor DECIMAL para INTEIRO_64 (com truncatura).",
+    "escrever": "Escreve um valor texto na saída padrão (stdout).",
+    "escrever_linha": "Escreve um valor texto seguido de quebra de linha na saída padrão.",
+    "ler_linha": "Lê uma linha de texto da entrada padrão (stdin) e devolve texto.",
+    "inteiro_para_texto": "Converte um inteiro de 64 bits para texto decimal.",
+    "decimal_para_texto": "Converte um valor decimal para texto.",
+    "para_decimal": "Converte um inteiro de 64 bits para decimal (vírgula flutuante IEEE-754).",
+    "para_inteiro": "Converte um valor decimal para inteiro_64 (com truncatura).",
+    "é_par": "Verifica se um inteiro é par (verdadeiro ou falso).",
+}
+
+_SINONIMOS_LEGADOS_IGNORAR: frozenset[str] = frozenset(
+    {
+        "comprimento_bytes",
+        "remover_ultimo",
+        "contagem_referencias",
+    }
+)
+
+_ALIASES_LEGADOS: dict[str, str] = {
+    "bytes": "octetos",
+    "comprimento_bytes": "comprimento_octetos",
+    "eh_par": "é_par",
+    "e_par": "é_par",
+    "carregar_flash": "carregar_memória_permanente",
+    "cifrar_aes_128": "cifrar_bloco_128",
+    "cifrar_aes_ultimo_128": "cifrar_último_bloco_128",
+    "decifrar_aes_128": "decifrar_bloco_128",
+    "decifrar_aes_ultimo_128": "decifrar_último_bloco_128",
+    "inverter_colunas_aes_128": "inverter_colunas_bloco_128",
+    "carregar_byte_sem_sinal": "carregar_octeto_sem_sinal",
+    "guardar_byte": "guardar_octeto",
+    "ler_porta_es": "ler_porta_entrada_saída",
+    "escrever_porta_es": "escrever_porta_entrada_saída",
+    "mover_mmx": "mover_multimédia_64",
+    "somar_mmx_32": "somar_multimédia_32",
+    "subtrair_mmx_32": "subtrair_multimédia_32",
+    "ou_exclusivo_mmx": "ou_exclusivo_multimédia_64",
+    "esvaziar_mmx": "esvaziar_multimédia",
+    "mover_neon_128": "mover_vetor_avançado_128",
+    "somar_neon_128_32": "somar_vetor_avançado_128_32",
+    "subtrair_neon_128_32": "subtrair_vetor_avançado_128_32",
+    "ou_exclusivo_neon_128": "ou_exclusivo_vetor_avançado_128",
+}
+
+_DIRETIVAS_OFICIAIS_PONTO: dict[str, str] = {
+    "nivel": ".nível",
+    "arquitetura": ".arquitetura",
+    "modelo": ".modelo",
+    "global": ".global",
+    "globl": ".global",
 }
 
 
 def remover_diacriticos(texto: str) -> str:
-    """Remove acentos e cedilhas mantendo as letras base."""
+    """Remove acentos e cedilhas mantendo apenas as letras base para comparação ortográfica."""
     normalizado = unicodedata.normalize("NFD", texto)
     return "".join(ch for ch in normalizado if unicodedata.category(ch) != "Mn")
 
 
 @dataclass(frozen=True)
 class EntradaVocabulario:
-    """Entrada oficial do vocabulário da linguagem LusoCódigo."""
+    """Representa uma entrada oficial registada no vocabulário da linguagem LusoCódigo."""
 
     termo: str
     categoria: str
@@ -121,7 +204,7 @@ class EntradaVocabulario:
 
 @dataclass(frozen=True)
 class DiagnosticoLuso:
-    """Diagnóstico estruturado (posições 0-based compatíveis com LSP)."""
+    """Diagnóstico estruturado com posições indexadas a partir de zero (0-based) compatíveis com o servidor de editor (LSP)."""
 
     linha: int
     col_inicio: int
@@ -134,7 +217,7 @@ class DiagnosticoLuso:
 
 
 def _remover_comentarios_para_detecao(codigo_fonte: str) -> str:
-    """Remove comentários fora de strings para evitar falsos positivos na deteção de nível."""
+    """Remove comentários fora de cadeias de texto para evitar falsos positivos ao detetar o nível."""
     linhas_limpas: list[str] = []
     for linha in codigo_fonte.splitlines():
         ignorados = _intervalos_ignorados_na_linha(linha)
@@ -147,7 +230,7 @@ def _remover_comentarios_para_detecao(codigo_fonte: str) -> str:
 
 
 def detetar_nivel_codigo(codigo_fonte: str) -> int:
-    """Infere o nível da linguagem (1, 2 ou 3) a partir do código-fonte."""
+    """Infere o nível da linguagem (1, 2 ou 3) a partir das construções presentes no código-fonte."""
     codigo_sem_comentarios = _remover_comentarios_para_detecao(codigo_fonte)
     m_nivel = re.search(
         r"^\s*\.n[íi]vel\s+[\"']?(0\.1|0\.2|0\.3|1|2|3)[\"']?(?:\s|$)",
@@ -161,17 +244,17 @@ def detetar_nivel_codigo(codigo_fonte: str) -> int:
         return int(val_nivel)
 
     marcadores_n3_tipos = (
-        "ESTRUTURA",
-        "TEXTO",
-        "LISTA",
-        "DICIONÁRIO",
-        "DICIONARIO",
+        r"estrutura",
+        r"texto",
+        r"lista",
+        r"dicion[áa]rio",
     )
     for marcador in marcadores_n3_tipos:
-        if re.search(rf"\b{re.escape(marcador)}\b", codigo_sem_comentarios):
+        if re.search(rf"\b{marcador}\b", codigo_sem_comentarios, flags=re.IGNORECASE):
             return 3
     marcadores_n3_chamadas = (
         "comprimento",
+        "comprimento_octetos",
         "comprimento_bytes",
         "adicionar",
         "remover_último",
@@ -196,25 +279,30 @@ def detetar_nivel_codigo(codigo_fonte: str) -> int:
         "decimal_para_texto",
         "para_decimal",
         "para_inteiro",
+        "é_par",
+        "eh_par",
     )
     for marcador in marcadores_n3_chamadas:
-        if re.search(rf"\b{re.escape(marcador)}\s*\(", codigo_sem_comentarios):
+        if re.search(rf"\b{re.escape(marcador)}\s*\(", codigo_sem_comentarios, flags=re.IGNORECASE):
             return 3
     codigo_sem_cabecalho_asm = re.sub(
-        r'MONTADOR_IN[ÍI]CIO\s*\(\s*"[^"]*"\s*\)\s*:?|^\s*IMPORTAR\s+"[^"]*"|^\s*BYTES\b.*$|^\s*\.(?:arquitetura|modelo|n[íi]vel|glob(?:al|l))\b.*$',
+        r'(?:montador_in[íi]cio|MONTADOR_IN[ÍI]CIO)\s*\(\s*"[^"]*"\s*\)\s*:?'
+        r'|^\s*(?:importar|IMPORTAR)\s+"[^"]*"(?:\s+(?:como|COMO)\s+\w+)?'
+        r'|^\s*(?:octetos|OCTETOS|bytes|BYTES)\b.*$'
+        r'|^\s*\.(?:arquitetura|modelo|n[íi]vel|glob(?:al|l))\b.*$',
         "",
         codigo_sem_comentarios,
-        flags=re.MULTILINE,
+        flags=re.MULTILINE | re.IGNORECASE,
     )
     if '"' in codigo_sem_cabecalho_asm or "{" in codigo_sem_cabecalho_asm:
         return 3
-    if re.search(r"\bFUN(?:ÇÃO|CAO)\b", codigo_sem_comentarios):
+    if re.search(r"\bfun(?:ção|cao)\b", codigo_sem_comentarios, flags=re.IGNORECASE):
         return 2
     return 1
 
 
 def _intervalos_ignorados_na_linha(linha_texto: str) -> list[tuple[int, int]]:
-    """Devolve intervalos [inicio, fim) correspondentes a strings e comentários."""
+    """Devolve intervalos `[inicio, fim)` correspondentes a cadeias de texto e comentários numa linha."""
     intervalos: list[tuple[int, int]] = []
     pos = 0
     comp = len(linha_texto)
@@ -242,32 +330,65 @@ def _intervalos_ignorados_na_linha(linha_texto: str) -> list[tuple[int, int]]:
 
 
 def _esta_em_intervalos(inicio: int, fim: int, intervalos: list[tuple[int, int]]) -> bool:
+    """Indica se um intervalo `[inicio, fim)` está inteiramente contido nalgum intervalo ignorado."""
     return any(i <= inicio and fim <= f for i, f in intervalos)
 
 
 class VocabularioLusoCodigo:
-    """Dicionário ortográfico dinâmico alimentado pelas tabelas externas e pela linguagem."""
+    """Dicionário ortográfico dinâmico alimentado pelas tabelas de arquitetura e pela linguagem.
+
+    Mantém um índice de termos oficiais e um índice auxiliar sem acentuação para detetar
+    rapidamente gralhas, sinónimos antigos e palavras reservadas estrangeiras.
+    """
 
     def __init__(self, diretorio_tabelas: Path | None = None) -> None:
+        """Inicializa os índices e carrega o vocabulário base e as tabelas de arquitetura."""
         self.diretorio_tabelas = diretorio_tabelas or (_DIR_RAIZ_PADRAO / "tabelas_arquitetura")
         self.tabelas: dict[str, TabelaArquitetura] = {}
         self.entradas: dict[str, EntradaVocabulario] = {}
         self._indice_sem_acento: dict[str, str] = {}
+        self._aliases_registos: dict[str, str] = {}
         self._carregar()
 
     def _registar(self, termo: str, categoria: str, descricao: str) -> None:
+        """Regista um termo oficial e a sua versão normalizada sem diacríticos."""
         if termo not in self.entradas:
             self.entradas[termo] = EntradaVocabulario(termo=termo, categoria=categoria, descricao=descricao)
         chave_norm = remover_diacriticos(termo).casefold()
         if chave_norm not in self._indice_sem_acento:
             self._indice_sem_acento[chave_norm] = termo
 
+    def _registar_alias_registo_nativo(
+        self,
+        nome_oficial: str,
+        nome_nativo: str | None,
+        largura_bits: int | None,
+    ) -> None:
+        """Regista um sinónimo alternativo (ex.: `registo_rax_64`) apontando para o registo oficial."""
+        if not nome_nativo or not largura_bits:
+            return
+        alias = f"registo_{nome_nativo.strip().lower()}_{int(largura_bits)}"
+        if alias != nome_oficial and alias not in self.entradas:
+            self._aliases_registos.setdefault(alias, nome_oficial)
+
     def _carregar(self) -> None:
-        for palavra in sorted(PALAVRAS_CHAVE_N3):
-            categoria = "tipo" if palavra in TIPOS_BASE_N3 else "palavra_chave"
+        """Carrega palavras-chave, diretivas, biblioteca padrão, tabelas base e módulos de extensão."""
+        palavras_base = sorted(
+            set(_DESCRICOES_PALAVRAS)
+            | {p.lower() for p in PALAVRAS_CHAVE_N3 if p.lower() not in _SINONIMOS_LEGADOS_IGNORAR}
+        )
+        for palavra in palavras_base:
+            categoria = "tipo" if palavra in _TIPOS_OFICIAIS_N3 else "palavra_chave"
             self._registar(palavra, categoria, _DESCRICOES_PALAVRAS.get(palavra, "Palavra reservada LusoCódigo."))
 
-        for fn in sorted(FUNCOES_PADRAO_N3):
+        for diretiva, desc_dir in sorted(_DESCRICOES_DIRETIVAS_MONTAGEM.items()):
+            self._registar(diretiva, "diretiva_montagem", desc_dir)
+
+        funcoes_base = sorted(
+            set(_DESCRICOES_STDLIB)
+            | {fn.lower() for fn in FUNCOES_PADRAO_N3 if fn.lower() not in _SINONIMOS_LEGADOS_IGNORAR}
+        )
+        for fn in funcoes_base:
             self._registar(fn, "funcao_padrao", _DESCRICOES_STDLIB.get(fn, "Função da biblioteca padrão."))
 
         if self.diretorio_tabelas.is_dir():
@@ -284,6 +405,11 @@ class VocabularioLusoCodigo:
                 for reg_esp, def_reg in tabela.registos_especificos.items():
                     desc = def_reg.descricao or f"Registo específico de {tabela.metadados.identificador}."
                     self._registar(reg_esp, "registo", desc)
+                    self._registar_alias_registo_nativo(
+                        reg_esp,
+                        def_reg.nome_nativo_referencia,
+                        def_reg.largura_bits,
+                    )
 
             for caminho_mod in sorted(self.diretorio_tabelas.glob("*/*.json")):
                 try:
@@ -323,30 +449,42 @@ class VocabularioLusoCodigo:
                                 else f"Registo específico de {arq_mod}."
                             )
                             self._registar(str(reg_esp), "registo", desc_r)
+                            if isinstance(info_reg, dict):
+                                self._registar_alias_registo_nativo(
+                                    str(reg_esp),
+                                    info_reg.get("nome_nativo_referencia"),
+                                    info_reg.get("largura_bits"),
+                                )
 
     def obter_entrada(self, termo: str) -> EntradaVocabulario | None:
-        """Devolve a entrada exata do vocabulário ou None."""
+        """Devolve a entrada exata do vocabulário ou nulo (`None`) se o termo não existir."""
         return self.entradas.get(termo)
 
     def corrigir_palavra(self, palavra: str, nivel: int | None = None) -> str | None:
-        """Devolve a grafia oficial com acentuação se a palavra corresponder sem diacríticos."""
+        """Devolve a grafia oficial em minúsculas com acentuação para termos antigos, sem acento ou em maiúsculas."""
         if palavra in self.entradas:
             return None
+        if palavra != palavra.lower() and palavra != palavra.upper():
+            return None
+
         chave_norm = remover_diacriticos(palavra).casefold()
+        if chave_norm in _ALIASES_LEGADOS:
+            if chave_norm == "bytes" and palavra != "BYTES" and nivel not in (None, 1):
+                return None
+            return _ALIASES_LEGADOS[chave_norm]
+        if chave_norm in self._aliases_registos:
+            return self._aliases_registos[chave_norm]
+
         oficial = self._indice_sem_acento.get(chave_norm)
         if oficial is None or oficial == palavra:
             return None
         entrada = self.entradas[oficial]
-        if entrada.categoria == "funcao_padrao":
-            if nivel is not None and nivel != 3:
-                return None
-            return oficial if palavra == palavra.lower() else None
-        if palavra == palavra.upper():
-            return oficial
-        return None
+        if entrada.categoria == "funcao_padrao" and nivel is not None and nivel != 3:
+            return None
+        return oficial
 
     def completar_prefixo(self, prefixo: str) -> list[EntradaVocabulario]:
-        """Devolve sugestões oficiais cujo prefixo coincide ignorando acentos e caixa."""
+        """Devolve sugestões oficiais cujo prefixo coincide, ignorando acentos e maiúsculas/minúsculas."""
         pref_norm = remover_diacriticos(prefixo).casefold()
         if not pref_norm:
             return sorted(self.entradas.values(), key=lambda e: e.termo)
@@ -362,38 +500,68 @@ class VocabularioLusoCodigo:
         codigo_fonte: str,
         nivel: int | None = None,
     ) -> list[DiagnosticoLuso]:
-        """Deteta palavras reservadas, instruções, registos ou stdlib sem acentuação exata."""
+        """Deteta palavras reservadas, diretivas, instruções, registos ou biblioteca padrão fora da norma oficial."""
         nivel_efetivo = detetar_nivel_codigo(codigo_fonte) if nivel is None else nivel
         diagnosticos: list[DiagnosticoLuso] = []
         for idx_linha, linha in enumerate(codigo_fonte.splitlines()):
-            if re.fullmatch(
-                r'MONTADOR_INÍCIO(?:\s*\(\s*"[^"]*"\s*\))?\s*:?|MONTADOR_FIM',
-                linha.strip(),
-            ):
-                continue
             ignorados = _intervalos_ignorados_na_linha(linha)
-            m_dir_nivel = re.match(r"^\s*(\.nivel)\b", linha)
-            if m_dir_nivel:
-                ini_d, fim_d = m_dir_nivel.span(1)
+            span_diretiva: tuple[int, int] | None = None
+
+            m_dir = re.match(
+                r"^\s*(\.[A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç_]+)\b",
+                linha,
+            )
+            if m_dir:
+                ini_d, fim_d = m_dir.span(1)
+                dir_orig = m_dir.group(1)
                 if not _esta_em_intervalos(ini_d, fim_d, ignorados):
+                    dir_norm = remover_diacriticos(dir_orig[1:]).casefold()
+                    oficial_dir = _DIRETIVAS_OFICIAIS_PONTO.get(dir_norm)
+                    if oficial_dir is not None:
+                        span_diretiva = (ini_d, fim_d)
+                        if dir_orig != oficial_dir:
+                            diagnosticos.append(
+                                DiagnosticoLuso(
+                                    linha=idx_linha,
+                                    col_inicio=ini_d,
+                                    col_fim=fim_d,
+                                    mensagem=(
+                                        f"Diretiva fora da norma oficial: '{dir_orig}'. "
+                                        f"Deve escrever '{oficial_dir}'."
+                                    ),
+                                    severidade=1,
+                                    codigo="acentuacao",
+                                    sugestao=oficial_dir,
+                                    texto_original=dir_orig,
+                                )
+                            )
+
+            m_std = re.match(r'^\s*(?:importar|IMPORTAR)\s+"(std/)', linha)
+            if m_std:
+                ini_s, fim_s = m_std.span(1)
+                corte_coment = min(
+                    (i for i, f in ignorados if f == len(linha) and linha[i : i + 1] in {";", "#"} or linha[i : i + 2] == "//"),
+                    default=len(linha),
+                )
+                if fim_s <= corte_coment:
                     diagnosticos.append(
                         DiagnosticoLuso(
                             linha=idx_linha,
-                            col_inicio=ini_d,
-                            col_fim=fim_d,
-                            mensagem=(
-                                "Ortografia sem acentuação exata: '.nivel'. "
-                                "Deve escrever '.nível'."
-                            ),
+                            col_inicio=ini_s,
+                            col_fim=fim_s,
+                            mensagem="Prefixo com sigla em inglês: 'std/'. Deve escrever 'padrão/'.",
                             severidade=1,
                             codigo="acentuacao",
-                            sugestao=".nível",
-                            texto_original=".nivel",
+                            sugestao="padrão/",
+                            texto_original="std/",
                         )
                     )
+
             for match in _PADRAO_IDENTIFICADOR.finditer(linha):
                 ini, fim = match.span()
                 if _esta_em_intervalos(ini, fim, ignorados):
+                    continue
+                if span_diretiva is not None and span_diretiva[0] <= ini and fim <= span_diretiva[1]:
                     continue
                 palavra = match.group(0)
                 sugestao = self.corrigir_palavra(palavra, nivel=nivel_efetivo)
@@ -404,7 +572,7 @@ class VocabularioLusoCodigo:
                             col_inicio=ini,
                             col_fim=fim,
                             mensagem=(
-                                f"Ortografia sem acentuação exata: '{palavra}'. "
+                                f"Ortografia fora da norma oficial: '{palavra}'. "
                                 f"Deve escrever '{sugestao}'."
                             ),
                             severidade=1,
@@ -416,7 +584,7 @@ class VocabularioLusoCodigo:
         return diagnosticos
 
     def corrigir_texto_completo(self, codigo_fonte: str) -> str:
-        """Substitui todas as ocorrências sem acentuação pela forma oficial."""
+        """Substitui todas as ocorrências sem acentuação ou fora da norma pela forma oficial."""
         erros = self.encontrar_erros_acentuacao(codigo_fonte)
         if not erros:
             return codigo_fonte
@@ -435,7 +603,7 @@ class VocabularioLusoCodigo:
         return "".join(linhas)
 
     def _encontrar_estrangeirismos_e_delimitadores(self, codigo_fonte: str) -> list[DiagnosticoLuso]:
-        """Deteta palavras reservadas inglesas no início de instruções e ';' isolado no fim."""
+        """Deteta palavras reservadas em inglês no início de instruções e ponto e vírgula `;` isolado no fim."""
         diagnosticos: list[DiagnosticoLuso] = []
         for idx_linha, linha in enumerate(codigo_fonte.splitlines()):
             pos = 0
@@ -522,7 +690,7 @@ class VocabularioLusoCodigo:
         identificador_alvo: str = "x86_64",
         diretorio_base: Path | None = None,
     ) -> list[DiagnosticoLuso]:
-        """Executa diagnóstico ortográfico e validação sintática/semântica completa."""
+        """Executa o diagnóstico ortográfico completo seguido da validação sintática e semântica do compilador."""
         nivel_str = str(nivel).strip()
         if nivel_str == "auto":
             nivel_resolvido = detetar_nivel_codigo(codigo_fonte)

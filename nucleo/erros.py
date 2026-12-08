@@ -1,10 +1,16 @@
-"""Hierarquia de exceções do compilador LusoCódigo."""
+"""Hierarquia de exceções e formatação de diagnósticos do compilador LusoCódigo.
+
+Num compilador, separar os erros por fase (análise léxica, análise sintática,
+carregamento de tabelas, codificação binária, verificação de tipos e
+empacotamento) permite indicar ao programador exatamente onde e porquê o código
+falhou, facilitando a depuração.
+"""
 
 from __future__ import annotations
 
 
 class ErroLusoCodigo(Exception):
-    """Exceção base para todos os erros do compilador LusoCódigo."""
+    """Exceção base para todos os erros produzidos pelo compilador LusoCódigo."""
 
 
 class ErroTabelaArquitetura(ErroLusoCodigo):
@@ -12,7 +18,7 @@ class ErroTabelaArquitetura(ErroLusoCodigo):
 
 
 class ErroLexico(ErroLusoCodigo):
-    """Erro detetado durante a análise léxica do código-fonte."""
+    """Erro detetado durante a análise léxica do código-fonte (caracteres ou literais inválidos)."""
 
     def __init__(
         self,
@@ -31,7 +37,7 @@ class ErroLexico(ErroLusoCodigo):
 
 
 class ErroSintatico(ErroLusoCodigo):
-    """Erro detetado durante a análise sintática do código-fonte."""
+    """Erro detetado durante a análise sintática (estrutura gramatical inválida)."""
 
     def __init__(
         self,
@@ -59,7 +65,7 @@ class ErroCodificacao(ErroLusoCodigo):
 
 
 class ErroTipo(ErroLusoCodigo):
-    """Erro de tipagem estática ou semântica no Nível 2."""
+    """Erro de verificação de tipos estática ou de semântica no Nível 2."""
 
     def __init__(self, mensagem: str, linha: int | None = None) -> None:
         self.linha = linha
@@ -76,10 +82,11 @@ def formatar_erro_com_contexto(
     codigo_fonte: str,
     caminho: str | None = None,
 ) -> str:
-    """Formata um `ErroLusoCodigo` com excerto do código-fonte e marcador de coluna."""
+    """Formata um `ErroLusoCodigo` com excerto do código-fonte e marcador visual de coluna."""
     mensagem_base = str(erro)
     linha_num = getattr(erro, "linha", None)
     coluna_num = getattr(erro, "coluna", None)
+    # Se o erro não tiver número de linha associado, devolvemos apenas o cabeçalho simples.
     if not isinstance(linha_num, int) or linha_num < 1:
         if caminho:
             return f"{caminho}: {mensagem_base}"
@@ -95,6 +102,8 @@ def formatar_erro_com_contexto(
     cabecalho = f"{caminho}:{linha_num}: " if caminho else ""
     numero_str = str(linha_num)
     margem = " " * len(numero_str)
+    # Quando há coluna exata, colocamos um único acento circunflexo ('^') nessa posição;
+    # caso contrário, sublinhamos toda a instrução da linha (ignorando o avanço inicial).
     if isinstance(coluna_num, int) and coluna_num >= 1:
         col_clamped = min(coluna_num, len(conteudo_linha) + 1)
         ponteiro = " " * (col_clamped - 1) + "^"

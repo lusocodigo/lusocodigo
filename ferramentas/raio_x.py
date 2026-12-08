@@ -1,4 +1,15 @@
-"""Modo Raio-X Pedagógico: relaciona código-fonte, IR, binário e campos de bits."""
+"""Modo Raio-X Pedagógico: relaciona código-fonte, camadas intermédias, código máquina e campos de bits.
+
+Este módulo educativo permite observar como o compilador transforma código de alto nível
+em bits executáveis pelo processador e vice-versa:
+- **Inspeção descendente** (`inspecionar_descendente`): parte de código-fonte (Nível 3, 2,
+  1 ou 0.3), mostra as representações intermédias geradas, compila para código máquina e
+  apresenta cada instrução alinhada com o seu equivalente literal (Nível 0.3), hexadecimal
+  (Nível 0.2) e binário com mapa de bits (Nível 0.1).
+- **Inspeção ascendente** (`inspecionar_ascendente`): parte de octetos ou bits em bruto
+  (Nível 0.1), descodifica-os em hexadecimal (Nível 0.2) e mnemónicas nativas (Nível 0.3),
+  e reconstrói uma aproximação portátil em Nível 1 com registos universais.
+"""
 
 from __future__ import annotations
 
@@ -7,7 +18,7 @@ from pathlib import Path
 from ferramentas.dicionario_ortografico import detetar_nivel_codigo
 from nucleo.desmontador import DesmontadorBinario, InstrucaoDesmontada, _formatar_operando
 from nucleo.erros import ErroLusoCodigo
-from nucleo.modelo_ir import (
+from nucleo.representacao_intermedia import (
     DefinicaoEtiqueta,
     DiretivaDados,
     DiretivaOrigem,
@@ -23,7 +34,6 @@ from nucleo.modelo_ir import (
 )
 from nucleo.modulos import resolver_importacoes
 from nucleo.montador import (
-    _DIR_PERFIS_PADRAO,
     DiretivasCabecalho,
     analisar_montagem,
     extrair_diretivas_cabecalho,
@@ -31,27 +41,31 @@ from nucleo.montador import (
 )
 from nucleo.motor_binario import MotorBinario
 from nucleo.nivel2.gerador_n2 import _GeradorNivel2
-from nucleo.nivel2.ir_otimizador import otimizar_programa_n2
+from nucleo.nivel2.otimizador_n2 import otimizar_programa_n2
 from nucleo.nivel2.sintatico_n2 import analisar_nivel2
 from nucleo.nivel2.verificador_n2 import verificar_tipos
 from nucleo.nivel3 import traduzir_nivel3_para_nivel2
 from nucleo.tabela import TabelaArquitetura
 
+_DIR_PERFIS_PADRAO = Path(__file__).resolve().parent.parent / "perfis_processador"
+
 
 def _formatar_mnemonica_luso(inst: InstrucaoDesmontada) -> str:
+    """Formata uma instrução desmontada na sintaxe LusoCódigo (`mnemónica(operandos)`)."""
     if inst.operandos_texto:
         return f"{inst.mnemonica}({inst.operandos_texto})"
     return inst.mnemonica
 
 
 def _formatar_item_ir_n1(item: ItemPrograma) -> str:
+    """Converte um item da representação intermédia (IR) de Nível 1 para texto legível."""
     if isinstance(item, DefinicaoEtiqueta):
         return f"{item.nome}:"
     if isinstance(item, DiretivaOrigem):
-        return f"ORIGEM 0x{item.endereco:X}"
+        return f"origem 0x{item.endereco:X}"
     if isinstance(item, DiretivaDados):
         bytes_txt = ", ".join(f"0x{b:02X}" for b in item.dados)
-        return f"BYTES {bytes_txt}"
+        return f"octetos {bytes_txt}"
     if item.operandos:
         ops_txt = ", ".join(_formatar_operando(op) for op in item.operandos)
         return f"    {item.mnemonica}({ops_txt})"
@@ -59,6 +73,7 @@ def _formatar_item_ir_n1(item: ItemPrograma) -> str:
 
 
 def _elevar_operando_para_nivel1(op: Operando, mapa_inverso: dict[str, str]) -> Operando:
+    """Substitui registos específicos da arquitetura pelos respetivos registos universais."""
     if isinstance(op, OperandoRegisto):
         return OperandoRegisto(nome=mapa_inverso.get(op.nome, op.nome))
     if isinstance(op, OperandoMemoriaIndireta):
@@ -82,6 +97,7 @@ def _formatar_instrucao_nivel1_elevada(
     inst: InstrucaoDesmontada,
     mapa_inverso: dict[str, str],
 ) -> str:
+    """Reconstrói uma instrução desmontada em Nível 0.3 para a forma portátil de Nível 1."""
     if not inst.operandos:
         return inst.mnemonica
     ops_elev = [_elevar_operando_para_nivel1(op, mapa_inverso) for op in inst.operandos]
@@ -90,7 +106,7 @@ def _formatar_instrucao_nivel1_elevada(
 
 
 def _normalizar_entrada_binaria(entrada_binaria: bytes | bytearray | str) -> bytes:
-    """Converte bytes ou cadeia de bits ('0'/'1') para bytes puros."""
+    """Converte uma sequência de octetos (`bytes`/`bytearray`) ou uma cadeia de bits (`'0'`/`'1'`) para octetos puros."""
     if isinstance(entrada_binaria, (bytes, bytearray)):
         return bytes(entrada_binaria)
     if isinstance(entrada_binaria, str):
@@ -104,13 +120,13 @@ def _normalizar_entrada_binaria(entrada_binaria: bytes | bytearray | str) -> byt
         return bytes(int(bits[i : i + 8], 2) for i in range(0, len(bits), 8))
     raise TypeError("A entrada binária deve ser do tipo bytes, bytearray ou cadeia de bits.")
 def _filtrar_funcoes_utilizador_n2(codigo_n2: str) -> tuple[list[str], int]:
-    """Separa funções de utilizador das rotinas internas `FUNÇÃO __...` do runtime."""
+    """Separa as funções escritas pelo utilizador das rotinas internas (`__...`) do ambiente de execução (runtime)."""
     linhas_utilizador: list[str] = []
     funcoes_runtime = 0
     em_runtime = False
     for linha in codigo_n2.splitlines():
-        if linha.startswith("FUNÇÃO "):
-            em_runtime = linha.startswith("FUNÇÃO __")
+        if linha.startswith("função "):
+            em_runtime = linha.startswith("função __")
             if em_runtime:
                 funcoes_runtime += 1
                 continue
@@ -125,7 +141,7 @@ def _compilar_n2_com_ir(
     alvo_so: str,
     diretorio_base: Path | None = None,
 ) -> tuple[ResultadoBinario, list[ItemPrograma], set[str], set[str]]:
-    """Compila Nível 2 devolvendo o resultado binário, o IR Nível 1 e nomes de funções."""
+    """Compila código de Nível 2 devolvendo o binário final, a representação intermédia (IR) e os nomes das funções."""
     codigo_resolvido = resolver_importacoes(codigo_fonte, diretorio_base=diretorio_base)
     programa = analisar_nivel2(codigo_resolvido)
     tipos = verificar_tipos(programa, exigir_principal=True)
@@ -148,6 +164,7 @@ def _filtrar_ir_utilizador_n1(
     nomes_usr: set[str],
     nomes_rt: set[str],
 ) -> list[str]:
+    """Filtra os itens da representação intermédia (IR) de Nível 1 para destacar apenas o código do utilizador."""
     linhas: list[str] = []
     em_rt = False
     for item in itens:
@@ -171,7 +188,8 @@ def gerar_relatorio_raio_x(
     diretorio_base: Path | None = None,
     incluir_mapa_bits: bool = True,
 ) -> str:
-    """Compila e desmonta um programa gerando um relatório pedagógico completo."""
+    """Compila e desmonta um programa, gerando um relatório pedagógico completo passo a passo."""
+    # 1. Resolver importações e diretivas de cabeçalho (.arquitetura, .modelo, .nível).
     codigo_res = resolver_importacoes(codigo_fonte, diretorio_base=diretorio_base)
     try:
         cabecalho, _ = extrair_diretivas_cabecalho(codigo_res)
@@ -195,6 +213,7 @@ def gerar_relatorio_raio_x(
 
     so_efetivo = alvo_so or ("linux_arm64" if tabela.metadados.identificador == "arm64" else "windows_pe")
 
+    # 2. Compilar até código máquina retendo as camadas intermédias relevantes para o relatório.
     codigo_n2: str | None = None
     linhas_ir_n1: list[str] | None = None
     if nivel_efetivo == 1:
@@ -230,6 +249,7 @@ def gerar_relatorio_raio_x(
         )
         linhas_ir_n1 = _filtrar_ir_utilizador_n1(itens_n1, nomes_usr, nomes_rt)
 
+    # 3. Desmontar o binário gerado para obter mnemónicas literais, hexadecimal e campos de bits.
     tabela_efetiva = resultado.tabela
     desmontador = DesmontadorBinario(tabela_efetiva)
     instrucoes = desmontador.desmontar(
@@ -290,7 +310,7 @@ def inspecionar_descendente(
     diretorio_base: Path | None = None,
     incluir_mapa_bits: bool = True,
 ) -> str:
-    """Inspeção descendente completa: Nível 3/2/1 -> Nível 0.3 -> Nível 0.2 -> Nível 0.1."""
+    """Executa a inspeção descendente completa: Nível 3/2/1 -> Nível 0.3 -> Nível 0.2 -> Nível 0.1."""
     return gerar_relatorio_raio_x(
         codigo_fonte=codigo_fonte,
         tabela=tabela,
@@ -308,7 +328,8 @@ def inspecionar_ascendente(
     simbolos: dict[str, int] | None = None,
     incluir_mapa_bits: bool = True,
 ) -> str:
-    """Inspeção ascendente: Nível 0.1 (bits/bytes) -> Nível 0.2 (hex) -> Nível 0.3 literal."""
+    """Executa a inspeção ascendente: Nível 0.1 (bits/octetos) -> Nível 0.2 (hexadecimal) -> Nível 0.3 e Nível 1."""
+    # 1. Normalizar a entrada (bits em texto ou octetos) e desmontar instrução a instrução.
     dados = _normalizar_entrada_binaria(entrada_binaria)
     desmontador = DesmontadorBinario(tabela)
     instrucoes = desmontador.desmontar(dados, endereco_base=endereco_base, simbolos=simbolos)
@@ -335,6 +356,7 @@ def inspecionar_ascendente(
                         f"             [{campo.segmento}] {campo.bits} -> {campo.descricao} = {campo.valor}"
                     )
 
+    # 2. Identificar etiquetas referenciadas por saltos ou chamadas para reconstruir a listagem.
     etiquetas_referenciadas: set[str] = set()
     for inst in instrucoes:
         for op in inst.operandos:
@@ -357,6 +379,7 @@ def inspecionar_ascendente(
             nomes.append(etq_padrao)
         return nomes
 
+    # 3. Emitir a reconstrução literal (Nível 0.3) e a reconstrução portátil (Nível 1).
     arq_id = tabela.metadados.identificador
     modelo_generico = f"{arq_id}_generico"
     tem_modelo_generico = (_DIR_PERFIS_PADRAO / f"{modelo_generico}.json").is_file()

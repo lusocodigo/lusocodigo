@@ -1,4 +1,18 @@
-"""Desmontador automático universal dirigido pelas tabelas JSON de arquitetura."""
+"""Desmontador automático universal dirigido pelas tabelas de arquitetura em notação de objetos JavaScript (JSON).
+
+A desmontagem realiza engenharia reversa sobre código de máquina bruto,
+reconstruindo instruções legíveis a partir de uma sequência de octetos (bytes).
+Como este compilador é multi-arquitetura e dirigido por tabelas, o desmontador
+não contém descodificadores escritos manualmente por processador:
+1. Ordena todas as variantes da tabela das mais específicas (mais dígitos binários
+   constantes no código de operação) para as mais genéricas;
+2. Tenta encaixar os octetos seguintes na sequência de segmentos da variante,
+   testando combinações de octetos opcionais;
+3. Recombina os campos extraídos, inverte transformações aritméticas e reconstrói
+   registos, imediatos, acessos à memória e etiquetas;
+4. Executa uma validação bidirecional (round-trip) reemitindo a instrução com o
+   `MotorBinario` e confirmando que produz exatamente os mesmos octetos originais.
+"""
 
 from __future__ import annotations
 
@@ -6,7 +20,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from nucleo.erros import ErroCodificacao
-from nucleo.modelo_ir import (
+from nucleo.representacao_intermedia import (
     InstrucaoMontagem,
     Operando,
     OperandoEtiqueta,
@@ -34,7 +48,7 @@ from nucleo.tabela import (
 
 @dataclass(frozen=True)
 class CampoDesmontado:
-    """Representação pedagógica de um campo de bits ou segmento descodificado."""
+    """Representação pedagógica de um campo de dígitos binários (bits) ou segmento descodificado."""
 
     segmento: str
     bits: str
@@ -44,7 +58,7 @@ class CampoDesmontado:
 
 @dataclass(frozen=True)
 class InstrucaoDesmontada:
-    """Instrução reconstruída a partir do binário com o seu mapa de bits."""
+    """Instrução reconstruída a partir do binário com o seu mapa de dígitos binários (bits)."""
 
     endereco: int
     bytes_brutos: bytes
@@ -56,6 +70,7 @@ class InstrucaoDesmontada:
 
 
 def _inverter_transformacao(valor: int, transf: TransformacaoValor | None) -> int:
+    """Inverte, na ordem contrária, as transformações aritméticas e binárias da tabela."""
     if transf is None:
         return valor
     res = valor
@@ -73,6 +88,7 @@ def _inverter_transformacao(valor: int, transf: TransformacaoValor | None) -> in
 
 
 def _estender_sinal(valor: int, largura_bits: int) -> int:
+    """Converte um inteiro sem sinal de `largura_bits` para inteiro com sinal em complemento para dois."""
     if largura_bits <= 0 or largura_bits >= 64:
         return valor
     mascara = (1 << largura_bits) - 1
@@ -84,6 +100,7 @@ def _estender_sinal(valor: int, largura_bits: int) -> int:
 
 
 def _formatar_operando(op: Operando) -> str:
+    """Formata um operando reconstruído na sintaxe textual LusoCódigo."""
     if isinstance(op, OperandoRegisto):
         return op.nome
     if isinstance(op, OperandoImediato):
@@ -109,6 +126,7 @@ def _formatar_operando(op: Operando) -> str:
 
 
 def _pontuar_variante(variante: VarianteInstrucao) -> tuple[int, int, int]:
+    """Atribui prioridade a cada variante: mais dígitos binários fixos primeiro para evitar falsos casamentos."""
     bits_fixos = 0
     for seg in variante.segmentos:
         if isinstance(seg, SegmentoConstanteBytes):
@@ -121,7 +139,7 @@ def _pontuar_variante(variante: VarianteInstrucao) -> tuple[int, int, int]:
 
 
 class DesmontadorBinario:
-    """Desmontador universal que inverte as regras declarativas da tabela JSON."""
+    """Desmontador universal que inverte as regras declarativas da tabela em notação de objetos JavaScript (JSON)."""
 
     def __init__(self, tabela: TabelaArquitetura) -> None:
         self.tabela = tabela
@@ -143,7 +161,7 @@ class DesmontadorBinario:
         endereco_base: int = 0,
         simbolos: dict[str, int] | None = None,
     ) -> list[InstrucaoDesmontada]:
-        """Descodifica um bloco de bytes em instruções LusoCódigo com mapa de bits."""
+        """Descodifica um bloco de octetos (bytes) em instruções LusoCódigo com mapa de dígitos binários (bits)."""
         mapa_simbolos: dict[int, str] = {}
         if simbolos:
             for nome, end in simbolos.items():
@@ -164,6 +182,7 @@ class DesmontadorBinario:
                 mapa_simbolos=mapa_simbolos,
                 simbolos=simbolos,
             )
+            # Se nenhuma variante casar, emite os octetos como dados brutos e avança segundo o alinhamento.
             if casada is not None:
                 resultado.append(casada)
                 pos += len(casada.bytes_brutos)
@@ -174,7 +193,7 @@ class DesmontadorBinario:
                     InstrucaoDesmontada(
                         endereco=endereco_atual,
                         bytes_brutos=fatia,
-                        mnemonica="BYTES",
+                        mnemonica="octetos",
                         variante_id="dados_brutos",
                         operandos=(),
                         operandos_texto=valores_txt,
@@ -224,6 +243,7 @@ class DesmontadorBinario:
         mapa_simbolos: dict[int, str],
         simbolos: dict[str, int] | None,
     ) -> InstrucaoDesmontada | None:
+        """Percorre as variantes ordenadas por especificidade até encontrar a primeira compatível."""
         for mnem, var in self._variantes_ordenadas:
             candidato = self._casar_variante(
                 mnem=mnem,
@@ -250,7 +270,8 @@ class DesmontadorBinario:
         mapa_simbolos: dict[int, str],
         simbolos: dict[str, int] | None,
     ) -> InstrucaoDesmontada | None:
-        # Gera combinações de bytes opcionais (emitir_se != "sempre")
+        # Gera combinações de octetos (bytes) opcionais (`emitir_se != "sempre"`), testando
+        # primeiro a hipótese de estarem presentes e depois a hipótese de terem sido omitidos.
         segs = variante.segmentos
         indices_opc = [
             i for i, s in enumerate(segs)
@@ -294,7 +315,7 @@ class DesmontadorBinario:
     ) -> InstrucaoDesmontada | None:
         cursor = pos
         total = len(codigo)
-        # (operando, prop, origem, base_pc) -> lista de (bit_origem, largura, valor_bits, transf)
+        # (operando, propriedade, origem, base_pc) -> lista de (bit_origem, largura, valor_bits, transformação)
         extraidos: dict[tuple[str, str, str, str], list[tuple[int, int, int, TransformacaoValor | None]]] = {}
         campos_desc: list[CampoDesmontado] = []
 
@@ -315,7 +336,7 @@ class DesmontadorBinario:
 
             elif isinstance(seg, SegmentoByteComposto):
                 if seg.emitir_se != "sempre" and not (mask_opc & (1 << idx_seg)):
-                    # Omitido: preencher campos dinâmicos com 0 ou valor base
+                    # Quando o octeto opcional foi omitido, preenchemos os campos dinâmicos com 0 ou com o valor base.
                     if seg.emitir_se == "se_diferente_valor_base" and seg.valor_base_omissao is not None:
                         b_val = seg.valor_base_omissao
                     else:
@@ -434,7 +455,8 @@ class DesmontadorBinario:
         if operandos is None:
             return None
 
-        # Validação round-trip exata contra o MotorBinario
+        # Validação bidirecional (round-trip) exata contra o `MotorBinario`: só aceitamos
+        # a descodificação se reemitir os operandos reconstruídos produzir octetos idênticos.
         bytes_consumidos = codigo[pos:cursor]
         inst_ir = InstrucaoMontagem(mnemonica=mnem, operandos=tuple(operandos))
         simbolos_verif = dict(simbolos or {})
@@ -471,7 +493,7 @@ class DesmontadorBinario:
         self,
         extraidos: dict[tuple[str, str, str, str], list[tuple[int, int, int, TransformacaoValor | None]]],
     ) -> dict[tuple[str, str], tuple[int, str, str, int]]:
-        """Devolve (op, prop) -> (valor_bruto, origem, base_pc, largura_total_bits)."""
+        """Recombina campos partidos e devolve `(operando, propriedade) -> (valor_bruto, origem, base_pc, largura_total_bits)`."""
         resultado: dict[tuple[str, str], tuple[int, str, str, int]] = {}
         por_op_prop: dict[tuple[str, str], list[tuple[str, str, int, int, int, TransformacaoValor | None]]] = {}
         for (op, prop, orig, base_pc), lista in extraidos.items():
@@ -481,7 +503,7 @@ class DesmontadorBinario:
         for (op, prop), pecas in por_op_prop.items():
             orig = pecas[0][0]
             base_pc = pecas[0][1]
-            # Se houver apenas 1 peça, aplica inversão direta (pode ter vindo de SegmentoInteiro já com sinal)
+            # Se houver apenas 1 peça, aplica inversão direta (pode ter vindo de `SegmentoInteiro` já com sinal).
             if len(pecas) == 1:
                 _, _, bit_o, larg, val, transf = pecas[0]
                 combinado = val << bit_o
@@ -534,6 +556,7 @@ class DesmontadorBinario:
         definicao: DefinicaoOperando,
         eh_indice: bool = False,
     ) -> str | None:
+        """Procura o nome do registo físico correspondente ao código numérico do equipamento físico (hardware)."""
         larg = (definicao.largura_indice_bits or definicao.largura_bits) if eh_indice else definicao.largura_bits
         classes = definicao.classe_indice if eh_indice else definicao.classe_registo
         permitidos = (
@@ -566,6 +589,7 @@ class DesmontadorBinario:
         codigo_hw: int,
         definicao: DefinicaoOperando,
     ) -> str | None:
+        """Resolve códigos físicos de 3 dígitos binários (bits) quando o prefixo alto do registo está implícito."""
         reg = self._resolver_registo_por_hw(codigo_hw, definicao)
         if reg is not None or not definicao.registos_permitidos:
             return reg
@@ -590,6 +614,7 @@ class DesmontadorBinario:
         endereco_base: int,
         mapa_simbolos: dict[int, str],
     ) -> list[Operando] | None:
+        """Reconstrói os operandos tipados da representação intermédia (IR) a partir dos campos descodificados."""
         operandos: list[Operando] = []
         for def_op in variante.operandos:
             nome = def_op.nome

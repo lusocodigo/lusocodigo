@@ -1,0 +1,419 @@
+{
+  "extensao": {
+    "identificador": "x86_64_multimedia_64",
+    "arquitetura_alvo": "x86_64",
+    "descricao": "Extensão vetorial MMX de 64 bits (registos MM0..MM7 e operações empacotadas de inteiros) para x86-64."
+  },
+  "registos": {
+    "especificos": {
+      "registo_multimédia_0_64": {
+        "codigo_hardware": 0,
+        "largura_bits": 64,
+        "classe": "vetor",
+        "nome_nativo_referencia": "mm0",
+        "descricao": "Registo vetorial MMX MM0 de 64 bits."
+      },
+      "registo_multimédia_1_64": {
+        "codigo_hardware": 1,
+        "largura_bits": 64,
+        "classe": "vetor",
+        "nome_nativo_referencia": "mm1",
+        "descricao": "Registo vetorial MMX MM1 de 64 bits."
+      },
+      "registo_multimédia_2_64": {
+        "codigo_hardware": 2,
+        "largura_bits": 64,
+        "classe": "vetor",
+        "nome_nativo_referencia": "mm2",
+        "descricao": "Registo vetorial MMX MM2 de 64 bits."
+      },
+      "registo_multimédia_3_64": {
+        "codigo_hardware": 3,
+        "largura_bits": 64,
+        "classe": "vetor",
+        "nome_nativo_referencia": "mm3",
+        "descricao": "Registo vetorial MMX MM3 de 64 bits."
+      },
+      "registo_multimédia_4_64": {
+        "codigo_hardware": 4,
+        "largura_bits": 64,
+        "classe": "vetor",
+        "nome_nativo_referencia": "mm4",
+        "descricao": "Registo vetorial MMX MM4 de 64 bits."
+      },
+      "registo_multimédia_5_64": {
+        "codigo_hardware": 5,
+        "largura_bits": 64,
+        "classe": "vetor",
+        "nome_nativo_referencia": "mm5",
+        "descricao": "Registo vetorial MMX MM5 de 64 bits."
+      },
+      "registo_multimédia_6_64": {
+        "codigo_hardware": 6,
+        "largura_bits": 64,
+        "classe": "vetor",
+        "nome_nativo_referencia": "mm6",
+        "descricao": "Registo vetorial MMX MM6 de 64 bits."
+      },
+      "registo_multimédia_7_64": {
+        "codigo_hardware": 7,
+        "largura_bits": 64,
+        "classe": "vetor",
+        "nome_nativo_referencia": "mm7",
+        "descricao": "Registo vetorial MMX MM7 de 64 bits."
+      }
+    }
+  },
+  "instrucoes": {
+    "mover_multimédia_64": {
+      "categoria": "vetor",
+      "descricao": "Copia 64 bits entre registos vetoriais MMX (MOVQ).",
+      "nativo": {
+        "suportado": true,
+        "mnemonica_metal": "movq",
+        "requer_modulo": "multimedia_64",
+        "ciclos_estimados": 1
+      },
+      "portatil": {
+        "estrategia": "sintese_ciclos",
+        "ciclos_sintese": 1,
+        "preserva_estado": true,
+        "sequencia_equivalente": [
+          "mover_registo"
+        ],
+        "descricao_estrategia": "Emulação por cópia escalar de 64 bits quando o módulo MMX não estiver ativo."
+      },
+      "variantes": [
+        {
+          "identificador": "mm_mm",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "vetor"
+              ]
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "vetor"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "0F",
+                "6F"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "modrm",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "somar_multimédia_32": {
+      "categoria": "vetor",
+      "descricao": "Soma dois inteiros empacotados de 32 bits em registos MMX (PADDD).",
+      "nativo": {
+        "suportado": true,
+        "mnemonica_metal": "paddd",
+        "requer_modulo": "multimedia_64",
+        "ciclos_estimados": 1
+      },
+      "portatil": {
+        "estrategia": "sintese_ciclos",
+        "ciclos_sintese": 2,
+        "preserva_estado": false,
+        "sequencia_equivalente": [
+          "somar",
+          "somar"
+        ],
+        "descricao_estrategia": "Decomposição em duas somas escalares de 32 bits em ciclos sucessivos."
+      },
+      "variantes": [
+        {
+          "identificador": "mm_mm",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "vetor"
+              ]
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "vetor"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "0F",
+                "FE"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "modrm",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "subtrair_multimédia_32": {
+      "categoria": "vetor",
+      "descricao": "Subtrai dois inteiros empacotados de 32 bits em registos MMX (PSUBD).",
+      "nativo": {
+        "suportado": true,
+        "mnemonica_metal": "psubd",
+        "requer_modulo": "multimedia_64",
+        "ciclos_estimados": 1
+      },
+      "portatil": {
+        "estrategia": "sintese_ciclos",
+        "ciclos_sintese": 2,
+        "preserva_estado": false,
+        "sequencia_equivalente": [
+          "subtrair",
+          "subtrair"
+        ],
+        "descricao_estrategia": "Decomposição em duas subtrações escalares de 32 bits em ciclos sucessivos."
+      },
+      "variantes": [
+        {
+          "identificador": "mm_mm",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "vetor"
+              ]
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "vetor"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "0F",
+                "FA"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "modrm",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "ou_exclusivo_multimédia_64": {
+      "categoria": "vetor",
+      "descricao": "Aplica OU exclusivo bit-a-bit de 64 bits entre registos MMX (PXOR).",
+      "nativo": {
+        "suportado": true,
+        "mnemonica_metal": "pxor",
+        "requer_modulo": "multimedia_64",
+        "ciclos_estimados": 1
+      },
+      "portatil": {
+        "estrategia": "sintese_ciclos",
+        "ciclos_sintese": 1,
+        "preserva_estado": false,
+        "sequencia_equivalente": [
+          "ou_exclusivo"
+        ],
+        "descricao_estrategia": "Emulação por operação escalar de OU exclusivo de 64 bits."
+      },
+      "variantes": [
+        {
+          "identificador": "mm_mm",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "vetor"
+              ]
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "vetor"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "0F",
+                "EF"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "modrm",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "esvaziar_multimédia": {
+      "categoria": "vetor",
+      "descricao": "Repõe o estado da unidade x87 após utilização dos registos MMX (EMMS).",
+      "nativo": {
+        "suportado": true,
+        "mnemonica_metal": "emms",
+        "requer_modulo": "multimedia_64",
+        "ciclos_estimados": 1
+      },
+      "portatil": {
+        "estrategia": "sintese_ciclos",
+        "ciclos_sintese": 1,
+        "preserva_estado": true,
+        "sequencia_equivalente": [],
+        "descricao_estrategia": "Operação nula quando o módulo MMX não estiver ativo."
+      },
+      "variantes": [
+        {
+          "identificador": "sem_operandos",
+          "operandos": [],
+          "segmentos": [
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "0F",
+                "77"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

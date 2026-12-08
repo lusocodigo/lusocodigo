@@ -1,0 +1,1307 @@
+{
+  "extensao": {
+    "identificador": "avr_circuito_completo",
+    "arquitetura_alvo": "avr",
+    "descricao": "Portas E/S, interrupções, memória SRAM/Flash, multiplicação e bits para AVR."
+  },
+  "instrucoes": {
+    "ler_porta_entrada_saída": {
+      "categoria": "sistema",
+      "descricao": "Lê um byte de uma porta E/S (0..63) para um registo (IN Rd, A).",
+      "variantes": [
+        {
+          "identificador": "r8_porta6",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 8
+            },
+            {
+              "nome": "porta",
+              "tipo": "imediato",
+              "largura_bits": 8,
+              "sinalizado": false,
+              "valor_minimo": 0,
+              "valor_maximo": 63
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 16,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 11,
+                  "largura_bits": 5,
+                  "bits": "10110"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "porta",
+                  "bit_origem": 4,
+                  "bit_destino": 9,
+                  "largura_bits": 2
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 4,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "porta",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "escrever_porta_entrada_saída": {
+      "categoria": "sistema",
+      "descricao": "Escreve um registo numa porta E/S (0..63) (OUT A, Rr).",
+      "variantes": [
+        {
+          "identificador": "porta6_r8",
+          "operandos": [
+            {
+              "nome": "porta",
+              "tipo": "imediato",
+              "largura_bits": 8,
+              "sinalizado": false,
+              "valor_minimo": 0,
+              "valor_maximo": 63
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 8
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 16,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 11,
+                  "largura_bits": 5,
+                  "bits": "10111"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "porta",
+                  "bit_origem": 4,
+                  "bit_destino": 9,
+                  "largura_bits": 2
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 4,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "porta",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "ativar_bit_porta": {
+      "categoria": "sistema",
+      "descricao": "Ativa um bit numa porta E/S baixa (0..31) (SBI A, b).",
+      "variantes": [
+        {
+          "identificador": "porta5_bit3",
+          "operandos": [
+            {
+              "nome": "porta",
+              "tipo": "imediato",
+              "largura_bits": 8,
+              "sinalizado": false,
+              "valor_minimo": 0,
+              "valor_maximo": 31
+            },
+            {
+              "nome": "bit",
+              "tipo": "imediato",
+              "largura_bits": 8,
+              "sinalizado": false,
+              "valor_minimo": 0,
+              "valor_maximo": 7
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 16,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 8,
+                  "largura_bits": 8,
+                  "valor": 154
+                },
+                {
+                  "origem": "operando",
+                  "operando": "porta",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "bit",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "limpar_bit_porta": {
+      "categoria": "sistema",
+      "descricao": "Limpa um bit numa porta E/S baixa (0..31) (CBI A, b).",
+      "variantes": [
+        {
+          "identificador": "porta5_bit3",
+          "operandos": [
+            {
+              "nome": "porta",
+              "tipo": "imediato",
+              "largura_bits": 8,
+              "sinalizado": false,
+              "valor_minimo": 0,
+              "valor_maximo": 31
+            },
+            {
+              "nome": "bit",
+              "tipo": "imediato",
+              "largura_bits": 8,
+              "sinalizado": false,
+              "valor_minimo": 0,
+              "valor_maximo": 7
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 16,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 8,
+                  "largura_bits": 8,
+                  "valor": 152
+                },
+                {
+                  "origem": "operando",
+                  "operando": "porta",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "bit",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "saltar_se_bit_porta_ativo": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salta a instrução seguinte se o bit da porta E/S estiver a 1 (SBIS A, b).",
+      "variantes": [
+        {
+          "identificador": "porta5_bit3",
+          "operandos": [
+            {
+              "nome": "porta",
+              "tipo": "imediato",
+              "largura_bits": 8,
+              "sinalizado": false,
+              "valor_minimo": 0,
+              "valor_maximo": 31
+            },
+            {
+              "nome": "bit",
+              "tipo": "imediato",
+              "largura_bits": 8,
+              "sinalizado": false,
+              "valor_minimo": 0,
+              "valor_maximo": 7
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 16,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 8,
+                  "largura_bits": 8,
+                  "valor": 155
+                },
+                {
+                  "origem": "operando",
+                  "operando": "porta",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "bit",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "saltar_se_bit_porta_inativo": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salta a instrução seguinte se o bit da porta E/S estiver a 0 (SBIC A, b).",
+      "variantes": [
+        {
+          "identificador": "porta5_bit3",
+          "operandos": [
+            {
+              "nome": "porta",
+              "tipo": "imediato",
+              "largura_bits": 8,
+              "sinalizado": false,
+              "valor_minimo": 0,
+              "valor_maximo": 31
+            },
+            {
+              "nome": "bit",
+              "tipo": "imediato",
+              "largura_bits": 8,
+              "sinalizado": false,
+              "valor_minimo": 0,
+              "valor_maximo": 7
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 16,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 8,
+                  "largura_bits": 8,
+                  "valor": 153
+                },
+                {
+                  "origem": "operando",
+                  "operando": "porta",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "bit",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "carregar_memória": {
+      "categoria": "memoria",
+      "descricao": "Carrega um byte da SRAM direta (LDS Rd, k16) ou indireta via Z (LD Rd, Z).",
+      "variantes": [
+        {
+          "identificador": "r8_z",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 8
+            },
+            {
+              "nome": "origem",
+              "tipo": "memoria_indireta",
+              "largura_bits": 8,
+              "registos_permitidos": [
+                "registo_geral_30_8"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 16,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 9,
+                  "largura_bits": 7,
+                  "bits": "1000000"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 4,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 4,
+                  "valor": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "r8_mem_direta16",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 8
+            },
+            {
+              "nome": "endereco",
+              "tipo": "memoria_direta",
+              "largura_bits": 16,
+              "sinalizado": false
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 16,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 9,
+                  "largura_bits": 7,
+                  "bits": "1001000"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 4,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 4,
+                  "valor": 0
+                }
+              ]
+            },
+            {
+              "tipo": "inteiro",
+              "operando": "endereco",
+              "largura_bytes": 2,
+              "sinalizado": false
+            }
+          ]
+        }
+      ]
+    },
+    "guardar_memória": {
+      "categoria": "memoria",
+      "descricao": "Guarda um registo na SRAM direta (STS k16, Rr) ou indireta via Z (ST Z, Rr).",
+      "variantes": [
+        {
+          "identificador": "z_r8",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "memoria_indireta",
+              "largura_bits": 8,
+              "registos_permitidos": [
+                "registo_geral_30_8"
+              ]
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 8
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 16,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 9,
+                  "largura_bits": 7,
+                  "bits": "1000001"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 4,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 4,
+                  "valor": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "mem_direta16_r8",
+          "operandos": [
+            {
+              "nome": "endereco",
+              "tipo": "memoria_direta",
+              "largura_bits": 16,
+              "sinalizado": false
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 8
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 16,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 9,
+                  "largura_bits": 7,
+                  "bits": "1001001"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 4,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 4,
+                  "valor": 0
+                }
+              ]
+            },
+            {
+              "tipo": "inteiro",
+              "operando": "endereco",
+              "largura_bytes": 2,
+              "sinalizado": false
+            }
+          ]
+        }
+      ]
+    },
+    "carregar_memória_permanente": {
+      "categoria": "memoria",
+      "descricao": "Carrega um byte da memória de programa Flash apontada por Z (LPM Rd, Z).",
+      "variantes": [
+        {
+          "identificador": "padrao_r0",
+          "operandos": [],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 16,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 16,
+                  "valor": 38344
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "r8_z",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 8
+            },
+            {
+              "nome": "ponteiro_z",
+              "tipo": "memoria_indireta",
+              "largura_bits": 8,
+              "registos_permitidos": [
+                "registo_geral_30_8"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 16,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 9,
+                  "largura_bits": 7,
+                  "bits": "1001000"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 4,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 4,
+                  "valor": 4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "ativar_interrupções": {
+      "categoria": "sistema",
+      "descricao": "Ativa as interrupções globais (SEI).",
+      "variantes": [
+        {
+          "identificador": "padrao",
+          "operandos": [],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 16,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 16,
+                  "valor": 38008
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "desativar_interrupções": {
+      "categoria": "sistema",
+      "descricao": "Desativa as interrupções globais (CLI).",
+      "variantes": [
+        {
+          "identificador": "padrao",
+          "operandos": [],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 16,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 16,
+                  "valor": 38136
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "retornar_interrupção": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Retorna de uma rotina de interrupção reativando I (RETI).",
+      "variantes": [
+        {
+          "identificador": "padrao",
+          "operandos": [],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 16,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 16,
+                  "valor": 38168
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "dormir_processador": {
+      "categoria": "sistema",
+      "descricao": "Coloca o microcontrolador em modo de poupança de energia (SLEEP).",
+      "variantes": [
+        {
+          "identificador": "padrao",
+          "operandos": [],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 16,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 16,
+                  "valor": 38280
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "somar_com_transporte": {
+      "categoria": "aritmetica",
+      "descricao": "Soma dois registos com transporte C (ADC Rd, Rr).",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "r8_r8",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 8
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 8
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 16,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "bits": "000111"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 4,
+                  "bit_destino": 9,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 4,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "subtrair_com_transporte": {
+      "categoria": "aritmetica",
+      "descricao": "Subtrai dois registos com transporte C (SBC Rd, Rr).",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "r8_r8",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 8
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 8
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 16,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "bits": "000010"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 4,
+                  "bit_destino": 9,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 4,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "deslocar_esquerda": {
+      "categoria": "bits",
+      "descricao": "Desloca 1 bit para a esquerda (LSL Rd = ADD Rd, Rd).",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "r8",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 8
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 16,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "bits": "000011"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 4,
+                  "bit_destino": 9,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 4,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "deslocar_direita_lógico": {
+      "categoria": "bits",
+      "descricao": "Desloca 1 bit para a direita sem sinal (LSR Rd).",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "r8",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 8
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 16,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 9,
+                  "largura_bits": 7,
+                  "bits": "1001010"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 4,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 4,
+                  "bits": "0110"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "rodar_esquerda": {
+      "categoria": "bits",
+      "descricao": "Roda 1 bit para a esquerda através de C (ROL Rd = ADC Rd, Rd).",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "r8",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 8
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 16,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "bits": "000111"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 4,
+                  "bit_destino": 9,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 4,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "rodar_direita": {
+      "categoria": "bits",
+      "descricao": "Roda 1 bit para a direita através de C (ROR Rd).",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "r8",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 8
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 16,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 9,
+                  "largura_bits": 7,
+                  "bits": "1001010"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 4,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 4,
+                  "bits": "0111"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "inverter_bits": {
+      "categoria": "bits",
+      "descricao": "Complemento para 1 do registo (COM Rd).",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "r8",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 8
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 16,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 9,
+                  "largura_bits": 7,
+                  "bits": "1001010"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 4,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 4,
+                  "bits": "0000"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "negar": {
+      "categoria": "aritmetica",
+      "descricao": "Complemento para 2 do registo (NEG Rd).",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "r8",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 8
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 16,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 9,
+                  "largura_bits": 7,
+                  "bits": "1001010"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 4,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 4,
+                  "bits": "0001"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "saltar_longo": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salto absoluto de 22 bits em Flash (JMP k).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_jmp22",
+          "operandos": [
+            {
+              "nome": "alvo",
+              "tipo": "etiqueta"
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 16,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 9,
+                  "largura_bits": 7,
+                  "bits": "1001010"
+                },
+                {
+                  "origem": "absoluto",
+                  "operando": "alvo",
+                  "bit_origem": 17,
+                  "bit_destino": 4,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 1,
+                  "largura_bits": 3,
+                  "bits": "110"
+                },
+                {
+                  "origem": "absoluto",
+                  "operando": "alvo",
+                  "bit_origem": 16,
+                  "bit_destino": 0,
+                  "largura_bits": 1
+                }
+              ]
+            },
+            {
+              "tipo": "inteiro",
+              "operando": "alvo",
+              "referencia": "absoluto",
+              "largura_bytes": 2,
+              "sinalizado": false,
+              "transformacao": {
+                "mascara_bits": 65535
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "chamar_longo": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Chamada absoluta de sub-rotina de 22 bits em Flash (CALL k).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_call22",
+          "operandos": [
+            {
+              "nome": "alvo",
+              "tipo": "etiqueta"
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 16,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 9,
+                  "largura_bits": 7,
+                  "bits": "1001010"
+                },
+                {
+                  "origem": "absoluto",
+                  "operando": "alvo",
+                  "bit_origem": 17,
+                  "bit_destino": 4,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 1,
+                  "largura_bits": 3,
+                  "bits": "111"
+                },
+                {
+                  "origem": "absoluto",
+                  "operando": "alvo",
+                  "bit_origem": 16,
+                  "bit_destino": 0,
+                  "largura_bits": 1
+                }
+              ]
+            },
+            {
+              "tipo": "inteiro",
+              "operando": "alvo",
+              "referencia": "absoluto",
+              "largura_bytes": 2,
+              "sinalizado": false,
+              "transformacao": {
+                "mascara_bits": 65535
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "multiplicar": {
+      "categoria": "aritmetica",
+      "descricao": "Multiplica dois registos sem sinal para R1:R0 (MUL Rd, Rr).",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "r8_r8",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 8
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 8
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 16,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "bits": "100111"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 4,
+                  "bit_destino": 9,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 4,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,1202 @@
+"""Biblioteca de execução (runtime) em Nível 2 para o Nível 3.
+
+Este módulo contém os blocos de código-fonte Nível 2 incorporados pelo
+tradutor nos programas Nível 3 para assegurar:
+- gestão automática de memória por contagem automática de referências (ARC);
+- manipulação de cadeias de texto em formato universal (UTF-8), listas
+  dinâmicas e dicionários na memória dinâmica (heap);
+- conversão de inteiros e decimais para texto e operações matemáticas básicas;
+- entrada e saída (E/S) na consola específica de cada sistema operativo (SO).
+
+Disposição em memória (layout) dos objetos geridos por ARC (palavras de 64 bits):
+- ``obj[0]``: contagem de referências ativa (libertada ao atingir 0);
+- ``obj[1]``: etiqueta de tipo (``1`` = ``texto``, ``2`` = ``lista``,
+  ``3`` = ``dicionário``, ``>= 100`` = ``estrutura`` definida pelo utilizador);
+- ``obj[2]``: comprimento (em octetos no ``texto``; número de elementos nas coleções);
+- ``obj[3]``: capacidade reservada (em ``lista`` e ``dicionário``) ou início dos
+  octetos de texto a partir do deslocamento 24;
+- ``obj[4]``: ponteiro para a área de dados (``lista``) ou tabela de entradas
+  (``dicionário``).
+"""
+
+from __future__ import annotations
+
+# Núcleo da biblioteca de execução (runtime) e da biblioteca padrão (stdlib):
+# - __arc_reter / __contagem_referencias: incrementam e consultam obj[0] na
+#   contagem automática de referências (ARC).
+# - __ler_ponteiro / __ler_decimal / __ler_byte / __gravar_byte: leituras e escritas
+#   portáteis em memória dinâmica (heap) para arquiteturas de 64 bits (x86-64, ARM64 e RISC-V 64).
+# - __comprimento, __comprimento_octetos, __caractere_em, __concatenar, __textos_iguais:
+#   operações sobre textos codificados em formato universal (UTF-8).
+# - __lista_*: vetor dinâmico com duplicação automática da capacidade quando esgotada.
+# - __dic_*: tabela associativa com entradas de 32 octetos
+#   [tipo_chave (0=inteiro, 1=texto), chave_ou_ponteiro, código_dispersão (hash), valor],
+#   retendo e libertando chaves de tipo 'texto' através de contagem automática de referências (ARC).
+# - __maximo, __minimo, __valor_absoluto e __inteiro_para_texto.
+_RUNTIME_ARC_E_STDLIB_N2 = """
+função __arc_reter(ponteiro obj) -> ponteiro:
+    se obj != 0:
+        obj[0] = obj[0] + 1
+    devolver obj
+
+função __ler_ponteiro(ponteiro obj, inteiro_64 idx) -> ponteiro:
+    ponteiro res = 0
+    montador_início:
+        carregar_memória(contador, [ponteiro_base - 8])
+        carregar_memória(dados, [ponteiro_base - 16])
+        mover_valor(acumulador, 8)
+        multiplicar(dados, acumulador)
+        somar(contador, dados)
+        carregar_memória(acumulador, [contador])
+        guardar_memória([ponteiro_base - 24], acumulador)
+    montador_fim
+    devolver res
+
+função __ler_decimal(ponteiro obj, inteiro_64 idx) -> decimal:
+    decimal res = 0.0
+    montador_início:
+        carregar_memória(contador, [ponteiro_base - 8])
+        carregar_memória(dados, [ponteiro_base - 16])
+        mover_valor(acumulador, 8)
+        multiplicar(dados, acumulador)
+        somar(contador, dados)
+        carregar_memória(acumulador, [contador])
+        guardar_memória([ponteiro_base - 24], acumulador)
+    montador_fim
+    devolver res
+
+função __ler_byte(ponteiro buf, inteiro_64 idx) -> inteiro_64:
+    inteiro_64 res = 0
+    montador_início("x86_64"):
+        carregar_memória(contador, [ponteiro_base - 8])
+        carregar_memória(dados, [ponteiro_base - 16])
+        somar(contador, dados)
+        carregar_octeto_sem_sinal(acumulador, [contador])
+        guardar_memória([ponteiro_base - 24], acumulador)
+    montador_fim
+    montador_início("arm64"):
+        carregar_memória(contador, [ponteiro_base - 8])
+        carregar_memória(dados, [ponteiro_base - 16])
+        somar(contador, dados)
+        carregar_octeto_sem_sinal(acumulador, [contador])
+        guardar_memória([ponteiro_base - 24], acumulador)
+    montador_fim
+    montador_início("riscv64"):
+        carregar_memória(contador, [ponteiro_base - 8])
+        carregar_memória(dados, [ponteiro_base - 16])
+        somar(contador, dados)
+        mover_valor(acumulador, 7)
+        e_lógico(acumulador, contador)
+        mover_valor(índice_origem, -8)
+        e_lógico(contador, índice_origem)
+        carregar_memória(dados, [contador])
+    __ler_byte_rv_loop:
+        saltar_se_igual(acumulador, registo_geral_0_64, __ler_byte_rv_fim)
+        deslocar_direita_lógico(dados, 8)
+        somar(acumulador, -1)
+        saltar(__ler_byte_rv_loop)
+    __ler_byte_rv_fim:
+        mover_valor(acumulador, 255)
+        e_lógico(dados, acumulador)
+        guardar_memória([ponteiro_base - 24], dados)
+    montador_fim
+    devolver res
+
+função __gravar_byte(ponteiro buf, inteiro_64 idx, inteiro_64 valor) -> vazio:
+    montador_início("x86_64"):
+        carregar_memória(contador, [ponteiro_base - 8])
+        carregar_memória(dados, [ponteiro_base - 16])
+        somar(contador, dados)
+        carregar_memória(acumulador, [ponteiro_base - 24])
+        guardar_octeto([contador], acumulador)
+    montador_fim
+    montador_início("arm64"):
+        carregar_memória(contador, [ponteiro_base - 8])
+        carregar_memória(dados, [ponteiro_base - 16])
+        somar(contador, dados)
+        carregar_memória(acumulador, [ponteiro_base - 24])
+        guardar_octeto([contador], acumulador)
+    montador_fim
+    montador_início("riscv64"):
+        carregar_memória(índice_destino, [ponteiro_base - 24])
+        mover_valor(acumulador, 255)
+        e_lógico(índice_destino, acumulador)
+        mover_valor(índice_origem, 255)
+        carregar_memória(contador, [ponteiro_base - 8])
+        carregar_memória(dados, [ponteiro_base - 16])
+        somar(contador, dados)
+        mover_valor(acumulador, 7)
+        e_lógico(acumulador, contador)
+        mover_valor(dados, -8)
+        e_lógico(contador, dados)
+        carregar_memória(dados, [contador])
+    __gravar_byte_rv_loop:
+        saltar_se_igual(acumulador, registo_geral_0_64, __gravar_byte_rv_fim)
+        deslocar_esquerda(índice_origem, 8)
+        deslocar_esquerda(índice_destino, 8)
+        somar(acumulador, -1)
+        saltar(__gravar_byte_rv_loop)
+    __gravar_byte_rv_fim:
+        mover_valor(acumulador, -1)
+        ou_exclusivo(índice_origem, acumulador)
+        e_lógico(dados, índice_origem)
+        ou_lógico(dados, índice_destino)
+        guardar_memória([contador], dados)
+    montador_fim
+
+função __contagem_referencias(ponteiro obj) -> inteiro_64:
+    se obj == 0:
+        devolver 0
+    devolver obj[0]
+
+função __comprimento(ponteiro obj) -> inteiro_64:
+    se obj == 0:
+        devolver 0
+    se obj[1] == 1:
+        inteiro_64 nbytes = obj[2]
+        inteiro_64 chars = 0
+        inteiro_64 i = 0
+        enquanto i < nbytes:
+            inteiro_64 b = __ler_byte(obj, 24 + i)
+            se b < 128 ou b >= 192:
+                chars = chars + 1
+            i = i + 1
+        devolver chars
+    devolver obj[2]
+
+função __comprimento_octetos(ponteiro t) -> inteiro_64:
+    se t == 0:
+        devolver 0
+    devolver t[2]
+
+função __caractere_em(ponteiro t, inteiro_64 idx) -> caractere:
+    se t == 0 ou idx < 0:
+        devolver 0
+    inteiro_64 nbytes = t[2]
+    inteiro_64 pos = 0
+    inteiro_64 atual = 0
+    enquanto pos < nbytes:
+        inteiro_64 b = __ler_byte(t, 24 + pos)
+        se b < 128 ou b >= 192:
+            se atual == idx:
+                se b < 128:
+                    devolver b
+                se b < 224 e pos + 1 < nbytes:
+                    inteiro_64 b1 = __ler_byte(t, 24 + pos + 1)
+                    devolver ((b & 31) << 6) | (b1 & 63)
+                se b < 240 e pos + 2 < nbytes:
+                    inteiro_64 b1 = __ler_byte(t, 24 + pos + 1)
+                    inteiro_64 b2 = __ler_byte(t, 24 + pos + 2)
+                    devolver ((b & 15) << 12) | ((b1 & 63) << 6) | (b2 & 63)
+                se pos + 3 < nbytes:
+                    inteiro_64 b1 = __ler_byte(t, 24 + pos + 1)
+                    inteiro_64 b2 = __ler_byte(t, 24 + pos + 2)
+                    inteiro_64 b3 = __ler_byte(t, 24 + pos + 3)
+                    devolver ((b & 7) << 18) | ((b1 & 63) << 12) | ((b2 & 63) << 6) | (b3 & 63)
+                devolver b
+            atual = atual + 1
+        pos = pos + 1
+    devolver 0
+
+função __concatenar(ponteiro a, ponteiro b) -> ponteiro:
+    se a == 0 ou b == 0:
+        devolver 0
+    inteiro_64 ca = a[2]
+    inteiro_64 cb = b[2]
+    inteiro_64 total = ca + cb
+    ponteiro res = alocar_memória(24 + total)
+    se res == 0:
+        devolver 0
+    res[0] = 1
+    res[1] = 1
+    res[2] = total
+    inteiro_64 i = 0
+    enquanto i < ca:
+        __gravar_byte(res, 24 + i, __ler_byte(a, 24 + i))
+        i = i + 1
+    inteiro_64 j = 0
+    enquanto j < cb:
+        __gravar_byte(res, 24 + ca + j, __ler_byte(b, 24 + j))
+        j = j + 1
+    devolver res
+
+função __textos_iguais(ponteiro a, ponteiro b) -> inteiro_64:
+    se a == 0 ou b == 0:
+        devolver a == b
+    inteiro_64 ca = a[2]
+    inteiro_64 cb = b[2]
+    se ca != cb:
+        devolver 0
+    inteiro_64 i = 0
+    enquanto i < ca:
+        se __ler_byte(a, 24 + i) != __ler_byte(b, 24 + i):
+            devolver 0
+        i = i + 1
+    devolver 1
+
+função __hash_texto(ponteiro t) -> inteiro_64:
+    se t == 0:
+        devolver 0
+    inteiro_64 h = 5381
+    inteiro_64 comp = t[2]
+    inteiro_64 i = 0
+    enquanto i < comp:
+        h = h * 33 + __ler_byte(t, 24 + i)
+        i = i + 1
+    devolver h
+
+função __lista_nova(inteiro_64 cap) -> ponteiro:
+    se cap < 8:
+        cap = 8
+    ponteiro lst = alocar_memória(40)
+    se lst == 0:
+        devolver 0
+    ponteiro dados = alocar_memória(cap * 8)
+    se dados == 0:
+        libertar_memória(lst)
+        devolver 0
+    lst[0] = 1
+    lst[1] = 2
+    lst[2] = 0
+    lst[3] = cap
+    lst[4] = dados
+    devolver lst
+
+função __lista_adicionar(ponteiro lst, inteiro_64 val) -> vazio:
+    se lst == 0:
+        devolver
+    inteiro_64 comp = lst[2]
+    inteiro_64 cap = lst[3]
+    ponteiro dados = __ler_ponteiro(lst, 4)
+    se comp >= cap:
+        inteiro_64 nova_cap = cap * 2
+        ponteiro novos = alocar_memória(nova_cap * 8)
+        se novos == 0:
+            devolver
+        inteiro_64 i = 0
+        enquanto i < comp:
+            novos[i] = dados[i]
+            i = i + 1
+        libertar_memória(dados)
+        lst[3] = nova_cap
+        lst[4] = novos
+        dados = novos
+    dados[comp] = val
+    lst[2] = comp + 1
+
+função __lista_obter(ponteiro lst, inteiro_64 i) -> inteiro_64:
+    se lst == 0:
+        devolver 0
+    se i < 0 ou i >= lst[2]:
+        devolver 0
+    ponteiro dados = __ler_ponteiro(lst, 4)
+    devolver dados[i]
+
+função __lista_definir(ponteiro lst, inteiro_64 i, inteiro_64 val) -> vazio:
+    se lst == 0:
+        devolver
+    se i < 0 ou i >= lst[2]:
+        devolver
+    ponteiro dados = __ler_ponteiro(lst, 4)
+    dados[i] = val
+
+função __lista_remover_ultimo(ponteiro lst) -> inteiro_64:
+    se lst == 0:
+        devolver 0
+    inteiro_64 comp = lst[2]
+    se comp <= 0:
+        devolver 0
+    comp = comp - 1
+    lst[2] = comp
+    ponteiro dados = __ler_ponteiro(lst, 4)
+    devolver dados[comp]
+
+função __lista_somar(ponteiro lst) -> inteiro_64:
+    se lst == 0:
+        devolver 0
+    inteiro_64 comp = lst[2]
+    ponteiro dados = __ler_ponteiro(lst, 4)
+    inteiro_64 s = 0
+    inteiro_64 i = 0
+    enquanto i < comp:
+        s = s + dados[i]
+        i = i + 1
+    devolver s
+
+função __dic_novo(inteiro_64 cap) -> ponteiro:
+    se cap < 8:
+        cap = 8
+    ponteiro d = alocar_memória(40)
+    se d == 0:
+        devolver 0
+    ponteiro entradas = alocar_memória(cap * 32)
+    se entradas == 0:
+        libertar_memória(d)
+        devolver 0
+    d[0] = 1
+    d[1] = 3
+    d[2] = 0
+    d[3] = cap
+    d[4] = entradas
+    devolver d
+
+função __dic_crescer(ponteiro d) -> ponteiro:
+    se d == 0:
+        devolver 0
+    inteiro_64 comp = d[2]
+    inteiro_64 nova_cap = d[3] * 2
+    ponteiro antigas = __ler_ponteiro(d, 4)
+    ponteiro novas = alocar_memória(nova_cap * 32)
+    se novas == 0:
+        devolver antigas
+    inteiro_64 i = 0
+    inteiro_64 total_words = comp * 4
+    enquanto i < total_words:
+        novas[i] = antigas[i]
+        i = i + 1
+    libertar_memória(antigas)
+    d[3] = nova_cap
+    d[4] = novas
+    devolver novas
+
+função __dic_inserir_int(ponteiro d, inteiro_64 chave, inteiro_64 val) -> vazio:
+    se d == 0:
+        devolver
+    inteiro_64 comp = d[2]
+    ponteiro ent = __ler_ponteiro(d, 4)
+    inteiro_64 i = 0
+    enquanto i < comp:
+        inteiro_64 base = i * 4
+        se ent[base] == 0 e ent[base + 1] == chave:
+            ent[base + 3] = val
+            devolver
+        i = i + 1
+    se comp >= d[3]:
+        ent = __dic_crescer(d)
+        se comp >= d[3]:
+            devolver
+    inteiro_64 pos = comp * 4
+    ent[pos] = 0
+    ent[pos + 1] = chave
+    ent[pos + 2] = chave
+    ent[pos + 3] = val
+    d[2] = comp + 1
+
+função __dic_obter_int(ponteiro d, inteiro_64 chave) -> inteiro_64:
+    se d == 0:
+        devolver 0
+    inteiro_64 comp = d[2]
+    ponteiro ent = __ler_ponteiro(d, 4)
+    inteiro_64 i = 0
+    enquanto i < comp:
+        inteiro_64 base = i * 4
+        se ent[base] == 0 e ent[base + 1] == chave:
+            devolver ent[base + 3]
+        i = i + 1
+    devolver 0
+
+função __dic_contem_int(ponteiro d, inteiro_64 chave) -> inteiro_64:
+    se d == 0:
+        devolver 0
+    inteiro_64 comp = d[2]
+    ponteiro ent = __ler_ponteiro(d, 4)
+    inteiro_64 i = 0
+    enquanto i < comp:
+        inteiro_64 base = i * 4
+        se ent[base] == 0 e ent[base + 1] == chave:
+            devolver 1
+        i = i + 1
+    devolver 0
+
+função __dic_inserir_texto(ponteiro d, ponteiro chave_t, inteiro_64 val) -> vazio:
+    se d == 0 ou chave_t == 0:
+        devolver
+    inteiro_64 h = __hash_texto(chave_t)
+    inteiro_64 comp = d[2]
+    ponteiro ent = __ler_ponteiro(d, 4)
+    inteiro_64 i = 0
+    enquanto i < comp:
+        inteiro_64 base = i * 4
+        se ent[base] == 1 e ent[base + 2] == h:
+            se __textos_iguais(__ler_ponteiro(ent, base + 1), chave_t):
+                ent[base + 3] = val
+                devolver
+        i = i + 1
+    se comp >= d[3]:
+        ent = __dic_crescer(d)
+        se comp >= d[3]:
+            devolver
+    inteiro_64 pos = comp * 4
+    ent[pos] = 1
+    ent[pos + 1] = __arc_reter(chave_t)
+    ent[pos + 2] = h
+    ent[pos + 3] = val
+    d[2] = comp + 1
+
+função __dic_obter_texto(ponteiro d, ponteiro chave_t) -> inteiro_64:
+    se d == 0 ou chave_t == 0:
+        devolver 0
+    inteiro_64 h = __hash_texto(chave_t)
+    inteiro_64 comp = d[2]
+    ponteiro ent = __ler_ponteiro(d, 4)
+    inteiro_64 i = 0
+    enquanto i < comp:
+        inteiro_64 base = i * 4
+        se ent[base] == 1 e ent[base + 2] == h:
+            se __textos_iguais(__ler_ponteiro(ent, base + 1), chave_t):
+                devolver ent[base + 3]
+        i = i + 1
+    devolver 0
+
+função __dic_contem_texto(ponteiro d, ponteiro chave_t) -> inteiro_64:
+    se d == 0 ou chave_t == 0:
+        devolver 0
+    inteiro_64 h = __hash_texto(chave_t)
+    inteiro_64 comp = d[2]
+    ponteiro ent = __ler_ponteiro(d, 4)
+    inteiro_64 i = 0
+    enquanto i < comp:
+        inteiro_64 base = i * 4
+        se ent[base] == 1 e ent[base + 2] == h:
+            se __textos_iguais(__ler_ponteiro(ent, base + 1), chave_t):
+                devolver 1
+        i = i + 1
+    devolver 0
+
+função __dic_destruir_entradas(ponteiro d) -> vazio:
+    se d == 0:
+        devolver
+    inteiro_64 comp = d[2]
+    ponteiro ent = __ler_ponteiro(d, 4)
+    inteiro_64 i = 0
+    enquanto i < comp:
+        inteiro_64 base = i * 4
+        se ent[base] == 1:
+            __arc_libertar(__ler_ponteiro(ent, base + 1))
+        i = i + 1
+    libertar_memória(ent)
+
+função __maximo(inteiro_64 a, inteiro_64 b) -> inteiro_64:
+    se a >= b:
+        devolver a
+    devolver b
+
+função __minimo(inteiro_64 a, inteiro_64 b) -> inteiro_64:
+    se a <= b:
+        devolver a
+    devolver b
+
+função __valor_absoluto(inteiro_64 x) -> inteiro_64:
+    se x < 0:
+        devolver -x
+    devolver x
+
+função __inteiro_para_texto(inteiro_64 n) -> ponteiro:
+    se n == 0:
+        ponteiro z = alocar_memória(25)
+        se z == 0:
+            devolver 0
+        z[0] = 1
+        z[1] = 1
+        z[2] = 1
+        __gravar_byte(z, 24, 48)
+        devolver z
+    inteiro_64 negativo = 0
+    inteiro_64 min_int = -9223372036854775807 - 1
+    se n == min_int:
+        ponteiro m = alocar_memória(44)
+        se m == 0:
+            devolver 0
+        m[0] = 1
+        m[1] = 1
+        m[2] = 20
+        __gravar_byte(m, 24, 45)
+        __gravar_byte(m, 25, 57)
+        __gravar_byte(m, 26, 50)
+        __gravar_byte(m, 27, 50)
+        __gravar_byte(m, 28, 51)
+        __gravar_byte(m, 29, 51)
+        __gravar_byte(m, 30, 55)
+        __gravar_byte(m, 31, 50)
+        __gravar_byte(m, 32, 48)
+        __gravar_byte(m, 33, 51)
+        __gravar_byte(m, 34, 54)
+        __gravar_byte(m, 35, 56)
+        __gravar_byte(m, 36, 53)
+        __gravar_byte(m, 37, 52)
+        __gravar_byte(m, 38, 55)
+        __gravar_byte(m, 39, 55)
+        __gravar_byte(m, 40, 53)
+        __gravar_byte(m, 41, 56)
+        __gravar_byte(m, 42, 48)
+        __gravar_byte(m, 43, 56)
+        devolver m
+    se n < 0:
+        negativo = 1
+        n = -n
+    ponteiro tmp = alocar_memória(32)
+    se tmp == 0:
+        devolver 0
+    inteiro_64 qtd = 0
+    enquanto n > 0:
+        inteiro_64 dig = n % 10
+        __gravar_byte(tmp, qtd, 48 + dig)
+        qtd = qtd + 1
+        n = n / 10
+    inteiro_64 total = qtd + negativo
+    ponteiro res = alocar_memória(24 + total)
+    se res == 0:
+        libertar_memória(tmp)
+        devolver 0
+    res[0] = 1
+    res[1] = 1
+    res[2] = total
+    inteiro_64 pos = 0
+    se negativo:
+        __gravar_byte(res, 24, 45)
+        pos = 1
+    inteiro_64 i = 0
+    enquanto i < qtd:
+        __gravar_byte(res, 24 + pos + i, __ler_byte(tmp, qtd - 1 - i))
+        i = i + 1
+    libertar_memória(tmp)
+    devolver res
+""".strip()
+
+
+# Conversão de números decimais para texto: trata valores especiais como não
+# numérico (NaN) e infinito (+Inf / -Inf), usa notação científica para magnitudes
+# extremas e arredonda a parte fracionária até quatro casas decimais.
+_RUNTIME_DECIMAL_N2 = """
+função __decimal_para_texto(decimal x) -> ponteiro:
+    se x != x:
+        ponteiro t_nan = alocar_memória(27)
+        se t_nan == 0:
+            devolver 0
+        t_nan[0] = 1
+        t_nan[1] = 1
+        t_nan[2] = 3
+        __gravar_byte(t_nan, 24, 78)
+        __gravar_byte(t_nan, 25, 97)
+        __gravar_byte(t_nan, 26, 78)
+        devolver t_nan
+    decimal z = 0.0
+    decimal pinf = 1.0 / z
+    decimal ninf = -1.0 / z
+    se x == pinf:
+        ponteiro t_pinf = alocar_memória(28)
+        se t_pinf == 0:
+            devolver 0
+        t_pinf[0] = 1
+        t_pinf[1] = 1
+        t_pinf[2] = 4
+        __gravar_byte(t_pinf, 24, 43)
+        __gravar_byte(t_pinf, 25, 73)
+        __gravar_byte(t_pinf, 26, 110)
+        __gravar_byte(t_pinf, 27, 102)
+        devolver t_pinf
+    se x == ninf:
+        ponteiro t_ninf = alocar_memória(28)
+        se t_ninf == 0:
+            devolver 0
+        t_ninf[0] = 1
+        t_ninf[1] = 1
+        t_ninf[2] = 4
+        __gravar_byte(t_ninf, 24, 45)
+        __gravar_byte(t_ninf, 25, 73)
+        __gravar_byte(t_ninf, 26, 110)
+        __gravar_byte(t_ninf, 27, 102)
+        devolver t_ninf
+    inteiro_64 neg = 0
+    se x < 0.0:
+        neg = 1
+        x = -x
+    inteiro_64 exp = 0
+    se x >= 1000000000000000.0:
+        enquanto x >= 10.0:
+            x = x / 10.0
+            exp = exp + 1
+    se_não_se x > 0.0 e x < 0.0001:
+        enquanto x < 1.0:
+            x = x * 10.0
+            exp = exp - 1
+    inteiro_64 p_int = para_inteiro(x)
+    decimal resto = x - para_decimal(p_int)
+    inteiro_64 frac = para_inteiro(resto * 10000.0 + 0.5)
+    se frac >= 10000:
+        p_int = p_int + 1
+        frac = frac - 10000
+    se exp != 0 e p_int >= 10:
+        p_int = 1
+        frac = 0
+        exp = exp + 1
+    ponteiro t_int = __inteiro_para_texto(p_int)
+    se t_int == 0:
+        devolver 0
+    inteiro_64 c_int = t_int[2]
+    ponteiro buf_f = alocar_memória(8)
+    se buf_f == 0:
+        libertar_memória(t_int)
+        devolver 0
+    inteiro_64 d3 = frac % 10
+    frac = frac / 10
+    inteiro_64 d2 = frac % 10
+    frac = frac / 10
+    inteiro_64 d1 = frac % 10
+    inteiro_64 d0 = frac / 10
+    __gravar_byte(buf_f, 0, 48 + d0)
+    __gravar_byte(buf_f, 1, 48 + d1)
+    __gravar_byte(buf_f, 2, 48 + d2)
+    __gravar_byte(buf_f, 3, 48 + d3)
+    inteiro_64 c_frac = 4
+    enquanto c_frac > 1 e __ler_byte(buf_f, c_frac - 1) == 48:
+        c_frac = c_frac - 1
+    ponteiro t_exp = 0
+    inteiro_64 c_exp = 0
+    inteiro_64 extra_exp = 0
+    inteiro_64 exp_abs = exp
+    se exp < 0:
+        exp_abs = -exp
+    se exp != 0:
+        t_exp = __inteiro_para_texto(exp_abs)
+        se t_exp == 0:
+            libertar_memória(t_int)
+            libertar_memória(buf_f)
+            devolver 0
+        c_exp = t_exp[2]
+        extra_exp = 2 + c_exp
+    inteiro_64 total = neg + c_int + 1 + c_frac + extra_exp
+    ponteiro res = alocar_memória(24 + total)
+    se res == 0:
+        libertar_memória(t_int)
+        libertar_memória(buf_f)
+        se t_exp != 0:
+            libertar_memória(t_exp)
+        devolver 0
+    res[0] = 1
+    res[1] = 1
+    res[2] = total
+    inteiro_64 k = 0
+    se neg:
+        __gravar_byte(res, 24, 45)
+        k = 1
+    inteiro_64 i = 0
+    enquanto i < c_int:
+        __gravar_byte(res, 24 + k, __ler_byte(t_int, 24 + i))
+        k = k + 1
+        i = i + 1
+    __gravar_byte(res, 24 + k, 46)
+    k = k + 1
+    i = 0
+    enquanto i < c_frac:
+        __gravar_byte(res, 24 + k, __ler_byte(buf_f, i))
+        k = k + 1
+        i = i + 1
+    se exp != 0:
+        __gravar_byte(res, 24 + k, 101)
+        se exp > 0:
+            __gravar_byte(res, 25 + k, 43)
+        se_não:
+            __gravar_byte(res, 25 + k, 45)
+        k = k + 2
+        i = 0
+        enquanto i < c_exp:
+            __gravar_byte(res, 24 + k, __ler_byte(t_exp, 24 + i))
+            k = k + 1
+            i = i + 1
+        libertar_memória(t_exp)
+    libertar_memória(t_int)
+    libertar_memória(buf_f)
+    devolver res
+""".strip()
+
+
+# Entrada e saída (E/S) para Windows no formato executável do Windows (PE):
+# invoca funções do sistema Windows (GetStdHandle, WriteFile e ReadFile) através dos endereços fixos da
+# tabela de endereços de importação (IAT), alinhando a pilha de execução (stack)
+# a 16 octetos segundo a convenção de chamada do sistema (ABI).
+_RUNTIME_IO_WINDOWS_PE_N2 = """
+função __escrever_stdout_pe(ponteiro buf, inteiro_64 tam) -> vazio:
+    inteiro_64 rsp_salvo = 0
+    montador_início:
+        guardar_memória([ponteiro_base - 24], ponteiro_pilha)
+        subtrair(ponteiro_pilha, 80)
+        e_lógico(ponteiro_pilha, -16)
+        mover_valor(argumento_1, -11)
+        mover_valor(acumulador, 5368713256)
+        carregar_memória(acumulador, [acumulador])
+        chamar_endereço(acumulador)
+        mover_registo(argumento_1, acumulador)
+        carregar_memória(argumento_2, [ponteiro_base - 8])
+        carregar_memória(argumento_3, [ponteiro_base - 16])
+        mover_registo(argumento_4, ponteiro_pilha)
+        somar(argumento_4, 48)
+        mover_valor(acumulador, 0)
+        guardar_memória([ponteiro_pilha + 32], acumulador)
+        mover_valor(acumulador, 5368713264)
+        carregar_memória(acumulador, [acumulador])
+        chamar_endereço(acumulador)
+        carregar_memória(ponteiro_pilha, [ponteiro_base - 24])
+    montador_fim
+
+função __escrever(ponteiro t) -> vazio:
+    se t == 0:
+        devolver
+    inteiro_64 comp = t[2]
+    ponteiro buf = alocar_memória(comp + 8)
+    se buf == 0:
+        devolver
+    inteiro_64 i = 0
+    enquanto i < comp:
+        __gravar_byte(buf, i, __ler_byte(t, 24 + i))
+        i = i + 1
+    __escrever_stdout_pe(buf, comp)
+    libertar_memória(buf)
+
+função __escrever_linha(ponteiro t) -> vazio:
+    se t == 0:
+        devolver
+    inteiro_64 comp = t[2]
+    ponteiro buf = alocar_memória(comp + 8)
+    se buf == 0:
+        devolver
+    inteiro_64 i = 0
+    enquanto i < comp:
+        __gravar_byte(buf, i, __ler_byte(t, 24 + i))
+        i = i + 1
+    __gravar_byte(buf, comp, 10)
+    __escrever_stdout_pe(buf, comp + 1)
+    libertar_memória(buf)
+
+função __ler_stdin_pe(ponteiro buf, inteiro_64 max_tam) -> inteiro_64:
+    inteiro_64 rsp_salvo = 0
+    inteiro_64 lidos = 0
+    montador_início:
+        guardar_memória([ponteiro_base - 24], ponteiro_pilha)
+        subtrair(ponteiro_pilha, 80)
+        e_lógico(ponteiro_pilha, -16)
+        mover_valor(argumento_1, -10)
+        mover_valor(acumulador, 5368713256)
+        carregar_memória(acumulador, [acumulador])
+        chamar_endereço(acumulador)
+        mover_registo(argumento_1, acumulador)
+        mover_valor(acumulador, 0)
+        guardar_memória([ponteiro_pilha + 48], acumulador)
+        guardar_memória([ponteiro_pilha + 32], acumulador)
+        carregar_memória(argumento_2, [ponteiro_base - 8])
+        carregar_memória(argumento_3, [ponteiro_base - 16])
+        mover_registo(argumento_4, ponteiro_pilha)
+        somar(argumento_4, 48)
+        mover_valor(acumulador, 5368713280)
+        carregar_memória(acumulador, [acumulador])
+        chamar_endereço(acumulador)
+        carregar_memória(acumulador, [ponteiro_pilha + 48])
+        guardar_memória([ponteiro_base - 32], acumulador)
+        carregar_memória(ponteiro_pilha, [ponteiro_base - 24])
+    montador_fim
+    devolver lidos
+
+função __ler_linha() -> ponteiro:
+    ponteiro buf = alocar_memória(1024)
+    se buf == 0:
+        devolver 0
+    ponteiro ch_buf = alocar_memória(8)
+    se ch_buf == 0:
+        libertar_memória(buf)
+        devolver 0
+    inteiro_64 n = 0
+    enquanto n < 1024:
+        inteiro_64 r = __ler_stdin_pe(ch_buf, 1)
+        se r <= 0:
+            quebrar
+        inteiro_64 b = __ler_byte(ch_buf, 0)
+        se b == 10:
+            quebrar
+        se b != 13:
+            __gravar_byte(buf, n, b)
+            n = n + 1
+    libertar_memória(ch_buf)
+    ponteiro res = alocar_memória(24 + n)
+    se res == 0:
+        libertar_memória(buf)
+        devolver 0
+    res[0] = 1
+    res[1] = 1
+    res[2] = n
+    inteiro_64 i = 0
+    enquanto i < n:
+        __gravar_byte(res, 24 + i, __ler_byte(buf, i))
+        i = i + 1
+    libertar_memória(buf)
+    devolver res
+""".strip()
+
+# Entrada e saída (E/S) para Linux em arquitetura de 64 bits (x86-64) usando
+# chamadas ao sistema operativo (syscalls) diretas de escrita (1) e leitura (0).
+_RUNTIME_IO_LINUX_X86_64_N2 = """
+função __escrever_stdout_linux_x64(ponteiro buf, inteiro_64 tam) -> vazio:
+    montador_início:
+        mover_valor(acumulador, 1)
+        mover_valor(índice_destino, 1)
+        carregar_memória(índice_origem, [ponteiro_base - 8])
+        carregar_memória(dados, [ponteiro_base - 16])
+        chamada_sistema()
+    montador_fim
+
+função __escrever(ponteiro t) -> vazio:
+    se t == 0:
+        devolver
+    inteiro_64 comp = t[2]
+    ponteiro buf = alocar_memória(comp + 8)
+    se buf == 0:
+        devolver
+    inteiro_64 i = 0
+    enquanto i < comp:
+        __gravar_byte(buf, i, __ler_byte(t, 24 + i))
+        i = i + 1
+    __escrever_stdout_linux_x64(buf, comp)
+    libertar_memória(buf)
+
+função __escrever_linha(ponteiro t) -> vazio:
+    se t == 0:
+        devolver
+    inteiro_64 comp = t[2]
+    ponteiro buf = alocar_memória(comp + 8)
+    se buf == 0:
+        devolver
+    inteiro_64 i = 0
+    enquanto i < comp:
+        __gravar_byte(buf, i, __ler_byte(t, 24 + i))
+        i = i + 1
+    __gravar_byte(buf, comp, 10)
+    __escrever_stdout_linux_x64(buf, comp + 1)
+    libertar_memória(buf)
+
+função __ler_stdin_linux_x64(ponteiro buf, inteiro_64 max_tam) -> inteiro_64:
+    inteiro_64 lidos = 0
+    montador_início:
+        mover_valor(acumulador, 0)
+        mover_valor(índice_destino, 0)
+        carregar_memória(índice_origem, [ponteiro_base - 8])
+        carregar_memória(dados, [ponteiro_base - 16])
+        chamada_sistema()
+        guardar_memória([ponteiro_base - 24], acumulador)
+    montador_fim
+    devolver lidos
+
+função __ler_linha() -> ponteiro:
+    ponteiro buf = alocar_memória(1024)
+    se buf == 0:
+        devolver 0
+    ponteiro ch_buf = alocar_memória(8)
+    se ch_buf == 0:
+        libertar_memória(buf)
+        devolver 0
+    inteiro_64 n = 0
+    enquanto n < 1024:
+        inteiro_64 r = __ler_stdin_linux_x64(ch_buf, 1)
+        se r <= 0:
+            quebrar
+        inteiro_64 b = __ler_byte(ch_buf, 0)
+        se b == 10:
+            quebrar
+        se b != 13:
+            __gravar_byte(buf, n, b)
+            n = n + 1
+    libertar_memória(ch_buf)
+    ponteiro res = alocar_memória(24 + n)
+    se res == 0:
+        libertar_memória(buf)
+        devolver 0
+    res[0] = 1
+    res[1] = 1
+    res[2] = n
+    inteiro_64 i = 0
+    enquanto i < n:
+        __gravar_byte(res, 24 + i, __ler_byte(buf, i))
+        i = i + 1
+    libertar_memória(buf)
+    devolver res
+""".strip()
+
+# Entrada e saída (E/S) para Linux em arquitetura ARM de 64 bits (ARM64) usando
+# chamadas ao sistema operativo (syscalls) de escrita (64) e leitura (63).
+_RUNTIME_IO_LINUX_ARM64_N2 = """
+função __escrever_stdout_arm64(ponteiro buf, inteiro_64 tam) -> vazio:
+    montador_início:
+        mover_valor(registo_geral_8_64, 64)
+        mover_valor(registo_geral_0_64, 1)
+        carregar_memória(registo_geral_1_64, [ponteiro_base - 8])
+        carregar_memória(registo_geral_2_64, [ponteiro_base - 16])
+        chamada_sistema()
+    montador_fim
+
+função __escrever(ponteiro t) -> vazio:
+    se t == 0:
+        devolver
+    inteiro_64 comp = t[2]
+    ponteiro buf = alocar_memória(comp + 8)
+    se buf == 0:
+        devolver
+    inteiro_64 i = 0
+    enquanto i < comp:
+        __gravar_byte(buf, i, __ler_byte(t, 24 + i))
+        i = i + 1
+    __escrever_stdout_arm64(buf, comp)
+    libertar_memória(buf)
+
+função __escrever_linha(ponteiro t) -> vazio:
+    se t == 0:
+        devolver
+    inteiro_64 comp = t[2]
+    ponteiro buf = alocar_memória(comp + 8)
+    se buf == 0:
+        devolver
+    inteiro_64 i = 0
+    enquanto i < comp:
+        __gravar_byte(buf, i, __ler_byte(t, 24 + i))
+        i = i + 1
+    __gravar_byte(buf, comp, 10)
+    __escrever_stdout_arm64(buf, comp + 1)
+    libertar_memória(buf)
+
+função __ler_stdin_arm64(ponteiro buf, inteiro_64 max_tam) -> inteiro_64:
+    inteiro_64 lidos = 0
+    montador_início:
+        mover_valor(registo_geral_8_64, 63)
+        mover_valor(registo_geral_0_64, 0)
+        carregar_memória(registo_geral_1_64, [ponteiro_base - 8])
+        carregar_memória(registo_geral_2_64, [ponteiro_base - 16])
+        chamada_sistema()
+        guardar_memória([ponteiro_base - 24], registo_geral_0_64)
+    montador_fim
+    devolver lidos
+
+função __ler_linha() -> ponteiro:
+    ponteiro buf = alocar_memória(1024)
+    se buf == 0:
+        devolver 0
+    ponteiro ch_buf = alocar_memória(8)
+    se ch_buf == 0:
+        libertar_memória(buf)
+        devolver 0
+    inteiro_64 n = 0
+    enquanto n < 1024:
+        inteiro_64 r = __ler_stdin_arm64(ch_buf, 1)
+        se r <= 0:
+            quebrar
+        inteiro_64 b = __ler_byte(ch_buf, 0)
+        se b == 10:
+            quebrar
+        se b != 13:
+            __gravar_byte(buf, n, b)
+            n = n + 1
+    libertar_memória(ch_buf)
+    ponteiro res = alocar_memória(24 + n)
+    se res == 0:
+        libertar_memória(buf)
+        devolver 0
+    res[0] = 1
+    res[1] = 1
+    res[2] = n
+    inteiro_64 i = 0
+    enquanto i < n:
+        __gravar_byte(res, 24 + i, __ler_byte(buf, i))
+        i = i + 1
+    libertar_memória(buf)
+    devolver res
+""".strip()
+
+
+# Entrada e saída (E/S) para Linux em arquitetura RISC-V de 64 bits (RISC-V 64)
+# usando chamadas ao sistema operativo (syscalls) de escrita (64) e leitura (63).
+_RUNTIME_IO_LINUX_RISCV64_N2 = """
+função __escrever_stdout_riscv64(ponteiro buf, inteiro_64 tam) -> vazio:
+    montador_início:
+        mover_valor(registo_geral_17_64, 64)
+        mover_valor(registo_geral_10_64, 1)
+        carregar_memória(registo_geral_11_64, [ponteiro_base - 8])
+        carregar_memória(registo_geral_12_64, [ponteiro_base - 16])
+        chamada_sistema()
+    montador_fim
+
+função __escrever(ponteiro t) -> vazio:
+    se t == 0:
+        devolver
+    inteiro_64 comp = t[2]
+    ponteiro buf = alocar_memória(comp + 8)
+    se buf == 0:
+        devolver
+    inteiro_64 i = 0
+    enquanto i < comp:
+        __gravar_byte(buf, i, __ler_byte(t, 24 + i))
+        i = i + 1
+    __escrever_stdout_riscv64(buf, comp)
+    libertar_memória(buf)
+
+função __escrever_linha(ponteiro t) -> vazio:
+    se t == 0:
+        devolver
+    inteiro_64 comp = t[2]
+    ponteiro buf = alocar_memória(comp + 8)
+    se buf == 0:
+        devolver
+    inteiro_64 i = 0
+    enquanto i < comp:
+        __gravar_byte(buf, i, __ler_byte(t, 24 + i))
+        i = i + 1
+    __gravar_byte(buf, comp, 10)
+    __escrever_stdout_riscv64(buf, comp + 1)
+    libertar_memória(buf)
+
+função __ler_stdin_riscv64(ponteiro buf, inteiro_64 max_tam) -> inteiro_64:
+    inteiro_64 lidos = 0
+    montador_início:
+        mover_valor(registo_geral_17_64, 63)
+        mover_valor(registo_geral_10_64, 0)
+        carregar_memória(registo_geral_11_64, [ponteiro_base - 8])
+        carregar_memória(registo_geral_12_64, [ponteiro_base - 16])
+        chamada_sistema()
+        guardar_memória([ponteiro_base - 24], registo_geral_10_64)
+    montador_fim
+    devolver lidos
+
+função __ler_linha() -> ponteiro:
+    ponteiro buf = alocar_memória(1024)
+    se buf == 0:
+        devolver 0
+    ponteiro ch_buf = alocar_memória(8)
+    se ch_buf == 0:
+        libertar_memória(buf)
+        devolver 0
+    inteiro_64 n = 0
+    enquanto n < 1024:
+        inteiro_64 r = __ler_stdin_riscv64(ch_buf, 1)
+        se r <= 0:
+            quebrar
+        inteiro_64 b = __ler_byte(ch_buf, 0)
+        se b == 10:
+            quebrar
+        se b != 13:
+            __gravar_byte(buf, n, b)
+            n = n + 1
+    libertar_memória(ch_buf)
+    ponteiro res = alocar_memória(24 + n)
+    se res == 0:
+        libertar_memória(buf)
+        devolver 0
+    res[0] = 1
+    res[1] = 1
+    res[2] = n
+    inteiro_64 i = 0
+    enquanto i < n:
+        __gravar_byte(res, 24 + i, __ler_byte(buf, i))
+        i = i + 1
+    libertar_memória(buf)
+    devolver res
+""".strip()
+
+
+# Entrada e saída (E/S) para macOS no formato executável do macOS (Mach-O),
+# com blocos condicionais de chamadas ao sistema operativo (syscalls) para
+# arquitetura de 64 bits (x86-64) e arquitetura ARM de 64 bits (ARM64).
+_RUNTIME_IO_MACHO_N2 = """
+função __escrever_stdout_macho(ponteiro buf, inteiro_64 tam) -> vazio:
+    montador_início("x86_64"):
+        mover_valor(acumulador, 0x2000004)
+        mover_valor(índice_destino, 1)
+        carregar_memória(índice_origem, [ponteiro_base - 8])
+        carregar_memória(dados, [ponteiro_base - 16])
+        chamada_sistema()
+    montador_fim
+    montador_início("arm64"):
+        mover_valor(registo_geral_16_64, 4)
+        mover_valor(registo_geral_0_64, 1)
+        carregar_memória(registo_geral_1_64, [ponteiro_base - 8])
+        carregar_memória(registo_geral_2_64, [ponteiro_base - 16])
+        chamada_sistema()
+    montador_fim
+
+função __escrever(ponteiro t) -> vazio:
+    se t == 0:
+        devolver
+    inteiro_64 comp = t[2]
+    ponteiro buf = alocar_memória(comp + 8)
+    se buf == 0:
+        devolver
+    inteiro_64 i = 0
+    enquanto i < comp:
+        __gravar_byte(buf, i, __ler_byte(t, 24 + i))
+        i = i + 1
+    __escrever_stdout_macho(buf, comp)
+    libertar_memória(buf)
+
+função __escrever_linha(ponteiro t) -> vazio:
+    se t == 0:
+        devolver
+    inteiro_64 comp = t[2]
+    ponteiro buf = alocar_memória(comp + 8)
+    se buf == 0:
+        devolver
+    inteiro_64 i = 0
+    enquanto i < comp:
+        __gravar_byte(buf, i, __ler_byte(t, 24 + i))
+        i = i + 1
+    __gravar_byte(buf, comp, 10)
+    __escrever_stdout_macho(buf, comp + 1)
+    libertar_memória(buf)
+
+função __ler_stdin_macho(ponteiro buf, inteiro_64 max_tam) -> inteiro_64:
+    inteiro_64 lidos = 0
+    montador_início("x86_64"):
+        mover_valor(acumulador, 0x2000003)
+        mover_valor(índice_destino, 0)
+        carregar_memória(índice_origem, [ponteiro_base - 8])
+        carregar_memória(dados, [ponteiro_base - 16])
+        chamada_sistema()
+        guardar_memória([ponteiro_base - 24], acumulador)
+    montador_fim
+    montador_início("arm64"):
+        mover_valor(registo_geral_16_64, 3)
+        mover_valor(registo_geral_0_64, 0)
+        carregar_memória(registo_geral_1_64, [ponteiro_base - 8])
+        carregar_memória(registo_geral_2_64, [ponteiro_base - 16])
+        chamada_sistema()
+        guardar_memória([ponteiro_base - 24], registo_geral_0_64)
+    montador_fim
+    devolver lidos
+
+função __ler_linha() -> ponteiro:
+    ponteiro buf = alocar_memória(1024)
+    se buf == 0:
+        devolver 0
+    ponteiro ch_buf = alocar_memória(8)
+    se ch_buf == 0:
+        libertar_memória(buf)
+        devolver 0
+    inteiro_64 n = 0
+    enquanto n < 1024:
+        inteiro_64 r = __ler_stdin_macho(ch_buf, 1)
+        se r <= 0:
+            quebrar
+        inteiro_64 b = __ler_byte(ch_buf, 0)
+        se b == 10:
+            quebrar
+        se b != 13:
+            __gravar_byte(buf, n, b)
+            n = n + 1
+    libertar_memória(ch_buf)
+    ponteiro res = alocar_memória(24 + n)
+    se res == 0:
+        libertar_memória(buf)
+        devolver 0
+    res[0] = 1
+    res[1] = 1
+    res[2] = n
+    inteiro_64 i = 0
+    enquanto i < n:
+        __gravar_byte(res, 24 + i, __ler_byte(buf, i))
+        i = i + 1
+    libertar_memória(buf)
+    devolver res
+""".strip()

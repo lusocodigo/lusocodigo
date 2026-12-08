@@ -1,4 +1,12 @@
-"""Analisador léxico com indentação significativa e rigor ortográfico para o Nível 2."""
+"""Analisador léxico com indentação significativa e rigor ortográfico para o Nível 2.
+
+Na análise léxica por indentação, o texto-fonte é convertido numa sequência
+linear de unidades léxicas (tokens), mantendo uma pilha com os níveis de
+recuo de cada bloco para emitir marcações explícitas de abertura (`INDENTAR`)
+e fecho (`DESINDENTAR`), à semelhança de linguagens estruturadas por recuo.
+Também valida a grafia correta das palavras reservadas em Português e captura
+literalmente os blocos de montagem embutidos.
+"""
 
 from __future__ import annotations
 
@@ -18,54 +26,56 @@ _CARACTERES_ALFABETO_PT = (
 
 PALAVRAS_CHAVE_N2: frozenset[str] = frozenset(
     {
-        "FUNÇÃO",
-        "EXTERNO",
-        "DEVOLVER",
-        "SE",
-        "SE_NÃO_SE",
-        "SE_NÃO",
-        "ENQUANTO",
-        "PARA_CADA",
-        "QUEBRAR",
-        "CONTINUAR",
-        "EM",
-        "E",
-        "OU",
-        "NÃO",
-        "IMPORTAR",
-        "ALOCAR_MEMÓRIA",
-        "LIBERTAR_MEMÓRIA",
-        "MONTADOR_INÍCIO",
-        "MONTADOR_FIM",
-        "INTEIRO_8",
-        "INTEIRO_16",
-        "INTEIRO_32",
-        "INTEIRO_64",
-        "DECIMAL",
-        "PONTEIRO",
-        "CARACTERE",
-        "BOOLEANO",
-        "VERDADEIRO",
-        "FALSO",
-        "VAZIO",
+        "função",
+        "externo",
+        "devolver",
+        "se",
+        "se_não_se",
+        "se_não",
+        "enquanto",
+        "para_cada",
+        "quebrar",
+        "continuar",
+        "em",
+        "e",
+        "ou",
+        "não",
+        "importar",
+        "alocar_memória",
+        "libertar_memória",
+        "montador_início",
+        "montador_fim",
+        "inteiro_8",
+        "inteiro_16",
+        "inteiro_32",
+        "inteiro_64",
+        "decimal",
+        "ponteiro",
+        "caractere",
+        "booleano",
+        "verdadeiro",
+        "falso",
+        "vazio",
     }
 )
 
 
 def _remover_diacriticos(texto: str) -> str:
+    """Remove acentos e cedilhas para detetar palavras reservadas mal grafadas."""
     normalizado = unicodedata.normalize("NFD", texto)
     return "".join(ch for ch in normalizado if unicodedata.category(ch) != "Mn")
 
 
+# Mapa auxiliar: forma sem acentos em minúsculas -> palavra reservada oficial
 _MAPA_SUGESTOES: dict[str, str] = {
-    _remover_diacriticos(palavra).upper(): palavra
+    _remover_diacriticos(palavra).lower(): palavra
     for palavra in PALAVRAS_CHAVE_N2
     if _remover_diacriticos(palavra) != palavra
 }
 
 
 class TipoTokenN2(Enum):
-    """Tipos de tokens do Nível 2."""
+    """Tipos de unidades léxicas (tokens) do Nível 2."""
 
     PALAVRA_CHAVE = "PALAVRA_CHAVE"
     IDENTIFICADOR = "IDENTIFICADOR"
@@ -90,7 +100,7 @@ class TipoTokenN2(Enum):
 
 @dataclass(frozen=True)
 class TokenN2:
-    """Token léxico do Nível 2."""
+    """Unidade léxica (token) produzida pelo analisador léxico do Nível 2."""
 
     tipo: TipoTokenN2
     texto: str
@@ -100,7 +110,7 @@ class TokenN2:
 
 
 _PADRAO_CABECALHO_MONTADOR = re.compile(
-    r'^(MONTADOR_IN[ÍI]CIO)(?:\s*\((.*)\))?\s*:?$'
+    r'^(montador_in[íi]cio)(?:\s*\((.*)\))?\s*:?$'
 )
 
 
@@ -109,14 +119,15 @@ def _analisar_cabecalho_montador(
     num_linha: int,
     coluna: int,
 ) -> tuple[bool, str | None]:
+    """Reconhece o cabeçalho `montador_início[("arquitetura")]` e extrai o alvo."""
     m = _PADRAO_CABECALHO_MONTADOR.fullmatch(conteudo.strip())
     if m is None:
         return False, None
     palavra = m.group(1)
-    if palavra != "MONTADOR_INÍCIO":
+    if palavra != "montador_início":
         raise ErroLexico(
             f"Palavra reservada '{palavra}' escrita sem rigor ortográfico. "
-            "Use exatamente 'MONTADOR_INÍCIO'.",
+            "Use exatamente 'montador_início'.",
             linha=num_linha,
             coluna=coluna,
         )
@@ -126,14 +137,14 @@ def _analisar_cabecalho_montador(
     arg_limpo = arg.strip()
     if len(arg_limpo) < 3 or not (arg_limpo.startswith('"') and arg_limpo.endswith('"')):
         raise ErroLexico(
-            "O alvo de MONTADOR_INÍCIO(\"arquitetura\") deve ser uma cadeia entre aspas.",
+            "O alvo de montador_início(\"arquitetura\") deve ser uma cadeia entre aspas.",
             linha=num_linha,
             coluna=coluna,
         )
     alvo = arg_limpo[1:-1].strip()
     if not alvo:
         raise ErroLexico(
-            "O alvo de MONTADOR_INÍCIO(\"arquitetura\") não pode estar vazio.",
+            "O alvo de montador_início(\"arquitetura\") não pode estar vazio.",
             linha=num_linha,
             coluna=coluna,
         )
@@ -149,11 +160,12 @@ def _eh_cont_id(ch: str) -> bool:
 
 
 def _validar_palavra_ou_sugerir(texto: str, linha: int, coluna: int) -> None:
+    """Exige rigor ortográfico nas palavras reservadas escritas em minúsculas."""
     if texto in PALAVRAS_CHAVE_N2:
         return
-    if texto != texto.upper():
+    if texto != texto.lower():
         return
-    chave = _remover_diacriticos(texto).upper()
+    chave = _remover_diacriticos(texto).lower()
     if chave in _MAPA_SUGESTOES:
         sugestao = _MAPA_SUGESTOES[chave]
         raise ErroLexico(
@@ -165,6 +177,7 @@ def _validar_palavra_ou_sugerir(texto: str, linha: int, coluna: int) -> None:
 
 
 def _expandir_indentacao_tabs(linha_texto: str) -> str:
+    """Converte tabulações iniciais em 4 espaços para uniformizar a medição de recuo."""
     sem_cr = linha_texto.rstrip("\r")
     i = 0
     comp = len(sem_cr)
@@ -179,7 +192,13 @@ def _linha_vazia_ou_comentario(linha_texto: str) -> bool:
 
 
 def analisar_lexico_nivel2(codigo_fonte: str) -> list[TokenN2]:
-    """Analisa código Nível 2 com pilha de indentação e captura de blocos de máquina."""
+    """Analisa código do Nível 2 com pilha de indentação e captura de blocos de máquina.
+
+    A pilha `pilha_indentacao` guarda os recuos ativos (iniciando em `[0]`):
+    - quando o recuo da linha aumenta, empilha o novo nível e emite `INDENTAR`;
+    - quando diminui, desempilha níveis e emite um `DESINDENTAR` por cada bloco fechado;
+    - no fim do ficheiro, fecha todos os blocos ainda abertos na pilha.
+    """
     linhas = codigo_fonte.splitlines()
     tokens: list[TokenN2] = []
     pilha_indentacao: list[int] = [0]
@@ -212,7 +231,8 @@ def analisar_lexico_nivel2(codigo_fonte: str) -> list[TokenN2]:
                     coluna=1,
                 )
 
-        # Captura especial de bloco MONTADOR_INÍCIO[(alvo)] ... MONTADOR_FIM
+        # Captura literal do bloco `montador_início[(alvo)] ... montador_fim`
+        # sem segmentar as instruções do Nível 1 no seu interior
         eh_montador, arquitetura_alvo = _analisar_cabecalho_montador(
             conteudo, num_linha, indent + 1
         )
@@ -223,7 +243,7 @@ def analisar_lexico_nivel2(codigo_fonte: str) -> list[TokenN2]:
             encontrou_fim = False
             while idx_linha < total_linhas:
                 linha_m = linhas[idx_linha].rstrip("\r")
-                if linha_m.strip() == "MONTADOR_FIM":
+                if linha_m.strip() == "montador_fim":
                     encontrou_fim = True
                     idx_linha += 1
                     break
@@ -231,7 +251,7 @@ def analisar_lexico_nivel2(codigo_fonte: str) -> list[TokenN2]:
                 idx_linha += 1
             if not encontrou_fim:
                 raise ErroLexico(
-                    "Bloco 'MONTADOR_INÍCIO' sem 'MONTADOR_FIM' correspondente.",
+                    "Bloco 'montador_início' sem 'montador_fim' correspondente.",
                     linha=linha_inicio,
                     coluna=indent + 1,
                 )
@@ -247,7 +267,7 @@ def analisar_lexico_nivel2(codigo_fonte: str) -> list[TokenN2]:
             tokens.append(TokenN2(TipoTokenN2.NOVA_LINHA, "\n", linha_inicio, indent + 1))
             continue
 
-        # Tokenização da linha atual
+        # Conversão do conteúdo da linha atual em unidades léxicas (tokens)
         pos = 0
         comp = len(conteudo)
         tokens_inicio_linha = len(tokens)
@@ -350,6 +370,7 @@ def analisar_lexico_nivel2(codigo_fonte: str) -> list[TokenN2]:
                 while pos < comp and ("0" <= conteudo[pos] <= "9" or conteudo[pos] == "_"):
                     pos += 1
                 eh_decimal = False
+                # Só trata '.' como separador decimal se não for o operador de intervalo '..'
                 if (
                     pos + 1 < comp
                     and conteudo[pos] == "."

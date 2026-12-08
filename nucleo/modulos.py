@@ -1,4 +1,17 @@
-"""Sistema de módulos e resolução de diretivas IMPORTAR para LusoCódigo (.luso)."""
+"""Sistema de módulos e resolução de diretivas `importar` para LusoCódigo (.luso).
+
+Este módulo expande recursivamente as diretivas `importar` antes da análise
+sintática principal:
+- Caminhos iniciados por `"padrão/"` ou `"biblioteca/"` apontam para a biblioteca
+  padrão do compilador (diretório `biblioteca/`);
+- Caminhos relativos locais procuram primeiro junto do ficheiro que importa e,
+  caso não existam localmente, recorrem à biblioteca padrão;
+- Quando é indicado um pseudónimo (`importar "..." como alias`), os símbolos de
+  topo do módulo importado são isolados com o prefixo `alias__` para criar um
+  espaço de nomes (namespace) próprio sem colisões;
+- É mantido um mapa linha-a-linha (`MapaOrigem`) para que quaisquer erros no
+  código expandido apontem para o ficheiro e linha originais.
+"""
 
 from __future__ import annotations
 
@@ -11,21 +24,28 @@ from nucleo.erros import ErroSintatico
 _DIR_BIBLIOTECA_PADRAO = Path(__file__).resolve().parent.parent / "biblioteca"
 
 _PADRAO_IMPORTAR = re.compile(
-    r'^IMPORTAR\s+"([^"]+)"(?:\s+COMO\s+([A-Za-z_ÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç]\w*))?\s*(?:(?:[;#]|//).*)?$'
+    r'^importar\s+"([^"]+)"(?:\s+como\s+([A-Za-z_ÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç]\w*))?\s*(?:(?:[;#]|//).*)?$'
 )
-_PADRAO_INICIO_MONTADOR = re.compile(r'^MONTADOR_INÍCIO(?:\s*\(.*\))?\s*:?$')
+_PADRAO_INICIO_MONTADOR = re.compile(r'^montador_início(?:\s*\(.*\))?\s*:?$')
 _PADRAO_DECL_SIMBOLO = re.compile(
-    r'^(?:EXTERNO\s+)?(?:FUNÇÃO|ESTRUTURA)\s+([A-Za-z_ÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç]\w*)\b'
+    r'^(?:externo\s+)?(?:função|estrutura)\s+([A-Za-z_ÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç]\w*)\b'
 )
 
 
 @dataclass(frozen=True)
 class MapaOrigem:
-    """Mapeamento linha-a-linha entre código expandido e ficheiros originais."""
+    """Mapeamento linha-a-linha entre o código expandido e os ficheiros originais.
+
+    Como a resolução de `importar` insere o conteúdo dos módulos no início do
+    programa, o número de linha no texto expandido deixa de coincidir com o
+    ficheiro original; este mapa permite traduzir qualquer linha expandida de
+    volta para `(caminho_original, linha_original)`.
+    """
 
     linhas: tuple[tuple[Path | None, int], ...]
 
     def mapear(self, linha_1based: int) -> tuple[Path | None, int]:
+        """Devolve `(ficheiro, linha)` originais para uma linha de base 1 do código expandido."""
         if 1 <= linha_1based <= len(self.linhas):
             return self.linhas[linha_1based - 1]
         return (None, linha_1based)
@@ -39,6 +59,7 @@ def _substituir_fora_strings_comentarios(
     padrao: re.Pattern[str],
     substituicao: str,
 ) -> str:
+    """Aplica uma substituição por expressão regular ignorando literais de texto e comentários."""
     partes: list[str] = []
     pos = 0
     for m_tok in _PADRAO_TOK_SEGURO.finditer(linha):
@@ -50,9 +71,11 @@ def _substituir_fora_strings_comentarios(
 
 
 def _aplicar_namespace_modulo(texto_mod: str, alias: str) -> str:
+    """Isola funções e estruturas do módulo importado sob o prefixo `alias__` (espaço de nomes)."""
     simbolos: list[str] = []
     for linha in texto_mod.splitlines():
         m = _PADRAO_DECL_SIMBOLO.match(linha.strip())
+        # Nunca renomeia o ponto de entrada 'principal'.
         if m and m.group(1) != "principal":
             simbolos.append(m.group(1))
     if not simbolos:
@@ -62,9 +85,10 @@ def _aplicar_namespace_modulo(texto_mod: str, alias: str) -> str:
     em_asm = False
     for linha in texto_mod.splitlines(keepends=True):
         limpa = linha.strip()
+        # Preserva blocos embutidos de linguagem de montagem sem alterar mnemónicas ou registos.
         if em_asm:
             linhas_out.append(linha)
-            if limpa == "MONTADOR_FIM":
+            if limpa == "montador_fim":
                 em_asm = False
             continue
         if _PADRAO_INICIO_MONTADOR.fullmatch(limpa):
@@ -82,6 +106,7 @@ def _resolver_com_origem_rec(
     visitados_chaves: set[tuple[Path, str | None]],
     pilha: list[Path],
 ) -> tuple[str, list[tuple[Path | None, int]], int]:
+    """Expande `importar` recursivamente, detetando ciclos e construindo o mapa de origem."""
     base = (diretorio_base or Path.cwd()).resolve()
     blocos_importados: list[str] = []
     mapa_importados: list[tuple[Path | None, int]] = []
@@ -95,7 +120,7 @@ def _resolver_com_origem_rec(
         if em_montador:
             linhas_proprias.append(linha)
             mapa_proprias.append((caminho_atual, num_linha))
-            if limpa == "MONTADOR_FIM":
+            if limpa == "montador_fim":
                 em_montador = False
             continue
         if _PADRAO_INICIO_MONTADOR.fullmatch(limpa):
@@ -105,11 +130,11 @@ def _resolver_com_origem_rec(
             continue
 
         linha_sem_fim = linha.rstrip("\r\n")
-        if linha_sem_fim == "IMPORTAR" or linha_sem_fim.startswith(("IMPORTAR ", "IMPORTAR\t")):
+        if linha_sem_fim == "importar" or linha_sem_fim.startswith(("importar ", "importar\t")):
             m = _PADRAO_IMPORTAR.fullmatch(linha_sem_fim)
             if m is None:
                 raise ErroSintatico(
-                    'Sintaxe inválida em IMPORTAR. Use: IMPORTAR "caminho/modulo.luso" [COMO alias]',
+                    'Sintaxe inválida em importar. Use: importar "caminho/modulo.luso" [como alias]',
                     linha=num_linha,
                 )
             relativo = m.group(1)
@@ -121,7 +146,10 @@ def _resolver_com_origem_rec(
                 caminho_res = caminho_mod.resolve()
             else:
                 partes_rel = caminho_mod.parts
-                if partes_rel and partes_rel[0] in {"std", "biblioteca"}:
+                # Os prefixos "padrão/" e "biblioteca/" apontam diretamente para a biblioteca padrão;
+                # caso contrário, tenta primeiro o ficheiro relativo ao diretório atual e só depois
+                # recorre à biblioteca padrão.
+                if partes_rel and partes_rel[0] in {"padrão", "biblioteca"}:
                     caminho_std = (_DIR_BIBLIOTECA_PADRAO / Path(*partes_rel[1:])).resolve()
                     caminho_local = (base / caminho_mod).resolve()
                     caminho_res = caminho_std if caminho_std.is_file() else caminho_local
@@ -133,6 +161,7 @@ def _resolver_com_origem_rec(
                         caminho_std = (_DIR_BIBLIOTECA_PADRAO / caminho_mod).resolve()
                         caminho_res = caminho_std if caminho_std.is_file() else caminho_local
 
+            # A pilha de importações ativas permite detetar ciclos diretos ou indiretos (A -> B -> A).
             if caminho_res in pilha:
                 cadeia = " -> ".join(p.name for p in [*pilha, caminho_res])
                 raise ErroSintatico(
@@ -168,11 +197,14 @@ def _resolver_com_origem_rec(
                 mapa_importados.extend(mapa_mod[: txt_mod.count("\n")])
                 if len(mapa_importados) < sum(b.count("\n") for b in blocos_importados):
                     mapa_importados.append((caminho_res, max(1, len(mapa_mod))))
+            # Substitui a linha da diretiva por uma linha em branco para preservar a numeração
+            # das linhas restantes deste ficheiro no mapa de origem.
             linhas_proprias.append("\n")
             mapa_proprias.append((caminho_atual, num_linha))
             continue
 
         linha_out = linha
+        # Converte referências qualificadas `alias.simbolo` para o identificador interno `alias__simbolo`.
         if aliases_ativos:
             for al in aliases_ativos:
                 padrao_al = re.compile(
@@ -209,7 +241,7 @@ def resolver_importacoes_com_origem(
     diretorio_base: Path | None = None,
     caminho_principal: Path | None = None,
 ) -> tuple[str, MapaOrigem]:
-    """Resolve `IMPORTAR` e devolve `(codigo_resolvido, MapaOrigem)`."""
+    """Resolve `importar` e devolve `(codigo_resolvido, MapaOrigem)`."""
     texto, mapa, _ = _resolver_com_origem_rec(
         codigo_fonte,
         diretorio_base=diretorio_base,
@@ -226,7 +258,7 @@ def resolver_importacoes_com_mapa(
     _visitados: set[tuple[Path, str | None]] | None = None,
     _pilha: list[Path] | None = None,
 ) -> tuple[str, int]:
-    """Resolve `IMPORTAR` e devolve `(codigo_resolvido, deslocamento_linhas_prefixo)`."""
+    """Resolve `importar` e devolve `(codigo_resolvido, deslocamento_linhas_prefixo)`."""
     texto, _, linhas_prefixo = _resolver_com_origem_rec(
         codigo_fonte,
         diretorio_base=diretorio_base,
@@ -243,7 +275,7 @@ def resolver_importacoes(
     _visitados: set[tuple[Path, str | None]] | None = None,
     _pilha: list[Path] | None = None,
 ) -> str:
-    """Resolve recursivamente diretivas `IMPORTAR "ficheiro.luso"` no código-fonte."""
+    """Resolve recursivamente diretivas `importar "ficheiro.luso"` no código-fonte."""
     codigo, _ = resolver_importacoes_com_mapa(
         codigo_fonte,
         diretorio_base=diretorio_base,

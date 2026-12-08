@@ -1,9 +1,22 @@
+; ============================================================================
 ; Exemplo Nível 2 — Fatorial recursivo em LusoCódigo Estruturado
-FUNÇÃO fatorial(INTEIRO_64 n) -> INTEIRO_64:
-    SE n <= 1:
-        DEVOLVER 1
-    SE_NÃO:
-        DEVOLVER n * fatorial(n - 1)
+; Conceito: funções tipadas, recursão direta e ponto de entrada `principal`.
+; ============================================================================
 
-FUNÇÃO principal() -> INTEIRO_64:
-    DEVOLVER fatorial(5)
+; Calcula o fatorial de `n` por recursão (n! = n * (n - 1)!).
+; Parâmetros:
+;   n - número inteiro de 64 bits não negativo.
+; Devolve: o valor de n! (devolve 1 no caso base n <= 1).
+; Conceito: decomposição recursiva com caso base (`se`) e passo recursivo (`se_não`).
+função fatorial(inteiro_64 n) -> inteiro_64:
+    se n <= 1:
+        devolver 1
+    se_não:
+        devolver n * fatorial(n - 1)
+
+; Ponto de entrada do programa em Nível 2.
+; Parâmetros: nenhum.
+; Devolve: código de estado obtido pelo cálculo de 5! (120).
+; Conceito: invocação de função tipada a partir de `principal()`.
+função principal() -> inteiro_64:
+    devolver fatorial(5)

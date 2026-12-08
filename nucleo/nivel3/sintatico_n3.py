@@ -1,9 +1,19 @@
-"""Analisador sintático descendente recursivo para o Nível 3 (LusoCódigo)."""
+"""Analisador sintático de descida recursiva (recursive descent) para o Nível 3.
+
+A análise sintática constitui a segunda fase do compilador: recebe a lista
+linear de unidades léxicas (tokens) produzida pelo analisador léxico e verifica
+se obedecem à gramática da linguagem, construindo a árvore sintática abstrata
+(AST).
+
+Cada regra gramatical corresponde a um método da classe privada, respeitando
+naturalmente a precedência dos operadores (do ``ou`` lógico, menos prioritário,
+até aos acessos ``[...]`` e ``.campo`` e literais primários, mais prioritários).
+"""
 
 from __future__ import annotations
 
 from nucleo.erros import ErroSintatico
-from nucleo.nivel3.ast_n3 import (
+from nucleo.nivel3.arvore_n3 import (
     TIPOS_BASE_N3,
     AcessoCampo,
     AcessoIndice,
@@ -45,23 +55,29 @@ from nucleo.nivel3.lexico_n3 import TipoTokenN3, TokenN3, analisar_lexico_nivel3
 
 
 class _AnalisadorSintaticoN3:
+    """Analisador sintático interno que consome unidades léxicas (tokens) para construir o programa."""
+
     def __init__(self, tokens: list[TokenN3]) -> None:
         self.tokens = tokens
         self.pos = 0
 
     def _atual(self) -> TokenN3:
+        """Devolve a unidade léxica (token) na posição corrente sem avançar."""
         return self.tokens[self.pos]
 
     def _proximo(self, deslocamento: int = 1) -> TokenN3:
+        """Espreita uma unidade léxica (token) à frente por previsão (lookahead)."""
         idx = min(self.pos + deslocamento, len(self.tokens) - 1)
         return self.tokens[idx]
 
     def _avancar(self) -> TokenN3:
+        """Consome a unidade léxica (token) corrente e avança para a seguinte."""
         tok = self.tokens[self.pos]
         self.pos += 1
         return tok
 
     def _consumir(self, tipo: TipoTokenN3, texto: str | None = None, msg: str | None = None) -> TokenN3:
+        """Exige que a unidade léxica (token) corrente tenha o tipo e texto esperados."""
         tok = self._atual()
         if tok.tipo != tipo or (texto is not None and tok.texto != texto):
             detalhe = msg or f"Esperado {texto or tipo.value}, encontrado '{tok.texto}'."
@@ -70,22 +86,24 @@ class _AnalisadorSintaticoN3:
         return tok
 
     def _saltar_novas_linhas(self) -> None:
+        """Ignora quebras de linha consecutivas entre declarações ou instruções."""
         while self._atual().tipo == TipoTokenN3.NOVA_LINHA:
             self._avancar()
 
     def analisar_programa(self) -> ProgramaN3:
+        """Analisa todas as declarações globais (``estrutura`` e ``função``) até ao fim do ficheiro."""
         estruturas: list[DeclaracaoEstrutura] = []
         funcoes: list[DeclaracaoFuncao] = []
         self._saltar_novas_linhas()
         while self._atual().tipo != TipoTokenN3.FIM_FICHEIRO:
             tok = self._atual()
-            if tok.tipo == TipoTokenN3.PALAVRA_CHAVE and tok.texto == "ESTRUTURA":
+            if tok.tipo == TipoTokenN3.PALAVRA_CHAVE and tok.texto == "estrutura":
                 estruturas.append(self._analisar_estrutura())
-            elif tok.tipo == TipoTokenN3.PALAVRA_CHAVE and tok.texto in {"FUNÇÃO", "EXTERNO"}:
+            elif tok.tipo == TipoTokenN3.PALAVRA_CHAVE and tok.texto in {"função", "externo"}:
                 funcoes.append(self._analisar_funcao())
             else:
                 raise ErroSintatico(
-                    f"Esperada declaração 'ESTRUTURA' ou 'FUNÇÃO', encontrado '{tok.texto}'.",
+                    f"Esperada declaração 'estrutura' ou 'função', encontrado '{tok.texto}'.",
                     linha=tok.linha,
                     coluna=tok.coluna,
                 )
@@ -93,6 +111,7 @@ class _AnalisadorSintaticoN3:
         return ProgramaN3(estruturas=tuple(estruturas), funcoes=tuple(funcoes))
 
     def _analisar_tipo(self) -> str:
+        """Analisa um nome de tipo primitivo, dinâmico ou de estrutura definida pelo utilizador."""
         tok = self._atual()
         if (tok.tipo == TipoTokenN3.PALAVRA_CHAVE and tok.texto in TIPOS_BASE_N3) or (
             tok.tipo == TipoTokenN3.IDENTIFICADOR
@@ -106,7 +125,8 @@ class _AnalisadorSintaticoN3:
         )
 
     def _analisar_estrutura(self) -> DeclaracaoEstrutura:
-        tok_est = self._consumir(TipoTokenN3.PALAVRA_CHAVE, "ESTRUTURA")
+        """Analisa uma declaração ``estrutura Nome:`` e os seus campos indentados (com eventual ``fraco``)."""
+        tok_est = self._consumir(TipoTokenN3.PALAVRA_CHAVE, "estrutura")
         tok_nome = self._consumir(TipoTokenN3.IDENTIFICADOR, msg="Esperado nome da estrutura.")
         self._consumir(TipoTokenN3.DOIS_PONTOS, msg="Esperado ':' após nome da estrutura.")
         self._consumir(TipoTokenN3.NOVA_LINHA, msg="Esperada quebra de linha.")
@@ -119,7 +139,7 @@ class _AnalisadorSintaticoN3:
             if self._atual().tipo in {TipoTokenN3.DESINDENTAR, TipoTokenN3.FIM_FICHEIRO}:
                 break
             fraco = False
-            if self._atual().tipo == TipoTokenN3.PALAVRA_CHAVE and self._atual().texto == "FRACO":
+            if self._atual().tipo == TipoTokenN3.PALAVRA_CHAVE and self._atual().texto == "fraco":
                 self._avancar()
                 fraco = True
             tipo_campo = self._analisar_tipo()
@@ -134,11 +154,12 @@ class _AnalisadorSintaticoN3:
         return DeclaracaoEstrutura(nome=tok_nome.texto, campos=tuple(campos), linha=tok_est.linha)
 
     def _analisar_funcao(self) -> DeclaracaoFuncao:
+        """Analisa uma função normal ou uma assinatura ``externo função`` sem corpo."""
         eh_externa = False
-        if self._atual().tipo == TipoTokenN3.PALAVRA_CHAVE and self._atual().texto == "EXTERNO":
+        if self._atual().tipo == TipoTokenN3.PALAVRA_CHAVE and self._atual().texto == "externo":
             self._avancar()
             eh_externa = True
-        tok_fn = self._consumir(TipoTokenN3.PALAVRA_CHAVE, "FUNÇÃO")
+        tok_fn = self._consumir(TipoTokenN3.PALAVRA_CHAVE, "função")
         tok_nome = self._consumir(TipoTokenN3.IDENTIFICADOR, msg="Esperado nome da função.")
         self._consumir(TipoTokenN3.ABRE_PARENTESE, msg="Esperado '(' após nome da função.")
 
@@ -154,7 +175,7 @@ class _AnalisadorSintaticoN3:
                 break
         self._consumir(TipoTokenN3.FECHA_PARENTESE, msg="Esperado ')' após parâmetros.")
 
-        tipo_retorno = "VAZIO"
+        tipo_retorno = "vazio"
         if self._atual().tipo == TipoTokenN3.SETA:
             self._avancar()
             tipo_retorno = self._analisar_tipo()
@@ -164,7 +185,7 @@ class _AnalisadorSintaticoN3:
                 self._avancar()
             elif self._atual().tipo != TipoTokenN3.FIM_FICHEIRO:
                 raise ErroSintatico(
-                    "Declaração 'EXTERNO FUNÇÃO' não pode ter corpo.",
+                    "Declaração 'externo função' não pode ter corpo.",
                     linha=self._atual().linha,
                     coluna=self._atual().coluna,
                 )
@@ -189,6 +210,7 @@ class _AnalisadorSintaticoN3:
         )
 
     def _analisar_bloco(self) -> tuple[Instrucao, ...]:
+        """Analisa um bloco de instruções delimitado por ``INDENTAR`` e ``DESINDENTAR``."""
         self._saltar_novas_linhas()
         self._consumir(TipoTokenN3.INDENTAR, msg="Esperado bloco indentado.")
         instrucoes: list[Instrucao] = []
@@ -202,6 +224,7 @@ class _AnalisadorSintaticoN3:
         return tuple(instrucoes)
 
     def _analisar_instrucao(self) -> Instrucao:
+        """Analisa uma única instrução (declaração, atribuição, ciclo, condição, retorno ou expressão)."""
         tok = self._atual()
 
         if tok.tipo == TipoTokenN3.BLOCO_MAQUINA:
@@ -214,7 +237,7 @@ class _AnalisadorSintaticoN3:
             )
 
         if tok.tipo == TipoTokenN3.PALAVRA_CHAVE:
-            if tok.texto in TIPOS_BASE_N3 and tok.texto != "VAZIO":
+            if tok.texto in TIPOS_BASE_N3 and tok.texto != "vazio":
                 tipo = self._avancar().texto
                 tok_nome = self._consumir(TipoTokenN3.IDENTIFICADOR, msg="Esperado nome da variável.")
                 self._consumir(TipoTokenN3.OPERADOR, "=", "Esperado '=' na declaração de variável.")
@@ -222,22 +245,22 @@ class _AnalisadorSintaticoN3:
                 self._consumir(TipoTokenN3.NOVA_LINHA, msg="Esperada quebra de linha.")
                 return DeclaracaoVariavel(tipo=tipo, nome=tok_nome.texto, valor=valor, linha=tok.linha)
 
-            if tok.texto == "SE":
+            if tok.texto == "se":
                 return self._analisar_se()
 
-            if tok.texto == "ENQUANTO":
+            if tok.texto == "enquanto":
                 self._avancar()
                 condicao = self._analisar_expressao()
-                self._consumir(TipoTokenN3.DOIS_PONTOS, msg="Esperado ':' após condição de ENQUANTO.")
+                self._consumir(TipoTokenN3.DOIS_PONTOS, msg="Esperado ':' após condição de 'enquanto'.")
                 self._consumir(TipoTokenN3.NOVA_LINHA, msg="Esperada quebra de linha.")
                 corpo = self._analisar_bloco()
                 return InstrucaoEnquanto(condicao=condicao, corpo=corpo, linha=tok.linha)
 
-            if tok.texto == "PARA_CADA":
+            if tok.texto == "para_cada":
                 self._avancar()
                 tipo_var = self._analisar_tipo()
                 tok_var = self._consumir(TipoTokenN3.IDENTIFICADOR, msg="Esperado nome da variável do ciclo.")
-                self._consumir(TipoTokenN3.PALAVRA_CHAVE, "EM", "Esperada palavra-chave 'EM' em PARA_CADA.")
+                self._consumir(TipoTokenN3.PALAVRA_CHAVE, "em", "Esperada palavra-chave 'em' em 'para_cada'.")
                 inicio_ou_colecao = self._analisar_expressao()
                 if self._atual().tipo == TipoTokenN3.INTERVALO:
                     self._avancar()
@@ -253,7 +276,7 @@ class _AnalisadorSintaticoN3:
                         corpo=corpo,
                         linha=tok.linha,
                     )
-                self._consumir(TipoTokenN3.DOIS_PONTOS, msg="Esperado ':' após coleção em PARA_CADA.")
+                self._consumir(TipoTokenN3.DOIS_PONTOS, msg="Esperado ':' após coleção em 'para_cada'.")
                 self._consumir(TipoTokenN3.NOVA_LINHA, msg="Esperada quebra de linha.")
                 corpo = self._analisar_bloco()
                 return InstrucaoParaCadaColecao(
@@ -264,38 +287,38 @@ class _AnalisadorSintaticoN3:
                     linha=tok.linha,
                 )
 
-            if tok.texto == "DEVOLVER":
+            if tok.texto == "devolver":
                 self._avancar()
                 valor_ret: Expressao | None = None
                 if self._atual().tipo != TipoTokenN3.NOVA_LINHA:
                     valor_ret = self._analisar_expressao()
-                self._consumir(TipoTokenN3.NOVA_LINHA, msg="Esperada quebra de linha após DEVOLVER.")
+                self._consumir(TipoTokenN3.NOVA_LINHA, msg="Esperada quebra de linha após 'devolver'.")
                 return InstrucaoDevolver(valor=valor_ret, linha=tok.linha)
 
-            if tok.texto == "QUEBRAR":
+            if tok.texto == "quebrar":
                 self._avancar()
-                self._consumir(TipoTokenN3.NOVA_LINHA, msg="Esperada quebra de linha após QUEBRAR.")
+                self._consumir(TipoTokenN3.NOVA_LINHA, msg="Esperada quebra de linha após 'quebrar'.")
                 return InstrucaoQuebrar(linha=tok.linha)
 
-            if tok.texto == "CONTINUAR":
+            if tok.texto == "continuar":
                 self._avancar()
-                self._consumir(TipoTokenN3.NOVA_LINHA, msg="Esperada quebra de linha após CONTINUAR.")
+                self._consumir(TipoTokenN3.NOVA_LINHA, msg="Esperada quebra de linha após 'continuar'.")
                 return InstrucaoContinuar(linha=tok.linha)
 
-            if tok.texto == "LIBERTAR_MEMÓRIA":
+            if tok.texto == "libertar_memória":
                 self._avancar()
-                self._consumir(TipoTokenN3.ABRE_PARENTESE, msg="Esperado '(' após LIBERTAR_MEMÓRIA.")
+                self._consumir(TipoTokenN3.ABRE_PARENTESE, msg="Esperado '(' após 'libertar_memória'.")
                 ponteiro = self._analisar_expressao()
                 self._consumir(TipoTokenN3.FECHA_PARENTESE, msg="Esperado ')' após ponteiro.")
                 self._consumir(TipoTokenN3.NOVA_LINHA, msg="Esperada quebra de linha.")
                 return InstrucaoLibertarMemoria(ponteiro=ponteiro, linha=tok.linha)
 
         if tok.tipo == TipoTokenN3.IDENTIFICADOR:
-            # Declaração tipada com nome de ESTRUTURA: NomeEstrutura var = expr
+            # Previsão (lookahead) de 2 posições para distinguir 'TipoVar nome = expr' de 'nome = expr'.
             if self._proximo(1).tipo == TipoTokenN3.IDENTIFICADOR and self._proximo(2).tipo == TipoTokenN3.OPERADOR and self._proximo(2).texto == "=":
                 tipo_est = self._avancar().texto
                 tok_nome = self._avancar()
-                self._avancar()  # '='
+                self._avancar()
                 valor = self._analisar_expressao()
                 self._consumir(TipoTokenN3.NOVA_LINHA, msg="Esperada quebra de linha.")
                 return DeclaracaoVariavel(tipo=tipo_est, nome=tok_nome.texto, valor=valor, linha=tok.linha)
@@ -322,9 +345,10 @@ class _AnalisadorSintaticoN3:
         return InstrucaoExpressao(expressao=expr, linha=tok.linha)
 
     def _analisar_se(self) -> InstrucaoSe:
-        tok = self._consumir(TipoTokenN3.PALAVRA_CHAVE, "SE")
+        """Analisa uma instrução condicional ``se`` e os eventuais ramos ``se_não_se`` / ``se_não``."""
+        tok = self._consumir(TipoTokenN3.PALAVRA_CHAVE, "se")
         condicao = self._analisar_expressao()
-        self._consumir(TipoTokenN3.DOIS_PONTOS, msg="Esperado ':' após condição de SE.")
+        self._consumir(TipoTokenN3.DOIS_PONTOS, msg="Esperado ':' após condição de 'se'.")
         self._consumir(TipoTokenN3.NOVA_LINHA, msg="Esperada quebra de linha.")
         bloco_entao = self._analisar_bloco()
         bloco_senao = self._analisar_cauda_se()
@@ -336,12 +360,13 @@ class _AnalisadorSintaticoN3:
         )
 
     def _analisar_cauda_se(self) -> tuple[Instrucao, ...]:
+        """Converte ramos encadeados ``se_não_se`` e ``se_não`` numa árvore aninhada de ``InstrucaoSe``."""
         self._saltar_novas_linhas()
         tok = self._atual()
-        if tok.tipo == TipoTokenN3.PALAVRA_CHAVE and tok.texto == "SE_NÃO_SE":
+        if tok.tipo == TipoTokenN3.PALAVRA_CHAVE and tok.texto == "se_não_se":
             self._avancar()
             condicao = self._analisar_expressao()
-            self._consumir(TipoTokenN3.DOIS_PONTOS, msg="Esperado ':' após condição de SE_NÃO_SE.")
+            self._consumir(TipoTokenN3.DOIS_PONTOS, msg="Esperado ':' após condição de 'se_não_se'.")
             self._consumir(TipoTokenN3.NOVA_LINHA, msg="Esperada quebra de linha.")
             bloco_entao = self._analisar_bloco()
             bloco_senao = self._analisar_cauda_se()
@@ -353,40 +378,48 @@ class _AnalisadorSintaticoN3:
                     linha=tok.linha,
                 ),
             )
-        if tok.tipo == TipoTokenN3.PALAVRA_CHAVE and tok.texto == "SE_NÃO":
+        if tok.tipo == TipoTokenN3.PALAVRA_CHAVE and tok.texto == "se_não":
             self._avancar()
-            self._consumir(TipoTokenN3.DOIS_PONTOS, msg="Esperado ':' após SE_NÃO.")
+            self._consumir(TipoTokenN3.DOIS_PONTOS, msg="Esperado ':' após 'se_não'.")
             self._consumir(TipoTokenN3.NOVA_LINHA, msg="Esperada quebra de linha.")
             return self._analisar_bloco()
         return ()
 
+    # Cadeia de precedência de expressões (da menor prioridade para a maior):
+    # ou -> e -> não -> comparação -> | -> ^ -> & -> << >> -> + - -> * / % -> unário -> pós-fixo -> primário.
+
     def _analisar_expressao(self) -> Expressao:
+        """Ponto de entrada para analisar qualquer expressão completa."""
         return self._analisar_ou()
 
     def _analisar_ou(self) -> Expressao:
+        """Analisa disjunções lógicas ``ou`` (menor precedência)."""
         expr = self._analisar_e()
-        while self._atual().tipo == TipoTokenN3.PALAVRA_CHAVE and self._atual().texto == "OU":
+        while self._atual().tipo == TipoTokenN3.PALAVRA_CHAVE and self._atual().texto == "ou":
             op = self._avancar()
             direita = self._analisar_e()
-            expr = ExpressaoBinaria("OU", expr, direita, op.linha)
+            expr = ExpressaoBinaria("ou", expr, direita, op.linha)
         return expr
 
     def _analisar_e(self) -> Expressao:
+        """Analisa conjunções lógicas ``e``."""
         expr = self._analisar_nao()
-        while self._atual().tipo == TipoTokenN3.PALAVRA_CHAVE and self._atual().texto == "E":
+        while self._atual().tipo == TipoTokenN3.PALAVRA_CHAVE and self._atual().texto == "e":
             op = self._avancar()
             direita = self._analisar_nao()
-            expr = ExpressaoBinaria("E", expr, direita, op.linha)
+            expr = ExpressaoBinaria("e", expr, direita, op.linha)
         return expr
 
     def _analisar_nao(self) -> Expressao:
-        if self._atual().tipo == TipoTokenN3.PALAVRA_CHAVE and self._atual().texto == "NÃO":
+        """Analisa negações lógicas prefixadas ``não``."""
+        if self._atual().tipo == TipoTokenN3.PALAVRA_CHAVE and self._atual().texto == "não":
             op = self._avancar()
             operando = self._analisar_nao()
-            return ExpressaoUnaria("NÃO", operando, op.linha)
+            return ExpressaoUnaria("não", operando, op.linha)
         return self._analisar_comparacao()
 
     def _analisar_comparacao(self) -> Expressao:
+        """Analisa operadores relacionais (``==``, ``!=``, ``<``, ``<=``, ``>``, ``>=``)."""
         expr = self._analisar_ou_bits()
         while (
             self._atual().tipo == TipoTokenN3.OPERADOR
@@ -398,6 +431,7 @@ class _AnalisadorSintaticoN3:
         return expr
 
     def _analisar_ou_bits(self) -> Expressao:
+        """Analisa o operador bit a bit OU inclusivo (``|``)."""
         expr = self._analisar_xor_bits()
         while self._atual().tipo == TipoTokenN3.OPERADOR and self._atual().texto == "|":
             op = self._avancar()
@@ -406,6 +440,7 @@ class _AnalisadorSintaticoN3:
         return expr
 
     def _analisar_xor_bits(self) -> Expressao:
+        """Analisa o operador bit a bit OU exclusivo (``^``)."""
         expr = self._analisar_e_bits()
         while self._atual().tipo == TipoTokenN3.OPERADOR and self._atual().texto == "^":
             op = self._avancar()
@@ -414,6 +449,7 @@ class _AnalisadorSintaticoN3:
         return expr
 
     def _analisar_e_bits(self) -> Expressao:
+        """Analisa o operador bit a bit E (``&``)."""
         expr = self._analisar_deslocamento()
         while self._atual().tipo == TipoTokenN3.OPERADOR and self._atual().texto == "&":
             op = self._avancar()
@@ -422,6 +458,7 @@ class _AnalisadorSintaticoN3:
         return expr
 
     def _analisar_deslocamento(self) -> Expressao:
+        """Analisa deslocamentos de bits para a esquerda ou direita (``<<``, ``>>``)."""
         expr = self._analisar_soma()
         while self._atual().tipo == TipoTokenN3.OPERADOR and self._atual().texto in {"<<", ">>"}:
             op = self._avancar()
@@ -430,6 +467,7 @@ class _AnalisadorSintaticoN3:
         return expr
 
     def _analisar_soma(self) -> Expressao:
+        """Analisa adições e subtrações binárias (``+``, ``-``)."""
         expr = self._analisar_termo()
         while self._atual().tipo == TipoTokenN3.OPERADOR and self._atual().texto in {"+", "-"}:
             op = self._avancar()
@@ -438,6 +476,7 @@ class _AnalisadorSintaticoN3:
         return expr
 
     def _analisar_termo(self) -> Expressao:
+        """Analisa multiplicações, divisões e restos da divisão inteira (``*``, ``/``, ``%``)."""
         expr = self._analisar_unario()
         while self._atual().tipo == TipoTokenN3.OPERADOR and self._atual().texto in {"*", "/", "%"}:
             op = self._avancar()
@@ -446,6 +485,7 @@ class _AnalisadorSintaticoN3:
         return expr
 
     def _analisar_unario(self) -> Expressao:
+        """Analisa operadores unários prefixados (``-`` e ``~``), dobrando sinais em literais."""
         if self._atual().tipo == TipoTokenN3.OPERADOR and self._atual().texto in {"-", "~"}:
             op = self._avancar()
             operando = self._analisar_unario()
@@ -457,6 +497,7 @@ class _AnalisadorSintaticoN3:
         return self._analisar_posfixo()
 
     def _analisar_posfixo(self) -> Expressao:
+        """Analisa operadores pós-fixos encadeados: indexação ``[...]`` e acesso a campos ``.campo``."""
         expr = self._analisar_primario()
         while True:
             tok = self._atual()
@@ -474,6 +515,7 @@ class _AnalisadorSintaticoN3:
         return expr
 
     def _analisar_primario(self) -> Expressao:
+        """Analisa átomos de expressão: literais, listas, dicionários, chamadas e parênteses."""
         tok = self._atual()
 
         if tok.tipo == TipoTokenN3.INTEIRO:
@@ -490,9 +532,9 @@ class _AnalisadorSintaticoN3:
             self._avancar()
             return LiteralCaractere(ord(tok.texto), tok.linha)
 
-        if tok.tipo == TipoTokenN3.PALAVRA_CHAVE and tok.texto in {"VERDADEIRO", "FALSO"}:
+        if tok.tipo == TipoTokenN3.PALAVRA_CHAVE and tok.texto in {"verdadeiro", "falso"}:
             self._avancar()
-            return LiteralBooleano(tok.texto == "VERDADEIRO", tok.linha)
+            return LiteralBooleano(tok.texto == "verdadeiro", tok.linha)
 
         if tok.tipo == TipoTokenN3.TEXTO_LITERAL:
             self._avancar()
@@ -527,9 +569,9 @@ class _AnalisadorSintaticoN3:
             self._consumir(TipoTokenN3.FECHA_CHAVE, msg="Esperado '}' a fechar dicionário.")
             return LiteralDicionario(pares=tuple(pares), linha=tok.linha)
 
-        if tok.tipo == TipoTokenN3.PALAVRA_CHAVE and tok.texto == "ALOCAR_MEMÓRIA":
+        if tok.tipo == TipoTokenN3.PALAVRA_CHAVE and tok.texto == "alocar_memória":
             self._avancar()
-            self._consumir(TipoTokenN3.ABRE_PARENTESE, msg="Esperado '(' após ALOCAR_MEMÓRIA.")
+            self._consumir(TipoTokenN3.ABRE_PARENTESE, msg="Esperado '(' após 'alocar_memória'.")
             tamanho = self._analisar_expressao()
             self._consumir(TipoTokenN3.FECHA_PARENTESE, msg="Esperado ')' após tamanho.")
             return AlocarMemoria(tamanho=tamanho, linha=tok.linha)
@@ -564,6 +606,6 @@ class _AnalisadorSintaticoN3:
 
 
 def analisar_nivel3(codigo_fonte: str) -> ProgramaN3:
-    """Analisa código-fonte Nível 3 e devolve a AST."""
+    """Analisa código-fonte Nível 3 e devolve a sua árvore sintática abstrata (AST)."""
     tokens = analisar_lexico_nivel3(codigo_fonte)
     return _AnalisadorSintaticoN3(tokens).analisar_programa()

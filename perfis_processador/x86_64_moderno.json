@@ -1,0 +1,35 @@
+{
+  "versao_esquema": "1.0.0",
+  "modelo": "x86_64_moderno",
+  "nome_completo": "Processador x86-64 Moderno (Vetores 128, 256 e Cifragem)",
+  "descricao": "Perfil derivado de x86_64_generico com suporte nativo a vírgula flutuante (decimal_64), vetores de 128/256 bits (SSE2/AVX2) e cifragem por bloco (AES).",
+  "arquitetura": "x86_64",
+  "herda_de": "x86_64_generico",
+  "modulos_ativos": [
+    "decimal_64",
+    "vetores_128",
+    "vetores_256",
+    "multimedia_64",
+    "cifra_bloco"
+  ],
+  "circuitos_extra": [
+    "mover_multimédia_64",
+    "somar_multimédia_32",
+    "subtrair_multimédia_32",
+    "ou_exclusivo_multimédia_64",
+    "esvaziar_multimédia",
+    "mover_vetor_128",
+    "somar_vetor_128_32",
+    "subtrair_vetor_128_32",
+    "ou_exclusivo_vetor_128",
+    "mover_vetor_256",
+    "somar_vetor_256_32",
+    "ou_exclusivo_vetor_256",
+    "cifrar_bloco_128",
+    "cifrar_último_bloco_128",
+    "decifrar_bloco_128",
+    "decifrar_último_bloco_128",
+    "inverter_colunas_bloco_128"
+  ],
+  "circuitos_desativados": []
+}

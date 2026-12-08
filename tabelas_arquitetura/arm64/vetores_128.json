@@ -1,0 +1,549 @@
+{
+  "extensao": {
+    "identificador": "arm64_vetores_128",
+    "arquitetura_alvo": "arm64",
+    "descricao": "Extensão vetorial NEON (Advanced SIMD) de 128 bits (registos V0..V7 e operações empacotadas) para ARM64."
+  },
+  "registos": {
+    "especificos": {
+      "registo_vetor_0_128": {
+        "codigo_hardware": 0,
+        "largura_bits": 128,
+        "classe": "vetor",
+        "nome_nativo_referencia": "v0",
+        "descricao": "Registo vetorial NEON V0 de 128 bits."
+      },
+      "registo_vetor_1_128": {
+        "codigo_hardware": 1,
+        "largura_bits": 128,
+        "classe": "vetor",
+        "nome_nativo_referencia": "v1",
+        "descricao": "Registo vetorial NEON V1 de 128 bits."
+      },
+      "registo_vetor_2_128": {
+        "codigo_hardware": 2,
+        "largura_bits": 128,
+        "classe": "vetor",
+        "nome_nativo_referencia": "v2",
+        "descricao": "Registo vetorial NEON V2 de 128 bits."
+      },
+      "registo_vetor_3_128": {
+        "codigo_hardware": 3,
+        "largura_bits": 128,
+        "classe": "vetor",
+        "nome_nativo_referencia": "v3",
+        "descricao": "Registo vetorial NEON V3 de 128 bits."
+      },
+      "registo_vetor_4_128": {
+        "codigo_hardware": 4,
+        "largura_bits": 128,
+        "classe": "vetor",
+        "nome_nativo_referencia": "v4",
+        "descricao": "Registo vetorial NEON V4 de 128 bits."
+      },
+      "registo_vetor_5_128": {
+        "codigo_hardware": 5,
+        "largura_bits": 128,
+        "classe": "vetor",
+        "nome_nativo_referencia": "v5",
+        "descricao": "Registo vetorial NEON V5 de 128 bits."
+      },
+      "registo_vetor_6_128": {
+        "codigo_hardware": 6,
+        "largura_bits": 128,
+        "classe": "vetor",
+        "nome_nativo_referencia": "v6",
+        "descricao": "Registo vetorial NEON V6 de 128 bits."
+      },
+      "registo_vetor_7_128": {
+        "codigo_hardware": 7,
+        "largura_bits": 128,
+        "classe": "vetor",
+        "nome_nativo_referencia": "v7",
+        "descricao": "Registo vetorial NEON V7 de 128 bits."
+      }
+    }
+  },
+  "instrucoes": {
+    "mover_vetor_avançado_128": {
+      "categoria": "vetor",
+      "descricao": "Copia 128 bits entre registos vetoriais NEON (MOV Vd.16B, Vn.16B).",
+      "nativo": {
+        "suportado": true,
+        "mnemonica_metal": "mov",
+        "requer_modulo": "vetores_128",
+        "ciclos_estimados": 1
+      },
+      "portatil": {
+        "estrategia": "sintese_ciclos",
+        "ciclos_sintese": 2,
+        "preserva_estado": true,
+        "sequencia_equivalente": [
+          "mover_registo",
+          "mover_registo"
+        ],
+        "descricao_estrategia": "Emulação por duas cópias escalares de 64 bits quando o módulo NEON não estiver ativo."
+      },
+      "variantes": [
+        {
+          "identificador": "v_v",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 128,
+              "classe_registo": [
+                "vetor"
+              ]
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 128,
+              "classe_registo": [
+                "vetor"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "nome": "palavra_b0",
+              "campos_bits": [
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "palavra_b1",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 2,
+                  "largura_bits": 6,
+                  "valor": 7
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 0,
+                  "largura_bits": 2
+                }
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "palavra_b2",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 5,
+                  "largura_bits": 3,
+                  "valor": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "4E"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "somar_vetor_avançado_128_32": {
+      "categoria": "vetor",
+      "descricao": "Soma quatro inteiros empacotados de 32 bits em registos NEON (ADD Vd.4S, Vn.4S, Vm.4S).",
+      "nativo": {
+        "suportado": true,
+        "mnemonica_metal": "add",
+        "requer_modulo": "vetores_128",
+        "ciclos_estimados": 1
+      },
+      "portatil": {
+        "estrategia": "sintese_ciclos",
+        "ciclos_sintese": 4,
+        "preserva_estado": false,
+        "sequencia_equivalente": [
+          "somar",
+          "somar",
+          "somar",
+          "somar"
+        ],
+        "descricao_estrategia": "Decomposição em quatro somas escalares de 32 bits em ciclos sucessivos."
+      },
+      "variantes": [
+        {
+          "identificador": "v_v_v",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 128,
+              "classe_registo": [
+                "vetor"
+              ]
+            },
+            {
+              "nome": "origem1",
+              "tipo": "registo",
+              "largura_bits": 128,
+              "classe_registo": [
+                "vetor"
+              ]
+            },
+            {
+              "nome": "origem2",
+              "tipo": "registo",
+              "largura_bits": 128,
+              "classe_registo": [
+                "vetor"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "nome": "palavra_b0",
+              "campos_bits": [
+                {
+                  "origem": "operando",
+                  "operando": "origem1",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "palavra_b1",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 2,
+                  "largura_bits": 6,
+                  "valor": 33
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem1",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 0,
+                  "largura_bits": 2
+                }
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "palavra_b2",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 5,
+                  "largura_bits": 3,
+                  "valor": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem2",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "4E"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "subtrair_vetor_avançado_128_32": {
+      "categoria": "vetor",
+      "descricao": "Subtrai quatro inteiros empacotados de 32 bits em registos NEON (SUB Vd.4S, Vn.4S, Vm.4S).",
+      "nativo": {
+        "suportado": true,
+        "mnemonica_metal": "sub",
+        "requer_modulo": "vetores_128",
+        "ciclos_estimados": 1
+      },
+      "portatil": {
+        "estrategia": "sintese_ciclos",
+        "ciclos_sintese": 4,
+        "preserva_estado": false,
+        "sequencia_equivalente": [
+          "subtrair",
+          "subtrair",
+          "subtrair",
+          "subtrair"
+        ],
+        "descricao_estrategia": "Decomposição em quatro subtrações escalares de 32 bits em ciclos sucessivos."
+      },
+      "variantes": [
+        {
+          "identificador": "v_v_v",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 128,
+              "classe_registo": [
+                "vetor"
+              ]
+            },
+            {
+              "nome": "origem1",
+              "tipo": "registo",
+              "largura_bits": 128,
+              "classe_registo": [
+                "vetor"
+              ]
+            },
+            {
+              "nome": "origem2",
+              "tipo": "registo",
+              "largura_bits": 128,
+              "classe_registo": [
+                "vetor"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "nome": "palavra_b0",
+              "campos_bits": [
+                {
+                  "origem": "operando",
+                  "operando": "origem1",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "palavra_b1",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 2,
+                  "largura_bits": 6,
+                  "valor": 33
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem1",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 0,
+                  "largura_bits": 2
+                }
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "palavra_b2",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 5,
+                  "largura_bits": 3,
+                  "valor": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem2",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "6E"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "ou_exclusivo_vetor_avançado_128": {
+      "categoria": "vetor",
+      "descricao": "Aplica OU exclusivo bit-a-bit de 128 bits entre registos NEON (EOR Vd.16B, Vn.16B, Vm.16B).",
+      "nativo": {
+        "suportado": true,
+        "mnemonica_metal": "eor",
+        "requer_modulo": "vetores_128",
+        "ciclos_estimados": 1
+      },
+      "portatil": {
+        "estrategia": "sintese_ciclos",
+        "ciclos_sintese": 2,
+        "preserva_estado": false,
+        "sequencia_equivalente": [
+          "ou_exclusivo",
+          "ou_exclusivo"
+        ],
+        "descricao_estrategia": "Emulação por duas operações escalares de OU exclusivo de 64 bits."
+      },
+      "variantes": [
+        {
+          "identificador": "v_v_v",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 128,
+              "classe_registo": [
+                "vetor"
+              ]
+            },
+            {
+              "nome": "origem1",
+              "tipo": "registo",
+              "largura_bits": 128,
+              "classe_registo": [
+                "vetor"
+              ]
+            },
+            {
+              "nome": "origem2",
+              "tipo": "registo",
+              "largura_bits": 128,
+              "classe_registo": [
+                "vetor"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "nome": "palavra_b0",
+              "campos_bits": [
+                {
+                  "origem": "operando",
+                  "operando": "origem1",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "palavra_b1",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 2,
+                  "largura_bits": 6,
+                  "valor": 7
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem1",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 0,
+                  "largura_bits": 2
+                }
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "palavra_b2",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 5,
+                  "largura_bits": 3,
+                  "valor": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem2",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "6E"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

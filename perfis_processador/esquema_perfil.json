@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Esquema de Perfil de Processador Luso",
+  "description": "Contrato formal para perfis de processador com suporte a herança, módulos de extensão ativos e controlo explícito de circuitos.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "versao_esquema",
+    "modelo",
+    "arquitetura"
+  ],
+  "properties": {
+    "versao_esquema": {
+      "type": "string",
+      "description": "Versão semântica do esquema de perfil (ex.: 1.0.0).",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "modelo": {
+      "type": "string",
+      "description": "Identificador único do perfil de processador (ex.: x86_64_generico, x86_64_moderno).",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "nome_completo": {
+      "type": "string",
+      "description": "Designação legível do perfil de processador em Português Clássico.",
+      "minLength": 1
+    },
+    "descricao": {
+      "type": "string",
+      "description": "Notas técnicas sobre as capacidades e o alvo do perfil."
+    },
+    "arquitetura": {
+      "type": "string",
+      "description": "Identificador da arquitetura base associada em tabelas_arquitetura/ (ex.: x86_64, arm64).",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "herda_de": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Nome do perfil base ou caminho relativo do qual este perfil herda configurações."
+    },
+    "modulos_ativos": {
+      "type": "array",
+      "description": "Lista de módulos de extensão de arquitetura ativados por este perfil (ex.: vetores_128, vetores_256).",
+      "default": [],
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "circuitos_extra": {
+      "type": "array",
+      "description": "Lista explícita de mnemónicas ou circuitos adicionais habilitados neste perfil.",
+      "default": [],
+      "items": {
+        "type": "string",
+        "pattern": "^[a-záàâãéêíóôõúç][a-záàâãéêíóôõúç0-9_]*$"
+      }
+    },
+    "circuitos_desativados": {
+      "type": "array",
+      "description": "Lista explícita de mnemónicas ou circuitos desativados ou ausentes neste modelo de processador.",
+      "default": [],
+      "items": {
+        "type": "string",
+        "pattern": "^[a-záàâãéêíóôõúç][a-záàâãéêíóôõúç0-9_]*$"
+      }
+    }
+  }
+}

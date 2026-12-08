@@ -5,7 +5,7 @@
     "descricao": "Endereçamento indexado com registo e deslocamento LSL #3 para ARM64 (LDR/STR [Xn, Xm])."
   },
   "instrucoes": {
-    "CARREGAR_MEMÓRIA": {
+    "carregar_memória": {
       "mesclar_variantes": true,
       "variantes": [
         {
@@ -20,7 +20,7 @@
                 "ponteiro"
               ],
               "registos_proibidos": [
-                "REGISTO_SP_64"
+                "registo_ponteiro_pilha_64"
               ]
             },
             {
@@ -35,7 +35,7 @@
                 "geral"
               ],
               "indices_proibidos": [
-                "REGISTO_SP_64"
+                "registo_ponteiro_pilha_64"
               ],
               "escalas_permitidas": [
                 1
@@ -102,7 +102,7 @@
                 "ponteiro"
               ],
               "registos_proibidos": [
-                "REGISTO_SP_64"
+                "registo_ponteiro_pilha_64"
               ]
             },
             {
@@ -117,7 +117,7 @@
                 "geral"
               ],
               "indices_proibidos": [
-                "REGISTO_SP_64"
+                "registo_ponteiro_pilha_64"
               ],
               "escalas_permitidas": [
                 8
@@ -174,7 +174,7 @@
         }
       ]
     },
-    "GUARDAR_MEMÓRIA": {
+    "guardar_memória": {
       "mesclar_variantes": true,
       "variantes": [
         {
@@ -192,7 +192,7 @@
                 "geral"
               ],
               "indices_proibidos": [
-                "REGISTO_SP_64"
+                "registo_ponteiro_pilha_64"
               ],
               "escalas_permitidas": [
                 1
@@ -210,7 +210,7 @@
                 "ponteiro"
               ],
               "registos_proibidos": [
-                "REGISTO_SP_64"
+                "registo_ponteiro_pilha_64"
               ]
             }
           ],
@@ -274,7 +274,7 @@
                 "geral"
               ],
               "indices_proibidos": [
-                "REGISTO_SP_64"
+                "registo_ponteiro_pilha_64"
               ],
               "escalas_permitidas": [
                 8
@@ -292,7 +292,7 @@
                 "ponteiro"
               ],
               "registos_proibidos": [
-                "REGISTO_SP_64"
+                "registo_ponteiro_pilha_64"
               ]
             }
           ],

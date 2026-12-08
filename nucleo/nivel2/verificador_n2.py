@@ -1,9 +1,19 @@
-"""Verificador de tipos estáticos para a camada estruturada Nível 2."""
+"""Verificador de tipos estáticos para a camada estruturada Nível 2.
+
+A verificação estática de tipos analisa o programa antes da geração de código
+para garantir segurança sem executar o programa:
+- valida assinaturas de funções e a existência de `principal` (quando exigida);
+- gere uma pilha de escopos lexicais (`escopos`) para visibilidade de variáveis;
+- confirma compatibilidade de tipos, limites numéricos de literais e uso de
+  `quebrar`/`continuar` apenas no interior de ciclos;
+- verifica se funções com retorno não `vazio` devolvem um valor em todos os ramos;
+- regista o tipo inferido de cada expressão por identidade do nó (`id(expr)`).
+"""
 
 from __future__ import annotations
 
 from nucleo.erros import ErroTipo
-from nucleo.nivel2.ast_n2 import (
+from nucleo.nivel2.arvore_n2 import (
     TIPOS_INTEIROS,
     AcessoIndice,
     AlocarMemoria,
@@ -33,13 +43,14 @@ from nucleo.nivel2.ast_n2 import (
     ReferenciaVariavel,
 )
 
+# Intervalos válidos para literais atribuídos a cada tipo inteiro com sinal ou escala
 _LIMITES_INTEIRO: dict[str, tuple[int, int]] = {
-    "INTEIRO_8": (-128, 127),
-    "INTEIRO_16": (-32768, 32767),
-    "INTEIRO_32": (-2147483648, 2147483647),
-    "INTEIRO_64": (-9223372036854775808, 9223372036854775807),
-    "CARACTERE": (0, 255),
-    "BOOLEANO": (0, 1),
+    "inteiro_8": (-128, 127),
+    "inteiro_16": (-32768, 32767),
+    "inteiro_32": (-2147483648, 2147483647),
+    "inteiro_64": (-9223372036854775808, 9223372036854775807),
+    "caractere": (0, 255),
+    "booleano": (0, 1),
 }
 
 
@@ -52,9 +63,13 @@ def _eh_ponteiro_nulo(expr: Expressao) -> bool:
 
 
 def _compativel(destino: str, origem: str, expr_origem: Expressao | None = None) -> bool:
+    """Verifica se `origem` pode ser convertida implicitamente para `destino`.
+
+    Permite o literal inteiro `0` como ponteiro nulo e conversões entre tipos inteiros.
+    """
     if destino == origem:
         return True
-    if destino == "PONTEIRO" and expr_origem is not None and _eh_ponteiro_nulo(expr_origem):
+    if destino == "ponteiro" and expr_origem is not None and _eh_ponteiro_nulo(expr_origem):
         return True
     if _eh_inteiro(destino) and _eh_inteiro(origem):
         return True
@@ -62,6 +77,7 @@ def _compativel(destino: str, origem: str, expr_origem: Expressao | None = None)
 
 
 def _validar_literal_no_tipo(expr: Expressao, tipo_destino: str, linha: int) -> None:
+    """Garante que um literal inteiro cabe nos limites do tipo de destino."""
     if isinstance(expr, LiteralInteiro) and tipo_destino in _LIMITES_INTEIRO:
         minimo, maximo = _LIMITES_INTEIRO[tipo_destino]
         if not (minimo <= expr.valor <= maximo):
@@ -73,6 +89,8 @@ def _validar_literal_no_tipo(expr: Expressao, tipo_destino: str, linha: int) -> 
 
 
 class _VerificadorTiposN2:
+    """Percorre funções, blocos e expressões validando tipos e regras semânticas."""
+
     def __init__(self, programa: Programa, exigir_principal: bool = True) -> None:
         self.programa = programa
         self.exigir_principal = exigir_principal
@@ -81,6 +99,7 @@ class _VerificadorTiposN2:
         self._profundidade_ciclo = 0
 
     def _bloco_garante_retorno(self, instrucoes: tuple[Instrucao, ...]) -> bool:
+        """Indica se todos os caminhos de execução do bloco terminam com `devolver`."""
         for inst in instrucoes:
             if isinstance(inst, InstrucaoDevolver):
                 return True
@@ -90,6 +109,7 @@ class _VerificadorTiposN2:
         return False
 
     def _bloco_tem_montador(self, instrucoes: tuple[Instrucao, ...]) -> bool:
+        """Deteta blocos embutidos em linguagem de montagem (Assembly) que podem tratar o retorno."""
         for inst in instrucoes:
             if isinstance(inst, BlocoMaquina):
                 return True
@@ -102,10 +122,12 @@ class _VerificadorTiposN2:
         return False
 
     def _registar(self, expr: Expressao, tipo: str) -> str:
+        """Associa o tipo inferido à instância do nó de expressão para uso na geração de código."""
         self.tipos_expressoes[id(expr)] = tipo
         return tipo
 
     def verificar(self) -> dict[int, str]:
+        """Regista todas as funções e valida cada corpo, devolvendo o mapa de tipos."""
         for fn in self.programa.funcoes:
             if fn.nome in self.funcoes:
                 raise ErroTipo(f"Função '{fn.nome}' declarada mais do que uma vez.", linha=fn.linha)
@@ -122,8 +144,8 @@ class _VerificadorTiposN2:
     def _verificar_funcao(self, fn: DeclaracaoFuncao) -> None:
         escopos: list[dict[str, str]] = [{}]
         for param in fn.parametros:
-            if param.tipo == "VAZIO":
-                raise ErroTipo("Parâmetro não pode ter tipo VAZIO.", linha=param.linha)
+            if param.tipo == "vazio":
+                raise ErroTipo("Parâmetro não pode ter tipo 'vazio'.", linha=param.linha)
             if param.nome in escopos[0]:
                 raise ErroTipo(f"Parâmetro duplicado '{param.nome}'.", linha=param.linha)
             escopos[0][param.nome] = param.tipo
@@ -132,16 +154,17 @@ class _VerificadorTiposN2:
 
         self._verificar_bloco(fn.corpo, escopos, fn.tipo_retorno)
         if (
-            fn.tipo_retorno != "VAZIO"
+            fn.tipo_retorno != "vazio"
             and not self._bloco_garante_retorno(fn.corpo)
             and not self._bloco_tem_montador(fn.corpo)
         ):
             raise ErroTipo(
-                f"Função '{fn.nome}' com retorno {fn.tipo_retorno} pode terminar sem instrução 'DEVOLVER'.",
+                f"Função '{fn.nome}' com retorno {fn.tipo_retorno} pode terminar sem instrução 'devolver'.",
                 linha=fn.linha,
             )
 
     def _procurar_variavel(self, nome: str, escopos: list[dict[str, str]], linha: int) -> str:
+        """Procura uma variável do escopo mais interno para o mais externo."""
         for escopo in reversed(escopos):
             if nome in escopo:
                 return escopo[nome]
@@ -192,16 +215,16 @@ class _VerificadorTiposN2:
 
         if isinstance(inst, AtribuicaoIndice):
             tipo_alvo = self._procurar_variavel(inst.alvo, escopos, inst.linha)
-            if tipo_alvo != "PONTEIRO":
+            if tipo_alvo != "ponteiro":
                 raise ErroTipo(
-                    f"Indexação '{inst.alvo}[...]' requer tipo PONTEIRO, encontrado {tipo_alvo}.",
+                    f"Indexação '{inst.alvo}[...]' requer tipo 'ponteiro', encontrado {tipo_alvo}.",
                     linha=inst.linha,
                 )
             tipo_idx = self._inferir_expressao(inst.indice, escopos)
             if not _eh_inteiro(tipo_idx):
                 raise ErroTipo("O índice de ponteiro deve ser inteiro.", linha=inst.linha)
             tipo_val = self._inferir_expressao(inst.valor, escopos)
-            if not (_eh_inteiro(tipo_val) or tipo_val in {"PONTEIRO", "DECIMAL"}):
+            if not (_eh_inteiro(tipo_val) or tipo_val in {"ponteiro", "decimal"}):
                 raise ErroTipo(
                     "A escrita indexada em ponteiro espera valor inteiro, decimal ou ponteiro.",
                     linha=inst.linha,
@@ -211,7 +234,7 @@ class _VerificadorTiposN2:
         if isinstance(inst, InstrucaoSe):
             tipo_cond = self._inferir_expressao(inst.condicao, escopos)
             if not _eh_inteiro(tipo_cond):
-                raise ErroTipo("A condição de 'SE' deve ser inteira/booleana.", linha=inst.linha)
+                raise ErroTipo("A condição de 'se' deve ser inteira/booleana.", linha=inst.linha)
             escopos.append({})
             self._verificar_bloco(inst.bloco_entao, escopos, tipo_retorno)
             escopos.pop()
@@ -224,7 +247,7 @@ class _VerificadorTiposN2:
         if isinstance(inst, InstrucaoEnquanto):
             tipo_cond = self._inferir_expressao(inst.condicao, escopos)
             if not _eh_inteiro(tipo_cond):
-                raise ErroTipo("A condição de 'ENQUANTO' deve ser inteira/booleana.", linha=inst.linha)
+                raise ErroTipo("A condição de 'enquanto' deve ser inteira/booleana.", linha=inst.linha)
             escopos.append({})
             self._profundidade_ciclo += 1
             try:
@@ -235,15 +258,15 @@ class _VerificadorTiposN2:
             return
 
         if isinstance(inst, InstrucaoParaCada):
-            if not _eh_inteiro(inst.tipo_variavel) or inst.tipo_variavel == "BOOLEANO":
+            if not _eh_inteiro(inst.tipo_variavel) or inst.tipo_variavel == "booleano":
                 raise ErroTipo(
-                    "A variável de ciclo 'PARA_CADA' deve ter tipo inteiro (não BOOLEANO).",
+                    "A variável de ciclo 'para_cada' deve ter tipo inteiro (não 'booleano').",
                     linha=inst.linha,
                 )
             t_ini = self._inferir_expressao(inst.inicio, escopos)
             t_fim = self._inferir_expressao(inst.fim, escopos)
             if not _eh_inteiro(t_ini) or not _eh_inteiro(t_fim):
-                raise ErroTipo("Os limites de 'PARA_CADA' devem ser inteiros.", linha=inst.linha)
+                raise ErroTipo("Os limites de 'para_cada' devem ser inteiros.", linha=inst.linha)
             escopos.append({inst.nome_variavel: inst.tipo_variavel})
             self._profundidade_ciclo += 1
             try:
@@ -255,18 +278,18 @@ class _VerificadorTiposN2:
 
         if isinstance(inst, InstrucaoQuebrar):
             if self._profundidade_ciclo <= 0:
-                raise ErroTipo("Instrução 'QUEBRAR' só pode ser usada dentro de um ciclo.", linha=inst.linha)
+                raise ErroTipo("Instrução 'quebrar' só pode ser usada dentro de um ciclo.", linha=inst.linha)
             return
 
         if isinstance(inst, InstrucaoContinuar):
             if self._profundidade_ciclo <= 0:
-                raise ErroTipo("Instrução 'CONTINUAR' só pode ser usada dentro de um ciclo.", linha=inst.linha)
+                raise ErroTipo("Instrução 'continuar' só pode ser usada dentro de um ciclo.", linha=inst.linha)
             return
 
         if isinstance(inst, InstrucaoDevolver):
-            if tipo_retorno == "VAZIO":
+            if tipo_retorno == "vazio":
                 if inst.valor is not None:
-                    raise ErroTipo("Função VAZIO não pode devolver valor.", linha=inst.linha)
+                    raise ErroTipo("Função 'vazio' não pode devolver valor.", linha=inst.linha)
                 return
             if inst.valor is None:
                 raise ErroTipo(f"Função com retorno {tipo_retorno} deve devolver um valor.", linha=inst.linha)
@@ -281,9 +304,9 @@ class _VerificadorTiposN2:
 
         if isinstance(inst, InstrucaoLibertarMemoria):
             t_ptr = self._inferir_expressao(inst.ponteiro, escopos)
-            if t_ptr != "PONTEIRO":
+            if t_ptr != "ponteiro":
                 raise ErroTipo(
-                    f"LIBERTAR_MEMÓRIA espera PONTEIRO, encontrado {t_ptr}.",
+                    f"'libertar_memória' espera 'ponteiro', encontrado {t_ptr}.",
                     linha=inst.linha,
                 )
             return
@@ -296,81 +319,82 @@ class _VerificadorTiposN2:
             return
 
     def _inferir_expressao(self, expr: Expressao, escopos: list[dict[str, str]]) -> str:
+        """Infere e valida recursivamente o tipo de uma expressão."""
         if isinstance(expr, LiteralInteiro):
-            return self._registar(expr, "INTEIRO_64")
+            return self._registar(expr, "inteiro_64")
         if isinstance(expr, LiteralDecimal):
-            return self._registar(expr, "DECIMAL")
+            return self._registar(expr, "decimal")
         if isinstance(expr, LiteralCaractere):
             if not (0 <= expr.codigo <= 255):
                 raise ErroTipo(
                     f"Código de caractere {expr.codigo} fora do intervalo 0..255.",
                     linha=expr.linha,
                 )
-            return self._registar(expr, "CARACTERE")
+            return self._registar(expr, "caractere")
         if isinstance(expr, LiteralBooleano):
-            return self._registar(expr, "BOOLEANO")
+            return self._registar(expr, "booleano")
         if isinstance(expr, ReferenciaVariavel):
             return self._registar(expr, self._procurar_variavel(expr.nome, escopos, expr.linha))
 
         if isinstance(expr, AlocarMemoria):
             t_tam = self._inferir_expressao(expr.tamanho, escopos)
             if not _eh_inteiro(t_tam):
-                raise ErroTipo("ALOCAR_MEMÓRIA espera tamanho inteiro.", linha=expr.linha)
-            return self._registar(expr, "PONTEIRO")
+                raise ErroTipo("'alocar_memória' espera tamanho inteiro.", linha=expr.linha)
+            return self._registar(expr, "ponteiro")
 
         if isinstance(expr, AcessoIndice):
             t_alvo = self._procurar_variavel(expr.alvo, escopos, expr.linha)
-            if t_alvo != "PONTEIRO":
+            if t_alvo != "ponteiro":
                 raise ErroTipo(
-                    f"Indexação '{expr.alvo}[...]' requer PONTEIRO, encontrado {t_alvo}.",
+                    f"Indexação '{expr.alvo}[...]' requer 'ponteiro', encontrado {t_alvo}.",
                     linha=expr.linha,
                 )
             t_idx = self._inferir_expressao(expr.indice, escopos)
             if not _eh_inteiro(t_idx):
                 raise ErroTipo("Índice de ponteiro deve ser inteiro.", linha=expr.linha)
-            return self._registar(expr, "INTEIRO_64")
+            return self._registar(expr, "inteiro_64")
 
         if isinstance(expr, ExpressaoUnaria):
             t_op = self._inferir_expressao(expr.operando, escopos)
-            if expr.operador == "-" and t_op == "DECIMAL":
-                return self._registar(expr, "DECIMAL")
+            if expr.operador == "-" and t_op == "decimal":
+                return self._registar(expr, "decimal")
             if not _eh_inteiro(t_op):
                 raise ErroTipo(
                     f"Operador unário '{expr.operador}' requer operando inteiro.",
                     linha=expr.linha,
                 )
-            return self._registar(expr, "INTEIRO_64")
+            return self._registar(expr, "inteiro_64")
 
         if isinstance(expr, ExpressaoBinaria):
             t_esq = self._inferir_expressao(expr.esquerda, escopos)
             t_dir = self._inferir_expressao(expr.direita, escopos)
-            if t_esq == "DECIMAL" and t_dir == "DECIMAL":
+            if t_esq == "decimal" and t_dir == "decimal":
                 if expr.operador in {"+", "-", "*", "/"}:
-                    return self._registar(expr, "DECIMAL")
+                    return self._registar(expr, "decimal")
                 if expr.operador in {"==", "!=", "<", "<=", ">", ">="}:
-                    return self._registar(expr, "INTEIRO_64")
+                    return self._registar(expr, "inteiro_64")
                 raise ErroTipo(
-                    f"Operador '{expr.operador}' não é suportado para valores DECIMAL.",
+                    f"Operador '{expr.operador}' não é suportado para valores 'decimal'.",
                     linha=expr.linha,
                 )
-            if t_esq == "DECIMAL" or t_dir == "DECIMAL":
+            if t_esq == "decimal" or t_dir == "decimal":
                 raise ErroTipo(
                     f"Não é possível misturar {t_esq} e {t_dir} com '{expr.operador}'. "
                     "Use para_decimal(...) ou para_inteiro(...).",
                     linha=expr.linha,
                 )
             if expr.operador in {"==", "!="} and (
-                (t_esq == "PONTEIRO" and t_dir == "PONTEIRO")
-                or (t_esq == "PONTEIRO" and _eh_ponteiro_nulo(expr.direita))
-                or (t_dir == "PONTEIRO" and _eh_ponteiro_nulo(expr.esquerda))
+                (t_esq == "ponteiro" and t_dir == "ponteiro")
+                or (t_esq == "ponteiro" and _eh_ponteiro_nulo(expr.direita))
+                or (t_dir == "ponteiro" and _eh_ponteiro_nulo(expr.esquerda))
             ):
-                return self._registar(expr, "INTEIRO_64")
+                return self._registar(expr, "inteiro_64")
             if not (_eh_inteiro(t_esq) and _eh_inteiro(t_dir)):
                 raise ErroTipo(
                     f"Operador '{expr.operador}' incompatível com tipos {t_esq} e {t_dir}.",
                     linha=expr.linha,
                 )
-            return self._registar(expr, "INTEIRO_64")
+            return self._registar(expr, "inteiro_64")
 
         if isinstance(expr, ChamadaFuncao):
             if expr.nome == "para_decimal":
@@ -378,11 +402,11 @@ class _VerificadorTiposN2:
                     self._inferir_expressao(expr.argumentos[0], escopos)
                 ):
                     raise ErroTipo("para_decimal() espera 1 argumento inteiro.", linha=expr.linha)
-                return self._registar(expr, "DECIMAL")
+                return self._registar(expr, "decimal")
             if expr.nome == "para_inteiro":
-                if len(expr.argumentos) != 1 or self._inferir_expressao(expr.argumentos[0], escopos) != "DECIMAL":
-                    raise ErroTipo("para_inteiro() espera 1 argumento DECIMAL.", linha=expr.linha)
-                return self._registar(expr, "INTEIRO_64")
+                if len(expr.argumentos) != 1 or self._inferir_expressao(expr.argumentos[0], escopos) != "decimal":
+                    raise ErroTipo("para_inteiro() espera 1 argumento 'decimal'.", linha=expr.linha)
+                return self._registar(expr, "inteiro_64")
 
             if expr.nome not in self.funcoes:
                 raise ErroTipo(f"Função não declarada '{expr.nome}'.", linha=expr.linha)
@@ -408,5 +432,5 @@ class _VerificadorTiposN2:
 
 
 def verificar_tipos(programa: Programa, exigir_principal: bool = True) -> dict[int, str]:
-    """Valida a tipagem estática e escopos de um programa Nível 2."""
+    """Valida a tipagem estática e os escopos de um programa do Nível 2."""
     return _VerificadorTiposN2(programa, exigir_principal=exigir_principal).verificar()

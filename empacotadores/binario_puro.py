@@ -1,15 +1,15 @@
-"""Empacotador de saída binária pura (.bin) e Intel HEX (.hex)."""
+"""Empacotador de imagem binária plana (extensão .bin) e formato hexadecimal da Intel (Intel HEX, extensão .hex)."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
 from nucleo.erros import ErroEmpacotamento
-from nucleo.modelo_ir import ResultadoBinario
+from nucleo.representacao_intermedia import ResultadoBinario
 
 
 def empacotar_binario_puro(resultado: ResultadoBinario) -> bytes:
-    """Devolve diretamente a sequência de bytes gerada pelo motor binário."""
+    """Devolve diretamente a sequência de bytes da imagem binária plana sem cabeçalhos nem metadados."""
     return resultado.codigo
 
 
@@ -18,7 +18,9 @@ def empacotar_intel_hex(
     endereco_inicial: int | None = None,
     usar_origem_padrao: bool = True,
 ) -> str:
-    """Serializa o código binário no formato textual Intel HEX (I8HEX ou I32HEX)."""
+    """Serializa o código binário no formato textual hexadecimal da Intel (Intel HEX, variantes I8HEX ou I32HEX)."""
+    # Determina o endereço de carregamento inicial: usa o endereço explícito do
+    # resultado binário ou, por omissão, a origem predefinida na tabela da arquitetura.
     if endereco_inicial is None:
         if resultado.endereco_base != 0 or resultado.origem_explicita or not usar_origem_padrao:
             endereco_inicial = resultado.endereco_base
@@ -39,6 +41,7 @@ def empacotar_intel_hex(
         )
 
     linhas: list[str] = []
+    # Acima de 64 KiB (0x10000) é necessário emitir registos de endereço linear estendido (I32HEX).
     precisa_i32 = (endereco_inicial + len(codigo)) > 0x10000
     segmento_atual = -1
 
@@ -46,17 +49,20 @@ def empacotar_intel_hex(
     while deslocamento < len(codigo):
         endereco_abs = endereco_inicial + deslocamento
         seg_superior = (endereco_abs >> 16) & 0xFFFF
+        # Sempre que muda o segmento de 64 KiB, emite um registo de tipo 04 com os 16 bits superiores.
         if precisa_i32 and seg_superior != segmento_atual:
             segmento_atual = seg_superior
             soma_ela = 2 + 0 + 0 + 0x04 + ((seg_superior >> 8) & 0xFF) + (seg_superior & 0xFF)
             csum_ela = (-soma_ela) & 0xFF
             linhas.append(f":02000004{seg_superior:04X}{csum_ela:02X}")
 
+        # Cada registo de dados (tipo 00) transporta no máximo 16 bytes sem cruzar a fronteira de 64 KiB.
         endereco = endereco_abs & 0xFFFF
         limite_seg = 0x10000 - endereco
         tam_bloco = min(16, len(codigo) - deslocamento, limite_seg)
         bloco = codigo[deslocamento : deslocamento + tam_bloco]
         tamanho = len(bloco)
+        # A soma de verificação (checksum) corresponde ao complemento para dois da soma dos bytes da linha.
         soma = (
             tamanho
             + ((endereco >> 8) & 0xFF)
@@ -69,12 +75,13 @@ def empacotar_intel_hex(
         linhas.append(f":{tamanho:02X}{endereco:04X}00{dados_hex}{checksum:02X}")
         deslocamento += tam_bloco
 
+    # Registo final de fim de ficheiro (tipo 01, soma de verificação fixa 0xFF).
     linhas.append(":00000001FF")
     return "\n".join(linhas) + "\n"
 
 
 def gravar_binario_puro(resultado: ResultadoBinario, caminho_saida: Path) -> Path:
-    """Grava o binário puro num ficheiro em disco."""
+    """Grava a imagem binária plana (extensão .bin) num ficheiro em disco."""
     caminho_saida.parent.mkdir(parents=True, exist_ok=True)
     caminho_saida.write_bytes(empacotar_binario_puro(resultado))
     return caminho_saida
@@ -86,7 +93,7 @@ def gravar_intel_hex(
     endereco_inicial: int | None = None,
     usar_origem_padrao: bool = True,
 ) -> Path:
-    """Grava a representação Intel HEX (.hex) num ficheiro em disco."""
+    """Grava a representação textual hexadecimal da Intel (Intel HEX, extensão .hex) num ficheiro em disco."""
     caminho_saida.parent.mkdir(parents=True, exist_ok=True)
     caminho_saida.write_text(
         empacotar_intel_hex(

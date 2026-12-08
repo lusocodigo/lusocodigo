@@ -1,0 +1,614 @@
+{
+  "extensao": {
+    "identificador": "x86_64_vetores_256",
+    "arquitetura_alvo": "x86_64",
+    "descricao": "Extensão vetorial AVX2 de 256 bits (registos YMM0..YMM15 e operações VEX de três operandos) para x86-64."
+  },
+  "registos": {
+    "especificos": {
+      "registo_vetor_largo_0_256": {
+        "codigo_hardware": 0,
+        "largura_bits": 256,
+        "classe": "vetor",
+        "nome_nativo_referencia": "ymm0",
+        "descricao": "Registo vetorial AVX2 YMM0 de 256 bits."
+      },
+      "registo_vetor_largo_1_256": {
+        "codigo_hardware": 1,
+        "largura_bits": 256,
+        "classe": "vetor",
+        "nome_nativo_referencia": "ymm1",
+        "descricao": "Registo vetorial AVX2 YMM1 de 256 bits."
+      },
+      "registo_vetor_largo_2_256": {
+        "codigo_hardware": 2,
+        "largura_bits": 256,
+        "classe": "vetor",
+        "nome_nativo_referencia": "ymm2",
+        "descricao": "Registo vetorial AVX2 YMM2 de 256 bits."
+      },
+      "registo_vetor_largo_3_256": {
+        "codigo_hardware": 3,
+        "largura_bits": 256,
+        "classe": "vetor",
+        "nome_nativo_referencia": "ymm3",
+        "descricao": "Registo vetorial AVX2 YMM3 de 256 bits."
+      },
+      "registo_vetor_largo_4_256": {
+        "codigo_hardware": 4,
+        "largura_bits": 256,
+        "classe": "vetor",
+        "nome_nativo_referencia": "ymm4",
+        "descricao": "Registo vetorial AVX2 YMM4 de 256 bits."
+      },
+      "registo_vetor_largo_5_256": {
+        "codigo_hardware": 5,
+        "largura_bits": 256,
+        "classe": "vetor",
+        "nome_nativo_referencia": "ymm5",
+        "descricao": "Registo vetorial AVX2 YMM5 de 256 bits."
+      },
+      "registo_vetor_largo_6_256": {
+        "codigo_hardware": 6,
+        "largura_bits": 256,
+        "classe": "vetor",
+        "nome_nativo_referencia": "ymm6",
+        "descricao": "Registo vetorial AVX2 YMM6 de 256 bits."
+      },
+      "registo_vetor_largo_7_256": {
+        "codigo_hardware": 7,
+        "largura_bits": 256,
+        "classe": "vetor",
+        "nome_nativo_referencia": "ymm7",
+        "descricao": "Registo vetorial AVX2 YMM7 de 256 bits."
+      },
+      "registo_vetor_largo_8_256": {
+        "codigo_hardware": 8,
+        "largura_bits": 256,
+        "classe": "vetor",
+        "nome_nativo_referencia": "ymm8",
+        "descricao": "Registo vetorial AVX2 YMM8 de 256 bits."
+      },
+      "registo_vetor_largo_9_256": {
+        "codigo_hardware": 9,
+        "largura_bits": 256,
+        "classe": "vetor",
+        "nome_nativo_referencia": "ymm9",
+        "descricao": "Registo vetorial AVX2 YMM9 de 256 bits."
+      },
+      "registo_vetor_largo_10_256": {
+        "codigo_hardware": 10,
+        "largura_bits": 256,
+        "classe": "vetor",
+        "nome_nativo_referencia": "ymm10",
+        "descricao": "Registo vetorial AVX2 YMM10 de 256 bits."
+      },
+      "registo_vetor_largo_11_256": {
+        "codigo_hardware": 11,
+        "largura_bits": 256,
+        "classe": "vetor",
+        "nome_nativo_referencia": "ymm11",
+        "descricao": "Registo vetorial AVX2 YMM11 de 256 bits."
+      },
+      "registo_vetor_largo_12_256": {
+        "codigo_hardware": 12,
+        "largura_bits": 256,
+        "classe": "vetor",
+        "nome_nativo_referencia": "ymm12",
+        "descricao": "Registo vetorial AVX2 YMM12 de 256 bits."
+      },
+      "registo_vetor_largo_13_256": {
+        "codigo_hardware": 13,
+        "largura_bits": 256,
+        "classe": "vetor",
+        "nome_nativo_referencia": "ymm13",
+        "descricao": "Registo vetorial AVX2 YMM13 de 256 bits."
+      },
+      "registo_vetor_largo_14_256": {
+        "codigo_hardware": 14,
+        "largura_bits": 256,
+        "classe": "vetor",
+        "nome_nativo_referencia": "ymm14",
+        "descricao": "Registo vetorial AVX2 YMM14 de 256 bits."
+      },
+      "registo_vetor_largo_15_256": {
+        "codigo_hardware": 15,
+        "largura_bits": 256,
+        "classe": "vetor",
+        "nome_nativo_referencia": "ymm15",
+        "descricao": "Registo vetorial AVX2 YMM15 de 256 bits."
+      }
+    }
+  },
+  "instrucoes": {
+    "mover_vetor_256": {
+      "categoria": "vetor",
+      "descricao": "Copia 256 bits alinhados entre registos vetoriais YMM (VMOVDQA).",
+      "nativo": {
+        "suportado": true,
+        "mnemonica_metal": "vmovdqa",
+        "requer_modulo": "vetores_256",
+        "ciclos_estimados": 1
+      },
+      "portatil": {
+        "estrategia": "sintese_ciclos",
+        "ciclos_sintese": 2,
+        "preserva_estado": true,
+        "sequencia_equivalente": [
+          "mover_vetor_128",
+          "mover_vetor_128"
+        ],
+        "descricao_estrategia": "Emulação por duas movimentações SSE2 de 128 bits quando AVX2 não estiver disponível."
+      },
+      "variantes": [
+        {
+          "identificador": "ymm_ymm",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 256,
+              "classe_registo": "vetor"
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 256,
+              "classe_registo": "vetor"
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "C4"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "vex_byte_1",
+              "campos_bits": [
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 7,
+                  "largura_bits": 1,
+                  "transformacao": {
+                    "subtrair_de": 15,
+                    "deslocar_direita": 3,
+                    "mascara_bits": 1
+                  }
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 1,
+                  "valor": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 1,
+                  "transformacao": {
+                    "subtrair_de": 15,
+                    "deslocar_direita": 3,
+                    "mascara_bits": 1
+                  }
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 5,
+                  "valor": 1
+                }
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "vex_byte_2",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 7,
+                  "largura_bits": 1,
+                  "valor": 0
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 4,
+                  "valor": 15
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 2,
+                  "largura_bits": 1,
+                  "valor": 1
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 2,
+                  "valor": 1
+                }
+              ]
+            },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "6F"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "modrm",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "somar_vetor_256_32": {
+      "categoria": "vetor",
+      "descricao": "Soma oito inteiros empacotados de 32 bits entre dois registos YMM com destino independente (VPADDD).",
+      "nativo": {
+        "suportado": true,
+        "mnemonica_metal": "vpaddd",
+        "requer_modulo": "vetores_256",
+        "ciclos_estimados": 1
+      },
+      "portatil": {
+        "estrategia": "sintese_ciclos",
+        "ciclos_sintese": 8,
+        "preserva_estado": false,
+        "sequencia_equivalente": [
+          "somar_vetor_128_32",
+          "somar_vetor_128_32"
+        ],
+        "descricao_estrategia": "Síntese em dois ciclos SSE2 de 128 bits ou oito somas escalares quando ausente no metal."
+      },
+      "variantes": [
+        {
+          "identificador": "ymm_ymm_ymm",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 256,
+              "classe_registo": "vetor"
+            },
+            {
+              "nome": "esquerda",
+              "tipo": "registo",
+              "largura_bits": 256,
+              "classe_registo": "vetor"
+            },
+            {
+              "nome": "direita",
+              "tipo": "registo",
+              "largura_bits": 256,
+              "classe_registo": "vetor"
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "C4"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "vex_byte_1",
+              "campos_bits": [
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 7,
+                  "largura_bits": 1,
+                  "transformacao": {
+                    "subtrair_de": 15,
+                    "deslocar_direita": 3,
+                    "mascara_bits": 1
+                  }
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 1,
+                  "valor": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "direita",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 1,
+                  "transformacao": {
+                    "subtrair_de": 15,
+                    "deslocar_direita": 3,
+                    "mascara_bits": 1
+                  }
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 5,
+                  "valor": 1
+                }
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "vex_byte_2",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 7,
+                  "largura_bits": 1,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "esquerda",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 4,
+                  "transformacao": {
+                    "subtrair_de": 15,
+                    "mascara_bits": 15
+                  }
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 2,
+                  "largura_bits": 1,
+                  "valor": 1
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 2,
+                  "valor": 1
+                }
+              ]
+            },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "FE"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "modrm",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "direita",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "ou_exclusivo_vetor_256": {
+      "categoria": "vetor",
+      "descricao": "Aplica OU exclusivo bit-a-bit de 256 bits entre dois registos YMM com destino independente (VPXOR).",
+      "nativo": {
+        "suportado": true,
+        "mnemonica_metal": "vpxor",
+        "requer_modulo": "vetores_256",
+        "ciclos_estimados": 1
+      },
+      "portatil": {
+        "estrategia": "sintese_ciclos",
+        "ciclos_sintese": 4,
+        "preserva_estado": false,
+        "sequencia_equivalente": [
+          "ou_exclusivo_vetor_128",
+          "ou_exclusivo_vetor_128"
+        ],
+        "descricao_estrategia": "Síntese em dois ciclos SSE2 de 128 bits quando AVX2 está ausente no metal."
+      },
+      "variantes": [
+        {
+          "identificador": "ymm_ymm_ymm",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 256,
+              "classe_registo": "vetor"
+            },
+            {
+              "nome": "esquerda",
+              "tipo": "registo",
+              "largura_bits": 256,
+              "classe_registo": "vetor"
+            },
+            {
+              "nome": "direita",
+              "tipo": "registo",
+              "largura_bits": 256,
+              "classe_registo": "vetor"
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "C4"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "vex_byte_1",
+              "campos_bits": [
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 7,
+                  "largura_bits": 1,
+                  "transformacao": {
+                    "subtrair_de": 15,
+                    "deslocar_direita": 3,
+                    "mascara_bits": 1
+                  }
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 1,
+                  "valor": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "direita",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 1,
+                  "transformacao": {
+                    "subtrair_de": 15,
+                    "deslocar_direita": 3,
+                    "mascara_bits": 1
+                  }
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 5,
+                  "valor": 1
+                }
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "vex_byte_2",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 7,
+                  "largura_bits": 1,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "esquerda",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 4,
+                  "transformacao": {
+                    "subtrair_de": 15,
+                    "mascara_bits": 15
+                  }
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 2,
+                  "largura_bits": 1,
+                  "valor": 1
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 2,
+                  "valor": 1
+                }
+              ]
+            },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "EF"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "modrm",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "direita",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

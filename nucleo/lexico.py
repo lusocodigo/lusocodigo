@@ -1,4 +1,11 @@
-"""Analisador léxico estrito para a linguagem LusoCódigo (.luso)."""
+"""Analisador léxico estrito para a linguagem LusoCódigo (.luso).
+
+A análise léxica é a primeira etapa de um compilador: transforma uma sequência
+contínua de caracteres (o texto do programa) numa lista estruturada de unidades
+léxicas (tokens), como identificadores, números inteiros, literais de texto e
+pontuação, descartando espaços e comentários enquanto guarda a linha e a coluna
+exatas para diagnósticos precisos.
+"""
 
 from __future__ import annotations
 
@@ -7,6 +14,8 @@ from enum import Enum
 
 from nucleo.erros import ErroLexico
 
+# Conjunto exaustivo de letras permitidas em identificadores, exigindo acentuação
+# portuguesa correta desde a fase léxica.
 _CARACTERES_ALFABETO_PT = (
     "abcdefghijklmnopqrstuvwxyz"
     "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
@@ -16,7 +25,7 @@ _CARACTERES_ALFABETO_PT = (
 
 
 class TipoToken(Enum):
-    """Tipos de tokens produzidos pelo analisador léxico do Nível 1."""
+    """Tipos de unidades léxicas (tokens) produzidos pelo analisador léxico do Nível 1."""
 
     IDENTIFICADOR = "IDENTIFICADOR"
     INTEIRO = "INTEIRO"
@@ -36,7 +45,7 @@ class TipoToken(Enum):
 
 @dataclass(frozen=True)
 class Token:
-    """Unidade léxica com texto original e posição exata no código-fonte."""
+    """Unidade léxica (token) com o texto original e a posição exata no código-fonte."""
 
     tipo: TipoToken
     texto: str
@@ -45,16 +54,21 @@ class Token:
 
 
 def _eh_inicio_identificador(caractere: str) -> bool:
+    """Verifica se o caractere pode iniciar um identificador (letra portuguesa ou '_')."""
     return caractere in _CARACTERES_ALFABETO_PT or caractere == "_"
 
 
 def _eh_continuacao_identificador(caractere: str) -> bool:
+    """Verifica se o caractere pode continuar um identificador (inclui dígitos decimais)."""
     return _eh_inicio_identificador(caractere) or ("0" <= caractere <= "9")
 
 
 def _ler_numero(codigo: str, indice: int, linha: int, coluna: int) -> tuple[str, int]:
+    """Lê um literal numérico inteiro em base hexadecimal ('0x'), binária ('0b') ou decimal."""
     tamanho = len(codigo)
     inicio = indice
+    # Trata prefixos de base explícita ('0x'/'0X' para hexadecimal, '0b'/'0B' para binário),
+    # permitindo o uso de '_' como separador visual de dígitos.
     if codigo[indice] == "0" and indice + 1 < tamanho and codigo[indice + 1] in {"x", "X", "b", "B"}:
         prefixo = codigo[indice + 1].lower()
         indice += 2
@@ -90,13 +104,14 @@ def _ler_numero(codigo: str, indice: int, linha: int, coluna: int) -> tuple[str,
 
 
 def analisar_lexico(codigo_fonte: str) -> list[Token]:
-    """Converte o texto fonte em uma lista de tokens com rigor ortográfico."""
+    """Converte o código-fonte numa lista de unidades léxicas (tokens) com rigor ortográfico."""
     tokens: list[Token] = []
     indice = 0
     tamanho = len(codigo_fonte)
     linha = 1
     coluna = 1
 
+    # Mapeamento direto de pontuadores e operadores de um único caractere.
     simbolos_simples = {
         ",": TipoToken.VIRGULA,
         ":": TipoToken.DOIS_PONTOS,
@@ -112,11 +127,14 @@ def analisar_lexico(codigo_fonte: str) -> list[Token]:
     while indice < tamanho:
         caractere = codigo_fonte[indice]
 
+        # Ignora espaços horizontais mantendo a contagem exata da coluna.
         if caractere in {" ", "\t", "\r"}:
             indice += 1
             coluna += 1
             continue
 
+        # Preserva quebras de linha como unidades léxicas porque as instruções de
+        # montagem são delimitadas pelo fim de linha.
         if caractere == "\n":
             tokens.append(Token(TipoToken.NOVA_LINHA, "\n", linha, coluna))
             indice += 1
@@ -124,6 +142,8 @@ def analisar_lexico(codigo_fonte: str) -> list[Token]:
             coluna = 1
             continue
 
+        # Comentários de estilo tradicional em montagem (';') ou estilo C ('//') são
+        # ignorados até ao final da linha.
         if caractere == ";":
             while indice < tamanho and codigo_fonte[indice] != "\n":
                 indice += 1
@@ -147,6 +167,8 @@ def analisar_lexico(codigo_fonte: str) -> list[Token]:
             indice = novo_indice
             continue
 
+        # Literais de texto delimitados por aspas duplas, com suporte para sequências
+        # de escape controladas (\n, \r, \t, \0, \\, \").
         if caractere == '"':
             inicio_col = coluna
             indice += 1
@@ -199,5 +221,6 @@ def analisar_lexico(codigo_fonte: str) -> list[Token]:
             coluna=coluna,
         )
 
+    # Marca sentinela de fim de ficheiro para simplificar a leitura à frente no analisador sintático.
     tokens.append(Token(TipoToken.FIM_FICHEIRO, "", linha, coluna))
     return tokens

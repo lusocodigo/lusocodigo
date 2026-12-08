@@ -1,0 +1,636 @@
+# Manual do Iniciante — LusoCódigo (`.luso`)
+
+Bem-vindo ao **LusoCódigo**! Este manual foi pensado para que possas aprender a programar **passo a passo, de forma autónoma**, em **Português de Portugal** — desde o teu primeiro `"Olá, Mundo!"` até à exploração de como o computador executa o código por baixo do capô.
+
+> **Regra de ouro da sintaxe:** no LusoCódigo, toda a sintaxe da linguagem (palavras-chave, tipos, mnemónicas, diretivas e funções da biblioteca padrão) escreve-se **100% em minúsculas** e com **acentuação correta** (ex.: `função`, `inteiro_64`, `se_não`, `dicionário`).
+
+---
+
+## Índice
+
+1. [O que é o LusoCódigo e os 4 Níveis de Abstração](#1-o-que-é-o-lusocódigo-e-os-4-níveis-de-abstração)
+2. [Instalação e Configuração do Terminal Windows (UTF-8)](#2-instalação-e-configuração-do-terminal-windows-utf-8)
+3. [O Teu Primeiro Programa: "Olá, Mundo!"](#3-o-teu-primeiro-programa-olá-mundo)
+4. [Variáveis, Tipos, Operadores e Conversões](#4-variáveis-tipos-operadores-e-conversões)
+5. [Decisões e Repetições](#5-decisões-e-repetições)
+6. [Funções, Listas, Dicionários e Estruturas](#6-funções-listas-dicionários-e-estruturas)
+7. [Usar a Biblioteca Padrão](#7-usar-a-biblioteca-padrão)
+8. [Explorar Por Baixo do Capô (Inspetor, Nível 2, Nível 1 e Nível 0.3)](#8-explorar-por-baixo-do-capô-inspetor-nível-2-nível-1-e-nível-03)
+9. [Guia de Erros Frequentes e Como os Resolver](#9-guia-de-erros-frequentes-e-como-os-resolver)
+10. [5 Exercícios Práticos (com Soluções Completas)](#10-5-exercícios-práticos-com-soluções-completas)
+
+---
+
+## 1. O que é o LusoCódigo e os 4 Níveis de Abstração
+
+O **LusoCódigo** é um compilador multinível em Português de Portugal Clássico. Ao contrário da maioria das linguagens que apenas têm um nível de programação, o LusoCódigo permite-te programar no nível mais confortável (**Nível 3**) e, quando tiveres curiosidade, descer degrau a degrau até às instruções reais do processador (**Nível 0.x**), sempre em português!
+
+Os **4 níveis de abstração** funcionam como uma escada:
+
+| Nível | Nome | Para que serve? | Exemplo do que escreves |
+|-------|------|-----------------|------------------------|
+| **3** | **Alto Nível** | Programas completos no dia a dia: texto, listas dinâmicas, dicionários, estruturas e biblioteca padrão, com gestão automática de memória (**ARC**). | `escrever_linha("Olá!")`, `estrutura Aluno:`, `lista notas = [15, 18]` |
+| **2** | **Estruturado** | Programação próxima da máquina com funções, ciclos, tipos inteiros de largura fixa e gestão explícita de memória (`alocar_memória`). | `função soma(inteiro_64 a, inteiro_64 b) -> inteiro_64:` |
+| **1** | **Montagem Portátil** | Instruções de baixo nível usando **registos universais** (`acumulador`, `contador`, `dados`). O compilador traduz automaticamente para `x86_64`, `arm64`, `avr`, etc. | `mover_valor(acumulador, 10)` e `somar(acumulador, contador)` |
+| **0.1 / 0.2 / 0.3** | **Nível de Máquina / Nativo Literal** | Controlo total do hardware real. Nos subníveis **`0.1`** e **`0.2`**, a montagem segue estritamente a tabela da arquitetura sem síntese portátil. No subnível **`0.3` (Nativo Literal)**, exiges um `.modelo` concreto de processador e usas registos específicos do chip (ex.: `registo_acumulador_64`), sem síntese oculta. | `.nível "0.3"`, `.modelo "x86_64_generico"`, `mover_valor(registo_acumulador_64, 42)` |
+
+> **Dica de aprendizagem:** começa sempre no **Nível 3**. Quando dominares variáveis, ciclos e funções, usa o comando `lusocodigo inspecionar` para veres o mesmo programa transformado em Nível 2, Nível 1 e octetos binários!
+
+---
+
+## 2. Instalação e Configuração do Terminal Windows (UTF-8)
+
+### 2.1 Instalar o LusoCódigo
+
+Precisas de **Python 3.12** ou superior instalado no teu computador. Na pasta raiz do repositório (`Luso_Código`), executa:
+
+```powershell
+pip install -e ".[dev]"
+```
+
+Depois de instalar, ficas com dois comandos disponíveis no terminal:
+- `lusocodigo` — o compilador, verificador, corretor, simulador e inspetor;
+- `lusocodigo-editor` — o servidor de linguagem (LSP) para editores de código.
+
+### 2.2 Ver acentos perfeitamente no terminal do Windows
+
+Como o LusoCódigo usa acentos e cedilhas (`ç`, `ã`, `é`, `í`, `ó`, `ú`), todos os ficheiros `.luso` devem ser guardados em **UTF-8**.
+
+No Windows, o comando `lusocodigo` configura **automaticamente** a consola para UTF-8 através do módulo `ferramentas/terminal_utf8.py` (que ativa a página de código `65001` no Windows via `SetConsoleOutputCP(65001)` e `SetConsoleCP(65001)` e reconfigura os fluxos de entrada/saída para `utf-8`).
+
+Ainda assim, se executares programas compilados (`.exe`) diretamente ou usares terminais mais antigos (`cmd.exe` ou PowerShell 5.1) e vires símbolos estranhos como `OlÃ¡` ou `funÃ§Ã£o`, faz o seguinte:
+
+1. **No `cmd.exe` (Linha de Comandos):**
+   ```bat
+   chcp 65001
+   ```
+2. **No Windows PowerShell 5.1:**
+   ```powershell
+   chcp 65001
+   [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+   ```
+3. **Escolher uma fonte compatível:**
+   - Usa o **Terminal do Windows** (*Windows Terminal*) ou certifica-te de que a fonte da janela é **Cascadia Mono**, **Consolas** ou **Lucida Console** (fontes *Raster* antigas não mostram todos os acentos).
+
+### 2.3 Corrigir acentuação automaticamente com `lusocodigo corrigir`
+
+Se tiveres um teclado sem acentos fáceis ou te esqueceres de acentuar uma palavra-chave, o LusoCódigo traz um corretor automático!
+
+- Para pré-visualizar a correção no ecrã:
+  ```powershell
+  lusocodigo corrigir meu_programa.luso
+  ```
+- Para aplicar as correções diretamente ao ficheiro:
+  ```powershell
+  lusocodigo corrigir meu_programa.luso --aplicar
+  ```
+
+---
+
+## 3. O Teu Primeiro Programa: "Olá, Mundo!"
+
+Cria um ficheiro chamado `ola.luso` (guardado em **UTF-8**) com o seguinte conteúdo:
+
+```luso
+; O meu primeiro programa em LusoCódigo (Nível 3)
+
+função principal() -> inteiro_64:
+    escrever_linha("Olá, Mundo!")
+    devolver 0
+```
+
+Vamos perceber cada parte:
+- `; ...` — um **comentário** (o computador ignora; serve apenas para explicar o código a humanos). Também podes usar `# ...` ou `// ...`.
+- `função principal() -> inteiro_64:` — o ponto de entrada obrigatório do programa. Devolve um número inteiro (`inteiro_64`) ao sistema operativo.
+- **Indentação (4 espaços):** as instruções dentro da função têm de estar avançadas (4 espaços à direita). É assim que o LusoCódigo sabe o que pertence à função.
+- `escrever_linha("Olá, Mundo!")` — imprime a frase no ecrã e muda de linha.
+- `devolver 0` — indica que o programa terminou sem erros (`0` significa sucesso).
+
+### Verificar, simular e compilar
+
+1. **Verificar erros ortográficos e de tipos:**
+   ```powershell
+   lusocodigo verificar ola.luso
+   ```
+2. **Testar no simulador interno (sem precisar de gerar executável):**
+   ```powershell
+   lusocodigo simular ola.luso
+   ```
+3. **Compilar para um executável nativo:**
+   ```powershell
+   # No Windows (gera ola.exe)
+   lusocodigo compilar ola.luso --formato pe -o ola.exe
+
+   # No Linux x86-64 (gera ola.elf)
+   lusocodigo compilar ola.luso --alvo x86_64 --formato elf -o ola.elf
+   ```
+   Depois, no Windows, podes correr `.\ola.exe` no terminal!
+
+---
+
+## 4. Variáveis, Tipos, Operadores e Conversões
+
+Uma **variável** é uma caixa com nome e tipo fixo onde guardas um valor. No LusoCódigo declaras uma variável escrevendo `tipo nome = valor`.
+
+### 4.1 Tipos principais do Nível 3
+
+| Tipo | O que guarda | Exemplo |
+|------|--------------|---------|
+| `inteiro_64` | Números inteiros grandes com sinal (padrão recomendado) | `inteiro_64 idade = 21` |
+| `inteiro_32`, `inteiro_16`, `inteiro_8` | Inteiros mais pequenos (úteis perto do hardware) | `inteiro_8 temperatura = -5` |
+| `decimal` | Números com casas decimais (64 bits IEEE-754) | `decimal preço = 12.50` |
+| `booleano` | Verdade ou mentira (`verdadeiro` ou `falso`) | `booleano ativo = verdadeiro` |
+| `caractere` | Um único caractere entre aspas simples | `caractere letra = 'A'` |
+| `texto` | Cadeia de caracteres UTF-8 entre aspas duplas | `texto cidade = "Coimbra"` |
+
+### 4.2 Operadores
+
+- **Aritméticos:** `+` (soma), `-` (subtração), `*` (multiplicação), `/` (divisão), `%` (resto da divisão inteira).
+- **Comparação (devolvem `booleano`):** `==` (igual), `!=` (diferente), `<`, `<=`, `>`, `>=`.
+- **Lógicos (sempre em português!):**
+  - `e` — verdadeiro apenas se **ambas** as condições forem verdadeiras;
+  - `ou` — verdadeiro se **pelo menos uma** condição for verdadeira;
+  - `não` — inverte o valor lógico (`não falso` dá `verdadeiro`).
+
+```luso
+função principal() -> inteiro_64:
+    inteiro_64 idade = 20
+    booleano tem_bilhete = verdadeiro
+
+    se idade >= 18 e tem_bilhete:
+        escrever_linha("Entrada permitida.")
+
+    se não (idade < 12) ou tem_bilhete:
+        escrever_linha("Condição válida.")
+
+    devolver 0
+```
+
+### 4.3 Conversões entre tipos
+
+Como o LusoCódigo tem tipagem estática, não mistura números diretamente com texto sem conversão explícita:
+
+- `inteiro_para_texto(n)` — converte um inteiro para `texto`;
+- `decimal_para_texto(x)` — converte um `decimal` para `texto`;
+- `para_decimal(n)` — converte um inteiro para `decimal`;
+- `para_inteiro(x)` — converte um `decimal` para `inteiro_64` (trunca a parte decimal).
+
+```luso
+função principal() -> inteiro_64:
+    inteiro_64 unidades = 3
+    decimal preço = 4.50
+    decimal total = para_decimal(unidades) * preço
+
+    texto mensagem = "Total a pagar: " + decimal_para_texto(total) + " EUR"
+    escrever_linha(mensagem)
+    devolver 0
+```
+
+---
+
+## 5. Decisões e Repetições
+
+### 5.1 Decisões: `se`, `se_não_se` e `se_não`
+
+```luso
+função principal() -> inteiro_64:
+    inteiro_64 nota = 16
+
+    se nota >= 18:
+        escrever_linha("Excelente!")
+    se_não_se nota >= 10:
+        escrever_linha("Aprovado.")
+    se_não:
+        escrever_linha("Reprovado.")
+
+    devolver 0
+```
+
+### 5.2 Repetição condicional: `enquanto`
+
+O bloco dentro de `enquanto` repete-se **enquanto** a condição for verdadeira:
+
+```luso
+função principal() -> inteiro_64:
+    inteiro_64 contador = 1
+    enquanto contador <= 5:
+        escrever_linha("Passo: " + inteiro_para_texto(contador))
+        contador = contador + 1
+    devolver 0
+```
+
+### 5.3 Repetição por intervalo ou coleção: `para_cada ... em ...`
+
+Podes usar `para_cada` com um intervalo numérico (`inicio..fim`, em que `fim` é exclusivo, ou seja, `1..6` percorre `1, 2, 3, 4, 5`) ou sobre uma `lista` / `texto`:
+
+- `quebrar` — sai imediatamente do ciclo;
+- `continuar` — salta o resto da volta atual e passa à próxima iteração.
+
+```luso
+função principal() -> inteiro_64:
+    para_cada inteiro_64 n em 1..11:
+        se n == 3:
+            continuar    ; salta o 3
+        se n == 7:
+            quebrar      ; termina o ciclo ao chegar ao 7
+        escrever_linha(inteiro_para_texto(n))
+    devolver 0
+```
+
+---
+
+## 6. Funções, Listas, Dicionários e Estruturas
+
+### 6.1 Funções
+
+Uma função recebe parâmetros com tipo e devolve um resultado (ou `vazio` se não devolver nada):
+
+```luso
+função dobrar(inteiro_64 x) -> inteiro_64:
+    devolver x * 2
+
+função saudar(texto nome) -> vazio:
+    escrever_linha("Bom dia, " + nome + "!")
+
+função principal() -> inteiro_64:
+    saudar("Inês")
+    escrever_linha("Dobro de 7 = " + inteiro_para_texto(dobrar(7)))
+    devolver 0
+```
+
+### 6.2 Listas (`lista`)
+
+Na sintaxe atual do LusoCódigo, o tipo `lista` representa uma lista dinâmica de inteiros (`inteiro_64`) gerida automaticamente por contagem de referências (**ARC**), desempenhando o papel de uma lista de inteiros (`lista<inteiro_64>`):
+
+- `adicionar(minha_lista, valor)` — acrescenta um inteiro no fim;
+- `remover_último(minha_lista)` — remove e devolve o último elemento;
+- `comprimento(minha_lista)` — devolve quantos elementos existem;
+- `somar_lista(minha_lista)` — soma todos os elementos.
+
+```luso
+função principal() -> inteiro_64:
+    lista pontuações = [10, 20, 30]
+    adicionar(pontuações, 40)
+    inteiro_64 último = remover_último(pontuações)
+
+    escrever_linha("Removido: " + inteiro_para_texto(último))
+    escrever_linha("Tamanho atual: " + inteiro_para_texto(comprimento(pontuações)))
+    escrever_linha("Primeiro elemento: " + inteiro_para_texto(pontuações[0]))
+    devolver 0
+```
+
+### 6.3 Dicionários (`dicionário`)
+
+O tipo `dicionário` representa um mapa associativo dinâmico (equivalente concetual a `dicionário<texto, inteiro_64>`): associa chaves (`texto` ou inteiros) a valores inteiros.
+
+- `contém_chave(mapa, chave)` — verifica se a chave existe (`1` se existe, `0` se não existe).
+
+```luso
+função principal() -> inteiro_64:
+    dicionário stock = {"maçãs": 12, "peras": 8}
+    stock["laranjas"] = 15
+
+    se contém_chave(stock, "maçãs"):
+        escrever_linha("Maçãs em armazém: " + inteiro_para_texto(stock["maçãs"]))
+    devolver 0
+```
+
+### 6.4 Estruturas (`estrutura`)
+
+Uma `estrutura` permite agrupar vários dados relacionados num único tipo personalizado:
+
+```luso
+estrutura Livro:
+    texto título
+    inteiro_64 páginas
+    decimal preço
+
+função principal() -> inteiro_64:
+    Livro obra = Livro("Os Lusíadas", 320, 14.90)
+    escrever_linha("Título: " + obra.título)
+    escrever_linha("Páginas: " + inteiro_para_texto(obra.páginas))
+    devolver 0
+```
+
+---
+
+## 7. Usar a Biblioteca Padrão
+
+O LusoCódigo inclui 4 módulos oficiais na pasta `biblioteca/`, que importas com o prefixo `"padrão/..."`:
+
+- `importar "padrão/matematica.luso" como mat`
+  - `mat.potência(base, exp)`, `mat.fatorial(n)`, `mat.máximo_divisor_comum(a, b)`, `mat.mínimo_múltiplo_comum(a, b)`, `mat.é_par(n)`, `mat.limitar_intervalo(valor, min, max)`, `mat.média_lista(valores)`
+- `importar "padrão/colecoes.luso" como col`
+  - `col.máximo_lista(valores)`, `col.mínimo_lista(valores)`, `col.contém_inteiro(valores, alvo)`, `col.contar_ocorrências(valores, alvo)`, `col.índice_de(valores, alvo)`, `col.inverter_lista(valores)`, `col.filtrar_maiores_que(valores, limite)`
+- `importar "padrão/texto.luso" como txt`
+  - `txt.texto_vazio(t)`, `txt.começa_com(t, prefixo)`, `txt.termina_com(t, sufixo)`, `txt.contar_caractere(t, alvo)`, `txt.repetir_texto(t, vezes)`
+- `importar "padrão/formatacao.luso" como fmt`
+  - `fmt.escrever_inteiro(n)`, `fmt.escrever_inteiro_linha(n)`, `fmt.escrever_decimal_2(valor)`, `fmt.escrever_decimal_linha(valor)`, `fmt.escrever_separador(largura)`
+
+Exemplo completo combinando os 4 módulos:
+
+```luso
+importar "padrão/matematica.luso" como mat
+importar "padrão/colecoes.luso" como col
+importar "padrão/texto.luso" como txt
+importar "padrão/formatacao.luso" como fmt
+
+função principal() -> inteiro_64:
+    texto código = "PT-2026"
+    se txt.começa_com(código, "PT-"):
+        escrever_linha("Código português válido!")
+
+    lista valores = [4, 7, 12, 9]
+    escrever("Maior valor: ")
+    fmt.escrever_inteiro_linha(col.máximo_lista(valores))
+    escrever("2 elevado a 6 = ")
+    fmt.escrever_inteiro_linha(mat.potência(2, 6))
+
+    se mat.é_par(12):
+        escrever_linha("12 é par.")
+
+    devolver 0
+```
+
+---
+
+## 8. Explorar Por Baixo do Capô (Inspetor, Nível 2, Nível 1 e Nível 0.3)
+
+Uma das maiores forças do LusoCódigo é poderes ver **exatamente** como o teu código de alto nível se transforma até chegar a zeros e uns.
+
+### 8.1 O Inspetor Raio-X Pedagógico (`lusocodigo inspecionar`)
+
+Executa:
+
+```powershell
+lusocodigo inspecionar exemplos/nivel1_soma_portatil.luso
+```
+
+Ou num programa de Nível 3:
+
+```powershell
+lusocodigo inspecionar exemplos/nivel3_ola_mundo.luso
+```
+
+O inspetor mostra-te:
+- O código traduzido para Nível 2 (se partires do Nível 3);
+- A Representação Intermédia (IR) de Nível 1;
+- Cada instrução desmontada, os seus **octetos em hexadecimal** e os **campos de bits**!
+
+Podes também usar:
+- `lusocodigo traduzir programa.luso` — para ver apenas a tradução de Nível 3 para Nível 2;
+- `lusocodigo simular programa.luso --rastreio` — para acompanhar cada instrução executada passo a passo (`#0001 PC=...`).
+
+### 8.2 Descer ao Nível 2 (Estruturado)
+
+No Nível 2 não existem `estrutura`, `lista`, `dicionário` nem `texto` dinâmico com ARC — trabalhas apenas com tipos primitivos, ponteiros e funções:
+
+```luso
+; Nível 2 — Soma do dobro de dois inteiros
+função somar_dobro(inteiro_64 a, inteiro_64 b) -> inteiro_64:
+    devolver (a + b) * 2
+
+função principal() -> inteiro_64:
+    devolver somar_dobro(10, 11)
+```
+
+Podes simular com `lusocodigo simular ficheiro_n2.luso` e ver o registo `acumulador=42` no final!
+
+### 8.3 Descer ao Nível 1 (Montagem Portátil)
+
+No Nível 1 escreves diretamente instruções para registos universais como `acumulador` e `contador`:
+
+```luso
+.nível "1"
+.arquitetura "x86_64"
+
+inicio:
+    mover_valor(acumulador, 10)
+    mover_valor(contador, 32)
+    somar(acumulador, contador)
+    retornar()
+```
+
+Se mudares `.arquitetura "x86_64"` para `.arquitetura "arm64"`, o **mesmo código** continua a funcionar!
+
+### 8.4 Descer ao Nível 0.3 (Nativo Literal)
+
+No Nível 0.3 falas diretamente com os registos específicos de um modelo de processador (ex.: `x86_64_generico`), sem qualquer camada de portabilidade:
+
+```luso
+.nível "0.3"
+.modelo "x86_64_generico"
+
+inicio:
+    mover_valor(registo_acumulador_64, 42)
+    retornar()
+```
+
+Se tentares escrever `acumulador` no Nível 0.3, o compilador recusa e explica que deves usar o registo nativo `registo_acumulador_64`.
+
+---
+
+## 9. Guia de Erros Frequentes e Como os Resolver
+
+| Erro / Sintoma | Causa mais comum | Como resolver |
+|----------------|------------------|---------------|
+| `Palavra reservada 'funcao' escrita sem rigor ortográfico.` | Faltou acento, cedilha ou escreveste em maiúsculas (ex.: `FUNÇÃO`, `se_nao`, `minimo`). | Escreve em **minúsculas com acentos exatos** (`função`, `se_não`, `mínimo`) ou corre `lusocodigo corrigir ficheiro.luso --aplicar`. |
+| `Esperado bloco indentado.` / `ErroSintatico` após `:` | As linhas dentro de `função`, `se` ou `enquanto` não estão avançadas com espaços. | Indenta de forma consistente (recomendado: **4 espaços** por nível). |
+| `Função com retorno inteiro_64 deve devolver valor.` | Esqueceste o `devolver ...` no final de uma função que promete devolver um valor. | Adiciona `devolver 0` (ou o valor adequado) em todos os caminhos da função. |
+| `Palavra em inglês proibida` (ex.: `if`, `return`, `while`) | Usaste sintaxe de outra linguagem por hábito. | Troca para `se`, `devolver`, `enquanto`, etc. |
+| `Registo universal abstrato 'acumulador' é proibido no Nível 0.3` | Usaste `acumulador` com `.nível "0.3"`. | Muda para `.nível "1"` (se queres portabilidade) ou usa o registo nativo (ex.: `registo_acumulador_64`). |
+| `Extensão de ficheiro inválida` | Tentaste compilar um ficheiro que não termina em `.luso`. | Renomeia o ficheiro para terminar em `.luso`. |
+
+**Fluxo recomendado antes de compilar qualquer projeto:**
+
+```powershell
+lusocodigo corrigir meu_codigo.luso --aplicar
+lusocodigo verificar meu_codigo.luso
+lusocodigo compilar meu_codigo.luso
+```
+
+---
+
+## 10. 5 Exercícios Práticos (com Soluções Completas)
+
+Tenta resolver cada exercício num ficheiro `.luso` antes de ver a solução!
+
+### Exercício 1 — Calculadora de Média e Classificação
+
+**Enunciado:** Cria um programa no Nível 3 que guarde duas notas inteiras (`14` e `17`), calcule a média em `decimal`, imprima a média com `decimal_para_texto` e classifique o resultado usando `se` / `se_não_se` / `se_não` (`Bom` se `>= 14.0`, `Suficiente` se `>= 10.0`, `Insuficiente` caso contrário).
+
+<details>
+<summary>Ver solução completa (<code>ex1_media.luso</code>)</summary>
+
+```luso
+função principal() -> inteiro_64:
+    inteiro_64 nota1 = 14
+    inteiro_64 nota2 = 17
+    decimal média = para_decimal(nota1 + nota2) / 2.0
+
+    escrever("Média: ")
+    escrever_linha(decimal_para_texto(média))
+
+    se média >= 14.0:
+        escrever_linha("Classificação: Bom")
+    se_não_se média >= 10.0:
+        escrever_linha("Classificação: Suficiente")
+    se_não:
+        escrever_linha("Classificação: Insuficiente")
+
+    devolver 0
+```
+
+</details>
+
+---
+
+### Exercício 2 — Soma de Números Pares com `para_cada`, `continuar` e `quebrar`
+
+**Enunciado:** Importa `padrão/matematica.luso` como `mat`. Percorre os números de `1` a `10` (`1..11`). Se o número for `9`, interrompe o ciclo com `quebrar`. Se não for par (`mat.é_par`), salta com `continuar`. Soma os restantes números pares e devolve o total (`2 + 4 + 6 + 8 = 20`).
+
+<details>
+<summary>Ver solução completa (<code>ex2_pares.luso</code>)</summary>
+
+```luso
+importar "padrão/matematica.luso" como mat
+
+função principal() -> inteiro_64:
+    inteiro_64 soma_pares = 0
+
+    para_cada inteiro_64 n em 1..11:
+        se n == 9:
+            quebrar
+        se não mat.é_par(n):
+            continuar
+        soma_pares = soma_pares + n
+
+    escrever("Soma dos pares até 8: ")
+    escrever_linha(inteiro_para_texto(soma_pares))
+    devolver soma_pares
+```
+
+</details>
+
+---
+
+### Exercício 3 — Análise de Temperaturas com Listas e Biblioteca Padrão
+
+**Enunciado:** Cria uma `lista` com `[18, 22, 25, 19]`. Adiciona `99` com `adicionar`, remove-o logo com `remover_último`, e usa `comprimento`, `col.máximo_lista`, `mat.média_lista` e `fmt` para apresentar os resultados.
+
+<details>
+<summary>Ver solução completa (<code>ex3_temperaturas.luso</code>)</summary>
+
+```luso
+importar "padrão/colecoes.luso" como col
+importar "padrão/matematica.luso" como mat
+importar "padrão/formatacao.luso" como fmt
+
+função principal() -> inteiro_64:
+    lista temperaturas = [18, 22, 25, 19]
+    adicionar(temperaturas, 99)
+    inteiro_64 descartada = remover_último(temperaturas)
+
+    inteiro_64 total = comprimento(temperaturas)
+    inteiro_64 máxima = col.máximo_lista(temperaturas)
+    decimal média = mat.média_lista(temperaturas)
+
+    escrever("Leituras válidas: ")
+    fmt.escrever_inteiro_linha(total)
+    escrever("Descartada: ")
+    fmt.escrever_inteiro_linha(descartada)
+    escrever("Máxima: ")
+    fmt.escrever_inteiro_linha(máxima)
+    escrever("Média: ")
+    fmt.escrever_decimal_linha(média)
+    devolver 0
+```
+
+</details>
+
+---
+
+### Exercício 4 — Ficha de Aluno com Estrutura e Dicionário
+
+**Enunciado:** Define uma `estrutura Aluno` com campos `texto código` e `texto nome`. Cria um aluno `AL-101` chamado `"Mariana Silva"`, cria um `dicionário` de notas, verifica com `txt.começa_com` se o código começa por `"AL-"` e com `contém_chave` se o nome existe no dicionário, imprimindo a respetiva nota.
+
+<details>
+<summary>Ver solução completa (<code>ex4_aluno.luso</code>)</summary>
+
+```luso
+importar "padrão/texto.luso" como txt
+
+estrutura Aluno:
+    texto código
+    texto nome
+
+função principal() -> inteiro_64:
+    Aluno a = Aluno("AL-101", "Mariana Silva")
+    dicionário notas = {"Mariana Silva": 18, "João Costa": 15}
+
+    se txt.começa_com(a.código, "AL-") e contém_chave(notas, a.nome):
+        escrever(a.nome)
+        escrever(" -> Nota: ")
+        escrever_linha(inteiro_para_texto(notas[a.nome]))
+        devolver 0
+
+    devolver 1
+```
+
+</details>
+
+---
+
+### Exercício 5 — Potência no Nível 3 e Soma em Ciclo no Nível 1
+
+**Enunciado:**
+- **Parte A (Nível 3):** Calcula `2` elevado a `5` usando `mat.potência(2, 5)` e devolve o resultado (`32`).
+- **Parte B (Nível 1):** Escreve um programa portátil com `.nível "1"` e `.arquitetura "x86_64"` que some os números de `5` até `1` (`5 + 4 + 3 + 2 + 1 = 15`) usando `mover_valor`, `somar`, `decrementar`, `comparar` e `saltar_se_diferente`, e testa-o com `lusocodigo simular --rastreio` e `lusocodigo inspecionar`.
+
+<details>
+<summary>Ver soluções completas (<code>ex5_potencia.luso</code> e <code>ex5_soma_n1.luso</code>)</summary>
+
+**Parte A (`ex5_potencia.luso`):**
+
+```luso
+importar "padrão/matematica.luso" como mat
+
+função principal() -> inteiro_64:
+    inteiro_64 resultado = mat.potência(2, 5)
+    escrever("2 elevado a 5 = ")
+    escrever_linha(inteiro_para_texto(resultado))
+    devolver resultado
+```
+
+**Parte B (`ex5_soma_n1.luso`):**
+
+```luso
+.nível "1"
+.arquitetura "x86_64"
+
+inicio:
+    mover_valor(acumulador, 0)
+    mover_valor(contador, 5)
+ciclo:
+    somar(acumulador, contador)
+    decrementar(contador)
+    comparar(contador, 0)
+    saltar_se_diferente(ciclo)
+    retornar()
+```
+
+Para veres o funcionamento passo a passo da Parte B:
+
+```powershell
+lusocodigo simular ex5_soma_n1.luso --rastreio
+lusocodigo inspecionar ex5_soma_n1.luso
+```
+
+</details>
+
+---
+
+## Próximos Passos
+
+- Explora os programas reais na pasta `exemplos/` (como `exemplos/nivel3_gestor_inventario.luso` e `exemplos/nivel3_gestor_energia_solar.luso`).
+- Consulta a [ESPECIFICACAO.md](file:///c:/Users/JPara/Desktop/Luso_Código/documentacao/ESPECIFICACAO.md) sempre que quiseres ver a gramática formal completa ou todos os tipos e funções embutidas.

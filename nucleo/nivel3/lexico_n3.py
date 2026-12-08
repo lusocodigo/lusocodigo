@@ -1,4 +1,17 @@
-"""Analisador léxico com indentação e rigor ortográfico para o Nível 3."""
+"""Analisador léxico com indentação e rigor ortográfico para o Nível 3.
+
+A análise léxica é a primeira fase do compilador: lê o texto bruto do
+código-fonte caractere a caractere e agrupa-o em unidades léxicas (tokens),
+como palavras-chave, identificadores, números, textos, operadores e marcas de
+indentação.
+
+No Nível 3, o analisador léxico também:
+- controla blocos através de uma pilha de indentação (semelhante a Python);
+- impõe rigor ortográfico na língua portuguesa, sugerindo a forma acentuada
+  correta caso o programador omita diacríticos em palavras reservadas;
+- preserva blocos embutidos de linguagem de montagem (assembly) delimitados
+  por ``montador_início`` e ``montador_fim``.
+"""
 
 from __future__ import annotations
 
@@ -9,6 +22,7 @@ from enum import Enum
 
 from nucleo.erros import ErroLexico
 
+# Letras válidas em identificadores, incluindo vogais acentuadas e cedilha do português.
 _CARACTERES_ALFABETO_PT = (
     "abcdefghijklmnopqrstuvwxyz"
     "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
@@ -16,62 +30,68 @@ _CARACTERES_ALFABETO_PT = (
     "ÁÀÂÃÉÊÍÓÔÕÚÇ"
 )
 
+# Conjunto fechado de palavras reservadas da sintaxe do Nível 3.
 PALAVRAS_CHAVE_N3: frozenset[str] = frozenset(
     {
-        "FUNÇÃO",
-        "EXTERNO",
-        "FRACO",
-        "ESTRUTURA",
-        "DEVOLVER",
-        "SE",
-        "SE_NÃO_SE",
-        "SE_NÃO",
-        "ENQUANTO",
-        "PARA_CADA",
-        "QUEBRAR",
-        "CONTINUAR",
-        "EM",
-        "E",
-        "OU",
-        "NÃO",
-        "IMPORTAR",
-        "ALOCAR_MEMÓRIA",
-        "LIBERTAR_MEMÓRIA",
-        "MONTADOR_INÍCIO",
-        "MONTADOR_FIM",
-        "INTEIRO_8",
-        "INTEIRO_16",
-        "INTEIRO_32",
-        "INTEIRO_64",
-        "DECIMAL",
-        "PONTEIRO",
-        "CARACTERE",
-        "BOOLEANO",
-        "VERDADEIRO",
-        "FALSO",
-        "VAZIO",
-        "TEXTO",
-        "LISTA",
-        "DICIONÁRIO",
+        "função",
+        "externo",
+        "fraco",
+        "estrutura",
+        "devolver",
+        "se",
+        "se_não_se",
+        "se_não",
+        "enquanto",
+        "para_cada",
+        "quebrar",
+        "continuar",
+        "em",
+        "e",
+        "ou",
+        "não",
+        "importar",
+        "alocar_memória",
+        "libertar_memória",
+        "montador_início",
+        "montador_fim",
+        "inteiro_8",
+        "inteiro_16",
+        "inteiro_32",
+        "inteiro_64",
+        "decimal",
+        "ponteiro",
+        "caractere",
+        "booleano",
+        "verdadeiro",
+        "falso",
+        "vazio",
+        "texto",
+        "lista",
+        "dicionário",
     }
 )
 
+# Funções da biblioteca padrão (stdlib) cujos nomes exigem acentuação correta.
 _FUNCOES_PADRAO_ACENTUADAS: frozenset[str] = frozenset(
     {
         "contém_chave",
         "máximo",
         "mínimo",
+        "contagem_referências",
+        "remover_último",
     }
 )
 
 
 def _remover_diacriticos(texto: str) -> str:
+    """Devolve o texto sem acentos nem cedilha para detetar erros ortográficos comuns."""
     normalizado = unicodedata.normalize("NFD", texto)
     return "".join(ch for ch in normalizado if unicodedata.category(ch) != "Mn")
 
 
+# Tabelas auxiliares que mapeiam grafias sem acento para a grafia oficial acentuada.
 _MAPA_SUGESTOES_PALAVRAS: dict[str, str] = {
-    _remover_diacriticos(palavra).upper(): palavra
+    _remover_diacriticos(palavra).lower(): palavra
     for palavra in PALAVRAS_CHAVE_N3
     if _remover_diacriticos(palavra) != palavra
 }
@@ -83,7 +103,7 @@ _MAPA_SUGESTOES_STDLIB: dict[str, str] = {
 
 
 class TipoTokenN3(Enum):
-    """Tipos de tokens do Nível 3."""
+    """Categorias de unidades léxicas (tokens) reconhecidas no Nível 3."""
 
     PALAVRA_CHAVE = "PALAVRA_CHAVE"
     IDENTIFICADOR = "IDENTIFICADOR"
@@ -112,7 +132,7 @@ class TipoTokenN3(Enum):
 
 @dataclass(frozen=True)
 class TokenN3:
-    """Token léxico do Nível 3."""
+    """Unidade léxica (token) produzida pelo analisador com posição de origem."""
 
     tipo: TipoTokenN3
     texto: str
@@ -121,8 +141,9 @@ class TokenN3:
     extra: str | None = None
 
 
+# Expressão regular para reconhecer o cabeçalho de um bloco de montagem em linha (inline).
 _PADRAO_CABECALHO_MONTADOR_N3 = re.compile(
-    r'^(MONTADOR_IN[ÍI]CIO)(?:\s*\((.*)\))?\s*:?$'
+    r'^(montador_in[íi]cio)(?:\s*\((.*)\))?\s*:?$'
 )
 
 
@@ -131,14 +152,15 @@ def _analisar_cabecalho_montador_n3(
     num_linha: int,
     coluna: int,
 ) -> tuple[bool, str | None]:
+    """Verifica se a linha abre um bloco ``montador_início`` e extrai a arquitetura alvo."""
     m = _PADRAO_CABECALHO_MONTADOR_N3.fullmatch(conteudo.strip())
     if m is None:
         return False, None
     palavra = m.group(1)
-    if palavra != "MONTADOR_INÍCIO":
+    if palavra != "montador_início":
         raise ErroLexico(
             f"Palavra reservada '{palavra}' escrita sem rigor ortográfico. "
-            "Use exatamente 'MONTADOR_INÍCIO'.",
+            "Use exatamente 'montador_início'.",
             linha=num_linha,
             coluna=coluna,
         )
@@ -148,14 +170,14 @@ def _analisar_cabecalho_montador_n3(
     arg_limpo = arg.strip()
     if len(arg_limpo) < 3 or not (arg_limpo.startswith('"') and arg_limpo.endswith('"')):
         raise ErroLexico(
-            "O alvo de MONTADOR_INÍCIO(\"arquitetura\") deve ser uma cadeia entre aspas.",
+            "O alvo de montador_início(\"arquitetura\") deve ser uma cadeia entre aspas.",
             linha=num_linha,
             coluna=coluna,
         )
     alvo = arg_limpo[1:-1].strip()
     if not alvo:
         raise ErroLexico(
-            "O alvo de MONTADOR_INÍCIO(\"arquitetura\") não pode estar vazio.",
+            "O alvo de montador_início(\"arquitetura\") não pode estar vazio.",
             linha=num_linha,
             coluna=coluna,
         )
@@ -163,27 +185,28 @@ def _analisar_cabecalho_montador_n3(
 
 
 def _eh_inicio_id(ch: str) -> bool:
+    """Indica se o caractere pode iniciar um identificador (letra portuguesa ou ``_``)."""
     return ch in _CARACTERES_ALFABETO_PT or ch == "_"
 
 
 def _eh_cont_id(ch: str) -> bool:
+    """Indica se o caractere pode continuar um identificador (letra, ``_`` ou dígito)."""
     return _eh_inicio_id(ch) or ("0" <= ch <= "9")
 
 
 def _validar_palavra_ou_sugerir(texto: str, linha: int, coluna: int) -> None:
+    """Verifica se uma palavra escrita em minúsculas omitiu acentos de uma palavra reservada."""
     if texto in PALAVRAS_CHAVE_N3 or texto in _FUNCOES_PADRAO_ACENTUADAS:
         return
-    if texto == texto.upper():
-        chave_upper = _remover_diacriticos(texto).upper()
-        if chave_upper in _MAPA_SUGESTOES_PALAVRAS:
+    if texto == texto.lower():
+        chave_lower = _remover_diacriticos(texto).lower()
+        if chave_lower in _MAPA_SUGESTOES_PALAVRAS:
             raise ErroLexico(
                 f"Palavra reservada '{texto}' escrita sem rigor ortográfico. "
-                f"Use exatamente '{_MAPA_SUGESTOES_PALAVRAS[chave_upper]}'.",
+                f"Use exatamente '{_MAPA_SUGESTOES_PALAVRAS[chave_lower]}'.",
                 linha=linha,
                 coluna=coluna,
             )
-    if texto == texto.lower():
-        chave_lower = _remover_diacriticos(texto).lower()
         if chave_lower in _MAPA_SUGESTOES_STDLIB:
             raise ErroLexico(
                 f"Identificador '{texto}' escrito sem rigor ortográfico. "
@@ -194,6 +217,7 @@ def _validar_palavra_ou_sugerir(texto: str, linha: int, coluna: int) -> None:
 
 
 def _expandir_indentacao_tabs_n3(linha_texto: str) -> str:
+    """Converte tabulações iniciais em quatro espaços para uniformizar o cálculo da indentação."""
     sem_cr = linha_texto.rstrip("\r")
     i = 0
     comp = len(sem_cr)
@@ -203,14 +227,21 @@ def _expandir_indentacao_tabs_n3(linha_texto: str) -> str:
 
 
 def _linha_vazia_ou_comentario(linha_texto: str) -> bool:
+    """Indica se a linha contém apenas espaços ou começa por um comentário (``;``, ``//`` ou ``#``)."""
     s = linha_texto.lstrip(" ")
     return s == "" or s.startswith(";") or s.startswith("//") or s.startswith("#")
 
 
 def analisar_lexico_nivel3(codigo_fonte: str) -> list[TokenN3]:
-    """Analisa código Nível 3 com pilha de indentação e literais dinâmicos."""
+    """Analisa o código-fonte Nível 3 e devolve a lista sequencial de unidades léxicas (tokens).
+
+    O processo percorre o código linha a linha mantendo uma pilha de níveis de
+    indentação para gerar ``INDENTAR`` e ``DESINDENTAR``, captura blocos literais
+    de montagem e segmenta cada linha em literais, símbolos, operadores e nomes.
+    """
     linhas = codigo_fonte.splitlines()
     tokens: list[TokenN3] = []
+    # A pilha começa no nível 0 (margem esquerda) e guarda a largura de cada bloco ativo.
     pilha_indentacao: list[int] = [0]
 
     idx_linha = 0
@@ -227,6 +258,7 @@ def analisar_lexico_nivel3(codigo_fonte: str) -> list[TokenN3]:
         indent = len(bruta) - len(bruta.lstrip(" "))
         conteudo = bruta[indent:]
 
+        # Atualiza a pilha de indentação: recuos maiores abrem blocos; menores fecham blocos.
         if indent > pilha_indentacao[-1]:
             pilha_indentacao.append(indent)
             tokens.append(TokenN3(TipoTokenN3.INDENTAR, "", num_linha, 1))
@@ -237,6 +269,7 @@ def analisar_lexico_nivel3(codigo_fonte: str) -> list[TokenN3]:
             if not pilha_indentacao or pilha_indentacao[-1] != indent:
                 raise ErroLexico("Indentação inconsistente.", linha=num_linha, coluna=1)
 
+        # Blocos de montagem são capturados em bruto até 'montador_fim' sem conversão em unidades léxicas (tokens) de Nível 3.
         eh_montador, arquitetura_alvo = _analisar_cabecalho_montador_n3(
             conteudo, num_linha, indent + 1
         )
@@ -247,7 +280,7 @@ def analisar_lexico_nivel3(codigo_fonte: str) -> list[TokenN3]:
             encontrou_fim = False
             while idx_linha < total_linhas:
                 linha_m = linhas[idx_linha].rstrip("\r")
-                if linha_m.strip() == "MONTADOR_FIM":
+                if linha_m.strip() == "montador_fim":
                     encontrou_fim = True
                     idx_linha += 1
                     break
@@ -255,7 +288,7 @@ def analisar_lexico_nivel3(codigo_fonte: str) -> list[TokenN3]:
                 idx_linha += 1
             if not encontrou_fim:
                 raise ErroLexico(
-                    "Bloco 'MONTADOR_INÍCIO' sem 'MONTADOR_FIM' correspondente.",
+                    "Bloco 'montador_início' sem 'montador_fim' correspondente.",
                     linha=linha_inicio,
                     coluna=indent + 1,
                 )
@@ -282,6 +315,7 @@ def analisar_lexico_nivel3(codigo_fonte: str) -> list[TokenN3]:
                 pos += 1
                 continue
 
+            # Comentários de fim de linha: ';' só é rejeitado se tentar terminar uma instrução.
             if ch == ";":
                 if len(tokens) > tokens_inicio_linha and conteudo[pos + 1 :].strip(" \t") == "":
                     raise ErroLexico(
@@ -293,6 +327,7 @@ def analisar_lexico_nivel3(codigo_fonte: str) -> list[TokenN3]:
             if ch == "#" or (ch == "/" and pos + 1 < comp and conteudo[pos + 1] == "/"):
                 break
 
+            # Operadores e delimitadores compostos de dois caracteres têm prioridade sobre os simples.
             dois = conteudo[pos : pos + 2]
             if dois == "->":
                 tokens.append(TokenN3(TipoTokenN3.SETA, "->", num_linha, col))
@@ -332,6 +367,7 @@ def analisar_lexico_nivel3(codigo_fonte: str) -> list[TokenN3]:
                 pos += 1
                 continue
 
+            # Literais de texto ("...") com suporte a sequências de controlo (escape) como \n e \t.
             if ch == '"':
                 pos += 1
                 chars: list[str] = []
@@ -363,6 +399,7 @@ def analisar_lexico_nivel3(codigo_fonte: str) -> list[TokenN3]:
                 tokens.append(TokenN3(TipoTokenN3.TEXTO_LITERAL, "".join(chars), num_linha, col))
                 continue
 
+            # Literais de caractere único ('a' ou '\n').
             if ch == "'":
                 pos += 1
                 if pos >= comp:
@@ -389,6 +426,7 @@ def analisar_lexico_nivel3(codigo_fonte: str) -> list[TokenN3]:
                 tokens.append(TokenN3(TipoTokenN3.CARACTERE, valor_char, num_linha, col))
                 continue
 
+            # Literais numéricos: hexadecimais (0x), binários (0b), inteiros e decimais.
             if "0" <= ch <= "9":
                 inicio = pos
                 if ch == "0" and pos + 1 < comp and conteudo[pos + 1] in {"x", "X", "b", "B"}:
@@ -411,6 +449,7 @@ def analisar_lexico_nivel3(codigo_fonte: str) -> list[TokenN3]:
                 while pos < comp and ("0" <= conteudo[pos] <= "9" or conteudo[pos] == "_"):
                     pos += 1
                 eh_decimal = False
+                # Garante que '1..10' é lido como inteiro + intervalo '..' e não como decimal.
                 if (
                     pos + 1 < comp
                     and conteudo[pos] == "."
@@ -436,6 +475,7 @@ def analisar_lexico_nivel3(codigo_fonte: str) -> list[TokenN3]:
                     tokens.append(TokenN3(TipoTokenN3.INTEIRO, conteudo[inicio:pos], num_linha, col))
                 continue
 
+            # Identificadores e palavras reservadas da linguagem.
             if _eh_inicio_id(ch):
                 inicio = pos
                 while pos < comp and _eh_cont_id(conteudo[pos]):
@@ -453,6 +493,7 @@ def analisar_lexico_nivel3(codigo_fonte: str) -> list[TokenN3]:
         tokens.append(TokenN3(TipoTokenN3.NOVA_LINHA, "\n", num_linha, indent + comp + 1))
         idx_linha += 1
 
+    # No fim do ficheiro, fecha todos os blocos ainda abertos na pilha de indentação.
     while len(pilha_indentacao) > 1:
         pilha_indentacao.pop()
         tokens.append(TokenN3(TipoTokenN3.DESINDENTAR, "", total_linhas + 1, 1))

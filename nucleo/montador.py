@@ -1,4 +1,17 @@
-"""Montador da linguagem LusoCódigo (.luso) com rigor ortográfico estrito e perfis de CPU."""
+"""Montador da linguagem LusoCódigo (.luso) com rigor ortográfico estrito e perfis de processador.
+
+Este módulo implementa a ponte entre o código-fonte de baixo nível e a
+representação intermédia (IR) ou código de máquina direto, cobrindo quatro níveis:
+- **Nível 0.1**: dígitos binários literais (`0` e `1`, agrupados de 8 em 8 bits);
+- **Nível 0.2**: dígitos hexadecimais literais (pares de dígitos por octeto);
+- **Nível 0.3 (Nativo Literal)**: correspondência estrita 1-para-1 com o processador
+  escolhido em `.modelo`. Proíbe registos universais abstratos e qualquer síntese
+  oculta de instruções ausentes nos circuitos físicos do perfil;
+- **Nível 1 (Montagem Portátil)**: permite registos universais, registos de extensões
+  e síntese automática de instruções indisponíveis (via `sintese_nivel1.py`),
+  aceitando ainda blocos explícitos `montagem ... fim montagem` ou `nativo ... fim nativo`
+  onde o compilador impõe temporariamente o rigor do Nível 0.3.
+"""
 
 from __future__ import annotations
 
@@ -12,7 +25,7 @@ from typing import Any
 
 from nucleo.erros import ErroCodificacao, ErroLusoCodigo, ErroSintatico
 from nucleo.lexico import TipoToken, Token, analisar_lexico
-from nucleo.modelo_ir import (
+from nucleo.representacao_intermedia import (
     DefinicaoEtiqueta,
     DiretivaDados,
     DiretivaOrigem,
@@ -84,6 +97,7 @@ def _sugerir_acentuacao(termo: str, candidatos: Iterable[str]) -> str | None:
 
 
 def _converter_inteiro(texto: str, linha: int, coluna: int) -> int:
+    """Converte um literal inteiro hexadecimal (`0x`), binário (`0b`) ou decimal para `int`."""
     limpo = texto.replace("_", "")
     try:
         if limpo.lower().startswith("0x"):
@@ -100,6 +114,7 @@ def _converter_inteiro(texto: str, linha: int, coluna: int) -> int:
 
 
 def _todos_registos_conhecidos(tabela: TabelaArquitetura) -> list[str]:
+    """Lista todos os nomes de registos (universais e específicos) definidos na tabela."""
     return list(tabela.registos_universais.keys()) + list(tabela.registos_especificos.keys())
 
 
@@ -109,7 +124,10 @@ def _validar_nome_registo_ou_sugerir(
     linha: int,
     rejeitar_universais: bool = False,
 ) -> None:
+    """Valida a ortografia de um registo e proíbe registos universais abstratos no Nível 0.3."""
     if tabela.existe_registo(nome):
+        # No Nível 0.3 (Nativo Literal), o programador deve nomear explicitamente o registo
+        # físico (específico) do processador para evitar abstrações implícitas.
         if (
             rejeitar_universais
             and nome in tabela.registos_universais
@@ -137,8 +155,12 @@ def _analisar_operando(
     registos_extra: frozenset[str] = frozenset(),
     rejeitar_universais: bool = False,
 ) -> tuple[Operando, int]:
+    """Analisa um operando individual (memória, imediato, registo ou etiqueta) a partir da posição atual."""
     tok = tokens[pos]
 
+    # Operandos entre parênteses retos `[...]` representam acessos à memória e podem assumir
+    # quatro formas: direta `[0x1000]`, indireta `[base]`, base+deslocamento `[base +/- N]`
+    # ou indexada `[base + índice * escala +/- N]`.
     if tok.tipo == TipoToken.ABRE_COLCHETE:
         pos += 1
         tok_primeiro = tokens[pos]
@@ -288,6 +310,8 @@ def _analisar_operando(
         valor = _converter_inteiro(tok.texto, tok.linha, tok.coluna)
         return OperandoImediato(valor=valor), pos + 1
 
+    # Um identificador fora de parênteses retos corresponde a um registo conhecido
+    # ou, caso contrário, a uma referência simbólica para uma etiqueta.
     if tok.tipo == TipoToken.IDENTIFICADOR:
         _validar_nome_registo_ou_sugerir(
             tok.texto, tabela, tok.linha, rejeitar_universais=rejeitar_universais
@@ -313,6 +337,7 @@ def _validar_instrucao_nivel_03(
     perfil: PerfilCPUResolvido | None,
     instrucoes_meta: dict[str, dict[str, Any]],
 ) -> None:
+    """Garante que a instrução existe literalmente no silício do perfil ativo (sem síntese oculta)."""
     if perfil is not None and mnemonica in perfil.circuitos_desativados:
         raise ErroCodificacao(
             f"Instrução '{mnemonica}' está desativada no perfil '{perfil.modelo}' e é proibida "
@@ -374,6 +399,7 @@ def _resolver_contexto_montagem(
     diretorio_perfis: Path | None,
     diretorio_tabelas: Path | None,
 ) -> tuple[DiretivasCabecalho, str, TabelaArquitetura, PerfilCPUResolvido | None]:
+    """Lê diretivas do cabeçalho e resolve a tabela de arquitetura e o perfil do processador."""
     cabecalho, codigo_limpo = extrair_diretivas_cabecalho(codigo_fonte)
     dir_tabs = diretorio_tabelas or _DIR_TABELAS_PADRAO
 
@@ -444,7 +470,7 @@ def analisar_montagem(
     diretorio_perfis: Path | None = None,
     diretorio_tabelas: Path | None = None,
 ) -> list[ItemPrograma]:
-    """Analisa código Assembly LusoCódigo (Níveis 0.x/1) e devolve itens IR validados."""
+    """Analisa código de linguagem de montagem (Assembly) LusoCódigo (Níveis 0.x/1) e devolve itens de representação intermédia (IR) validados."""
     cabecalho, codigo_limpo, tabela_efetiva, perfil_ativo = _resolver_contexto_montagem(
         codigo_fonte=codigo_fonte,
         tabela=tabela,
@@ -477,6 +503,7 @@ def analisar_montagem(
                 coluna=tok_atual.coluna,
             )
 
+        # Definição de etiqueta simbólica (`nome:`), podendo ser seguida de uma instrução na mesma linha.
         if tokens[pos + 1].tipo == TipoToken.DOIS_PONTOS:
             itens.append(DefinicaoEtiqueta(nome=tok_atual.texto, linha=tok_atual.linha))
             pos += 2
@@ -490,6 +517,8 @@ def analisar_montagem(
                     coluna=tok_atual.coluna,
                 )
 
+        # Os blocos `montagem`/`nativo` forçam temporariamente o modo literal de Nível 0.3
+        # dentro de um programa de Nível 1, permitindo misturar código portátil e código nativo exato.
         mnemonica = tok_atual.texto
         if mnemonica in {"montagem", "nativo"}:
             if tokens[pos + 1].tipo not in {TipoToken.NOVA_LINHA, TipoToken.FIM_FICHEIRO}:
@@ -540,17 +569,20 @@ def analisar_montagem(
                 pos += 1
             continue
 
+        # Dentro de um bloco `montagem` ou `nativo` vigora sempre o rigor estrito do Nível 0.3.
         nivel_corrente = "0.3" if pilha_blocos else nivel_efetivo
-        if mnemonica in {"ORIGEM", "BYTES", "PALAVRAS"}:
+        # Diretivas de programação direta no equipamento físico (bare-metal): `origem` fixa o endereço atual
+        # e `octetos`/`palavras` emitem dados literais diretamente no fluxo binário.
+        if mnemonica in {"origem", "octetos", "palavras"}:
             pos += 1
             com_par = tokens[pos].tipo == TipoToken.ABRE_PARENTESE
             if com_par:
                 pos += 1
-            if mnemonica == "ORIGEM":
+            if mnemonica == "origem":
                 tok_addr = tokens[pos]
                 if tok_addr.tipo != TipoToken.INTEIRO:
                     raise ErroSintatico(
-                        "Diretiva 'ORIGEM' espera um endereço inteiro.",
+                        "Diretiva 'origem' espera um endereço inteiro.",
                         linha=tok_addr.linha,
                         coluna=tok_addr.coluna,
                     )
@@ -558,10 +590,10 @@ def analisar_montagem(
                 pos += 1
                 if com_par:
                     if tokens[pos].tipo != TipoToken.FECHA_PARENTESE:
-                        raise ErroSintatico("Esperado ')' após ORIGEM.", linha=tokens[pos].linha, coluna=tokens[pos].coluna)
+                        raise ErroSintatico("Esperado ')' após origem.", linha=tokens[pos].linha, coluna=tokens[pos].coluna)
                     pos += 1
                 if tokens[pos].tipo not in {TipoToken.NOVA_LINHA, TipoToken.FIM_FICHEIRO}:
-                    raise ErroSintatico("Esperado fim de linha após ORIGEM.", linha=tokens[pos].linha, coluna=tokens[pos].coluna)
+                    raise ErroSintatico("Esperado fim de linha após origem.", linha=tokens[pos].linha, coluna=tokens[pos].coluna)
                 itens.append(DiretivaOrigem(endereco=endereco, linha=tok_atual.linha))
                 if tokens[pos].tipo == TipoToken.NOVA_LINHA:
                     pos += 1
@@ -571,7 +603,7 @@ def analisar_montagem(
             endian_dados = "little" if tabela_efetiva.ordem_bytes.dados == "little_endian" else "big"
             while True:
                 tok_val = tokens[pos]
-                if tok_val.tipo == TipoToken.TEXTO and mnemonica == "BYTES":
+                if tok_val.tipo == TipoToken.TEXTO and mnemonica == "octetos":
                     buf_dados.extend(tok_val.texto.encode("utf-8"))
                     pos += 1
                 elif tok_val.tipo in {TipoToken.INTEIRO, TipoToken.MENOS, TipoToken.MAIS}:
@@ -588,7 +620,7 @@ def analisar_montagem(
                         )
                     valor_d = sinal * _converter_inteiro(tok_val.texto, tok_val.linha, tok_val.coluna)
                     pos += 1
-                    if mnemonica == "BYTES":
+                    if mnemonica == "octetos":
                         if not (-128 <= valor_d <= 255):
                             raise ErroCodificacao(
                                 f"Valor {valor_d} fora do intervalo de 1 byte.",
@@ -646,6 +678,7 @@ def analisar_montagem(
                     f"Use exatamente '{sugestao}'.",
                     linha=tok_atual.linha,
                 )
+            # No Nível 0.3, produz um diagnóstico específico se a instrução existir noutra extensão ou exigir síntese.
             if nivel_corrente == "0.3":
                 _validar_instrucao_nivel_03(
                     mnemonica=mnemonica,
@@ -664,6 +697,8 @@ def analisar_montagem(
         operandos: list[Operando] = []
         regs_extras_op = registos_extra if nivel_corrente == "1" else frozenset()
         rejeitar_univ_op = nivel_corrente == "0.3"
+        # Aceita quer a sintaxe funcional com parênteses `instrucao(op1, op2)`,
+        # quer a sintaxe clássica separada por espaços `instrucao op1, op2`.
         if tokens[pos].tipo == TipoToken.ABRE_PARENTESE:
             pos += 1
             if tokens[pos].tipo != TipoToken.FECHA_PARENTESE:
@@ -711,6 +746,9 @@ def analisar_montagem(
                 coluna=tok_err.coluna,
             )
 
+        # Distinção fundamental entre Nível 0.3 (1-para-1 literal) e Nível 1 (síntese portátil):
+        # no Nível 0.3 validamos que a instrução existe no equipamento físico do perfil; no Nível 1, se faltar
+        # nativamente, recorremos a `_sintetizar_instrucao_nivel1` para expandir a receita portátil.
         if nivel_corrente == "0.3":
             _validar_instrucao_nivel_03(
                 mnemonica=mnemonica,
@@ -782,6 +820,7 @@ def analisar_montagem(
 
 
 def _remover_comentario_linha_bruta(linha: str) -> str:
+    """Remove comentários `;` ou `//` numa linha bruta dos Níveis 0.1 (binário) e 0.2 (hexadecimal)."""
     pos_pv = linha.find(";")
     pos_barras = linha.find("//")
     cortes = [p for p in (pos_pv, pos_barras) if p != -1]
@@ -797,6 +836,7 @@ def _montar_nivel_01_ou_02(
     endereco_base: int,
     simbolos_globais: tuple[str, ...],
 ) -> ResultadoBinario:
+    """Converte diretamente texto em dígitos binários (Nível 0.1) ou hexadecimais (Nível 0.2) para octetos (bytes)."""
     digitos: list[str] = []
     ultima_linha = 1
     validos = {"0", "1"} if nivel == "0.1" else set("0123456789abcdefABCDEF")
@@ -852,7 +892,7 @@ def montar_codigo_fonte(
     diretorio_perfis: Path | None = None,
     diretorio_tabelas: Path | None = None,
 ) -> ResultadoBinario:
-    """Compila código-fonte LusoCódigo diretamente para bytes."""
+    """Compila código-fonte LusoCódigo diretamente para octetos (bytes) de código de máquina."""
     cabecalho, codigo_limpo, tabela_efetiva, perfil_ativo = _resolver_contexto_montagem(
         codigo_fonte=codigo_fonte,
         tabela=tabela,
@@ -891,7 +931,7 @@ def montar_ficheiro(
     diretorio_perfis: Path | None = None,
     diretorio_tabelas: Path | None = None,
 ) -> ResultadoBinario:
-    """Lê um ficheiro `.luso` em UTF-8 e compila-o para bytes."""
+    """Lê um ficheiro `.luso` em codificação universal de 8 bits (UTF-8) e compila-o para octetos (bytes)."""
     if caminho.suffix.lower() != ".luso":
         raise ErroLusoCodigo(
             f"Extensão de ficheiro inválida '{caminho.suffix}'. "
