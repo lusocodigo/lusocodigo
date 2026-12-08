@@ -1,0 +1,204 @@
+{
+  "extensao": {
+    "identificador": "x86_64_sem_sinal",
+    "arquitetura_alvo": "x86_64",
+    "descricao": "Saltos e divisão sem sinal, além de leitura de byte sem sinal em x86-64."
+  },
+  "instrucoes": {
+    "SALTAR_SE_ACIMA": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salta se maior na comparação sem sinal ou vírgula flutuante (JA).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_rel32",
+          "operandos": [{ "nome": "alvo", "tipo": "etiqueta" }],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["0F", "87"] },
+            { "tipo": "inteiro", "operando": "alvo", "largura_bytes": 4, "sinalizado": true, "referencia": "relativo_pc", "base_pc_relativo": "fim_instrucao" }
+          ]
+        }
+      ]
+    },
+    "SALTAR_SE_ACIMA_OU_IGUAL": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salta se maior ou igual na comparação sem sinal ou vírgula flutuante (JAE).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_rel32",
+          "operandos": [{ "nome": "alvo", "tipo": "etiqueta" }],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["0F", "83"] },
+            { "tipo": "inteiro", "operando": "alvo", "largura_bytes": 4, "sinalizado": true, "referencia": "relativo_pc", "base_pc_relativo": "fim_instrucao" }
+          ]
+        }
+      ]
+    },
+    "SALTAR_SE_ABAIXO": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salta se menor na comparação sem sinal ou vírgula flutuante (JB).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_rel32",
+          "operandos": [{ "nome": "alvo", "tipo": "etiqueta" }],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["0F", "82"] },
+            { "tipo": "inteiro", "operando": "alvo", "largura_bytes": 4, "sinalizado": true, "referencia": "relativo_pc", "base_pc_relativo": "fim_instrucao" }
+          ]
+        }
+      ]
+    },
+    "SALTAR_SE_ABAIXO_OU_IGUAL": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salta se menor ou igual na comparação sem sinal ou vírgula flutuante (JBE).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_rel32",
+          "operandos": [{ "nome": "alvo", "tipo": "etiqueta" }],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["0F", "86"] },
+            { "tipo": "inteiro", "operando": "alvo", "largura_bytes": 4, "sinalizado": true, "referencia": "relativo_pc", "base_pc_relativo": "fim_instrucao" }
+          ]
+        }
+      ]
+    },
+    "DIVIDIR_SEM_SINAL": {
+      "categoria": "aritmetica",
+      "descricao": "Divide RAX sem sinal pelo divisor de 64 bits (XOR RDX, RDX; DIV).",
+      "altera_estado": true,
+      "nativo": {
+        "suportado": false,
+        "mnemonica_metal": "xor+div",
+        "ciclos_estimados": 2
+      },
+      "portatil": {
+        "estrategia": "equivalencia_sequencia",
+        "ciclos_sintese": 2,
+        "preserva_estado": false,
+        "descricao_estrategia": "Sintetiza a divisão sem sinal através de duas instruções nativas: limpeza XOR RDX, RDX seguida de DIV."
+      },
+      "variantes": [
+        {
+          "identificador": "rax_reg64",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 64, "registos_permitidos": ["REGISTO_RAX_64"] },
+            { "nome": "divisor", "tipo": "registo", "largura_bits": 64, "classe_registo": ["geral", "ponteiro", "indice"], "registos_proibidos": ["REGISTO_RDX_64"] }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["48", "31", "D2"] },
+            {
+              "tipo": "byte_composto",
+              "nome": "prefixo_rex",
+              "campos_bits": [
+                { "origem": "constante", "bit_destino": 1, "largura_bits": 7, "bits": "0100100" },
+                { "origem": "operando", "operando": "divisor", "propriedade_operando": "codigo_hardware", "bit_origem": 3, "bit_destino": 0, "largura_bits": 1 }
+              ]
+            },
+            { "tipo": "constante_bytes", "bytes": ["F7"] },
+            {
+              "tipo": "byte_composto",
+              "nome": "modrm",
+              "campos_bits": [
+                { "origem": "constante", "bit_destino": 6, "largura_bits": 2, "valor": 3 },
+                { "origem": "constante", "bit_destino": 3, "largura_bits": 3, "valor": 6 },
+                { "origem": "operando", "operando": "divisor", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 0, "largura_bits": 3 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "CARREGAR_BYTE_SEM_SINAL": {
+      "categoria": "memoria",
+      "descricao": "Carrega 1 byte da memória com extensão por zero para 64 bits (MOVZX).",
+      "variantes": [
+        {
+          "identificador": "reg64_mem_indireta",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 64, "classe_registo": ["geral", "ponteiro", "indice"] },
+            { "nome": "memoria", "tipo": "memoria_indireta", "largura_bits": 64, "classe_registo": ["geral", "ponteiro", "indice"], "registos_proibidos": ["REGISTO_RSP_64", "REGISTO_RBP_64", "REGISTO_R12_64", "REGISTO_R13_64"] }
+          ],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "nome": "prefixo_rex",
+              "campos_bits": [
+                { "origem": "constante", "bit_destino": 3, "largura_bits": 5, "bits": "01001" },
+                { "origem": "operando", "operando": "destino", "propriedade_operando": "codigo_hardware", "bit_origem": 3, "bit_destino": 2, "largura_bits": 1 },
+                { "origem": "constante", "bit_destino": 1, "largura_bits": 1, "valor": 0 },
+                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_base", "bit_origem": 3, "bit_destino": 0, "largura_bits": 1 }
+              ]
+            },
+            { "tipo": "constante_bytes", "bytes": ["0F", "B6"] },
+            {
+              "tipo": "byte_composto",
+              "nome": "modrm",
+              "campos_bits": [
+                { "origem": "constante", "bit_destino": 6, "largura_bits": 2, "valor": 0 },
+                { "origem": "operando", "operando": "destino", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 3, "largura_bits": 3 },
+                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_base", "bit_origem": 0, "bit_destino": 0, "largura_bits": 3 }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "reg64_mem_disp8",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 64, "classe_registo": ["geral", "ponteiro", "indice"] },
+            { "nome": "memoria", "tipo": "memoria_base_deslocamento", "largura_bits": 64, "classe_registo": ["geral", "ponteiro", "indice"], "registos_proibidos": ["REGISTO_RSP_64", "REGISTO_R12_64"], "sinalizado": true, "valor_minimo": -128, "valor_maximo": 127 }
+          ],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "nome": "prefixo_rex",
+              "campos_bits": [
+                { "origem": "constante", "bit_destino": 3, "largura_bits": 5, "bits": "01001" },
+                { "origem": "operando", "operando": "destino", "propriedade_operando": "codigo_hardware", "bit_origem": 3, "bit_destino": 2, "largura_bits": 1 },
+                { "origem": "constante", "bit_destino": 1, "largura_bits": 1, "valor": 0 },
+                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_base", "bit_origem": 3, "bit_destino": 0, "largura_bits": 1 }
+              ]
+            },
+            { "tipo": "constante_bytes", "bytes": ["0F", "B6"] },
+            {
+              "tipo": "byte_composto",
+              "nome": "modrm",
+              "campos_bits": [
+                { "origem": "constante", "bit_destino": 6, "largura_bits": 2, "valor": 1 },
+                { "origem": "operando", "operando": "destino", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 3, "largura_bits": 3 },
+                { "origem": "operando", "operando": "memoria", "propriedade_operando": "registo_base", "bit_origem": 0, "bit_destino": 0, "largura_bits": 3 }
+              ]
+            },
+            { "tipo": "inteiro", "operando": "memoria", "propriedade_operando": "deslocamento", "largura_bytes": 1, "sinalizado": true }
+          ]
+        }
+      ]
+    },
+    "SALTAR_SE_PARIDADE": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salta se o sinalizador de paridade estiver ativo (JP — útil para detetar NaN em UCOMISD).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_rel32",
+          "operandos": [{ "nome": "alvo", "tipo": "etiqueta" }],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["0F", "8A"] },
+            { "tipo": "inteiro", "operando": "alvo", "largura_bytes": 4, "sinalizado": true, "referencia": "relativo_pc", "base_pc_relativo": "fim_instrucao" }
+          ]
+        }
+      ]
+    },
+    "SALTAR_SE_SEM_PARIDADE": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salta se o sinalizador de paridade estiver inativo (JNP).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_rel32",
+          "operandos": [{ "nome": "alvo", "tipo": "etiqueta" }],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["0F", "8B"] },
+            { "tipo": "inteiro", "operando": "alvo", "largura_bytes": 4, "sinalizado": true, "referencia": "relativo_pc", "base_pc_relativo": "fim_instrucao" }
+          ]
+        }
+      ]
+    }
+  }
+}

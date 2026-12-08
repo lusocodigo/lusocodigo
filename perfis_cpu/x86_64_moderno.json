@@ -1,0 +1,35 @@
+{
+  "versao_esquema": "1.0.0",
+  "modelo": "x86_64_moderno",
+  "nome_completo": "Processador x86-64 Moderno (SSE2 e AVX2)",
+  "descricao": "Perfil derivado de x86_64_generico com suporte nativo a vírgula flutuante SSE2 e vetorização AVX2 de 256 bits.",
+  "arquitetura": "x86_64",
+  "herda_de": "x86_64_generico",
+  "modulos_ativos": [
+    "decimal_sse2",
+    "sse2",
+    "avx2",
+    "mmx",
+    "aes"
+  ],
+  "circuitos_extra": [
+    "MOVER_MMX_64",
+    "SOMAR_MMX_32",
+    "SUBTRAIR_MMX_32",
+    "OU_EXCLUSIVO_MMX_64",
+    "ESVAZIAR_MMX",
+    "MOVER_VETOR_128",
+    "SOMAR_VETOR_128_32",
+    "SUBTRAIR_VETOR_128_32",
+    "OU_EXCLUSIVO_VETOR_128",
+    "MOVER_VETOR_256",
+    "SOMAR_VETOR_256_32",
+    "OU_EXCLUSIVO_VETOR_256",
+    "CIFRAR_AES_128",
+    "CIFRAR_ÚLTIMA_AES_128",
+    "DECIFRAR_AES_128",
+    "DECIFRAR_ÚLTIMA_AES_128",
+    "INVERTER_COLUNAS_AES_128"
+  ],
+  "circuitos_desativados": []
+}

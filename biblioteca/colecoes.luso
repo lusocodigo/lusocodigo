@@ -1,0 +1,66 @@
+; ============================================================================
+; Biblioteca Padrão LusoCódigo — Coleções (std/colecoes.luso)
+; ============================================================================
+
+FUNÇÃO maximo_lista(LISTA valores) -> INTEIRO_64:
+    INTEIRO_64 n = comprimento(valores)
+    SE n == 0:
+        DEVOLVER 0
+    INTEIRO_64 maior = valores[0]
+    INTEIRO_64 i = 1
+    ENQUANTO i < n:
+        INTEIRO_64 atual = valores[i]
+        SE atual > maior:
+            maior = atual
+        i = i + 1
+    DEVOLVER maior
+
+FUNÇÃO minimo_lista(LISTA valores) -> INTEIRO_64:
+    INTEIRO_64 n = comprimento(valores)
+    SE n == 0:
+        DEVOLVER 0
+    INTEIRO_64 menor = valores[0]
+    INTEIRO_64 i = 1
+    ENQUANTO i < n:
+        INTEIRO_64 atual = valores[i]
+        SE atual < menor:
+            menor = atual
+        i = i + 1
+    DEVOLVER menor
+
+FUNÇÃO contem_inteiro(LISTA valores, INTEIRO_64 alvo) -> BOOLEANO:
+    PARA_CADA INTEIRO_64 item EM valores:
+        SE item == alvo:
+            DEVOLVER VERDADEIRO
+    DEVOLVER FALSO
+
+FUNÇÃO contar_ocorrencias(LISTA valores, INTEIRO_64 alvo) -> INTEIRO_64:
+    INTEIRO_64 total = 0
+    PARA_CADA INTEIRO_64 item EM valores:
+        SE item == alvo:
+            total = total + 1
+    DEVOLVER total
+
+FUNÇÃO indice_de(LISTA valores, INTEIRO_64 alvo) -> INTEIRO_64:
+    INTEIRO_64 n = comprimento(valores)
+    INTEIRO_64 i = 0
+    ENQUANTO i < n:
+        SE valores[i] == alvo:
+            DEVOLVER i
+        i = i + 1
+    DEVOLVER -1
+
+FUNÇÃO inverter_lista(LISTA valores) -> LISTA:
+    LISTA resultado = []
+    INTEIRO_64 i = comprimento(valores) - 1
+    ENQUANTO i >= 0:
+        adicionar(resultado, valores[i])
+        i = i - 1
+    DEVOLVER resultado
+
+FUNÇÃO filtrar_maiores_que(LISTA valores, INTEIRO_64 limite) -> LISTA:
+    LISTA resultado = []
+    PARA_CADA INTEIRO_64 item EM valores:
+        SE item > limite:
+            adicionar(resultado, item)
+    DEVOLVER resultado

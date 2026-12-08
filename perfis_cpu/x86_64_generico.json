@@ -1,0 +1,16 @@
+{
+  "versao_esquema": "1.0.0",
+  "modelo": "x86_64_generico",
+  "nome_completo": "Processador x86-64 Genérico (Linha de Base)",
+  "descricao": "Perfil de referência mínimo para arquitetura x86-64 com instruções escalares e sub-larguras padrão.",
+  "arquitetura": "x86_64",
+  "herda_de": null,
+  "modulos_ativos": [
+    "enderecamento_indexado",
+    "sub_larguras",
+    "bits",
+    "sem_sinal"
+  ],
+  "circuitos_extra": [],
+  "circuitos_desativados": []
+}

@@ -1,0 +1,347 @@
+{
+  "extensao": {
+    "identificador": "arm64_enderecamento_indexado",
+    "arquitetura_alvo": "arm64",
+    "descricao": "Endereçamento indexado com registo e deslocamento LSL #3 para ARM64 (LDR/STR [Xn, Xm])."
+  },
+  "instrucoes": {
+    "CARREGAR_MEMÓRIA": {
+      "mesclar_variantes": true,
+      "variantes": [
+        {
+          "identificador": "reg64_mem_indexada_escala1",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "REGISTO_SP_64"
+              ]
+            },
+            {
+              "nome": "memoria",
+              "tipo": "memoria_indexada",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "classe_indice": [
+                "geral"
+              ],
+              "indices_proibidos": [
+                "REGISTO_SP_64"
+              ],
+              "escalas_permitidas": [
+                1
+              ],
+              "sinalizado": true,
+              "valor_minimo": 0,
+              "valor_maximo": 0
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 21,
+                  "largura_bits": 11,
+                  "valor": 1987
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_indice",
+                  "bit_origem": 0,
+                  "bit_destino": 16,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "valor": 26
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_base",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "reg64_mem_indexada_escala8",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "REGISTO_SP_64"
+              ]
+            },
+            {
+              "nome": "memoria",
+              "tipo": "memoria_indexada",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "classe_indice": [
+                "geral"
+              ],
+              "indices_proibidos": [
+                "REGISTO_SP_64"
+              ],
+              "escalas_permitidas": [
+                8
+              ],
+              "sinalizado": true,
+              "valor_minimo": 0,
+              "valor_maximo": 0
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 21,
+                  "largura_bits": 11,
+                  "valor": 1987
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_indice",
+                  "bit_origem": 0,
+                  "bit_destino": 16,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "valor": 30
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_base",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "GUARDAR_MEMÓRIA": {
+      "mesclar_variantes": true,
+      "variantes": [
+        {
+          "identificador": "mem_indexada_escala1_reg64",
+          "operandos": [
+            {
+              "nome": "memoria",
+              "tipo": "memoria_indexada",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "classe_indice": [
+                "geral"
+              ],
+              "indices_proibidos": [
+                "REGISTO_SP_64"
+              ],
+              "escalas_permitidas": [
+                1
+              ],
+              "sinalizado": true,
+              "valor_minimo": 0,
+              "valor_maximo": 0
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "REGISTO_SP_64"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 21,
+                  "largura_bits": 11,
+                  "valor": 1985
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_indice",
+                  "bit_origem": 0,
+                  "bit_destino": 16,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "valor": 26
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_base",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "mem_indexada_escala8_reg64",
+          "operandos": [
+            {
+              "nome": "memoria",
+              "tipo": "memoria_indexada",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "classe_indice": [
+                "geral"
+              ],
+              "indices_proibidos": [
+                "REGISTO_SP_64"
+              ],
+              "escalas_permitidas": [
+                8
+              ],
+              "sinalizado": true,
+              "valor_minimo": 0,
+              "valor_maximo": 0
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "REGISTO_SP_64"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 21,
+                  "largura_bits": 11,
+                  "valor": 1985
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_indice",
+                  "bit_origem": 0,
+                  "bit_destino": 16,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "valor": 30
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_base",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

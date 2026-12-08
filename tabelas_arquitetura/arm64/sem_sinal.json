@@ -1,0 +1,408 @@
+{
+  "extensao": {
+    "identificador": "arm64_sem_sinal",
+    "arquitetura_alvo": "arm64",
+    "descricao": "Saltos e divisão sem sinal, além de leitura de byte sem sinal em ARM64."
+  },
+  "instrucoes": {
+    "SALTAR_SE_ACIMA": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salta se maior na comparação sem sinal ou vírgula flutuante (B.HI).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_rel19",
+          "operandos": [
+            {
+              "nome": "alvo",
+              "tipo": "etiqueta"
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 24,
+                  "largura_bits": 8,
+                  "valor": 84
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 19,
+                  "base_pc_relativo": "inicio_instrucao",
+                  "transformacao": {
+                    "deslocar_direita": 2
+                  }
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 5,
+                  "valor": 8
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "SALTAR_SE_ACIMA_OU_IGUAL": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salta se maior ou igual na comparação sem sinal ou vírgula flutuante (B.HS).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_rel19",
+          "operandos": [
+            {
+              "nome": "alvo",
+              "tipo": "etiqueta"
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 24,
+                  "largura_bits": 8,
+                  "valor": 84
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 19,
+                  "base_pc_relativo": "inicio_instrucao",
+                  "transformacao": {
+                    "deslocar_direita": 2
+                  }
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 5,
+                  "valor": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "SALTAR_SE_ABAIXO": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salta se menor na comparação sem sinal ou vírgula flutuante (B.LO).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_rel19",
+          "operandos": [
+            {
+              "nome": "alvo",
+              "tipo": "etiqueta"
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 24,
+                  "largura_bits": 8,
+                  "valor": 84
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 19,
+                  "base_pc_relativo": "inicio_instrucao",
+                  "transformacao": {
+                    "deslocar_direita": 2
+                  }
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 5,
+                  "valor": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "SALTAR_SE_ABAIXO_OU_IGUAL": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salta se menor ou igual na comparação sem sinal ou vírgula flutuante (B.LS).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_rel19",
+          "operandos": [
+            {
+              "nome": "alvo",
+              "tipo": "etiqueta"
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 24,
+                  "largura_bits": 8,
+                  "valor": 84
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 19,
+                  "base_pc_relativo": "inicio_instrucao",
+                  "transformacao": {
+                    "deslocar_direita": 2
+                  }
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 5,
+                  "valor": 9
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "DIVIDIR_SEM_SINAL": {
+      "categoria": "aritmetica",
+      "descricao": "Divide dois registos de 64 bits sem sinal (UDIV).",
+      "altera_estado": false,
+      "variantes": [
+        {
+          "identificador": "reg64_reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "REGISTO_SP_64"
+              ]
+            },
+            {
+              "nome": "divisor",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "REGISTO_SP_64"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 21,
+                  "largura_bits": 11,
+                  "valor": 1238
+                },
+                {
+                  "origem": "operando",
+                  "operando": "divisor",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 16,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "valor": 2
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "CARREGAR_BYTE_SEM_SINAL": {
+      "categoria": "memoria",
+      "descricao": "Carrega 1 byte da memória com extensão por zero (LDRB / LDURB).",
+      "variantes": [
+        {
+          "identificador": "reg64_mem_indireta",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "REGISTO_SP_64"
+              ]
+            },
+            {
+              "nome": "memoria",
+              "tipo": "memoria_indireta",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 22,
+                  "valor": 937984
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_base",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "reg64_mem_disp9",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "REGISTO_SP_64"
+              ]
+            },
+            {
+              "nome": "memoria",
+              "tipo": "memoria_base_deslocamento",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "sinalizado": true,
+              "valor_minimo": -256,
+              "valor_maximo": 255
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 21,
+                  "largura_bits": 11,
+                  "valor": 450
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "deslocamento",
+                  "bit_origem": 0,
+                  "bit_destino": 12,
+                  "largura_bits": 9
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 2,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "memoria",
+                  "propriedade_operando": "registo_base",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

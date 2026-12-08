@@ -1,0 +1,11 @@
+{
+  "versao_esquema": "1.0.0",
+  "modelo": "mos6502_generico",
+  "nome_completo": "Microprocessador MOS 6502 Genérico",
+  "descricao": "Perfil mínimo de referência para arquitetura clássica MOS Technology 6502 de 8 bits.",
+  "arquitetura": "mos6502",
+  "herda_de": null,
+  "modulos_ativos": [],
+  "circuitos_extra": [],
+  "circuitos_desativados": []
+}

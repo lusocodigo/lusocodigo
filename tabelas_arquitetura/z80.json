@@ -1,0 +1,655 @@
+{
+  "versao_esquema": "1.0.0",
+  "metadados": {
+    "identificador": "z80",
+    "nome_completo": "Zilog Z80 (8/16 bits, Little-Endian)",
+    "familia": "z80",
+    "largura_palavra_bits": 8,
+    "largura_endereco_bits": 16,
+    "largura_instrucao_modo": "variavel",
+    "largura_instrucao_minima_bytes": 1,
+    "largura_instrucao_maxima_bytes": 4,
+    "alinhamento_instrucao_bytes": 1,
+    "alinhamento_pilha_bytes": 2,
+    "unidade_enderecamento_codigo": "byte",
+    "descricao": "Tabela do microprocessador clássico Zilog Z80 (ZX Spectrum, MSX, Game Boy/Z80, CP/M)."
+  },
+  "ordem_bytes": {
+    "dados": "little_endian",
+    "instrucoes": "little_endian"
+  },
+  "formatos_binarios": {
+    "binario_puro": {
+      "endereco_origem_padrao": "0x0000",
+      "preenchimento_padrao": 0
+    }
+  },
+  "registos": {
+    "universais": {
+      "ACUMULADOR": "REGISTO_A_8",
+      "BASE": "REGISTO_B_8",
+      "CONTADOR": "REGISTO_C_8",
+      "DADOS": "REGISTO_D_8",
+      "PONTEIRO_PILHA": "REGISTO_SP_16",
+      "PONTEIRO_BASE": "REGISTO_HL_16",
+      "ÍNDICE_ORIGEM": "REGISTO_DE_16",
+      "ÍNDICE_DESTINO": "REGISTO_BC_16",
+      "RESULTADO": "REGISTO_A_8"
+    },
+    "especificos": {
+      "REGISTO_B_8": { "codigo_hardware": 0, "largura_bits": 8, "classe": "geral", "nome_nativo_referencia": "B" },
+      "REGISTO_C_8": { "codigo_hardware": 1, "largura_bits": 8, "classe": "geral", "nome_nativo_referencia": "C" },
+      "REGISTO_D_8": { "codigo_hardware": 2, "largura_bits": 8, "classe": "geral", "nome_nativo_referencia": "D" },
+      "REGISTO_E_8": { "codigo_hardware": 3, "largura_bits": 8, "classe": "geral", "nome_nativo_referencia": "E" },
+      "REGISTO_H_8": { "codigo_hardware": 4, "largura_bits": 8, "classe": "geral", "nome_nativo_referencia": "H" },
+      "REGISTO_L_8": { "codigo_hardware": 5, "largura_bits": 8, "classe": "geral", "nome_nativo_referencia": "L" },
+      "REGISTO_A_8": { "codigo_hardware": 7, "largura_bits": 8, "classe": "geral", "nome_nativo_referencia": "A" },
+      "REGISTO_BC_16": { "codigo_hardware": 0, "largura_bits": 16, "classe": "ponteiro", "nome_nativo_referencia": "BC" },
+      "REGISTO_DE_16": { "codigo_hardware": 1, "largura_bits": 16, "classe": "ponteiro", "nome_nativo_referencia": "DE" },
+      "REGISTO_HL_16": { "codigo_hardware": 2, "largura_bits": 16, "classe": "ponteiro", "nome_nativo_referencia": "HL" },
+      "REGISTO_SP_16": { "codigo_hardware": 3, "largura_bits": 16, "classe": "ponteiro", "nome_nativo_referencia": "SP" },
+      "REGISTO_AF_16": { "codigo_hardware": 3, "largura_bits": 16, "classe": "estado", "nome_nativo_referencia": "AF" }
+    }
+  },
+  "instrucoes": {
+    "MOVER_VALOR": {
+      "categoria": "movimentacao",
+      "descricao": "Carrega imediato de 8 ou 16 bits num registo/par (LD r, n / LD rr, nn).",
+      "variantes": [
+        {
+          "identificador": "r8_imm8",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "classe_registo": ["geral"] },
+            { "nome": "valor", "tipo": "imediato", "largura_bits": 8, "sinalizado": false }
+          ],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "campos_bits": [
+                { "origem": "constante", "bit_destino": 6, "largura_bits": 2, "valor": 0 },
+                { "origem": "operando", "operando": "destino", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 3, "largura_bits": 3 },
+                { "origem": "constante", "bit_destino": 0, "largura_bits": 3, "valor": 6 }
+              ]
+            },
+            { "tipo": "inteiro", "operando": "valor", "largura_bytes": 1, "sinalizado": false }
+          ]
+        },
+        {
+          "identificador": "rr16_imm16",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 16, "registos_proibidos": ["REGISTO_AF_16"] },
+            { "nome": "valor", "tipo": "imediato", "largura_bits": 16, "sinalizado": false }
+          ],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "campos_bits": [
+                { "origem": "constante", "bit_destino": 6, "largura_bits": 2, "valor": 0 },
+                { "origem": "operando", "operando": "destino", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 4, "largura_bits": 2 },
+                { "origem": "constante", "bit_destino": 0, "largura_bits": 4, "valor": 1 }
+              ]
+            },
+            { "tipo": "inteiro", "operando": "valor", "largura_bytes": 2, "sinalizado": false }
+          ]
+        }
+      ]
+    },
+    "MOVER_REGISTO": {
+      "categoria": "movimentacao",
+      "descricao": "Copia um registo de 8 bits para outro (LD r, r').",
+      "variantes": [
+        {
+          "identificador": "r8_r8",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "classe_registo": ["geral"] },
+            { "nome": "origem", "tipo": "registo", "largura_bits": 8, "classe_registo": ["geral"] }
+          ],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "campos_bits": [
+                { "origem": "constante", "bit_destino": 6, "largura_bits": 2, "valor": 1 },
+                { "origem": "operando", "operando": "destino", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 3, "largura_bits": 3 },
+                { "origem": "operando", "operando": "origem", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 0, "largura_bits": 3 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "CARREGAR_MEMÓRIA": {
+      "categoria": "memoria",
+      "descricao": "Carrega byte via [HL] ou endereço direto [nn] para A (LD r, (HL) / LD A, (nn)).",
+      "variantes": [
+        {
+          "identificador": "r8_hl",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "classe_registo": ["geral"] },
+            { "nome": "origem", "tipo": "memoria_indireta", "largura_bits": 16, "registos_permitidos": ["REGISTO_HL_16"] }
+          ],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "campos_bits": [
+                { "origem": "constante", "bit_destino": 6, "largura_bits": 2, "valor": 1 },
+                { "origem": "operando", "operando": "destino", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 3, "largura_bits": 3 },
+                { "origem": "constante", "bit_destino": 0, "largura_bits": 3, "valor": 6 }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "a_nn",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] },
+            { "nome": "endereco", "tipo": "memoria_direta", "largura_bits": 16, "sinalizado": false }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["3A"] },
+            { "tipo": "inteiro", "operando": "endereco", "largura_bytes": 2, "sinalizado": false }
+          ]
+        }
+      ]
+    },
+    "GUARDAR_MEMÓRIA": {
+      "categoria": "memoria",
+      "descricao": "Guarda registo em [HL] ou A em endereço direto [nn] (LD (HL), r / LD (nn), A).",
+      "variantes": [
+        {
+          "identificador": "hl_r8",
+          "operandos": [
+            { "nome": "destino", "tipo": "memoria_indireta", "largura_bits": 16, "registos_permitidos": ["REGISTO_HL_16"] },
+            { "nome": "origem", "tipo": "registo", "largura_bits": 8, "classe_registo": ["geral"] }
+          ],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "campos_bits": [
+                { "origem": "constante", "bit_destino": 6, "largura_bits": 2, "valor": 1 },
+                { "origem": "constante", "bit_destino": 3, "largura_bits": 3, "valor": 6 },
+                { "origem": "operando", "operando": "origem", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 0, "largura_bits": 3 }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "nn_a",
+          "operandos": [
+            { "nome": "endereco", "tipo": "memoria_direta", "largura_bits": 16, "sinalizado": false },
+            { "nome": "origem", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["32"] },
+            { "tipo": "inteiro", "operando": "endereco", "largura_bytes": 2, "sinalizado": false }
+          ]
+        }
+      ]
+    },
+    "SOMAR": {
+      "categoria": "aritmetica",
+      "descricao": "Soma registo ou imediato ao acumulador A (ADD A, r / ADD A, n).",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "a_r8",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] },
+            { "nome": "origem", "tipo": "registo", "largura_bits": 8, "classe_registo": ["geral"] }
+          ],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "campos_bits": [
+                { "origem": "constante", "bit_destino": 3, "largura_bits": 5, "bits": "10000" },
+                { "origem": "operando", "operando": "origem", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 0, "largura_bits": 3 }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "a_imm8",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] },
+            { "nome": "valor", "tipo": "imediato", "largura_bits": 8, "sinalizado": false }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["C6"] },
+            { "tipo": "inteiro", "operando": "valor", "largura_bytes": 1, "sinalizado": false }
+          ]
+        }
+      ]
+    },
+    "SUBTRAIR": {
+      "categoria": "aritmetica",
+      "descricao": "Subtrai registo ou imediato do acumulador A (SUB r / SUB n).",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "a_r8",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] },
+            { "nome": "origem", "tipo": "registo", "largura_bits": 8, "classe_registo": ["geral"] }
+          ],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "campos_bits": [
+                { "origem": "constante", "bit_destino": 3, "largura_bits": 5, "bits": "10010" },
+                { "origem": "operando", "operando": "origem", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 0, "largura_bits": 3 }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "a_imm8",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] },
+            { "nome": "valor", "tipo": "imediato", "largura_bits": 8, "sinalizado": false }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["D6"] },
+            { "tipo": "inteiro", "operando": "valor", "largura_bytes": 1, "sinalizado": false }
+          ]
+        }
+      ]
+    },
+    "E_LÓGICO": {
+      "categoria": "logica",
+      "descricao": "E bit-a-bit no acumulador A (AND r / AND n).",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "a_r8",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] },
+            { "nome": "origem", "tipo": "registo", "largura_bits": 8, "classe_registo": ["geral"] }
+          ],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "campos_bits": [
+                { "origem": "constante", "bit_destino": 3, "largura_bits": 5, "bits": "10100" },
+                { "origem": "operando", "operando": "origem", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 0, "largura_bits": 3 }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "a_imm8",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] },
+            { "nome": "valor", "tipo": "imediato", "largura_bits": 8, "sinalizado": false }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["E6"] },
+            { "tipo": "inteiro", "operando": "valor", "largura_bytes": 1, "sinalizado": false }
+          ]
+        }
+      ]
+    },
+    "OU_LÓGICO": {
+      "categoria": "logica",
+      "descricao": "OU bit-a-bit no acumulador A (OR r / OR n).",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "a_r8",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] },
+            { "nome": "origem", "tipo": "registo", "largura_bits": 8, "classe_registo": ["geral"] }
+          ],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "campos_bits": [
+                { "origem": "constante", "bit_destino": 3, "largura_bits": 5, "bits": "10110" },
+                { "origem": "operando", "operando": "origem", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 0, "largura_bits": 3 }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "a_imm8",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] },
+            { "nome": "valor", "tipo": "imediato", "largura_bits": 8, "sinalizado": false }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["F6"] },
+            { "tipo": "inteiro", "operando": "valor", "largura_bytes": 1, "sinalizado": false }
+          ]
+        }
+      ]
+    },
+    "OU_EXCLUSIVO": {
+      "categoria": "logica",
+      "descricao": "OU exclusivo bit-a-bit no acumulador A (XOR r / XOR n).",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "a_r8",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] },
+            { "nome": "origem", "tipo": "registo", "largura_bits": 8, "classe_registo": ["geral"] }
+          ],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "campos_bits": [
+                { "origem": "constante", "bit_destino": 3, "largura_bits": 5, "bits": "10101" },
+                { "origem": "operando", "operando": "origem", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 0, "largura_bits": 3 }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "a_imm8",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] },
+            { "nome": "valor", "tipo": "imediato", "largura_bits": 8, "sinalizado": false }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["EE"] },
+            { "tipo": "inteiro", "operando": "valor", "largura_bytes": 1, "sinalizado": false }
+          ]
+        }
+      ]
+    },
+    "COMPARAR": {
+      "categoria": "comparacao",
+      "descricao": "Compara acumulador A com registo ou imediato (CP r / CP n).",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "a_r8",
+          "operandos": [
+            { "nome": "esquerda", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] },
+            { "nome": "direita", "tipo": "registo", "largura_bits": 8, "classe_registo": ["geral"] }
+          ],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "campos_bits": [
+                { "origem": "constante", "bit_destino": 3, "largura_bits": 5, "bits": "10111" },
+                { "origem": "operando", "operando": "direita", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 0, "largura_bits": 3 }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "a_imm8",
+          "operandos": [
+            { "nome": "esquerda", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] },
+            { "nome": "valor", "tipo": "imediato", "largura_bits": 8, "sinalizado": false }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["FE"] },
+            { "tipo": "inteiro", "operando": "valor", "largura_bytes": 1, "sinalizado": false }
+          ]
+        }
+      ]
+    },
+    "INCREMENTAR": {
+      "categoria": "aritmetica",
+      "descricao": "Incrementa um registo de 8 bits ou par de 16 bits (INC r / INC rr).",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "r8",
+          "operandos": [{ "nome": "destino", "tipo": "registo", "largura_bits": 8, "classe_registo": ["geral"] }],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "campos_bits": [
+                { "origem": "constante", "bit_destino": 6, "largura_bits": 2, "valor": 0 },
+                { "origem": "operando", "operando": "destino", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 3, "largura_bits": 3 },
+                { "origem": "constante", "bit_destino": 0, "largura_bits": 3, "valor": 4 }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "rr16",
+          "operandos": [{ "nome": "destino", "tipo": "registo", "largura_bits": 16, "registos_proibidos": ["REGISTO_AF_16"] }],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "campos_bits": [
+                { "origem": "constante", "bit_destino": 6, "largura_bits": 2, "valor": 0 },
+                { "origem": "operando", "operando": "destino", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 4, "largura_bits": 2 },
+                { "origem": "constante", "bit_destino": 0, "largura_bits": 4, "valor": 3 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "DECREMENTAR": {
+      "categoria": "aritmetica",
+      "descricao": "Decrementa um registo de 8 bits ou par de 16 bits (DEC r / DEC rr).",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "r8",
+          "operandos": [{ "nome": "destino", "tipo": "registo", "largura_bits": 8, "classe_registo": ["geral"] }],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "campos_bits": [
+                { "origem": "constante", "bit_destino": 6, "largura_bits": 2, "valor": 0 },
+                { "origem": "operando", "operando": "destino", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 3, "largura_bits": 3 },
+                { "origem": "constante", "bit_destino": 0, "largura_bits": 3, "valor": 5 }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "rr16",
+          "operandos": [{ "nome": "destino", "tipo": "registo", "largura_bits": 16, "registos_proibidos": ["REGISTO_AF_16"] }],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "campos_bits": [
+                { "origem": "constante", "bit_destino": 6, "largura_bits": 2, "valor": 0 },
+                { "origem": "operando", "operando": "destino", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 4, "largura_bits": 2 },
+                { "origem": "constante", "bit_destino": 0, "largura_bits": 4, "valor": 11 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "EMPILHAR": {
+      "categoria": "pilha",
+      "descricao": "Empilha um par de 16 bits BC, DE, HL ou AF (PUSH qq).",
+      "variantes": [
+        {
+          "identificador": "rr16",
+          "operandos": [
+            { "nome": "registo", "tipo": "registo", "largura_bits": 16, "registos_proibidos": ["REGISTO_SP_16"] }
+          ],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "campos_bits": [
+                { "origem": "constante", "bit_destino": 6, "largura_bits": 2, "valor": 3 },
+                { "origem": "operando", "operando": "registo", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 4, "largura_bits": 2 },
+                { "origem": "constante", "bit_destino": 0, "largura_bits": 4, "valor": 5 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "DESEMPILHAR": {
+      "categoria": "pilha",
+      "descricao": "Desempilha para um par de 16 bits BC, DE ou HL (POP qq).",
+      "variantes": [
+        {
+          "identificador": "rr16",
+          "operandos": [
+            { "nome": "registo", "tipo": "registo", "largura_bits": 16, "registos_proibidos": ["REGISTO_SP_16"] }
+          ],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "campos_bits": [
+                { "origem": "constante", "bit_destino": 6, "largura_bits": 2, "valor": 3 },
+                { "origem": "operando", "operando": "registo", "propriedade_operando": "codigo_hardware", "bit_origem": 0, "bit_destino": 4, "largura_bits": 2 },
+                { "origem": "constante", "bit_destino": 0, "largura_bits": 4, "valor": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "LER_PORTA_ES": {
+      "categoria": "sistema",
+      "descricao": "Lê um byte da porta E/S de 8 bits para A (IN A, (n)).",
+      "variantes": [
+        {
+          "identificador": "a_porta8",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] },
+            { "nome": "porta", "tipo": "imediato", "largura_bits": 8, "sinalizado": false }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["DB"] },
+            { "tipo": "inteiro", "operando": "porta", "largura_bytes": 1, "sinalizado": false }
+          ]
+        }
+      ]
+    },
+    "ESCREVER_PORTA_ES": {
+      "categoria": "sistema",
+      "descricao": "Escreve A numa porta E/S de 8 bits (OUT (n), A).",
+      "variantes": [
+        {
+          "identificador": "porta8_a",
+          "operandos": [
+            { "nome": "porta", "tipo": "imediato", "largura_bits": 8, "sinalizado": false },
+            { "nome": "origem", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["D3"] },
+            { "tipo": "inteiro", "operando": "porta", "largura_bytes": 1, "sinalizado": false }
+          ]
+        }
+      ]
+    },
+    "SALTAR": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salto incondicional absoluto de 16 bits (JP nn).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_abs16",
+          "operandos": [{ "nome": "alvo", "tipo": "etiqueta" }],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["C3"] },
+            { "tipo": "inteiro", "operando": "alvo", "referencia": "absoluto", "largura_bytes": 2, "sinalizado": false }
+          ]
+        }
+      ]
+    },
+    "SALTAR_RELATIVO": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salto relativo curto de 8 bits (JR e).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_rel8",
+          "operandos": [{ "nome": "alvo", "tipo": "etiqueta" }],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["18"] },
+            { "tipo": "inteiro", "operando": "alvo", "referencia": "relativo_pc", "base_pc_relativo": "fim_instrucao", "largura_bytes": 1, "sinalizado": true }
+          ]
+        }
+      ]
+    },
+    "SALTAR_SE_IGUAL": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salto condicional relativo se Z=1 (JR Z, e).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_rel8",
+          "operandos": [{ "nome": "alvo", "tipo": "etiqueta" }],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["28"] },
+            { "tipo": "inteiro", "operando": "alvo", "referencia": "relativo_pc", "base_pc_relativo": "fim_instrucao", "largura_bytes": 1, "sinalizado": true }
+          ]
+        }
+      ]
+    },
+    "SALTAR_SE_DIFERENTE": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salto condicional relativo se Z=0 (JR NZ, e).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_rel8",
+          "operandos": [{ "nome": "alvo", "tipo": "etiqueta" }],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["20"] },
+            { "tipo": "inteiro", "operando": "alvo", "referencia": "relativo_pc", "base_pc_relativo": "fim_instrucao", "largura_bytes": 1, "sinalizado": true }
+          ]
+        }
+      ]
+    },
+    "CHAMAR_ROTINA": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Chama sub-rotina no endereço de 16 bits (CALL nn).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_abs16",
+          "operandos": [{ "nome": "alvo", "tipo": "etiqueta" }],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["CD"] },
+            { "tipo": "inteiro", "operando": "alvo", "referencia": "absoluto", "largura_bytes": 2, "sinalizado": false }
+          ]
+        }
+      ]
+    },
+    "RETORNAR": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Retorna de sub-rotina (RET).",
+      "variantes": [{ "identificador": "padrao", "operandos": [], "segmentos": [{ "tipo": "constante_bytes", "bytes": ["C9"] }] }]
+    },
+    "ATIVAR_INTERRUPÇÕES": {
+      "categoria": "sistema",
+      "descricao": "Ativa as interrupções (EI).",
+      "variantes": [{ "identificador": "padrao", "operandos": [], "segmentos": [{ "tipo": "constante_bytes", "bytes": ["FB"] }] }]
+    },
+    "DESATIVAR_INTERRUPÇÕES": {
+      "categoria": "sistema",
+      "descricao": "Desativa as interrupções (DI).",
+      "variantes": [{ "identificador": "padrao", "operandos": [], "segmentos": [{ "tipo": "constante_bytes", "bytes": ["F3"] }] }]
+    },
+    "PARAR_PROCESSADOR": {
+      "categoria": "sistema",
+      "descricao": "Suspende a execução até à próxima interrupção (HALT).",
+      "variantes": [{ "identificador": "padrao", "operandos": [], "segmentos": [{ "tipo": "constante_bytes", "bytes": ["76"] }] }]
+    },
+    "DECREMENTAR_E_SALTAR": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Decrementa B e salta relativamente se B != 0 (DJNZ e).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_rel8",
+          "operandos": [{ "nome": "alvo", "tipo": "etiqueta" }],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["10"] },
+            { "tipo": "inteiro", "operando": "alvo", "referencia": "relativo_pc", "base_pc_relativo": "fim_instrucao", "largura_bytes": 1, "sinalizado": true }
+          ]
+        }
+      ]
+    },
+    "COPIAR_BLOCO": {
+      "categoria": "memoria",
+      "descricao": "Copia BC bytes de [HL] para [DE] incrementando ambos (LDIR).",
+      "variantes": [{ "identificador": "padrao", "operandos": [], "segmentos": [{ "tipo": "constante_bytes", "bytes": ["ED", "B0"] }] }]
+    },
+    "NENHUMA_OPERAÇÃO": {
+      "categoria": "sistema",
+      "descricao": "Não efetua qualquer operação (NOP).",
+      "variantes": [{ "identificador": "padrao", "operandos": [], "segmentos": [{ "tipo": "constante_bytes", "bytes": ["00"] }] }]
+    }
+  }
+}

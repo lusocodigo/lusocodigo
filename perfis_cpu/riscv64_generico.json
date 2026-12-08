@@ -1,0 +1,11 @@
+{
+  "versao_esquema": "1.0.0",
+  "modelo": "riscv64_generico",
+  "nome_completo": "Processador RISC-V RV64IM Genérico",
+  "descricao": "Perfil mínimo de referência para arquitetura RISC-V de 64 bits com extensão inteira e multiplicação/divisão (RV64IM).",
+  "arquitetura": "riscv64",
+  "herda_de": null,
+  "modulos_ativos": [],
+  "circuitos_extra": [],
+  "circuitos_desativados": []
+}

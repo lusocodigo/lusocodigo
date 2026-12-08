@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lusocodigo"
+version = "0.1.0"
+description = "LusoCódigo (.luso): compilador multinível em Português de Portugal Clássico com tabelas externas de arquiteturas."
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "jsonschema>=4.20",
+    "mypy>=1.10",
+]
+
+[project.scripts]
+lusocodigo = "ferramentas.cli:main"
+lusocodigo-lsp = "ferramentas.lsp_servidor:main"
+
+[tool.setuptools.packages.find]
+include = ["nucleo*", "empacotadores*", "ferramentas*"]
+
+[tool.pytest.ini_options]
+testpaths = ["testes"]
+python_files = ["test_*.py", "teste_*.py"]
+python_functions = ["test_*", "teste_*"]
+addopts = ["-ra", "--strict-markers", "-v"]
+markers = [
+    "esquema: Testes de integridade e contrato do esquema JSON de arquiteturas",
+    "binario: Testes byte-a-byte de codificação binária",
+    "validacao_cruzada: Testes de validação contra ferramentas externas (objdump, llvm-mc, qemu)",
+]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true

@@ -1,0 +1,97 @@
+; ============================================================================
+; LusoCódigo — Nível 3 (Alto Nível com ARC, Estruturas, Coleções e DECIMAL)
+; Exemplo útil: Analisador de Produção e Faturação de Energia Solar
+; ============================================================================
+
+ESTRUTURA InstalaçãoSolar:
+    TEXTO nome
+    DECIMAL potência_kw
+    DECIMAL tarifa_eur
+
+FUNÇÃO escrever_inteiro(INTEIRO_64 n) -> VAZIO:
+    escrever(inteiro_para_texto(n))
+
+FUNÇÃO escrever_decimal_2(DECIMAL valor) -> VAZIO:
+    SE valor < 0.0:
+        escrever("-")
+        valor = -valor
+    INTEIRO_64 centesimos = para_inteiro(valor * 100.0 + 0.5)
+    INTEIRO_64 parte_int = centesimos / 100
+    INTEIRO_64 parte_dec = centesimos % 100
+    escrever_inteiro(parte_int)
+    escrever(".")
+    SE parte_dec < 10:
+        escrever("0")
+    escrever_inteiro(parte_dec)
+
+FUNÇÃO largura_cpu_hardware() -> INTEIRO_64:
+    INTEIRO_64 bits = 0
+    MONTADOR_INÍCIO("x86_64"):
+        MOVER_VALOR(ACUMULADOR, 64)
+        GUARDAR_MEMÓRIA([PONTEIRO_BASE - 8], ACUMULADOR)
+    MONTADOR_FIM
+    MONTADOR_INÍCIO("arm64"):
+        MOVER_VALOR(ACUMULADOR, 64)
+        GUARDAR_MEMÓRIA([PONTEIRO_BASE - 8], ACUMULADOR)
+    MONTADOR_FIM
+    DEVOLVER bits
+
+FUNÇÃO calcular_eficiencia(InstalaçãoSolar inst, INTEIRO_64 total_wh, INTEIRO_64 horas) -> DECIMAL:
+    DECIMAL total_kwh = para_decimal(total_wh) / 1000.0
+    DECIMAL capacidade = inst.potência_kw * para_decimal(horas)
+    DEVOLVER (total_kwh / capacidade) * 100.0
+
+FUNÇÃO imprimir_resumo(InstalaçãoSolar inst, INTEIRO_64 total_wh, INTEIRO_64 pico_wh, DECIMAL eficiência) -> VAZIO:
+    escrever_linha("=== Relatório Solar ===")
+    escrever("Local: ")
+    escrever_linha(inst.nome)
+    escrever("Total (Wh): ")
+    escrever_inteiro(total_wh)
+    escrever_linha("")
+    escrever("Pico (Wh): ")
+    escrever_inteiro(pico_wh)
+    escrever_linha("")
+    escrever("Eficiência (%): ")
+    escrever_decimal_2(eficiência)
+    escrever_linha("")
+
+FUNÇÃO principal() -> INTEIRO_64:
+    InstalaçãoSolar parque = InstalaçãoSolar("Parque Alentejo", 3.0, 0.18)
+
+    LISTA leituras = [850, 1420, 2100, 2650, 1980]
+    adicionar(leituras, 1100)
+
+    DICIONÁRIO metas = {"alvo_wh": 9000}
+
+    INTEIRO_64 total_wh = somar_lista(leituras)
+    INTEIRO_64 horas = comprimento(leituras)
+    INTEIRO_64 pico_wh = 0
+    INTEIRO_64 horas_pico = 0
+
+    PARA_CADA INTEIRO_64 w EM leituras:
+        SE w > pico_wh:
+            pico_wh = w
+        SE w >= 1500:
+            horas_pico = horas_pico + 1
+
+    DECIMAL eficiência = calcular_eficiencia(parque, total_wh, horas)
+    DECIMAL receita = (para_decimal(total_wh) / 1000.0) * parque.tarifa_eur
+
+    imprimir_resumo(parque, total_wh, pico_wh, eficiência)
+
+    escrever("Receita (EUR): ")
+    escrever_decimal_2(receita)
+    escrever_linha("")
+    escrever("Horas pico: ")
+    escrever_inteiro(horas_pico)
+    escrever_linha("")
+    escrever("CPU (bits): ")
+    escrever_inteiro(largura_cpu_hardware())
+    escrever_linha("")
+
+    SE contém_chave(metas, "alvo_wh") E total_wh >= metas["alvo_wh"]:
+        escrever_linha("Estado: Meta atingida!")
+        DEVOLVER 0
+
+    escrever_linha("Estado: Abaixo da meta")
+    DEVOLVER 1

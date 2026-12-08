@@ -1,0 +1,11 @@
+; Exemplo Nível 1 — Soma portátil (1 + 2 + ... + 10 = 55)
+; Compila sem alterações para x86-64, ARM64 e AVR usando registos universais.
+inicio:
+    MOVER_VALOR(ACUMULADOR, 0)
+    MOVER_VALOR(CONTADOR, 10)
+ciclo:
+    SOMAR(ACUMULADOR, CONTADOR)
+    DECREMENTAR(CONTADOR)
+    COMPARAR(CONTADOR, 0)
+    SALTAR_SE_DIFERENTE(ciclo)
+    RETORNAR()

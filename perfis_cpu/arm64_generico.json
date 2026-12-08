@@ -1,0 +1,11 @@
+{
+  "versao_esquema": "1.0.0",
+  "modelo": "arm64_generico",
+  "nome_completo": "Processador ARM64 (AArch64) Genérico",
+  "descricao": "Perfil mínimo de referência para arquitetura ARM64 de 64 bits.",
+  "arquitetura": "arm64",
+  "herda_de": null,
+  "modulos_ativos": [],
+  "circuitos_extra": [],
+  "circuitos_desativados": []
+}

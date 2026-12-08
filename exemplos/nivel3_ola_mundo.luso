@@ -1,0 +1,13 @@
+; Exemplo Nível 3 — Olá, Mundo! com ARC, ESTRUTURA, LISTA e saída padrão
+ESTRUTURA Pessoa:
+    TEXTO nome
+    INTEIRO_64 idade
+
+FUNÇÃO principal() -> INTEIRO_64:
+    Pessoa p = Pessoa("LusoCódigo", 1)
+    LISTA valores = [10, 20, 12]
+    TEXTO saudação = "Olá, Mundo em " + p.nome + "!"
+    escrever_linha(saudação)
+    SE somar_lista(valores) == 42 E p.idade == 1:
+        DEVOLVER 0
+    DEVOLVER 1

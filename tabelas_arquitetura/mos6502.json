@@ -1,0 +1,753 @@
+{
+  "versao_esquema": "1.0.0",
+  "metadados": {
+    "identificador": "mos6502",
+    "nome_completo": "MOS Technology 6502 (8 bits, Little-Endian)",
+    "familia": "mos6502",
+    "largura_palavra_bits": 8,
+    "largura_endereco_bits": 16,
+    "largura_instrucao_modo": "variavel",
+    "largura_instrucao_minima_bytes": 1,
+    "largura_instrucao_maxima_bytes": 3,
+    "alinhamento_instrucao_bytes": 1,
+    "alinhamento_pilha_bytes": 1,
+    "unidade_enderecamento_codigo": "byte",
+    "descricao": "Tabela completa do microprocessador clássico MOS 6502 (NES, Apple II, Commodore 64)."
+  },
+  "ordem_bytes": {
+    "dados": "little_endian",
+    "instrucoes": "little_endian"
+  },
+  "formatos_binarios": {
+    "binario_puro": {
+      "endereco_origem_padrao": "0x8000",
+      "preenchimento_padrao": 234
+    }
+  },
+  "registos": {
+    "universais": {
+      "ACUMULADOR": "REGISTO_A_8",
+      "BASE": null,
+      "CONTADOR": "REGISTO_X_8",
+      "DADOS": null,
+      "PONTEIRO_PILHA": "REGISTO_S_8",
+      "PONTEIRO_BASE": null,
+      "ÍNDICE_ORIGEM": "REGISTO_X_8",
+      "ÍNDICE_DESTINO": "REGISTO_Y_8",
+      "RESULTADO": "REGISTO_A_8"
+    },
+    "especificos": {
+      "REGISTO_A_8": { "codigo_hardware": 0, "largura_bits": 8, "classe": "geral", "nome_nativo_referencia": "A" },
+      "REGISTO_X_8": { "codigo_hardware": 1, "largura_bits": 8, "classe": "indice", "nome_nativo_referencia": "X" },
+      "REGISTO_Y_8": { "codigo_hardware": 2, "largura_bits": 8, "classe": "indice", "nome_nativo_referencia": "Y" },
+      "REGISTO_S_8": { "codigo_hardware": 3, "largura_bits": 8, "classe": "ponteiro", "nome_nativo_referencia": "SP" }
+    }
+  },
+  "instrucoes": {
+    "MOVER_VALOR": {
+      "categoria": "movimentacao",
+      "descricao": "Carrega um valor imediato de 8 bits em A, X ou Y (LDA/LDX/LDY #imm).",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "a_imm8",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] },
+            { "nome": "valor", "tipo": "imediato", "largura_bits": 8, "sinalizado": false }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["A9"] },
+            { "tipo": "inteiro", "operando": "valor", "largura_bytes": 1, "sinalizado": false }
+          ]
+        },
+        {
+          "identificador": "x_imm8",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_X_8"] },
+            { "nome": "valor", "tipo": "imediato", "largura_bits": 8, "sinalizado": false }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["A2"] },
+            { "tipo": "inteiro", "operando": "valor", "largura_bytes": 1, "sinalizado": false }
+          ]
+        },
+        {
+          "identificador": "y_imm8",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_Y_8"] },
+            { "nome": "valor", "tipo": "imediato", "largura_bits": 8, "sinalizado": false }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["A0"] },
+            { "tipo": "inteiro", "operando": "valor", "largura_bytes": 1, "sinalizado": false }
+          ]
+        }
+      ]
+    },
+    "MOVER_REGISTO": {
+      "categoria": "movimentacao",
+      "descricao": "Transfere entre registos do 6502 (TAX, TAY, TXA, TYA, TSX, TXS).",
+      "variantes": [
+        {
+          "identificador": "x_para_a",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] },
+            { "nome": "origem", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_X_8"] }
+          ],
+          "segmentos": [{ "tipo": "constante_bytes", "bytes": ["8A"] }]
+        },
+        {
+          "identificador": "y_para_a",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] },
+            { "nome": "origem", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_Y_8"] }
+          ],
+          "segmentos": [{ "tipo": "constante_bytes", "bytes": ["98"] }]
+        },
+        {
+          "identificador": "a_para_x",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_X_8"] },
+            { "nome": "origem", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] }
+          ],
+          "segmentos": [{ "tipo": "constante_bytes", "bytes": ["AA"] }]
+        },
+        {
+          "identificador": "a_para_y",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_Y_8"] },
+            { "nome": "origem", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] }
+          ],
+          "segmentos": [{ "tipo": "constante_bytes", "bytes": ["A8"] }]
+        },
+        {
+          "identificador": "s_para_x",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_X_8"] },
+            { "nome": "origem", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_S_8"] }
+          ],
+          "segmentos": [{ "tipo": "constante_bytes", "bytes": ["BA"] }]
+        },
+        {
+          "identificador": "x_para_s",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_S_8"] },
+            { "nome": "origem", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_X_8"] }
+          ],
+          "segmentos": [{ "tipo": "constante_bytes", "bytes": ["9A"] }]
+        }
+      ]
+    },
+    "CARREGAR_MEMÓRIA": {
+      "categoria": "memoria",
+      "descricao": "Carrega byte da página zero ou endereço absoluto (LDA/LDX/LDY zp/abs).",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "a_zp",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] },
+            { "nome": "endereco", "tipo": "memoria_direta", "largura_bits": 8, "sinalizado": false, "valor_minimo": 0, "valor_maximo": 255 }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["A5"] },
+            { "tipo": "inteiro", "operando": "endereco", "largura_bytes": 1, "sinalizado": false }
+          ]
+        },
+        {
+          "identificador": "a_abs",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] },
+            { "nome": "endereco", "tipo": "memoria_direta", "largura_bits": 16, "sinalizado": false }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["AD"] },
+            { "tipo": "inteiro", "operando": "endereco", "largura_bytes": 2, "sinalizado": false }
+          ]
+        },
+        {
+          "identificador": "x_zp",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_X_8"] },
+            { "nome": "endereco", "tipo": "memoria_direta", "largura_bits": 8, "sinalizado": false, "valor_minimo": 0, "valor_maximo": 255 }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["A6"] },
+            { "tipo": "inteiro", "operando": "endereco", "largura_bytes": 1, "sinalizado": false }
+          ]
+        },
+        {
+          "identificador": "x_abs",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_X_8"] },
+            { "nome": "endereco", "tipo": "memoria_direta", "largura_bits": 16, "sinalizado": false }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["AE"] },
+            { "tipo": "inteiro", "operando": "endereco", "largura_bytes": 2, "sinalizado": false }
+          ]
+        },
+        {
+          "identificador": "y_zp",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_Y_8"] },
+            { "nome": "endereco", "tipo": "memoria_direta", "largura_bits": 8, "sinalizado": false, "valor_minimo": 0, "valor_maximo": 255 }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["A4"] },
+            { "tipo": "inteiro", "operando": "endereco", "largura_bytes": 1, "sinalizado": false }
+          ]
+        },
+        {
+          "identificador": "y_abs",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_Y_8"] },
+            { "nome": "endereco", "tipo": "memoria_direta", "largura_bits": 16, "sinalizado": false }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["AC"] },
+            { "tipo": "inteiro", "operando": "endereco", "largura_bytes": 2, "sinalizado": false }
+          ]
+        },
+        {
+          "identificador": "a_abs_x",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] },
+            { "nome": "origem", "tipo": "memoria_base_deslocamento", "largura_bits": 8, "registos_permitidos": ["REGISTO_X_8"], "sinalizado": false, "valor_minimo": 0, "valor_maximo": 65535 }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["BD"] },
+            { "tipo": "inteiro", "operando": "origem", "propriedade_operando": "deslocamento", "largura_bytes": 2, "sinalizado": false }
+          ]
+        },
+        {
+          "identificador": "a_abs_y",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] },
+            { "nome": "origem", "tipo": "memoria_base_deslocamento", "largura_bits": 8, "registos_permitidos": ["REGISTO_Y_8"], "sinalizado": false, "valor_minimo": 0, "valor_maximo": 65535 }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["B9"] },
+            { "tipo": "inteiro", "operando": "origem", "propriedade_operando": "deslocamento", "largura_bytes": 2, "sinalizado": false }
+          ]
+        }
+      ]
+    },
+    "GUARDAR_MEMÓRIA": {
+      "categoria": "memoria",
+      "descricao": "Guarda A, X ou Y na página zero ou endereço absoluto (STA/STX/STY zp/abs).",
+      "variantes": [
+        {
+          "identificador": "zp_a",
+          "operandos": [
+            { "nome": "endereco", "tipo": "memoria_direta", "largura_bits": 8, "sinalizado": false, "valor_minimo": 0, "valor_maximo": 255 },
+            { "nome": "origem", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["85"] },
+            { "tipo": "inteiro", "operando": "endereco", "largura_bytes": 1, "sinalizado": false }
+          ]
+        },
+        {
+          "identificador": "abs_a",
+          "operandos": [
+            { "nome": "endereco", "tipo": "memoria_direta", "largura_bits": 16, "sinalizado": false },
+            { "nome": "origem", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["8D"] },
+            { "tipo": "inteiro", "operando": "endereco", "largura_bytes": 2, "sinalizado": false }
+          ]
+        },
+        {
+          "identificador": "zp_x",
+          "operandos": [
+            { "nome": "endereco", "tipo": "memoria_direta", "largura_bits": 8, "sinalizado": false, "valor_minimo": 0, "valor_maximo": 255 },
+            { "nome": "origem", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_X_8"] }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["86"] },
+            { "tipo": "inteiro", "operando": "endereco", "largura_bytes": 1, "sinalizado": false }
+          ]
+        },
+        {
+          "identificador": "abs_x",
+          "operandos": [
+            { "nome": "endereco", "tipo": "memoria_direta", "largura_bits": 16, "sinalizado": false },
+            { "nome": "origem", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_X_8"] }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["8E"] },
+            { "tipo": "inteiro", "operando": "endereco", "largura_bytes": 2, "sinalizado": false }
+          ]
+        },
+        {
+          "identificador": "zp_y",
+          "operandos": [
+            { "nome": "endereco", "tipo": "memoria_direta", "largura_bits": 8, "sinalizado": false, "valor_minimo": 0, "valor_maximo": 255 },
+            { "nome": "origem", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_Y_8"] }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["84"] },
+            { "tipo": "inteiro", "operando": "endereco", "largura_bytes": 1, "sinalizado": false }
+          ]
+        },
+        {
+          "identificador": "abs_y",
+          "operandos": [
+            { "nome": "endereco", "tipo": "memoria_direta", "largura_bits": 16, "sinalizado": false },
+            { "nome": "origem", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_Y_8"] }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["8C"] },
+            { "tipo": "inteiro", "operando": "endereco", "largura_bytes": 2, "sinalizado": false }
+          ]
+        },
+        {
+          "identificador": "abs_x_a",
+          "operandos": [
+            { "nome": "destino", "tipo": "memoria_base_deslocamento", "largura_bits": 8, "registos_permitidos": ["REGISTO_X_8"], "sinalizado": false, "valor_minimo": 0, "valor_maximo": 65535 },
+            { "nome": "origem", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["9D"] },
+            { "tipo": "inteiro", "operando": "destino", "propriedade_operando": "deslocamento", "largura_bytes": 2, "sinalizado": false }
+          ]
+        },
+        {
+          "identificador": "abs_y_a",
+          "operandos": [
+            { "nome": "destino", "tipo": "memoria_base_deslocamento", "largura_bits": 8, "registos_permitidos": ["REGISTO_Y_8"], "sinalizado": false, "valor_minimo": 0, "valor_maximo": 65535 },
+            { "nome": "origem", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["99"] },
+            { "tipo": "inteiro", "operando": "destino", "propriedade_operando": "deslocamento", "largura_bytes": 2, "sinalizado": false }
+          ]
+        }
+      ]
+    },
+    "SOMAR": {
+      "categoria": "aritmetica",
+      "descricao": "Soma com transporte ao acumulador A (ADC #imm / zp / abs).",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "a_imm8",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] },
+            { "nome": "valor", "tipo": "imediato", "largura_bits": 8, "sinalizado": false }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["69"] },
+            { "tipo": "inteiro", "operando": "valor", "largura_bytes": 1, "sinalizado": false }
+          ]
+        },
+        {
+          "identificador": "a_zp",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] },
+            { "nome": "endereco", "tipo": "memoria_direta", "largura_bits": 8, "sinalizado": false, "valor_minimo": 0, "valor_maximo": 255 }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["65"] },
+            { "tipo": "inteiro", "operando": "endereco", "largura_bytes": 1, "sinalizado": false }
+          ]
+        },
+        {
+          "identificador": "a_abs",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] },
+            { "nome": "endereco", "tipo": "memoria_direta", "largura_bits": 16, "sinalizado": false }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["6D"] },
+            { "tipo": "inteiro", "operando": "endereco", "largura_bytes": 2, "sinalizado": false }
+          ]
+        }
+      ]
+    },
+    "SUBTRAIR": {
+      "categoria": "aritmetica",
+      "descricao": "Subtrai com empréstimo do acumulador A (SBC #imm / zp / abs).",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "a_imm8",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] },
+            { "nome": "valor", "tipo": "imediato", "largura_bits": 8, "sinalizado": false }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["E9"] },
+            { "tipo": "inteiro", "operando": "valor", "largura_bytes": 1, "sinalizado": false }
+          ]
+        },
+        {
+          "identificador": "a_zp",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] },
+            { "nome": "endereco", "tipo": "memoria_direta", "largura_bits": 8, "sinalizado": false, "valor_minimo": 0, "valor_maximo": 255 }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["E5"] },
+            { "tipo": "inteiro", "operando": "endereco", "largura_bytes": 1, "sinalizado": false }
+          ]
+        },
+        {
+          "identificador": "a_abs",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] },
+            { "nome": "endereco", "tipo": "memoria_direta", "largura_bits": 16, "sinalizado": false }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["ED"] },
+            { "tipo": "inteiro", "operando": "endereco", "largura_bytes": 2, "sinalizado": false }
+          ]
+        }
+      ]
+    },
+    "E_LÓGICO": {
+      "categoria": "logica",
+      "descricao": "E bit-a-bit no acumulador A (AND #imm / zp / abs).",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "a_imm8",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] },
+            { "nome": "valor", "tipo": "imediato", "largura_bits": 8, "sinalizado": false }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["29"] },
+            { "tipo": "inteiro", "operando": "valor", "largura_bytes": 1, "sinalizado": false }
+          ]
+        },
+        {
+          "identificador": "a_zp",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] },
+            { "nome": "endereco", "tipo": "memoria_direta", "largura_bits": 8, "sinalizado": false, "valor_minimo": 0, "valor_maximo": 255 }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["25"] },
+            { "tipo": "inteiro", "operando": "endereco", "largura_bytes": 1, "sinalizado": false }
+          ]
+        }
+      ]
+    },
+    "OU_LÓGICO": {
+      "categoria": "logica",
+      "descricao": "OU bit-a-bit no acumulador A (ORA #imm / zp).",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "a_imm8",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] },
+            { "nome": "valor", "tipo": "imediato", "largura_bits": 8, "sinalizado": false }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["09"] },
+            { "tipo": "inteiro", "operando": "valor", "largura_bytes": 1, "sinalizado": false }
+          ]
+        },
+        {
+          "identificador": "a_zp",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] },
+            { "nome": "endereco", "tipo": "memoria_direta", "largura_bits": 8, "sinalizado": false, "valor_minimo": 0, "valor_maximo": 255 }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["05"] },
+            { "tipo": "inteiro", "operando": "endereco", "largura_bytes": 1, "sinalizado": false }
+          ]
+        }
+      ]
+    },
+    "OU_EXCLUSIVO": {
+      "categoria": "logica",
+      "descricao": "OU exclusivo bit-a-bit no acumulador A (EOR #imm / zp).",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "a_imm8",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] },
+            { "nome": "valor", "tipo": "imediato", "largura_bits": 8, "sinalizado": false }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["49"] },
+            { "tipo": "inteiro", "operando": "valor", "largura_bytes": 1, "sinalizado": false }
+          ]
+        },
+        {
+          "identificador": "a_zp",
+          "operandos": [
+            { "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] },
+            { "nome": "endereco", "tipo": "memoria_direta", "largura_bits": 8, "sinalizado": false, "valor_minimo": 0, "valor_maximo": 255 }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["45"] },
+            { "tipo": "inteiro", "operando": "endereco", "largura_bytes": 1, "sinalizado": false }
+          ]
+        }
+      ]
+    },
+    "COMPARAR": {
+      "categoria": "comparacao",
+      "descricao": "Compara A, X ou Y com imediato (CMP / CPX / CPY #imm).",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "a_imm8",
+          "operandos": [
+            { "nome": "esquerda", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] },
+            { "nome": "valor", "tipo": "imediato", "largura_bits": 8, "sinalizado": false }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["C9"] },
+            { "tipo": "inteiro", "operando": "valor", "largura_bytes": 1, "sinalizado": false }
+          ]
+        },
+        {
+          "identificador": "x_imm8",
+          "operandos": [
+            { "nome": "esquerda", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_X_8"] },
+            { "nome": "valor", "tipo": "imediato", "largura_bits": 8, "sinalizado": false }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["E0"] },
+            { "tipo": "inteiro", "operando": "valor", "largura_bytes": 1, "sinalizado": false }
+          ]
+        },
+        {
+          "identificador": "y_imm8",
+          "operandos": [
+            { "nome": "esquerda", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_Y_8"] },
+            { "nome": "valor", "tipo": "imediato", "largura_bits": 8, "sinalizado": false }
+          ],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["C0"] },
+            { "tipo": "inteiro", "operando": "valor", "largura_bytes": 1, "sinalizado": false }
+          ]
+        }
+      ]
+    },
+    "INCREMENTAR": {
+      "categoria": "aritmetica",
+      "descricao": "Incrementa X, Y ou posição de memória (INX / INY / INC).",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "x",
+          "operandos": [{ "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_X_8"] }],
+          "segmentos": [{ "tipo": "constante_bytes", "bytes": ["E8"] }]
+        },
+        {
+          "identificador": "y",
+          "operandos": [{ "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_Y_8"] }],
+          "segmentos": [{ "tipo": "constante_bytes", "bytes": ["C8"] }]
+        },
+        {
+          "identificador": "zp",
+          "operandos": [{ "nome": "endereco", "tipo": "memoria_direta", "largura_bits": 8, "sinalizado": false, "valor_minimo": 0, "valor_maximo": 255 }],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["E6"] },
+            { "tipo": "inteiro", "operando": "endereco", "largura_bytes": 1, "sinalizado": false }
+          ]
+        },
+        {
+          "identificador": "abs",
+          "operandos": [{ "nome": "endereco", "tipo": "memoria_direta", "largura_bits": 16, "sinalizado": false }],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["EE"] },
+            { "tipo": "inteiro", "operando": "endereco", "largura_bytes": 2, "sinalizado": false }
+          ]
+        }
+      ]
+    },
+    "DECREMENTAR": {
+      "categoria": "aritmetica",
+      "descricao": "Decrementa X, Y ou posição de memória (DEX / DEY / DEC).",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "x",
+          "operandos": [{ "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_X_8"] }],
+          "segmentos": [{ "tipo": "constante_bytes", "bytes": ["CA"] }]
+        },
+        {
+          "identificador": "y",
+          "operandos": [{ "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_Y_8"] }],
+          "segmentos": [{ "tipo": "constante_bytes", "bytes": ["88"] }]
+        },
+        {
+          "identificador": "zp",
+          "operandos": [{ "nome": "endereco", "tipo": "memoria_direta", "largura_bits": 8, "sinalizado": false, "valor_minimo": 0, "valor_maximo": 255 }],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["C6"] },
+            { "tipo": "inteiro", "operando": "endereco", "largura_bytes": 1, "sinalizado": false }
+          ]
+        },
+        {
+          "identificador": "abs",
+          "operandos": [{ "nome": "endereco", "tipo": "memoria_direta", "largura_bits": 16, "sinalizado": false }],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["CE"] },
+            { "tipo": "inteiro", "operando": "endereco", "largura_bytes": 2, "sinalizado": false }
+          ]
+        }
+      ]
+    },
+    "EMPILHAR": {
+      "categoria": "pilha",
+      "descricao": "Empilha o acumulador A na pilha (PHA).",
+      "variantes": [
+        {
+          "identificador": "a",
+          "operandos": [{ "nome": "registo", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] }],
+          "segmentos": [{ "tipo": "constante_bytes", "bytes": ["48"] }]
+        }
+      ]
+    },
+    "DESEMPILHAR": {
+      "categoria": "pilha",
+      "descricao": "Desempilha para o acumulador A (PLA).",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "a",
+          "operandos": [{ "nome": "registo", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] }],
+          "segmentos": [{ "tipo": "constante_bytes", "bytes": ["68"] }]
+        }
+      ]
+    },
+    "LIMPAR_TRANSPORTE": {
+      "categoria": "sistema",
+      "descricao": "Limpa a bandeira de transporte C=0 (CLC).",
+      "variantes": [{ "identificador": "padrao", "operandos": [], "segmentos": [{ "tipo": "constante_bytes", "bytes": ["18"] }] }]
+    },
+    "ATIVAR_TRANSPORTE": {
+      "categoria": "sistema",
+      "descricao": "Ativa a bandeira de transporte C=1 (SEC).",
+      "variantes": [{ "identificador": "padrao", "operandos": [], "segmentos": [{ "tipo": "constante_bytes", "bytes": ["38"] }] }]
+    },
+    "SALTAR": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salto incondicional para endereço de 16 bits (JMP abs).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_abs16",
+          "operandos": [{ "nome": "alvo", "tipo": "etiqueta" }],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["4C"] },
+            { "tipo": "inteiro", "operando": "alvo", "referencia": "absoluto", "largura_bytes": 2, "sinalizado": false }
+          ]
+        }
+      ]
+    },
+    "SALTAR_SE_IGUAL": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salta se Z=1 (BEQ rel8).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_rel8",
+          "operandos": [{ "nome": "alvo", "tipo": "etiqueta" }],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["F0"] },
+            { "tipo": "inteiro", "operando": "alvo", "referencia": "relativo_pc", "base_pc_relativo": "fim_instrucao", "largura_bytes": 1, "sinalizado": true }
+          ]
+        }
+      ]
+    },
+    "SALTAR_SE_DIFERENTE": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salta se Z=0 (BNE rel8).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_rel8",
+          "operandos": [{ "nome": "alvo", "tipo": "etiqueta" }],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["D0"] },
+            { "tipo": "inteiro", "operando": "alvo", "referencia": "relativo_pc", "base_pc_relativo": "fim_instrucao", "largura_bytes": 1, "sinalizado": true }
+          ]
+        }
+      ]
+    },
+    "SALTAR_SE_TRANSPORTE": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salta se C=1 (BCS rel8).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_rel8",
+          "operandos": [{ "nome": "alvo", "tipo": "etiqueta" }],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["B0"] },
+            { "tipo": "inteiro", "operando": "alvo", "referencia": "relativo_pc", "base_pc_relativo": "fim_instrucao", "largura_bytes": 1, "sinalizado": true }
+          ]
+        }
+      ]
+    },
+    "SALTAR_SE_SEM_TRANSPORTE": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salta se C=0 (BCC rel8).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_rel8",
+          "operandos": [{ "nome": "alvo", "tipo": "etiqueta" }],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["90"] },
+            { "tipo": "inteiro", "operando": "alvo", "referencia": "relativo_pc", "base_pc_relativo": "fim_instrucao", "largura_bytes": 1, "sinalizado": true }
+          ]
+        }
+      ]
+    },
+    "CHAMAR_ROTINA": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Chama sub-rotina no endereço de 16 bits (JSR abs).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_abs16",
+          "operandos": [{ "nome": "alvo", "tipo": "etiqueta" }],
+          "segmentos": [
+            { "tipo": "constante_bytes", "bytes": ["20"] },
+            { "tipo": "inteiro", "operando": "alvo", "referencia": "absoluto", "largura_bytes": 2, "sinalizado": false }
+          ]
+        }
+      ]
+    },
+    "RETORNAR": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Retorna de sub-rotina (RTS).",
+      "variantes": [{ "identificador": "padrao", "operandos": [], "segmentos": [{ "tipo": "constante_bytes", "bytes": ["60"] }] }]
+    },
+    "RETORNAR_INTERRUPÇÃO": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Retorna de interrupção (RTI).",
+      "variantes": [{ "identificador": "padrao", "operandos": [], "segmentos": [{ "tipo": "constante_bytes", "bytes": ["40"] }] }]
+    },
+    "INTERRUPÇÃO_SOFTWARE": {
+      "categoria": "sistema",
+      "descricao": "Interrupção de software / paragem (BRK).",
+      "variantes": [{ "identificador": "padrao", "operandos": [], "segmentos": [{ "tipo": "constante_bytes", "bytes": ["00"] }] }]
+    },
+    "DESLOCAR_ESQUERDA": {
+      "categoria": "bits",
+      "descricao": "Desloca o acumulador A 1 bit para a esquerda (ASL A).",
+      "altera_estado": true,
+      "variantes": [{ "identificador": "a", "operandos": [{ "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] }], "segmentos": [{ "tipo": "constante_bytes", "bytes": ["0A"] }] }]
+    },
+    "DESLOCAR_DIREITA_LÓGICO": {
+      "categoria": "bits",
+      "descricao": "Desloca o acumulador A 1 bit para a direita (LSR A).",
+      "altera_estado": true,
+      "variantes": [{ "identificador": "a", "operandos": [{ "nome": "destino", "tipo": "registo", "largura_bits": 8, "registos_permitidos": ["REGISTO_A_8"] }], "segmentos": [{ "tipo": "constante_bytes", "bytes": ["4A"] }] }]
+    },
+    "NENHUMA_OPERAÇÃO": {
+      "categoria": "sistema",
+      "descricao": "Não efetua qualquer operação (NOP).",
+      "variantes": [{ "identificador": "padrao", "operandos": [], "segmentos": [{ "tipo": "constante_bytes", "bytes": ["EA"] }] }]
+    }
+  }
+}

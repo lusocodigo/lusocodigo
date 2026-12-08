@@ -1,0 +1,33 @@
+; ============================================================================
+; Biblioteca Padrão LusoCódigo — Formatação e E/S (std/formatacao.luso)
+; ============================================================================
+
+FUNÇÃO escrever_inteiro(INTEIRO_64 n) -> VAZIO:
+    escrever(inteiro_para_texto(n))
+
+FUNÇÃO escrever_inteiro_linha(INTEIRO_64 n) -> VAZIO:
+    escrever_linha(inteiro_para_texto(n))
+
+FUNÇÃO escrever_decimal_2(DECIMAL valor) -> VAZIO:
+    SE valor < 0.0:
+        escrever("-")
+        valor = -valor
+    INTEIRO_64 centesimos = para_inteiro(valor * 100.0 + 0.5)
+    INTEIRO_64 parte_int = centesimos / 100
+    INTEIRO_64 parte_dec = centesimos % 100
+    escrever_inteiro(parte_int)
+    escrever(".")
+    SE parte_dec < 10:
+        escrever("0")
+    escrever_inteiro(parte_dec)
+
+FUNÇÃO escrever_decimal_linha(DECIMAL valor) -> VAZIO:
+    escrever_decimal_2(valor)
+    escrever_linha("")
+
+FUNÇÃO escrever_separador(INTEIRO_64 largura) -> VAZIO:
+    INTEIRO_64 i = 0
+    ENQUANTO i < largura:
+        escrever("-")
+        i = i + 1
+    escrever_linha("")

@@ -1,0 +1,11 @@
+{
+  "versao_esquema": "1.0.0",
+  "modelo": "z80_generico",
+  "nome_completo": "Microprocessador Zilog Z80 Genérico",
+  "descricao": "Perfil mínimo de referência para arquitetura clássica Zilog Z80 de 8/16 bits.",
+  "arquitetura": "z80",
+  "herda_de": null,
+  "modulos_ativos": [],
+  "circuitos_extra": [],
+  "circuitos_desativados": []
+}

@@ -1,0 +1,49 @@
+; ============================================================================
+; Biblioteca Padrão LusoCódigo — Texto (std/texto.luso)
+; ============================================================================
+
+FUNÇÃO texto_vazio(TEXTO t) -> BOOLEANO:
+    DEVOLVER comprimento_bytes(t) == 0
+
+FUNÇÃO comeca_com(TEXTO texto, TEXTO prefixo) -> BOOLEANO:
+    INTEIRO_64 n_texto = comprimento_bytes(texto)
+    INTEIRO_64 n_pref = comprimento_bytes(prefixo)
+    SE n_pref > n_texto:
+        DEVOLVER FALSO
+    INTEIRO_64 i = 0
+    ENQUANTO i < n_pref:
+        SE caractere_em(texto, i) != caractere_em(prefixo, i):
+            DEVOLVER FALSO
+        i = i + 1
+    DEVOLVER VERDADEIRO
+
+FUNÇÃO termina_com(TEXTO texto, TEXTO sufixo) -> BOOLEANO:
+    INTEIRO_64 n_texto = comprimento_bytes(texto)
+    INTEIRO_64 n_suf = comprimento_bytes(sufixo)
+    SE n_suf > n_texto:
+        DEVOLVER FALSO
+    INTEIRO_64 offset = n_texto - n_suf
+    INTEIRO_64 i = 0
+    ENQUANTO i < n_suf:
+        SE caractere_em(texto, offset + i) != caractere_em(sufixo, i):
+            DEVOLVER FALSO
+        i = i + 1
+    DEVOLVER VERDADEIRO
+
+FUNÇÃO contar_caractere(TEXTO texto, CARACTERE alvo) -> INTEIRO_64:
+    INTEIRO_64 n = comprimento_bytes(texto)
+    INTEIRO_64 total = 0
+    INTEIRO_64 i = 0
+    ENQUANTO i < n:
+        SE caractere_em(texto, i) == alvo:
+            total = total + 1
+        i = i + 1
+    DEVOLVER total
+
+FUNÇÃO repetir_texto(TEXTO texto, INTEIRO_64 vezes) -> TEXTO:
+    TEXTO resultado = ""
+    INTEIRO_64 i = 0
+    ENQUANTO i < vezes:
+        resultado = concatenar(resultado, texto)
+        i = i + 1
+    DEVOLVER resultado

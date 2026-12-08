@@ -1,0 +1,18 @@
+{
+  "versao_esquema": "1.0.0",
+  "modelo": "arm64_neon",
+  "nome_completo": "Processador ARM64 (AArch64) com NEON",
+  "descricao": "Perfil derivado de arm64_generico com suporte nativo à extensão vetorial NEON (Advanced SIMD) de 128 bits.",
+  "arquitetura": "arm64",
+  "herda_de": "arm64_generico",
+  "modulos_ativos": [
+    "neon"
+  ],
+  "circuitos_extra": [
+    "MOVER_VETOR_NEON_128",
+    "SOMAR_VETOR_NEON_128_32",
+    "SUBTRAIR_VETOR_NEON_128_32",
+    "OU_EXCLUSIVO_VETOR_NEON_128"
+  ],
+  "circuitos_desativados": []
+}

@@ -1,0 +1,13 @@
+{
+  "versao_esquema": "1.0.0",
+  "modelo": "avr_generico",
+  "nome_completo": "Microcontrolador AVR Genérico (ATmega328P)",
+  "descricao": "Perfil de referência para arquitetura AVR de 8 bits com endereçamento Harvard e conjunto de instruções padrão.",
+  "arquitetura": "avr",
+  "herda_de": null,
+  "modulos_ativos": [
+    "hardware_completo"
+  ],
+  "circuitos_extra": [],
+  "circuitos_desativados": []
+}

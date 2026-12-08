@@ -1,0 +1,824 @@
+{
+  "extensao": {
+    "identificador": "arm64_bits",
+    "arquitetura_alvo": "arm64",
+    "descricao": "Manipulação de bits, deslocamentos, rotações e contagem de zeros para ARM64."
+  },
+  "instrucoes": {
+    "DESLOCAR_ESQUERDA": {
+      "categoria": "bits",
+      "descricao": "Desloca os bits do destino para a esquerda (LSL / UBFM / LSLV).",
+      "altera_estado": false,
+      "variantes": [
+        {
+          "identificador": "reg64_imm6",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "REGISTO_SP_64"
+              ]
+            },
+            {
+              "nome": "contagem",
+              "tipo": "imediato",
+              "largura_bits": 8,
+              "sinalizado": false,
+              "valor_minimo": 0,
+              "valor_maximo": 63
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 22,
+                  "largura_bits": 10,
+                  "valor": 845
+                },
+                {
+                  "origem": "operando",
+                  "operando": "contagem",
+                  "propriedade_operando": "valor",
+                  "bit_origem": 0,
+                  "bit_destino": 16,
+                  "largura_bits": 6,
+                  "transformacao": {
+                    "subtrair_de": 64,
+                    "mascara_bits": 63
+                  }
+                },
+                {
+                  "origem": "operando",
+                  "operando": "contagem",
+                  "propriedade_operando": "valor",
+                  "bit_origem": 0,
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "transformacao": {
+                    "subtrair_de": 63
+                  }
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "reg64_reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "REGISTO_SP_64"
+              ]
+            },
+            {
+              "nome": "contagem",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "REGISTO_SP_64"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 21,
+                  "largura_bits": 11,
+                  "valor": 1238
+                },
+                {
+                  "origem": "operando",
+                  "operando": "contagem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 16,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "valor": 8
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "DESLOCAR_DIREITA_LÓGICO": {
+      "categoria": "bits",
+      "descricao": "Desloca os bits do destino para a direita sem sinal (LSR / UBFM / LSRV).",
+      "altera_estado": false,
+      "variantes": [
+        {
+          "identificador": "reg64_imm6",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "REGISTO_SP_64"
+              ]
+            },
+            {
+              "nome": "contagem",
+              "tipo": "imediato",
+              "largura_bits": 8,
+              "sinalizado": false,
+              "valor_minimo": 0,
+              "valor_maximo": 63
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 22,
+                  "largura_bits": 10,
+                  "valor": 845
+                },
+                {
+                  "origem": "operando",
+                  "operando": "contagem",
+                  "propriedade_operando": "valor",
+                  "bit_origem": 0,
+                  "bit_destino": 16,
+                  "largura_bits": 6
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "valor": 63
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "reg64_reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "REGISTO_SP_64"
+              ]
+            },
+            {
+              "nome": "contagem",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "REGISTO_SP_64"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 21,
+                  "largura_bits": 11,
+                  "valor": 1238
+                },
+                {
+                  "origem": "operando",
+                  "operando": "contagem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 16,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "valor": 9
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "DESLOCAR_DIREITA_ARITMÉTICO": {
+      "categoria": "bits",
+      "descricao": "Desloca os bits do destino para a direita preservando o sinal (ASR / SBFM / ASRV).",
+      "altera_estado": false,
+      "variantes": [
+        {
+          "identificador": "reg64_imm6",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "REGISTO_SP_64"
+              ]
+            },
+            {
+              "nome": "contagem",
+              "tipo": "imediato",
+              "largura_bits": 8,
+              "sinalizado": false,
+              "valor_minimo": 0,
+              "valor_maximo": 63
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 22,
+                  "largura_bits": 10,
+                  "valor": 589
+                },
+                {
+                  "origem": "operando",
+                  "operando": "contagem",
+                  "propriedade_operando": "valor",
+                  "bit_origem": 0,
+                  "bit_destino": 16,
+                  "largura_bits": 6
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "valor": 63
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "reg64_reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "REGISTO_SP_64"
+              ]
+            },
+            {
+              "nome": "contagem",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "REGISTO_SP_64"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 21,
+                  "largura_bits": 11,
+                  "valor": 1238
+                },
+                {
+                  "origem": "operando",
+                  "operando": "contagem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 16,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "valor": 10
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "RODAR_ESQUERDA": {
+      "categoria": "bits",
+      "descricao": "Roda os bits do destino para a esquerda (EXTR com complemento).",
+      "altera_estado": false,
+      "variantes": [
+        {
+          "identificador": "reg64_imm6",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "REGISTO_SP_64"
+              ]
+            },
+            {
+              "nome": "contagem",
+              "tipo": "imediato",
+              "largura_bits": 8,
+              "sinalizado": false,
+              "valor_minimo": 0,
+              "valor_maximo": 63
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 21,
+                  "largura_bits": 11,
+                  "valor": 1182
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 16,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "contagem",
+                  "propriedade_operando": "valor",
+                  "bit_origem": 0,
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "transformacao": {
+                    "subtrair_de": 64,
+                    "mascara_bits": 63
+                  }
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "RODAR_DIREITA": {
+      "categoria": "bits",
+      "descricao": "Roda os bits do destino para a direita (ROR / EXTR / RORV).",
+      "altera_estado": false,
+      "variantes": [
+        {
+          "identificador": "reg64_imm6",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "REGISTO_SP_64"
+              ]
+            },
+            {
+              "nome": "contagem",
+              "tipo": "imediato",
+              "largura_bits": 8,
+              "sinalizado": false,
+              "valor_minimo": 0,
+              "valor_maximo": 63
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 21,
+                  "largura_bits": 11,
+                  "valor": 1182
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 16,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "contagem",
+                  "propriedade_operando": "valor",
+                  "bit_origem": 0,
+                  "bit_destino": 10,
+                  "largura_bits": 6
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "reg64_reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "REGISTO_SP_64"
+              ]
+            },
+            {
+              "nome": "contagem",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "REGISTO_SP_64"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 21,
+                  "largura_bits": 11,
+                  "valor": 1238
+                },
+                {
+                  "origem": "operando",
+                  "operando": "contagem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 16,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "valor": 11
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "INVERTER_BITS": {
+      "categoria": "bits",
+      "descricao": "Inverte todos os bits do registo (MVN / ORN XZR).",
+      "altera_estado": false,
+      "variantes": [
+        {
+          "identificador": "reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "REGISTO_SP_64"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 21,
+                  "largura_bits": 11,
+                  "valor": 1361
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 16,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 5,
+                  "largura_bits": 11,
+                  "valor": 31
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "CONTAR_ZEROS_ESQUERDA": {
+      "categoria": "bits",
+      "descricao": "Conta os bits zero mais significativos do registo de origem (CLZ).",
+      "altera_estado": false,
+      "variantes": [
+        {
+          "identificador": "reg64_reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "REGISTO_SP_64"
+              ]
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "REGISTO_SP_64"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 22,
+                  "valor": 3584004
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

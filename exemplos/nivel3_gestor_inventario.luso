@@ -1,0 +1,79 @@
+; ============================================================================
+; LusoCódigo — Nível 3 (Exemplo realista com Biblioteca Padrão, ARC e DECIMAL)
+; Aplicação: Gestor de Inventário e Faturação de Armazém
+; ============================================================================
+
+IMPORTAR "std/matematica.luso" COMO mat
+IMPORTAR "std/colecoes.luso" COMO col
+IMPORTAR "std/texto.luso" COMO txt
+IMPORTAR "std/formatacao.luso" COMO fmt
+
+ESTRUTURA Produto:
+    TEXTO codigo
+    TEXTO nome
+    INTEIRO_64 quantidade
+    DECIMAL preco_unitario
+
+ESTRUTURA RelatorioArmazem:
+    TEXTO nome_armazem
+    INTEIRO_64 total_unidades
+    DECIMAL valor_liquido
+    DECIMAL valor_com_iva
+
+FUNÇÃO calcular_valor_produto(Produto p) -> DECIMAL:
+    DEVOLVER para_decimal(p.quantidade) * p.preco_unitario
+
+FUNÇÃO gerar_relatorio(TEXTO nome_armazem, LISTA quantidades, DECIMAL total_liquido, DECIMAL taxa_iva) -> RelatorioArmazem:
+    INTEIRO_64 unidades = somar_lista(quantidades)
+    DECIMAL total_iva = total_liquido * (1.0 + taxa_iva)
+    DEVOLVER RelatorioArmazem(nome_armazem, unidades, total_liquido, total_iva)
+
+FUNÇÃO imprimir_cabecalho(TEXTO titulo) -> VAZIO:
+    escrever_linha(titulo)
+    fmt.escrever_separador(38)
+
+FUNÇÃO principal() -> INTEIRO_64:
+    Produto p1 = Produto("PT-001", "Painel Solar 400W", 12, 145.50)
+    Produto p2 = Produto("PT-002", "Inversor Híbrido 5kW", 4, 620.00)
+    Produto p3 = Produto("PT-003", "Bateria LFP 5kWh", 6, 1180.00)
+
+    SE NÃO txt.comeca_com(p1.codigo, "PT-") OU txt.texto_vazio(p2.nome):
+        escrever_linha("Erro: código ou nome de produto inválido.")
+        DEVOLVER 1
+
+    LISTA quantidades = [p1.quantidade, p2.quantidade, p3.quantidade]
+    LISTA reposicao = col.filtrar_maiores_que(quantidades, 5)
+    INTEIRO_64 menor_lote = col.minimo_lista(quantidades)
+    INTEIRO_64 maior_lote = col.maximo_lista(quantidades)
+    DECIMAL media_lote = mat.media_lista(quantidades)
+
+    DECIMAL total_liquido = calcular_valor_produto(p1) + calcular_valor_produto(p2) + calcular_valor_produto(p3)
+    RelatorioArmazem rel = gerar_relatorio("Armazém Coimbra", quantidades, total_liquido, 0.23)
+
+    DICIONÁRIO metas = {"min_unidades": 20}
+
+    imprimir_cabecalho("=== GESTOR DE INVENTÁRIO (LusoCódigo) ===")
+    escrever("Armazém: ")
+    escrever_linha(rel.nome_armazem)
+    escrever("Total de unidades: ")
+    fmt.escrever_inteiro_linha(rel.total_unidades)
+    escrever("Lote mínimo / máximo: ")
+    fmt.escrever_inteiro(menor_lote)
+    escrever(" / ")
+    fmt.escrever_inteiro_linha(maior_lote)
+    escrever("Média por referência: ")
+    fmt.escrever_decimal_linha(media_lote)
+    escrever("Referências com >= 6 un.: ")
+    fmt.escrever_inteiro_linha(comprimento(reposicao))
+    escrever("Valor líquido (EUR): ")
+    fmt.escrever_decimal_linha(rel.valor_liquido)
+    escrever("Valor c/ IVA 23% (EUR): ")
+    fmt.escrever_decimal_linha(rel.valor_com_iva)
+    fmt.escrever_separador(38)
+
+    SE contém_chave(metas, "min_unidades") E rel.total_unidades >= metas["min_unidades"]:
+        escrever_linha("Estado: Stock suficiente.")
+        DEVOLVER 0
+
+    escrever_linha("Estado: Reposição necessária.")
+    DEVOLVER 1

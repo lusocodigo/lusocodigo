@@ -1,0 +1,9 @@
+; Exemplo Nível 2 — Fatorial recursivo em LusoCódigo Estruturado
+FUNÇÃO fatorial(INTEIRO_64 n) -> INTEIRO_64:
+    SE n <= 1:
+        DEVOLVER 1
+    SE_NÃO:
+        DEVOLVER n * fatorial(n - 1)
+
+FUNÇÃO principal() -> INTEIRO_64:
+    DEVOLVER fatorial(5)

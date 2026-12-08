@@ -1,0 +1,55 @@
+; ============================================================================
+; Biblioteca Padrão LusoCódigo — Matemática (std/matematica.luso)
+; ============================================================================
+
+FUNÇÃO potencia(INTEIRO_64 base, INTEIRO_64 exp) -> INTEIRO_64:
+    SE exp < 0:
+        DEVOLVER 0
+    INTEIRO_64 res = 1
+    INTEIRO_64 i = 0
+    ENQUANTO i < exp:
+        res = res * base
+        i = i + 1
+    DEVOLVER res
+
+FUNÇÃO fatorial(INTEIRO_64 n) -> INTEIRO_64:
+    SE n <= 1:
+        DEVOLVER 1
+    INTEIRO_64 res = 1
+    INTEIRO_64 i = 2
+    ENQUANTO i <= n:
+        res = res * i
+        i = i + 1
+    DEVOLVER res
+
+FUNÇÃO mdc(INTEIRO_64 a, INTEIRO_64 b) -> INTEIRO_64:
+    INTEIRO_64 x = valor_absoluto(a)
+    INTEIRO_64 y = valor_absoluto(b)
+    ENQUANTO y != 0:
+        INTEIRO_64 resto = x % y
+        x = y
+        y = resto
+    DEVOLVER x
+
+FUNÇÃO mmc(INTEIRO_64 a, INTEIRO_64 b) -> INTEIRO_64:
+    SE a == 0 OU b == 0:
+        DEVOLVER 0
+    INTEIRO_64 d = mdc(a, b)
+    DEVOLVER valor_absoluto((a / d) * b)
+
+FUNÇÃO eh_par(INTEIRO_64 n) -> BOOLEANO:
+    DEVOLVER (n % 2) == 0
+
+FUNÇÃO limitar_intervalo(INTEIRO_64 valor, INTEIRO_64 limite_inferior, INTEIRO_64 limite_superior) -> INTEIRO_64:
+    SE valor < limite_inferior:
+        DEVOLVER limite_inferior
+    SE valor > limite_superior:
+        DEVOLVER limite_superior
+    DEVOLVER valor
+
+FUNÇÃO media_lista(LISTA valores) -> DECIMAL:
+    INTEIRO_64 n = comprimento(valores)
+    SE n == 0:
+        DEVOLVER 0.0
+    INTEIRO_64 total = somar_lista(valores)
+    DEVOLVER para_decimal(total) / para_decimal(n)
