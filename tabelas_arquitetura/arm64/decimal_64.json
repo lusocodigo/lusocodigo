@@ -259,7 +259,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "fmov"
     },
     "somar_decimal": {
       "categoria": "virgula_flutuante",
@@ -326,7 +327,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "fadd"
     },
     "subtrair_decimal": {
       "categoria": "virgula_flutuante",
@@ -393,7 +395,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "fsub"
     },
     "multiplicar_decimal": {
       "categoria": "virgula_flutuante",
@@ -460,7 +463,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "fmul"
     },
     "dividir_decimal": {
       "categoria": "virgula_flutuante",
@@ -527,7 +531,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "fdiv"
     },
     "comparar_decimal": {
       "categoria": "virgula_flutuante",
@@ -593,7 +598,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "fcmp"
     },
     "converter_inteiro_para_decimal": {
       "categoria": "virgula_flutuante",
@@ -652,7 +658,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "scvtf"
     },
     "converter_decimal_para_inteiro": {
       "categoria": "virgula_flutuante",
@@ -711,7 +718,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "fcvtzs"
     },
     "carregar_decimal": {
       "categoria": "virgula_flutuante",
@@ -834,7 +842,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "ldr"
     },
     "guardar_decimal": {
       "categoria": "virgula_flutuante",
@@ -957,6 +966,11 @@
             }
           ]
         }
+      ],
+      "mnemonica_classica": "str",
+      "ordem_operandos_03": [
+        "origem",
+        "memoria"
       ]
     },
     "bits_para_decimal": {
@@ -1016,7 +1030,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "fmov"
     },
     "decimal_para_bits": {
       "categoria": "virgula_flutuante",
@@ -1075,7 +1090,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "fmov"
     }
   }
 }

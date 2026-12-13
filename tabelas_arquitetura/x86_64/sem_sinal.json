@@ -35,6 +35,10 @@
             }
           ]
         }
+      ],
+      "mnemonica_classica": "ja",
+      "aliases_classicos": [
+        "jnbe"
       ]
     },
     "saltar_se_acima_ou_igual": {
@@ -67,6 +71,11 @@
             }
           ]
         }
+      ],
+      "mnemonica_classica": "jae",
+      "aliases_classicos": [
+        "jnb",
+        "jnc"
       ]
     },
     "saltar_se_abaixo": {
@@ -99,6 +108,11 @@
             }
           ]
         }
+      ],
+      "mnemonica_classica": "jb",
+      "aliases_classicos": [
+        "jnae",
+        "jc"
       ]
     },
     "saltar_se_abaixo_ou_igual": {
@@ -131,6 +145,10 @@
             }
           ]
         }
+      ],
+      "mnemonica_classica": "jbe",
+      "aliases_classicos": [
+        "jna"
       ]
     },
     "dividir_sem_sinal": {
@@ -237,7 +255,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "div"
     },
     "carregar_octeto_sem_sinal": {
       "categoria": "memoria",
@@ -455,7 +474,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "movzx"
     },
     "saltar_se_paridade": {
       "categoria": "controlo_fluxo",
@@ -487,6 +507,10 @@
             }
           ]
         }
+      ],
+      "mnemonica_classica": "jp",
+      "aliases_classicos": [
+        "jpe"
       ]
     },
     "saltar_se_sem_paridade": {
@@ -519,6 +543,10 @@
             }
           ]
         }
+      ],
+      "mnemonica_classica": "jnp",
+      "aliases_classicos": [
+        "jpo"
       ]
     }
   }

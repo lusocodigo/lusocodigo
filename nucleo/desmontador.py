@@ -18,6 +18,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from nucleo.erros import ErroCodificacao
 from nucleo.representacao_intermedia import (
@@ -44,6 +45,9 @@ from nucleo.tabela import (
     TransformacaoValor,
     VarianteInstrucao,
 )
+
+if TYPE_CHECKING:
+    from empacotadores.leitor_binarios import ImagemBinaria, RegiaoBinaria
 
 
 @dataclass(frozen=True)
@@ -210,6 +214,152 @@ class DesmontadorBinario:
                 pos += len(fatia)
 
         return resultado
+
+    def desmontar_imagem(
+        self,
+        imagem: ImagemBinaria,
+    ) -> tuple[list[tuple[RegiaoBinaria, list[InstrucaoDesmontada]]], list[RegiaoBinaria]]:
+        """Desmonta linearmente as secções executáveis de uma imagem e separa as secções de dados."""
+        secoes_codigo: list[tuple[RegiaoBinaria, list[InstrucaoDesmontada]]] = []
+        for regiao in imagem.regioes_executaveis:
+            insts = self.desmontar(
+                regiao.dados,
+                endereco_base=regiao.endereco_virtual,
+                simbolos=imagem.simbolos,
+            )
+            secoes_codigo.append((regiao, insts))
+        return secoes_codigo, list(imagem.regioes_dados)
+
+    def formatar_imagem_para_nivel(
+        self,
+        imagem: ImagemBinaria,
+        nivel_saida: str = "0.3",
+        modelo: str | None = None,
+        usar_preposicoes: bool = False,
+    ) -> str:
+        """Emite o resultado da desmontagem de um executável ou binário em `0.2`, `0.3`, `0.4`, `1` ou `ingles`."""
+        from nucleo.tradutor_classico import (
+            formatar_instrucao_classica,
+            formatar_instrucao_luso_nivel,
+        )
+
+        destino = nivel_saida.strip().lower()
+        if destino not in {"0.2", "0.3", "0.4", "1", "ingles"}:
+            raise ErroCodificacao(
+                f"Formato de saída de desmontagem inválido '{nivel_saida}'. "
+                "Use '0.2', '0.3', '0.4', '1' ou 'ingles'."
+            )
+
+        secoes_codigo, secoes_dados = self.desmontar_imagem(imagem)
+        arq_id = self.tabela.metadados.identificador
+        modelo_efetivo = modelo or f"{arq_id}_generico"
+
+        etiquetas_ref: set[str] = set()
+        for _, insts in secoes_codigo:
+            for inst in insts:
+                for op in inst.operandos:
+                    if isinstance(op, OperandoEtiqueta):
+                        etiquetas_ref.add(op.nome)
+
+        simb_por_end: dict[int, list[str]] = {}
+        for nome_s, end_s in imagem.simbolos.items():
+            simb_por_end.setdefault(end_s, []).append(nome_s)
+
+        def _etqs_em(endereco: int) -> list[str]:
+            nomes: list[str] = []
+            for s in simb_por_end.get(endereco, ()):
+                if s not in nomes:
+                    nomes.append(s)
+            etq_padrao = f"etq_0x{endereco:X}"
+            if etq_padrao in etiquetas_ref and etq_padrao not in nomes:
+                nomes.append(etq_padrao)
+            return nomes
+
+        linhas: list[str] = []
+        if destino == "ingles":
+            dialeto = self.tabela.metadados.sintaxe_classica.dialeto
+            linhas.append(f"; Desmontado de {imagem.formato} ({arq_id}, dialeto {dialeto})")
+            if dialeto == "intel":
+                linhas.append(".intel_syntax noprefix")
+            linhas.append("")
+        elif destino == "0.2":
+            linhas.append('.nível "0.2"')
+            linhas.append(f'.arquitetura "{arq_id}"')
+            linhas.append(f'.modelo "{modelo_efetivo}"')
+            linhas.append("")
+        elif destino in {"0.3", "0.4"}:
+            linhas.append(f'.nível "{destino}"')
+            linhas.append(f'.arquitetura "{arq_id}"')
+            linhas.append(f'.modelo "{modelo_efetivo}"')
+            linhas.append("")
+        else:
+            linhas.append('.nível "1"')
+            linhas.append(f'.arquitetura "{arq_id}"')
+            linhas.append("")
+
+        mapa_inverso: dict[str, str] = {}
+        if destino == "1":
+            for reg_univ, reg_esp in self.tabela.registos_universais.items():
+                if reg_esp is not None and reg_esp not in mapa_inverso:
+                    mapa_inverso[reg_esp] = reg_univ
+
+        for regiao, insts in secoes_codigo:
+            linhas.append(
+                f"; --- Secção executável {regiao.nome} (0x{regiao.endereco_virtual:X}, {len(regiao.dados)} octeto(s)) ---"
+            )
+            for inst in insts:
+                if destino == "0.2":
+                    hex_str = " ".join(f"{b:02X}" for b in inst.bytes_brutos)
+                    mnem_txt = formatar_instrucao_luso_nivel(inst, self.tabela, nivel="0.3")
+                    linhas.append(f"{hex_str:<24} ; 0x{inst.endereco:08X} | {mnem_txt}")
+                    continue
+
+                for etq in _etqs_em(inst.endereco):
+                    linhas.append(f"{etq}:")
+
+                if destino == "ingles":
+                    linhas.append(f"    {formatar_instrucao_classica(inst, self.tabela)}")
+                elif destino in {"0.3", "0.4"}:
+                    linhas.append(
+                        f"    {formatar_instrucao_luso_nivel(inst, self.tabela, nivel=destino, usar_preposicoes=usar_preposicoes)}"
+                    )
+                else:
+                    # Nível 1: substitui registos nativos por universais quando existentes.
+                    ops_elev: list[str] = []
+                    for op in inst.operandos:
+                        if isinstance(op, OperandoRegisto):
+                            ops_elev.append(mapa_inverso.get(op.nome, op.nome))
+                        elif isinstance(op, OperandoMemoriaIndireta):
+                            ops_elev.append(f"[{mapa_inverso.get(op.registo_base, op.registo_base)}]")
+                        elif isinstance(op, OperandoMemoriaBaseDeslocamento):
+                            b_nome = mapa_inverso.get(op.registo_base, op.registo_base)
+                            sinal = "+" if op.deslocamento >= 0 else "-"
+                            ops_elev.append(f"[{b_nome} {sinal} {abs(op.deslocamento)}]")
+                        else:
+                            ops_elev.append(_formatar_operando(op))
+                    if ops_elev:
+                        linhas.append(f"    {inst.mnemonica}({', '.join(ops_elev)})")
+                    else:
+                        linhas.append(f"    {inst.mnemonica}")
+
+        for reg_dados in secoes_dados:
+            linhas.append("")
+            linhas.append(
+                f"; --- Secção de dados {reg_dados.nome} (0x{reg_dados.endereco_virtual:X}, {len(reg_dados.dados)} octeto(s)) ---"
+            )
+            if destino == "0.2":
+                for i in range(0, len(reg_dados.dados), 16):
+                    fatia = reg_dados.dados[i : i + 16]
+                    hex_d = " ".join(f"{b:02X}" for b in fatia)
+                    linhas.append(f"; 0x{reg_dados.endereco_virtual + i:08X} [dados]: {hex_d}")
+            else:
+                diretiva_d = ".byte" if destino == "ingles" else "octetos"
+                for i in range(0, len(reg_dados.dados), 16):
+                    fatia = reg_dados.dados[i : i + 16]
+                    vals = ", ".join(f"0x{b:02X}" for b in fatia)
+                    linhas.append(f"    {diretiva_d} {vals}")
+
+        return "\n".join(linhas) + "\n"
 
     def formatar_listagem(
         self,

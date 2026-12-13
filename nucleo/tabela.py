@@ -32,6 +32,16 @@ _UNIDADES_ENDERECAMENTO_VALIDAS = {"byte", "palavra_16", "palavra_32"}
 
 
 @dataclass(frozen=True)
+class SintaxeClassicaArquitetura:
+    """Convenções da linguagem de montagem clássica em inglês para uma arquitetura."""
+
+    dialeto: str = "intel"
+    estilo_memoria: str = "colchetes"
+    ordem_operandos_padrao_03: str = "canonica"
+    ordem_operandos_padrao_04: str = "origem_destino"
+
+
+@dataclass(frozen=True)
 class MetadadosArquitetura:
     """Metadados físicos e estruturais de uma arquitetura alvo."""
 
@@ -47,6 +57,7 @@ class MetadadosArquitetura:
     alinhamento_pilha_bytes: int
     unidade_enderecamento_codigo: str
     descricao: str | None = None
+    sintaxe_classica: SintaxeClassicaArquitetura = field(default_factory=SintaxeClassicaArquitetura)
 
 
 @dataclass(frozen=True)
@@ -69,6 +80,7 @@ class DefinicaoRegisto:
     somente_leitura: bool = False
     reservado_sistema: bool = False
     nome_nativo_referencia: str | None = None
+    aliases_nativos: tuple[str, ...] = ()
     descricao: str | None = None
 
 
@@ -186,6 +198,11 @@ class VarianteInstrucao:
     operandos: tuple[DefinicaoOperando, ...]
     segmentos: tuple[SegmentoCodificacao, ...]
     descricao: str | None = None
+    mnemonica_classica: str | None = None
+    aliases_classicos: tuple[str, ...] = ()
+    operandos_implicitos_classicos: dict[str, str] = field(default_factory=dict)
+    ordem_operandos_03: tuple[str, ...] | None = None
+    ordem_operandos_04: tuple[str, ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -197,6 +214,10 @@ class DefinicaoInstrucao:
     descricao: str
     variantes: tuple[VarianteInstrucao, ...]
     altera_estado: bool | None = None
+    mnemonica_classica: str | None = None
+    aliases_classicos: tuple[str, ...] = ()
+    ordem_operandos_03: tuple[str, ...] | None = None
+    ordem_operandos_04: tuple[str, ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -245,6 +266,71 @@ class TabelaArquitetura:
                 f"'{self.metadados.identificador}'."
             )
         return self.instrucoes[mnemonica]
+
+    def resolver_registo_nativo(self, nome_classico: str) -> str | None:
+        """Resolve um nome de registo clássico em inglês (ou sinónimo) para o registo específico Luso."""
+        alvo = nome_classico.strip().lower()
+        for nome_luso, def_reg in self.registos_especificos.items():
+            if def_reg.nome_nativo_referencia and def_reg.nome_nativo_referencia.lower() == alvo:
+                return nome_luso
+            for sin in def_reg.aliases_nativos:
+                if sin.lower() == alvo:
+                    return nome_luso
+        return None
+
+    def obter_mnemonica_classica(
+        self,
+        definicao: DefinicaoInstrucao,
+        variante: VarianteInstrucao | None = None,
+    ) -> str:
+        """Devolve a mnemónica em linguagem de montagem clássica para a instrução ou variante."""
+        if variante is not None and variante.mnemonica_classica:
+            return variante.mnemonica_classica
+        if definicao.mnemonica_classica:
+            return definicao.mnemonica_classica
+        return definicao.mnemonica
+
+    def obter_ordem_operandos_nivel(
+        self,
+        definicao: DefinicaoInstrucao,
+        variante: VarianteInstrucao,
+        nivel: str,
+    ) -> tuple[str, ...]:
+        """Devolve a sequência de nomes de operandos na ordem esperada pelo Nível 0.3 ou 0.4."""
+        canonicos = tuple(op.nome for op in variante.operandos)
+        conjunto = set(canonicos)
+
+        if nivel == "0.3":
+            for cand in (variante.ordem_operandos_03, definicao.ordem_operandos_03):
+                if cand is not None and len(cand) == len(canonicos) and set(cand) == conjunto:
+                    return cand
+            return canonicos
+
+        if nivel == "0.4":
+            for cand in (variante.ordem_operandos_04, definicao.ordem_operandos_04):
+                if cand is not None and len(cand) == len(canonicos) and set(cand) == conjunto:
+                    return cand
+            # Regra uniforme do Nível 0.4: destino sempre no fim.
+            if len(canonicos) == 2:
+                primeiro, segundo = canonicos
+                destinos_possiveis = {"destino", "memoria", "endereco", "porta"}
+                origens_possiveis = {
+                    "origem",
+                    "valor",
+                    "memoria",
+                    "endereco",
+                    "porta",
+                    "contagem",
+                    "divisor",
+                    "ponteiro_z",
+                }
+                if primeiro in destinos_possiveis and segundo in origens_possiveis and segundo != "destino":
+                    return (segundo, primeiro)
+            elif len(canonicos) == 3 and canonicos[0] == "destino":
+                return (canonicos[1], canonicos[2], canonicos[0])
+            return canonicos
+
+        return canonicos
 
 
 def _exigir_chave(dados: dict[str, Any], chave: str, contexto: str) -> Any:
@@ -481,6 +567,14 @@ def carregar_tabela_dados(
             f"Unidade de endereçamento de código inválida: '{unidade_codigo}'."
         )
 
+    sintaxe_raw = meta_raw.get("sintaxe_classica") or {}
+    sintaxe_classica = SintaxeClassicaArquitetura(
+        dialeto=str(sintaxe_raw.get("dialeto", "intel")),
+        estilo_memoria=str(sintaxe_raw.get("estilo_memoria", "colchetes")),
+        ordem_operandos_padrao_03=str(sintaxe_raw.get("ordem_operandos_padrao_03", "canonica")),
+        ordem_operandos_padrao_04=str(sintaxe_raw.get("ordem_operandos_padrao_04", "origem_destino")),
+    )
+
     metadados = MetadadosArquitetura(
         identificador=str(_exigir_chave(meta_raw, "identificador", "metadados")),
         nome_completo=str(_exigir_chave(meta_raw, "nome_completo", "metadados")),
@@ -498,6 +592,7 @@ def carregar_tabela_dados(
         ),
         unidade_enderecamento_codigo=unidade_codigo,
         descricao=meta_raw.get("descricao"),
+        sintaxe_classica=sintaxe_classica,
     )
 
     ordem_dados = str(_exigir_chave(ordem_raw, "dados", "ordem_bytes"))
@@ -526,6 +621,7 @@ def carregar_tabela_dados(
             somente_leitura=bool(reg_dados.get("somente_leitura", False)),
             reservado_sistema=bool(reg_dados.get("reservado_sistema", False)),
             nome_nativo_referencia=reg_dados.get("nome_nativo_referencia"),
+            aliases_nativos=tuple(str(a) for a in reg_dados.get("aliases_nativos", ())),
             descricao=reg_dados.get("descricao"),
         )
 
@@ -576,8 +672,29 @@ def carregar_tabela_dados(
                     operandos=operandos,
                     segmentos=segmentos,
                     descricao=var_dados.get("descricao"),
+                    mnemonica_classica=var_dados.get("mnemonica_classica"),
+                    aliases_classicos=tuple(str(a) for a in var_dados.get("aliases_classicos", ())),
+                    operandos_implicitos_classicos={
+                        str(k): str(v)
+                        for k, v in (var_dados.get("operandos_implicitos_classicos") or {}).items()
+                    },
+                    ordem_operandos_03=(
+                        tuple(str(x) for x in var_dados["ordem_operandos_03"])
+                        if "ordem_operandos_03" in var_dados
+                        else None
+                    ),
+                    ordem_operandos_04=(
+                        tuple(str(x) for x in var_dados["ordem_operandos_04"])
+                        if "ordem_operandos_04" in var_dados
+                        else None
+                    ),
                 )
             )
+
+        nativo_bloco = inst_dados.get("nativo")
+        mnem_classica_inst = inst_dados.get("mnemonica_classica")
+        if not mnem_classica_inst and isinstance(nativo_bloco, dict):
+            mnem_classica_inst = nativo_bloco.get("mnemonica_metal")
 
         instrucoes[mnemonica] = DefinicaoInstrucao(
             mnemonica=mnemonica,
@@ -585,6 +702,18 @@ def carregar_tabela_dados(
             descricao=descricao,
             variantes=tuple(variantes),
             altera_estado=inst_dados.get("altera_estado"),
+            mnemonica_classica=mnem_classica_inst,
+            aliases_classicos=tuple(str(a) for a in inst_dados.get("aliases_classicos", ())),
+            ordem_operandos_03=(
+                tuple(str(x) for x in inst_dados["ordem_operandos_03"])
+                if "ordem_operandos_03" in inst_dados
+                else None
+            ),
+            ordem_operandos_04=(
+                tuple(str(x) for x in inst_dados["ordem_operandos_04"])
+                if "ordem_operandos_04" in inst_dados
+                else None
+            ),
         )
 
     formatos_binarios = dados.get("formatos_binarios", {})
@@ -686,6 +815,10 @@ def _mesclar_fragmento_dados(
             if deve_mesclar and mnem in insts_base:
                 inst_atual = insts_base[mnem]
                 novas_vars = copy.deepcopy(inst_frag.get("variantes", []))
+                for nova_v in novas_vars:
+                    for chave_prop in ("mnemonica_classica", "aliases_classicos", "ordem_operandos_03", "ordem_operandos_04"):
+                        if chave_prop in inst_frag and chave_prop not in nova_v:
+                            nova_v[chave_prop] = copy.deepcopy(inst_frag[chave_prop])
                 if not isinstance(novas_vars, list) or not novas_vars:
                     raise ErroTabelaArquitetura(
                         f"Mesclagem de variantes vazia para '{mnem}' em '{origem}'."

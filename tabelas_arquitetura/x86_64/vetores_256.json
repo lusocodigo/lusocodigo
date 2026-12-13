@@ -274,7 +274,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "vmovdqa"
     },
     "somar_vetor_256_32": {
       "categoria": "vetor",
@@ -441,7 +442,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "vpaddd"
     },
     "ou_exclusivo_vetor_256": {
       "categoria": "vetor",
@@ -608,7 +610,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "vpxor"
     }
   }
 }

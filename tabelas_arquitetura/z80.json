@@ -12,7 +12,13 @@
     "alinhamento_instrucao_bytes": 1,
     "alinhamento_pilha_bytes": 2,
     "unidade_enderecamento_codigo": "byte",
-    "descricao": "Tabela do microprocessador clássico Zilog Z80 (ZX Spectrum, MSX, Game Boy/Z80, CP/M)."
+    "descricao": "Tabela do microprocessador clássico Zilog Z80 (ZX Spectrum, MSX, Game Boy/Z80, CP/M).",
+    "sintaxe_classica": {
+      "dialeto": "z80",
+      "estilo_memoria": "parenteses",
+      "ordem_operandos_padrao_03": "canonica",
+      "ordem_operandos_padrao_04": "origem_destino"
+    }
   },
   "ordem_bytes": {
     "dados": "little_endian",
@@ -220,7 +226,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "ld"
     },
     "mover_registo": {
       "categoria": "movimentacao",
@@ -276,7 +283,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "ld"
     },
     "carregar_memória": {
       "categoria": "memoria",
@@ -363,7 +371,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "ld"
     },
     "guardar_memória": {
       "categoria": "memoria",
@@ -450,7 +459,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "ld"
     },
     "somar": {
       "categoria": "aritmetica",
@@ -532,7 +542,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "add"
     },
     "subtrair": {
       "categoria": "aritmetica",
@@ -614,7 +625,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "sub"
     },
     "e_lógico": {
       "categoria": "logica",
@@ -696,7 +708,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "and"
     },
     "ou_lógico": {
       "categoria": "logica",
@@ -778,7 +791,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "or"
     },
     "ou_exclusivo": {
       "categoria": "logica",
@@ -860,7 +874,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "xor"
     },
     "comparar": {
       "categoria": "comparacao",
@@ -942,7 +957,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "cp"
     },
     "incrementar": {
       "categoria": "aritmetica",
@@ -1029,7 +1045,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "inc"
     },
     "decrementar": {
       "categoria": "aritmetica",
@@ -1116,7 +1133,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "dec"
     },
     "empilhar": {
       "categoria": "pilha",
@@ -1162,7 +1180,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "push"
     },
     "desempilhar": {
       "categoria": "pilha",
@@ -1208,7 +1227,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "pop"
     },
     "ler_porta_entrada_saída": {
       "categoria": "sistema",
@@ -1247,7 +1267,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "in"
     },
     "escrever_porta_entrada_saída": {
       "categoria": "sistema",
@@ -1286,7 +1307,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "out"
     },
     "saltar": {
       "categoria": "controlo_fluxo",
@@ -1316,7 +1338,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "jp"
     },
     "saltar_relativo": {
       "categoria": "controlo_fluxo",
@@ -1347,7 +1370,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "jr"
     },
     "saltar_se_igual": {
       "categoria": "controlo_fluxo",
@@ -1378,6 +1402,10 @@
             }
           ]
         }
+      ],
+      "mnemonica_classica": "jr_z",
+      "aliases_classicos": [
+        "jz"
       ]
     },
     "saltar_se_diferente": {
@@ -1409,6 +1437,10 @@
             }
           ]
         }
+      ],
+      "mnemonica_classica": "jr_nz",
+      "aliases_classicos": [
+        "jnz"
       ]
     },
     "chamar_rotina": {
@@ -1439,7 +1471,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "call"
     },
     "retornar": {
       "categoria": "controlo_fluxo",
@@ -1457,7 +1490,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "ret"
     },
     "ativar_interrupções": {
       "categoria": "sistema",
@@ -1475,7 +1509,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "ei"
     },
     "desativar_interrupções": {
       "categoria": "sistema",
@@ -1493,7 +1528,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "di"
     },
     "parar_processador": {
       "categoria": "sistema",
@@ -1511,7 +1547,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "halt"
     },
     "decrementar_e_saltar": {
       "categoria": "controlo_fluxo",
@@ -1542,7 +1579,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "djnz"
     },
     "copiar_bloco": {
       "categoria": "memoria",
@@ -1561,7 +1599,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "ldir"
     },
     "nenhuma_operação": {
       "categoria": "sistema",
@@ -1579,7 +1618,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "nop"
     }
   }
 }

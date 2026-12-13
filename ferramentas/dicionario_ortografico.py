@@ -6,8 +6,8 @@ linguagem:
   biblioteca padrão e instruções/registos das tabelas em `tabelas_arquitetura/`;
 - normaliza acentos e cedilhas apenas para comparação, conseguindo assim sugerir a grafia
   oficial correta quando alguém escreve sem acentos ou usa termos antigos;
-- deteta o nível da linguagem do código-fonte (`0.1`, `0.2`, `0.3`, `1`, `2` ou `3`) ignorando
-  comentários e cadeias de texto;
+- deteta o nível da linguagem do código-fonte (`0.1`, `0.2`, `0.3`, `0.4`, `1`, `2` ou `3`)
+  ignorando comentários e cadeias de texto;
 - executa a análise léxica, sintática, de tipos e — nos níveis `0.1` e `0.2` — a verificação
   de descodificação contra o Nível `0.3` do modelo de processador ativo, devolvendo diagnósticos
   estruturados prontos para a linha de comandos e para o servidor de editor.
@@ -24,7 +24,12 @@ from pathlib import Path
 from nucleo.desmontador import DesmontadorBinario
 from nucleo.erros import ErroCodificacao, ErroLusoCodigo
 from nucleo.modulos import resolver_importacoes_com_mapa
-from nucleo.montador import DiretivasCabecalho, extrair_diretivas_cabecalho, montar_codigo_fonte
+from nucleo.montador import (
+    DiretivasCabecalho,
+    PerfilCPUResolvido,
+    extrair_diretivas_cabecalho,
+    montar_codigo_fonte,
+)
 from nucleo.nivel2.sintatico_n2 import analisar_nivel2
 from nucleo.nivel2.verificador_n2 import verificar_tipos
 from nucleo.nivel3.arvore_n3 import TIPOS_BASE_N3
@@ -235,13 +240,13 @@ def detetar_nivel_codigo(codigo_fonte: str) -> int:
     """Infere o nível da linguagem (1, 2 ou 3) a partir das construções presentes no código-fonte."""
     codigo_sem_comentarios = _remover_comentarios_para_detecao(codigo_fonte)
     m_nivel = re.search(
-        r"^\s*\.n[íi]vel\s+[\"']?(0\.1|0\.2|0\.3|1|2|3)[\"']?(?:\s|$)",
+        r"^\s*\.n[íi]vel\s+[\"']?(0\.1|0\.2|0\.3|0\.4|1|2|3)[\"']?(?:\s|$)",
         codigo_sem_comentarios,
         flags=re.MULTILINE,
     )
     if m_nivel:
         val_nivel = m_nivel.group(1)
-        if val_nivel in {"0.1", "0.2", "0.3", "1"}:
+        if val_nivel in {"0.1", "0.2", "0.3", "0.4", "1"}:
             return 1
         return int(val_nivel)
 
@@ -691,6 +696,7 @@ class VocabularioLusoCodigo:
         nivel: str = "auto",
         identificador_alvo: str = "x86_64",
         diretorio_base: Path | None = None,
+        perfil: PerfilCPUResolvido | None = None,
     ) -> list[DiagnosticoLuso]:
         """Executa o diagnóstico ortográfico completo seguido da validação sintática, semântica e de máquina."""
         nivel_str = str(nivel).strip()
@@ -705,14 +711,14 @@ class VocabularioLusoCodigo:
 
         if nivel_str == "auto":
             nivel_resolvido = detetar_nivel_codigo(codigo_fonte)
-        elif nivel_str in {"0.1", "0.2", "0.3"}:
+        elif nivel_str in {"0.1", "0.2", "0.3", "0.4"}:
             nivel_resolvido = 1
         else:
             nivel_resolvido = int(nivel_str)
 
         # Nos Níveis 0.1 (binário) e 0.2 (hexadecimal), o corpo contém dígitos literais
         # e comentários, pelo que validamos diretamente a sintaxe de bits/hexadecimal e a sua
-        # correspondência 1-para-1 com instruções válidas de Nível 0.3 na tabela/modelo ativo.
+        # correspondência 1-para-1 com instruções válidas de Nível 0.3/0.4 na tabela/modelo ativo.
         if eh_baixo_bruto:
             diagnosticos: list[DiagnosticoLuso] = []
         else:
@@ -728,7 +734,7 @@ class VocabularioLusoCodigo:
         try:
             if nivel_resolvido == 1:
                 if tabela is not None:
-                    resultado = montar_codigo_fonte(codigo_fonte, tabela)
+                    resultado = montar_codigo_fonte(codigo_fonte, tabela, perfil=perfil)
                     if eh_baixo_bruto:
                         instrucoes_dec = DesmontadorBinario(resultado.tabela).desmontar(
                             resultado.codigo,

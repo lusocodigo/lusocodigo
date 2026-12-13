@@ -1,9 +1,10 @@
 """Modo Raio-X Pedagógico, conversão direta entre níveis e verificação 1-para-1.
 
 Este módulo educativo concretiza a escada pedagógica do LusoCódigo
-(`Nível 3 → Nível 2 → Nível 1 ↔ Nível 0.3 ↔ Nível 0.2 ↔ Nível 0.1`):
+(`Nível 3 → Nível 2 → Nível 1 ↔ Nível 0.4 ↔ Nível 0.3 ↔ Nível 0.2 ↔ Nível 0.1`),
+incluindo tradução bidirecional com linguagem de montagem clássica em inglês:
 - **Inspeção descendente** (`inspecionar_descendente`): parte de código-fonte (Nível 3, 2,
-  1, 0.3, 0.2 ou 0.1), mostra as representações intermédias geradas, compila para código
+  1, 0.4, 0.3, 0.2 ou 0.1), mostra as representações intermédias geradas, compila para código
   máquina e apresenta cada instrução alinhada com o seu equivalente literal (Nível 0.3),
   hexadecimal (Nível 0.2), binário com mapa de bits (Nível 0.1) e, opcionalmente, a vista
   binária visual gráfica em texto (`formatar_binario_visual`, com `█` para `1` e `░` para `0`).
@@ -11,11 +12,11 @@ Este módulo educativo concretiza a escada pedagógica do LusoCódigo
   (Nível 0.1), descodifica-os em hexadecimal (Nível 0.2) e mnemónicas nativas (Nível 0.3),
   e reconstrói uma aproximação portátil em Nível 1 com registos universais.
 - **Conversão direta livre** (`converter_para_nivel`): converte código `.luso` para o nível
-  pedido (`2`, `1`, `0.3`, `0.2` ou `0.1`) segundo a arquitetura e o modelo de processador escolhidos,
-  sem modificar o ficheiro original.
-- **Verificação contra o Nível 0.3** (`verificar_contra_nivel03` e `comparar_com_referencia`):
-  valida se um ficheiro Nível 0.1/0.2 descodifica integralmente em instruções válidas de
-  Nível 0.3 para o modelo de processador escolhido, ou compara-o 1-para-1 com um ficheiro de referência.
+  pedido (`2`, `1`, `0.4`, `0.3`, `0.2`, `0.1` ou `ingles`) segundo a arquitetura e o modelo
+  de processador escolhidos, sem modificar o ficheiro original.
+- **Verificação contra o Nível 0.3/0.4** (`verificar_contra_nivel03` e `comparar_com_referencia`):
+  valida se um ficheiro Nível 0.1/0.2 descodifica integralmente em instruções válidas para o
+  modelo de processador escolhido, ou compara-o 1-para-1 com um ficheiro de referência.
 """
 
 from __future__ import annotations
@@ -54,6 +55,10 @@ from nucleo.nivel2.sintatico_n2 import analisar_nivel2
 from nucleo.nivel2.verificador_n2 import verificar_tipos
 from nucleo.nivel3 import traduzir_nivel3_para_nivel2
 from nucleo.tabela import TabelaArquitetura
+from nucleo.tradutor_classico import (
+    formatar_instrucao_classica,
+    formatar_instrucao_luso_nivel,
+)
 
 _DIR_PERFIS_PADRAO = Path(__file__).resolve().parent.parent / "perfis_processador"
 
@@ -215,13 +220,13 @@ def gerar_relatorio_raio_x(
 
     nivel_str = str(nivel).strip()
     if nivel_str == "auto":
-        if cabecalho.nivel in {"0.1", "0.2", "0.3"}:
+        if cabecalho.nivel in {"0.1", "0.2", "0.3", "0.4"}:
             nivel_exibicao = cabecalho.nivel
             nivel_efetivo = 1
         else:
             nivel_efetivo = detetar_nivel_codigo(codigo_res)
             nivel_exibicao = str(nivel_efetivo)
-    elif nivel_str in {"0.1", "0.2", "0.3"}:
+    elif nivel_str in {"0.1", "0.2", "0.3", "0.4"}:
         nivel_exibicao = nivel_str
         nivel_efetivo = 1
     else:
@@ -236,7 +241,7 @@ def gerar_relatorio_raio_x(
     if nivel_efetivo == 1:
         codigo_para_montar = (
             f".nível {nivel_exibicao}\n{codigo_res}"
-            if nivel_exibicao in {"0.1", "0.2", "0.3"} and cabecalho.nivel is None
+            if nivel_exibicao in {"0.1", "0.2", "0.3", "0.4"} and cabecalho.nivel is None
             else codigo_res
         )
         resultado = montar_codigo_fonte(codigo_para_montar, tabela)
@@ -308,10 +313,13 @@ def gerar_relatorio_raio_x(
     secoes.append("")
     secoes.append("--- Correspondência Descendente (Nível 0.3 -> Nível 0.2 -> Nível 0.1) ---")
     for inst in instrucoes:
-        mnem_luso = _formatar_mnemonica_luso(inst)
+        mnem_luso = formatar_instrucao_luso_nivel(inst, tabela_efetiva, nivel="0.3")
         hex_str = " ".join(f"{b:02X}" for b in inst.bytes_brutos)
         bits_str = " ".join(f"{b:08b}" for b in inst.bytes_brutos)
         secoes.append(f"0x{inst.endereco:08X} | 0.3: {mnem_luso} | 0.2: {hex_str} | 0.1: {bits_str}")
+        if nivel_exibicao == "0.4":
+            mnem_04 = formatar_instrucao_luso_nivel(inst, tabela_efetiva, nivel="0.4", usar_preposicoes=True)
+            secoes.append(f"             0.4: {mnem_04}")
         if binario_visual:
             secoes.append(f"             visual (0.1): {formatar_binario_visual(inst.bytes_brutos)}")
 
@@ -348,15 +356,16 @@ def converter_para_nivel(
     tabela: TabelaArquitetura,
     modelo: str | None = None,
     visual: bool = False,
+    usar_preposicoes: bool = False,
     alvo_so: str | None = None,
     diretorio_base: Path | None = None,
 ) -> str:
-    """Converte diretamente código `.luso` para o nível pedagógico pedido (`2`, `1`, `0.3`, `0.2`, `0.1`)."""
-    destino = str(nivel_destino).strip()
-    if destino not in {"2", "1", "0.3", "0.2", "0.1"}:
+    """Converte código `.luso` para o nível pedido (`2`, `1`, `0.4`, `0.3`, `0.2`, `0.1` ou `ingles`)."""
+    destino = str(nivel_destino).strip().lower()
+    if destino not in {"2", "1", "0.4", "0.3", "0.2", "0.1", "ingles"}:
         raise ErroLusoCodigo(
             f"Nível de destino inválido '{nivel_destino}'. "
-            "Use um dos níveis suportados: '2', '1', '0.3', '0.2' ou '0.1'."
+            "Use um dos destinos suportados: '2', '1', '0.4', '0.3', '0.2', '0.1' ou 'ingles'."
         )
 
     codigo_res = resolver_importacoes(codigo_fonte, diretorio_base=diretorio_base)
@@ -365,7 +374,7 @@ def converter_para_nivel(
     except ErroLusoCodigo:
         cabecalho = DiretivasCabecalho()
 
-    if cabecalho.nivel in {"0.1", "0.2", "0.3"}:
+    if cabecalho.nivel in {"0.1", "0.2", "0.3", "0.4"}:
         nivel_origem_str = cabecalho.nivel
     else:
         nivel_origem_str = str(detetar_nivel_codigo(codigo_res))
@@ -430,7 +439,7 @@ def converter_para_nivel(
         simbolos=resultado.simbolos,
     )
 
-    if destino == "0.3" and nivel_origem_str in {"0.1", "0.2"}:
+    if destino in {"0.3", "0.4", "ingles"} and nivel_origem_str in {"0.1", "0.2"}:
         for inst in instrucoes:
             if inst.variante_id == "dados_brutos":
                 hex_inv = " ".join(f"{b:02X}" for b in inst.bytes_brutos)
@@ -448,7 +457,7 @@ def converter_para_nivel(
 
     simb_por_endereco: dict[int, list[str]] = {}
     for nome_s, end_s in resultado.simbolos.items():
-        if nome_s in etiquetas_referenciadas or destino in {"0.3", "1"}:
+        if nome_s in etiquetas_referenciadas or destino in {"0.3", "0.4", "1", "ingles"}:
             simb_por_endereco.setdefault(end_s, []).append(nome_s)
 
     def _etiquetas_para_instrucao(inst_atual: InstrucaoDesmontada) -> list[str]:
@@ -473,15 +482,29 @@ def converter_para_nivel(
             linhas.append(f"    {_formatar_instrucao_nivel1_elevada(inst, mapa_inverso)}")
         return "\n".join(linhas) + "\n"
 
-    if destino == "0.3":
-        linhas = [f'.nível "0.3"', f'.arquitetura "{arq_id}"']
+    if destino in {"0.3", "0.4"}:
+        linhas = [f'.nível "{destino}"', f'.arquitetura "{arq_id}"']
         if modelo_efetivo:
             linhas.append(f'.modelo "{modelo_efetivo}"')
         linhas.append("")
         for inst in instrucoes:
             for etq in _etiquetas_para_instrucao(inst):
                 linhas.append(f"{etq}:")
-            linhas.append(f"    {_formatar_mnemonica_luso(inst)}")
+            linhas.append(
+                f"    {formatar_instrucao_luso_nivel(inst, tabela_efetiva, nivel=destino, usar_preposicoes=usar_preposicoes)}"
+            )
+        return "\n".join(linhas) + "\n"
+
+    if destino == "ingles":
+        dialeto = tabela_efetiva.metadados.sintaxe_classica.dialeto
+        linhas = [f"; Exportado de LusoCódigo ({arq_id}, dialeto {dialeto})"]
+        if dialeto == "intel":
+            linhas.append(".intel_syntax noprefix")
+        linhas.append("")
+        for inst in instrucoes:
+            for etq in _etiquetas_para_instrucao(inst):
+                linhas.append(f"{etq}:")
+            linhas.append(f"    {formatar_instrucao_classica(inst, tabela_efetiva)}")
         return "\n".join(linhas) + "\n"
 
     if destino == "0.2":
@@ -527,7 +550,7 @@ def _compilar_qualquer_nivel(
         cabecalho = DiretivasCabecalho()
         corpo_limpo = codigo_res
 
-    nivel_str = cabecalho.nivel if cabecalho.nivel in {"0.1", "0.2", "0.3"} else str(detetar_nivel_codigo(codigo_res))
+    nivel_str = cabecalho.nivel if cabecalho.nivel in {"0.1", "0.2", "0.3", "0.4"} else str(detetar_nivel_codigo(codigo_res))
     so_efetivo = alvo_so or ("linux_arm64" if tabela.metadados.identificador == "arm64" else "windows_pe")
     arq_id = tabela.metadados.identificador
     modelo_efetivo = modelo or cabecalho.modelo
@@ -553,7 +576,7 @@ def verificar_contra_nivel03(
     modelo: str | None = None,
     diretorio_base: Path | None = None,
 ) -> list[InstrucaoDesmontada]:
-    """Verifica se código Nível 0.1/0.2/0.3/1 descodifica integralmente em instruções válidas de Nível 0.3."""
+    """Verifica se código Nível 0.1/0.2/0.3/0.4/1 descodifica integralmente em instruções válidas de Nível 0.3."""
     resultado = _compilar_qualquer_nivel(
         codigo_fonte=codigo_fonte,
         tabela=tabela,
@@ -655,7 +678,7 @@ def inspecionar_ascendente(
         for inst in instrucoes:
             bits_str = " ".join(f"{b:08b}" for b in inst.bytes_brutos)
             hex_str = " ".join(f"{b:02X}" for b in inst.bytes_brutos)
-            mnem_luso = _formatar_mnemonica_luso(inst)
+            mnem_luso = formatar_instrucao_luso_nivel(inst, tabela, nivel="0.3")
             secoes.append(f"0x{inst.endereco:08X} | 0.1: {bits_str} | 0.2: {hex_str} | 0.3: {mnem_luso}")
             if incluir_mapa_bits:
                 for campo in inst.mapa_bits:

@@ -200,9 +200,9 @@ class ServidorLSP:
             diretivas, perfil, tabela, _ = self._resolver_contexto_documento(texto)
             nivel_explicito = (diretivas.nivel or "").strip() or None
             nivel_detetado = detetar_nivel_codigo(texto)
-            somente_montagem = nivel_explicito in {"0.1", "0.2", "0.3", "1"}
+            somente_montagem = nivel_explicito in {"0.1", "0.2", "0.3", "0.4", "1"}
             somente_n2 = nivel_explicito == "2" or (nivel_explicito is None and nivel_detetado == 2)
-            eh_nivel_03 = nivel_explicito == "0.3"
+            eh_nivel_03 = nivel_explicito in {"0.3", "0.4"}
 
             arq_meta = (
                 perfil.arquitetura
@@ -699,7 +699,7 @@ class ServidorLSP:
         tabela: TabelaArquitetura | None,
         erro_modelo: str | None,
     ) -> list[DiagnosticoLuso]:
-        """Valida, no Nível 0.3, se as instruções existem e estão ativas no modelo de processador."""
+        """Valida, nos Níveis 0.3 e 0.4, se as instruções existem e estão ativas no modelo de processador."""
         diags: list[DiagnosticoLuso] = []
         linhas = texto.splitlines()
 
@@ -725,7 +725,7 @@ class ServidorLSP:
             return diags
 
         nivel_str = (diretivas.nivel or "").strip()
-        if nivel_str != "0.3" or tabela is None:
+        if nivel_str not in {"0.3", "0.4"} or tabela is None:
             return diags
 
         desativadas_norm = (
@@ -864,6 +864,7 @@ class ServidorLSP:
                 nivel=diretivas.nivel or "auto",
                 identificador_alvo=alvo,
                 diretorio_base=_diretorio_de_uri(uri),
+                perfil=perfil,
             )
         finally:
             if trocou_tabela:

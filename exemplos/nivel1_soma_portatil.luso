@@ -4,7 +4,8 @@
 ;           universais (`acumulador` e `contador`), compilável sem alterações
 ;           para x86_64, arm64, riscv64 e avr.
 ; Cadeia pedagógica equivalente (mesmos octetos em x86_64_generico):
-;   - Nível 0.3 (processador específico) : exemplos/nivel03_soma_nativa_x86_64.luso
+;   - Nível 0.4 (Luso uniforme)          : exemplos/nivel04_soma_luso_x86_64.luso
+;   - Nível 0.3 (processador clássico)   : exemplos/nivel03_soma_nativa_x86_64.luso
 ;   - Nível 0.2 (hexadecimal)            : exemplos/nivel02_soma_hexadecimal.luso
 ;   - Nível 0.1 (binário e visual)       : exemplos/nivel01_soma_binario.luso
 ; ============================================================================

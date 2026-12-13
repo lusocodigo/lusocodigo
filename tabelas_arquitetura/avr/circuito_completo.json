@@ -63,7 +63,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "in"
     },
     "escrever_porta_entrada_saída": {
       "categoria": "sistema",
@@ -123,7 +124,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "out"
     },
     "ativar_bit_porta": {
       "categoria": "sistema",
@@ -178,7 +180,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "sbi"
     },
     "limpar_bit_porta": {
       "categoria": "sistema",
@@ -233,7 +236,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "cbi"
     },
     "saltar_se_bit_porta_ativo": {
       "categoria": "controlo_fluxo",
@@ -288,7 +292,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "sbis"
     },
     "saltar_se_bit_porta_inativo": {
       "categoria": "controlo_fluxo",
@@ -343,7 +348,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "sbic"
     },
     "carregar_memória": {
       "categoria": "memoria",
@@ -443,9 +449,11 @@
               "largura_bytes": 2,
               "sinalizado": false
             }
-          ]
+          ],
+          "mnemonica_classica": "lds"
         }
-      ]
+      ],
+      "mnemonica_classica": "ld"
     },
     "guardar_memória": {
       "categoria": "memoria",
@@ -545,9 +553,11 @@
               "largura_bytes": 2,
               "sinalizado": false
             }
-          ]
+          ],
+          "mnemonica_classica": "sts"
         }
-      ]
+      ],
+      "mnemonica_classica": "st"
     },
     "carregar_memória_permanente": {
       "categoria": "memoria",
@@ -617,7 +627,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "lpm"
     },
     "ativar_interrupções": {
       "categoria": "sistema",
@@ -641,7 +652,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "sei"
     },
     "desativar_interrupções": {
       "categoria": "sistema",
@@ -665,7 +677,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "cli"
     },
     "retornar_interrupção": {
       "categoria": "controlo_fluxo",
@@ -689,7 +702,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "reti"
     },
     "dormir_processador": {
       "categoria": "sistema",
@@ -713,7 +727,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "sleep"
     },
     "somar_com_transporte": {
       "categoria": "aritmetica",
@@ -773,7 +788,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "adc"
     },
     "subtrair_com_transporte": {
       "categoria": "aritmetica",
@@ -833,7 +849,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "sbc"
     },
     "deslocar_esquerda": {
       "categoria": "bits",
@@ -888,7 +905,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "lsl"
     },
     "deslocar_direita_lógico": {
       "categoria": "bits",
@@ -933,7 +951,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "lsr"
     },
     "rodar_esquerda": {
       "categoria": "bits",
@@ -988,7 +1007,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "rol"
     },
     "rodar_direita": {
       "categoria": "bits",
@@ -1033,7 +1053,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "ror"
     },
     "inverter_bits": {
       "categoria": "bits",
@@ -1078,7 +1099,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "com"
     },
     "negar": {
       "categoria": "aritmetica",
@@ -1123,7 +1145,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "neg"
     },
     "saltar_longo": {
       "categoria": "controlo_fluxo",
@@ -1182,7 +1205,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "jmp"
     },
     "chamar_longo": {
       "categoria": "controlo_fluxo",
@@ -1241,7 +1265,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "call"
     },
     "multiplicar": {
       "categoria": "aritmetica",
@@ -1301,7 +1326,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "mul"
     }
   }
 }

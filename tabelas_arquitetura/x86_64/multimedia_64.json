@@ -142,7 +142,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "movq"
     },
     "somar_multimédia_32": {
       "categoria": "vetor",
@@ -222,7 +223,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "paddd"
     },
     "subtrair_multimédia_32": {
       "categoria": "vetor",
@@ -302,7 +304,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "psubd"
     },
     "ou_exclusivo_multimédia_64": {
       "categoria": "vetor",
@@ -381,7 +384,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "pxor"
     },
     "esvaziar_multimédia": {
       "categoria": "vetor",
@@ -413,7 +417,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "emms"
     }
   }
 }

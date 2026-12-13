@@ -3,10 +3,12 @@
 Este módulo é o ponto de entrada principal para quem utiliza o compilador no terminal:
 - interpreta subcomandos (`compilar`, `traduzir`, `verificar`, `corrigir`, `inspecionar`,
   `simular`, `desmontar`, `servidor-editor`, `ajuda` e `comparar`);
-- permite converter livremente entre níveis (`3 → 2 → 1 ↔ 0.3 ↔ 0.2 ↔ 0.1`) via `traduzir`
-  (sem alterar o ficheiro original; imprime no terminal ou grava novo ficheiro com `-o`),
-  incluindo binário visual em texto (`--visual`) e verificação de `0.1`/`0.2` contra `0.3`
-  (`verificar` / `--contra`);
+- permite converter livremente entre níveis (`3 → 2 → 1 ↔ 0.4 ↔ 0.3 ↔ 0.2 ↔ 0.1`) e
+  traduzir bidirecionalmente com linguagem de montagem clássica em inglês (`--para ingles`
+  e `--de-ingles`) via `traduzir` (sem alterar o ficheiro original; imprime no terminal ou
+  grava novo ficheiro com `-o`), incluindo preposições no Nível 0.4 (`--preposicoes`),
+  binário visual em texto (`--visual`), verificação de `0.1`/`0.2` contra `0.3`/`0.4`
+  (`verificar` / `--contra`) e desmontagem de executáveis (`desmontar --para ...`);
 - resolve automaticamente o nível da linguagem, a arquitetura alvo (`--alvo`) e o modelo de
   processador (`--modelo`) em `perfis_processador/`;
 - garante que o terminal está configurado em codificação universal de texto antes
@@ -22,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from empacotadores.binario_puro import gravar_binario_puro, gravar_intel_hex
+from empacotadores.leitor_binarios import ler_imagem_binaria
 from empacotadores.executavel_linux import gravar_elf64_executavel
 from empacotadores.executavel_macos import gravar_macho64_executavel, gravar_macho64_objeto
 from empacotadores.objeto_windows import gravar_coff64_objeto
@@ -41,6 +44,7 @@ from ferramentas.raio_x import (
 )
 from ferramentas.servidor_editor import executar_servidor_stdio
 from ferramentas.terminal_utf8 import configurar_terminal_utf8
+from nucleo.desmontador import DesmontadorBinario
 from nucleo.erros import ErroLusoCodigo, formatar_erro_com_contexto
 from nucleo.montador import (
     DiretivasCabecalho,
@@ -53,13 +57,14 @@ from nucleo.montador import (
     resolver_perfil_cpu,
 )
 from nucleo.nivel2 import compilar_ficheiro_nivel2
-from nucleo.nivel3 import compilar_ficheiro_nivel3, traduzir_nivel3_para_nivel2
+from nucleo.nivel3 import compilar_ficheiro_nivel3
 from nucleo.simulador import simular_codigo_nivel1, simular_codigo_nivel2, simular_codigo_nivel3
 from nucleo.tabela import DefinicaoInstrucao, TabelaArquitetura, carregar_tabela_arquivo
+from nucleo.tradutor_classico import importar_assembly_classico
 
 _DIR_TABELAS_PADRAO = Path(__file__).resolve().parent.parent / "tabelas_arquitetura"
 _DIR_PERFIS_PADRAO = Path(__file__).resolve().parent.parent / "perfis_processador"
-_NIVEIS_OPCOES: list[str] = ["auto", "0.1", "0.2", "0.3", "1", "2", "3"]
+_NIVEIS_OPCOES: list[str] = ["auto", "0.1", "0.2", "0.3", "0.4", "1", "2", "3"]
 
 
 def _listar_modelos_disponiveis() -> list[str]:
@@ -422,7 +427,7 @@ def construir_parser() -> argparse.ArgumentParser:
         "--extensao",
         action="append",
         default=None,
-        help="Módulo JSON de extensão adicional a compor sobre a arquitetura alvo.",
+        help="Módulo de extensão adicional a compor sobre a arquitetura alvo.",
     )
     p_comp.add_argument(
         "--biblioteca",
@@ -436,29 +441,39 @@ def construir_parser() -> argparse.ArgumentParser:
         dest="sem_otimizacao",
         action="store_true",
         default=False,
-        help="Desativa as otimizações de IR/AST Nível 2.",
+        help="Desativa as otimizações da representação intermédia do Nível 2.",
     )
 
     p_trad = sub.add_parser(
         "traduzir",
-        help="Converte diretamente um ficheiro (.luso) entre níveis (3 -> 2 -> 1 -> 0.3 -> 0.2 -> 0.1).",
+        help="Converte diretamente entre níveis (3 -> 2 -> 1 <-> 0.4 <-> 0.3 <-> 0.2 <-> 0.1) e inglês clássico.",
     )
-    p_trad.add_argument("ficheiro", type=Path, help="Caminho para o ficheiro fonte (.luso).")
+    p_trad.add_argument("ficheiro", type=Path, help="Caminho para o ficheiro fonte (.luso ou .s/.asm com --de-ingles).")
     p_trad.add_argument(
         "--para",
-        choices=["2", "1", "0.3", "0.2", "0.1"],
-        default="2",
-        help="Nível de destino da conversão pedagógica (por omissão: 2).",
+        choices=["2", "1", "0.4", "0.3", "0.2", "0.1", "ingles"],
+        default=None,
+        help="Destino da conversão (por omissão: 2 para .luso, ou 0.3 com --de-ingles).",
+    )
+    p_trad.add_argument(
+        "--de-ingles",
+        action="store_true",
+        help="Importa linguagem de montagem clássica em inglês para LusoCódigo (0.3/0.4 ou outro nível).",
+    )
+    p_trad.add_argument(
+        "--preposicoes",
+        action="store_true",
+        help="No Nível 0.4, formata operandos separados por preposições em vez de vírgulas.",
     )
     p_trad.add_argument("--alvo", "--arquitetura", dest="alvo", default=None, help="Arquitetura alvo.")
     p_trad.add_argument("--modelo", default=None, help="Modelo de processador.")
-    p_trad.add_argument("--extensao", action="append", default=None, help="Extensão JSON adicional.")
+    p_trad.add_argument("--extensao", action="append", default=None, help="Extensão de arquitetura adicional.")
     p_trad.add_argument(
         "--visual",
         action="store_true",
         help="No Nível 0.1, inclui representação binária visual gráfica em texto (█/░).",
     )
-    p_trad.add_argument("-o", "--saida", type=Path, default=None, help="Ficheiro .luso de saída.")
+    p_trad.add_argument("-o", "--saida", type=Path, default=None, help="Ficheiro de saída.")
 
     p_ver = sub.add_parser("verificar", help="Verifica ortografia, erros de compilação ou equivalência 0.1/0.2 com 0.3.")
     p_ver.add_argument("ficheiro", type=Path, help="Caminho para o ficheiro fonte (.luso).")
@@ -480,7 +495,7 @@ def construir_parser() -> argparse.ArgumentParser:
         "--extensao",
         action="append",
         default=None,
-        help="Módulo JSON de extensão adicional a compor sobre a arquitetura alvo.",
+        help="Módulo de extensão adicional a compor sobre a arquitetura alvo.",
     )
 
     p_cor = sub.add_parser("corrigir", help="Corrige automaticamente a acentuação de um ficheiro .luso.")
@@ -496,31 +511,46 @@ def construir_parser() -> argparse.ArgumentParser:
     p_insp.add_argument("--alvo", "--arquitetura", dest="alvo", default=None, help="Arquitetura alvo.")
     p_insp.add_argument("--modelo", default=None, help="Modelo de processador.")
     p_insp.add_argument("--nivel", choices=_NIVEIS_OPCOES, default="auto", help="Nível da linguagem.")
-    p_insp.add_argument("--extensao", action="append", default=None, help="Extensão JSON adicional.")
+    p_insp.add_argument("--extensao", action="append", default=None, help="Extensão de arquitetura adicional.")
     p_insp.add_argument(
         "--visual",
         action="store_true",
         help="Inclui representação binária visual gráfica em texto (█/░) no relatório.",
     )
 
-    p_sim = sub.add_parser("simular", help="Simula passo-a-passo um programa Nível 1, 2 ou 3.")
+    p_sim = sub.add_parser("simular", help="Simula passo-a-passo um programa Nível 0.3, 0.4, 1, 2 ou 3.")
     p_sim.add_argument("ficheiro", type=Path, help="Caminho para o ficheiro fonte (.luso).")
     p_sim.add_argument("--alvo", default=None, help="Arquitetura alvo.")
     p_sim.add_argument("--modelo", default=None, help="Modelo de processador.")
-    p_sim.add_argument("--nivel", choices=_NIVEIS_OPCOES, default="auto", help="Nível (0.3, 1, 2 ou 3).")
+    p_sim.add_argument("--nivel", choices=_NIVEIS_OPCOES, default="auto", help="Nível (0.3, 0.4, 1, 2 ou 3).")
     p_sim.add_argument("--passos-max", type=int, default=200000, help="Limite de passos.")
     p_sim.add_argument("--rastreio", action="store_true", help="Imprime o rasto passo-a-passo.")
-    p_sim.add_argument("--extensao", action="append", default=None, help="Extensão JSON adicional.")
+    p_sim.add_argument("--extensao", action="append", default=None, help="Extensão de arquitetura adicional.")
 
-    p_des = sub.add_parser("desmontar", help="Desmonta um binário puro (.bin) na cadeia ascendente 0.1 -> 0.2 -> 0.3 -> 1.")
-    p_des.add_argument("ficheiro", type=Path, help="Caminho para o ficheiro binário (.bin).")
-    p_des.add_argument("--alvo", "--arquitetura", dest="alvo", default=None, help="Arquitetura alvo.")
+    p_des = sub.add_parser(
+        "desmontar",
+        help="Desmonta executáveis (ELF, PE, Mach-O) ou binários puros para Raio-X, 0.2, 0.3, 0.4, 1 ou inglês.",
+    )
+    p_des.add_argument("ficheiro", type=Path, help="Caminho para o executável ou binário (.bin, .exe, ELF, Mach-O).")
+    p_des.add_argument("--alvo", "--arquitetura", dest="alvo", default=None, help="Arquitetura alvo (inferida em ELF/PE/Mach-O).")
     p_des.add_argument("--modelo", default=None, help="Modelo de processador.")
-    p_des.add_argument("--base", default="0x0", help="Endereço base em hexadecimal ou decimal (por omissão: 0x0).")
+    p_des.add_argument(
+        "--para",
+        choices=["raiox", "0.2", "0.3", "0.4", "1", "ingles"],
+        default="raiox",
+        help="Formato de saída da desmontagem (por omissão: raiox).",
+    )
+    p_des.add_argument(
+        "--preposicoes",
+        action="store_true",
+        help="Com --para 0.4, separa operandos com preposições em vez de vírgulas.",
+    )
+    p_des.add_argument("-o", "--saida", type=Path, default=None, help="Ficheiro de saída opcional.")
+    p_des.add_argument("--base", default="0x0", help="Endereço base para binário puro (por omissão: 0x0).")
     p_des.add_argument("--largura-bits", action="store_true", help="Inclui o mapa de campos de bits por instrução.")
-    p_des.add_argument("--extensao", action="append", default=None, help="Extensão JSON adicional.")
+    p_des.add_argument("--extensao", action="append", default=None, help="Extensão de arquitetura adicional.")
 
-    sub.add_parser("servidor-editor", help="Inicia o servidor LSP (stdio) para editores e IDEs.")
+    sub.add_parser("servidor-editor", help="Inicia o servidor de editor via entrada e saída padrão.")
 
     p_ajuda = sub.add_parser(
         "ajuda",
@@ -610,13 +640,13 @@ def executar_cli(argv: Sequence[str] | None = None) -> int:
             )
             nivel_arg = str(args.nivel)
             if nivel_arg == "auto":
-                if cabecalho.nivel in {"0.1", "0.2", "0.3"}:
+                if cabecalho.nivel in {"0.1", "0.2", "0.3", "0.4"}:
                     nivel_exib = cabecalho.nivel
                     nivel = 1
                 else:
                     nivel = detetar_nivel_codigo(codigo)
                     nivel_exib = str(nivel)
-            elif nivel_arg in {"0.1", "0.2", "0.3"}:
+            elif nivel_arg in {"0.1", "0.2", "0.3", "0.4"}:
                 nivel_exib = nivel_arg
                 nivel = 1
             else:
@@ -629,7 +659,7 @@ def executar_cli(argv: Sequence[str] | None = None) -> int:
             if nivel == 1:
                 codigo_mont = (
                     f".nível {nivel_exib}\n{codigo}"
-                    if nivel_arg in {"0.1", "0.2", "0.3"} and cabecalho.nivel is None
+                    if nivel_arg in {"0.1", "0.2", "0.3", "0.4"} and cabecalho.nivel is None
                     else codigo
                 )
                 resultado = montar_codigo_fonte(codigo_mont, tabela, perfil=perfil)
@@ -673,17 +703,43 @@ def executar_cli(argv: Sequence[str] | None = None) -> int:
             return 0
 
         if args.subcomando == "traduzir":
-            if caminho.suffix.lower() != ".luso":
+            para_efetivo = args.para or ("0.3" if args.de_ingles else "2")
+            if not args.de_ingles and caminho.suffix.lower() != ".luso":
                 raise ErroLusoCodigo(
-                    f"Extensão inválida '{caminho.suffix}'. Use ficheiros '.luso'."
+                    f"Extensão inválida '{caminho.suffix}'. Use ficheiros '.luso' (ou passe --de-ingles)."
                 )
             codigo_orig = caminho.read_text(encoding="utf-8")
             codigo_contexto = codigo_orig
-            if args.para == "2":
-                codigo_convertido = traduzir_nivel3_para_nivel2(
-                    codigo_orig,
-                    diretorio_base=caminho.parent,
+
+            if args.de_ingles:
+                tabela, perfil, _ = _resolver_tabela_e_perfil_cli(
+                    args.alvo, args.modelo, args.extensao
                 )
+                modelo_efetivo = args.modelo or (perfil.modelo if perfil is not None else None)
+                if para_efetivo in {"0.3", "0.4"}:
+                    codigo_convertido = importar_assembly_classico(
+                        codigo_orig,
+                        tabela=tabela,
+                        modelo=modelo_efetivo,
+                        nivel_destino=para_efetivo,
+                        usar_preposicoes=args.preposicoes,
+                    )
+                else:
+                    codigo_03 = importar_assembly_classico(
+                        codigo_orig,
+                        tabela=tabela,
+                        modelo=modelo_efetivo,
+                        nivel_destino="0.3",
+                    )
+                    codigo_convertido = converter_para_nivel(
+                        codigo_03,
+                        nivel_destino=para_efetivo,
+                        tabela=tabela,
+                        modelo=modelo_efetivo,
+                        visual=args.visual,
+                        usar_preposicoes=args.preposicoes,
+                        diretorio_base=caminho.parent,
+                    )
             else:
                 tabela, perfil, cabecalho = _resolver_tabela_e_perfil_cli(
                     args.alvo, args.modelo, args.extensao, codigo=codigo_orig
@@ -691,16 +747,18 @@ def executar_cli(argv: Sequence[str] | None = None) -> int:
                 modelo_efetivo = args.modelo or (perfil.modelo if perfil is not None else cabecalho.modelo)
                 codigo_convertido = converter_para_nivel(
                     codigo_orig,
-                    nivel_destino=args.para,
+                    nivel_destino=para_efetivo,
                     tabela=tabela,
                     modelo=modelo_efetivo,
                     visual=args.visual,
+                    usar_preposicoes=args.preposicoes,
                     diretorio_base=caminho.parent,
                 )
             if args.saida is not None:
                 args.saida.parent.mkdir(parents=True, exist_ok=True)
                 args.saida.write_text(codigo_convertido, encoding="utf-8")
-                print(f"Traduzido para Nível {args.para}: {args.saida}")
+                rotulo_dest = "inglês clássico" if para_efetivo == "ingles" else f"Nível {para_efetivo}"
+                print(f"Traduzido para {rotulo_dest}: {args.saida}")
             else:
                 print(codigo_convertido, end="")
             return 0
@@ -758,6 +816,7 @@ def executar_cli(argv: Sequence[str] | None = None) -> int:
                 nivel=args.nivel,
                 identificador_alvo=id_alvo,
                 diretorio_base=caminho.parent,
+                perfil=perfil,
             )
             if not diags:
                 print(f"Sem erros: {caminho}")
@@ -785,7 +844,7 @@ def executar_cli(argv: Sequence[str] | None = None) -> int:
             )
             codigo_insp = (
                 f".modelo {args.modelo}\n{codigo}"
-                if args.modelo and cabecalho.modelo is None and (args.nivel == "0.3" or cabecalho.nivel == "0.3")
+                if args.modelo and cabecalho.modelo is None and (args.nivel in {"0.3", "0.4"} or cabecalho.nivel in {"0.3", "0.4"})
                 else codigo
             )
             relatorio = inspecionar_descendente(
@@ -815,17 +874,17 @@ def executar_cli(argv: Sequence[str] | None = None) -> int:
                 raise ErroLusoCodigo(
                     f"Simulação passo-a-passo não suportada diretamente para o Nível {nivel_arg}."
                 )
-            elif nivel_arg == "0.3":
+            elif nivel_arg in {"0.3", "0.4"}:
                 nivel = 1
             else:
                 nivel = int(nivel_arg)
 
             if nivel == 1:
-                codigo_sim = (
-                    f".nível 0.3\n{codigo_orig}"
-                    if nivel_arg == "0.3" and cabecalho.nivel is None
-                    else codigo_orig
-                )
+                codigo_sim = codigo_orig
+                if nivel_arg in {"0.3", "0.4"} and cabecalho.nivel is None:
+                    codigo_sim = f".nível {nivel_arg}\n{codigo_sim}"
+                if args.modelo and cabecalho.modelo is None and (nivel_arg in {"0.3", "0.4"} or cabecalho.nivel in {"0.3", "0.4"}):
+                    codigo_sim = f".modelo {args.modelo}\n{codigo_sim}"
                 res_sim = simular_codigo_nivel1(codigo_sim, tabela, passos_max=args.passos_max)
             elif nivel == 2:
                 res_sim = simular_codigo_nivel2(
@@ -857,16 +916,46 @@ def executar_cli(argv: Sequence[str] | None = None) -> int:
             return 0
 
         if args.subcomando == "desmontar":
-            tabela, _, _ = _resolver_tabela_e_perfil_cli(args.alvo, args.modelo, args.extensao)
             base = int(str(args.base), 0)
             dados_bin = caminho.read_bytes()
-            relatorio = inspecionar_ascendente(
-                dados_bin,
-                tabela,
-                endereco_base=base,
-                incluir_mapa_bits=args.largura_bits,
-            )
-            print(relatorio, end="")
+            imagem = ler_imagem_binaria(dados_bin, endereco_base_padrao=base)
+            alvo_efetivo = args.alvo or imagem.arquitetura_inferida
+            tabela, perfil, _ = _resolver_tabela_e_perfil_cli(alvo_efetivo, args.modelo, args.extensao)
+            modelo_efetivo = args.modelo or (perfil.modelo if perfil is not None else None)
+
+            if args.para == "raiox":
+                if imagem.regioes_executaveis:
+                    reg0 = imagem.regioes_executaveis[0]
+                    relatorio = inspecionar_ascendente(
+                        reg0.dados,
+                        tabela,
+                        endereco_base=reg0.endereco_virtual,
+                        simbolos=imagem.simbolos or None,
+                        incluir_mapa_bits=args.largura_bits,
+                    )
+                else:
+                    relatorio = inspecionar_ascendente(
+                        dados_bin,
+                        tabela,
+                        endereco_base=base,
+                        incluir_mapa_bits=args.largura_bits,
+                    )
+                saida_txt = relatorio
+            else:
+                desmontador = DesmontadorBinario(tabela)
+                saida_txt = desmontador.formatar_imagem_para_nivel(
+                    imagem,
+                    nivel_saida=args.para,
+                    modelo=modelo_efetivo,
+                    usar_preposicoes=args.preposicoes,
+                )
+
+            if args.saida is not None:
+                args.saida.parent.mkdir(parents=True, exist_ok=True)
+                args.saida.write_text(saida_txt, encoding="utf-8")
+                print(f"Desmontado ({imagem.formato}, {args.para}): {args.saida}")
+            else:
+                print(saida_txt, end="")
             return 0
 
     except ErroLusoCodigo as erro:

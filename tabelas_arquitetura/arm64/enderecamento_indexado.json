@@ -172,7 +172,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "ldr"
     },
     "guardar_memória": {
       "mesclar_variantes": true,
@@ -341,6 +342,11 @@
             }
           ]
         }
+      ],
+      "mnemonica_classica": "str",
+      "ordem_operandos_03": [
+        "origem",
+        "memoria"
       ]
     }
   }

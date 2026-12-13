@@ -218,7 +218,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "movsd"
     },
     "somar_decimal": {
       "categoria": "virgula_flutuante",
@@ -326,7 +327,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "addsd"
     },
     "subtrair_decimal": {
       "categoria": "virgula_flutuante",
@@ -434,7 +436,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "subsd"
     },
     "multiplicar_decimal": {
       "categoria": "virgula_flutuante",
@@ -542,7 +545,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "mulsd"
     },
     "dividir_decimal": {
       "categoria": "virgula_flutuante",
@@ -650,7 +654,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "divsd"
     },
     "comparar_decimal": {
       "categoria": "virgula_flutuante",
@@ -759,7 +764,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "ucomisd"
     },
     "converter_inteiro_para_decimal": {
       "categoria": "virgula_flutuante",
@@ -866,7 +872,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "cvtsi2sd"
     },
     "converter_decimal_para_inteiro": {
       "categoria": "virgula_flutuante",
@@ -973,7 +980,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "cvttsd2si"
     },
     "carregar_decimal": {
       "categoria": "virgula_flutuante",
@@ -1362,7 +1370,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "movsd"
     },
     "guardar_decimal": {
       "categoria": "virgula_flutuante",
@@ -1751,7 +1760,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "movsd"
     },
     "bits_para_decimal": {
       "categoria": "virgula_flutuante",
@@ -1858,7 +1868,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "movq"
     },
     "decimal_para_bits": {
       "categoria": "virgula_flutuante",
@@ -1965,7 +1976,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "movq"
     }
   }
 }

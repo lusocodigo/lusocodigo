@@ -161,7 +161,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "lsl"
     },
     "deslocar_direita_lógico": {
       "categoria": "bits",
@@ -310,7 +311,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "lsr"
     },
     "deslocar_direita_aritmético": {
       "categoria": "bits",
@@ -459,7 +461,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "asr"
     },
     "rodar_esquerda": {
       "categoria": "bits",
@@ -541,7 +544,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "rol"
     },
     "rodar_direita": {
       "categoria": "bits",
@@ -692,7 +696,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "ror"
     },
     "inverter_bits": {
       "categoria": "bits",
@@ -752,7 +757,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "mvn"
     },
     "contar_zeros_esquerda": {
       "categoria": "bits",
@@ -818,7 +824,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "clz"
     }
   }
 }

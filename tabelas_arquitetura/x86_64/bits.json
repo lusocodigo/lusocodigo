@@ -170,6 +170,10 @@
             }
           ]
         }
+      ],
+      "mnemonica_classica": "shl",
+      "aliases_classicos": [
+        "sal"
       ]
     },
     "deslocar_direita_lógico": {
@@ -337,7 +341,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "shr"
     },
     "deslocar_direita_aritmético": {
       "categoria": "bits",
@@ -504,7 +509,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "sar"
     },
     "rodar_esquerda": {
       "categoria": "bits",
@@ -671,7 +677,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "rol"
     },
     "rodar_direita": {
       "categoria": "bits",
@@ -838,7 +845,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "ror"
     },
     "inverter_bits": {
       "categoria": "bits",
@@ -914,7 +922,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "not"
     },
     "encontrar_primeiro_bit": {
       "categoria": "bits",
@@ -1017,7 +1026,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "bsf"
     },
     "encontrar_último_bit": {
       "categoria": "bits",
@@ -1120,7 +1130,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "bsr"
     }
   }
 }

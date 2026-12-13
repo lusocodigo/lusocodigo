@@ -18,7 +18,13 @@
     "alinhamento_instrucao_bytes": 4,
     "alinhamento_pilha_bytes": 16,
     "unidade_enderecamento_codigo": "byte",
-    "descricao": "Tabela de instruções fundamentais de 64 bits para AArch64 em palavras fixas de 32 bits."
+    "descricao": "Tabela de instruções fundamentais de 64 bits para AArch64 em palavras fixas de 32 bits.",
+    "sintaxe_classica": {
+      "dialeto": "arm64",
+      "estilo_memoria": "colchetes_imediato_cardinal",
+      "ordem_operandos_padrao_03": "canonica",
+      "ordem_operandos_padrao_04": "origem_destino"
+    }
   },
   "ordem_bytes": {
     "dados": "little_endian",
@@ -240,14 +246,20 @@
         "largura_bits": 64,
         "classe": "ponteiro",
         "nome_nativo_referencia": "x29",
-        "descricao": "Ponteiro de quadro (Frame Pointer)."
+        "descricao": "Ponteiro de quadro (Frame Pointer).",
+        "aliases_nativos": [
+          "fp"
+        ]
       },
       "registo_geral_30_64": {
         "codigo_hardware": 30,
         "largura_bits": 64,
         "classe": "ponteiro",
         "nome_nativo_referencia": "x30",
-        "descricao": "Registo de ligação de retorno (Link Register)."
+        "descricao": "Registo de ligação de retorno (Link Register).",
+        "aliases_nativos": [
+          "lr"
+        ]
       },
       "registo_ponteiro_pilha_64": {
         "codigo_hardware": 31,
@@ -357,6 +369,10 @@
             }
           ]
         }
+      ],
+      "mnemonica_classica": "movz",
+      "aliases_classicos": [
+        "mov"
       ]
     },
     "mover_registo": {
@@ -545,7 +561,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "mov"
     },
     "carregar_memória": {
       "categoria": "memoria",
@@ -757,7 +774,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "ldr"
     },
     "guardar_memória": {
       "categoria": "memoria",
@@ -969,6 +987,11 @@
             }
           ]
         }
+      ],
+      "mnemonica_classica": "str",
+      "ordem_operandos_03": [
+        "origem",
+        "destino"
       ]
     },
     "empilhar": {
@@ -1058,7 +1081,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "push"
     },
     "desempilhar": {
       "categoria": "pilha",
@@ -1147,7 +1171,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "pop"
     },
     "somar": {
       "categoria": "aritmetica",
@@ -1422,7 +1447,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "add"
     },
     "subtrair": {
       "categoria": "aritmetica",
@@ -1697,7 +1723,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "sub"
     },
     "incrementar": {
       "categoria": "aritmetica",
@@ -1783,7 +1810,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "inc"
     },
     "decrementar": {
       "categoria": "aritmetica",
@@ -1869,7 +1897,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "dec"
     },
     "e_lógico": {
       "categoria": "logica",
@@ -2033,7 +2062,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "and"
     },
     "ou_lógico": {
       "categoria": "logica",
@@ -2197,7 +2227,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "orr"
     },
     "ou_exclusivo": {
       "categoria": "logica",
@@ -2361,7 +2392,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "eor"
     },
     "comparar": {
       "categoria": "comparacao",
@@ -2548,7 +2580,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "cmp"
     },
     "saltar": {
       "categoria": "controlo_fluxo",
@@ -2588,7 +2621,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "b"
     },
     "saltar_se_igual": {
       "categoria": "controlo_fluxo",
@@ -2634,6 +2668,10 @@
             }
           ]
         }
+      ],
+      "mnemonica_classica": "b.eq",
+      "aliases_classicos": [
+        "beq"
       ]
     },
     "saltar_se_diferente": {
@@ -2680,6 +2718,10 @@
             }
           ]
         }
+      ],
+      "mnemonica_classica": "b.ne",
+      "aliases_classicos": [
+        "bne"
       ]
     },
     "chamar_rotina": {
@@ -2720,7 +2762,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "bl"
     },
     "retornar": {
       "categoria": "controlo_fluxo",
@@ -2744,7 +2787,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "ret"
     },
     "nenhuma_operação": {
       "categoria": "sistema",
@@ -2768,7 +2812,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "nop"
     },
     "interromper": {
       "categoria": "sistema",
@@ -2830,7 +2875,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "brk"
     },
     "chamada_sistema": {
       "categoria": "sistema",
@@ -2892,7 +2938,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "svc"
     },
     "multiplicar": {
       "categoria": "aritmetica",
@@ -2971,7 +3018,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "mul"
     },
     "dividir": {
       "categoria": "aritmetica",
@@ -3050,7 +3098,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "sdiv"
     },
     "resto_divisão": {
       "categoria": "aritmetica",
@@ -3188,7 +3237,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "srem"
     },
     "negar": {
       "categoria": "aritmetica",
@@ -3253,7 +3303,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "neg"
     },
     "saltar_se_menor": {
       "categoria": "controlo_fluxo",
@@ -3299,6 +3350,10 @@
             }
           ]
         }
+      ],
+      "mnemonica_classica": "b.lt",
+      "aliases_classicos": [
+        "blt"
       ]
     },
     "saltar_se_menor_ou_igual": {
@@ -3345,6 +3400,10 @@
             }
           ]
         }
+      ],
+      "mnemonica_classica": "b.le",
+      "aliases_classicos": [
+        "ble"
       ]
     },
     "saltar_se_maior": {
@@ -3391,6 +3450,10 @@
             }
           ]
         }
+      ],
+      "mnemonica_classica": "b.gt",
+      "aliases_classicos": [
+        "bgt"
       ]
     },
     "saltar_se_maior_ou_igual": {
@@ -3437,6 +3500,10 @@
             }
           ]
         }
+      ],
+      "mnemonica_classica": "b.ge",
+      "aliases_classicos": [
+        "bge"
       ]
     },
     "chamar_endereço": {
@@ -3488,7 +3555,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "blr"
     },
     "guardar_octeto": {
       "categoria": "memoria",
@@ -3556,6 +3624,11 @@
             }
           ]
         }
+      ],
+      "mnemonica_classica": "strb",
+      "ordem_operandos_03": [
+        "origem",
+        "destino"
       ]
     }
   }

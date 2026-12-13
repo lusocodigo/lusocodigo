@@ -32,7 +32,7 @@ Este documento define as regras léxicas, sintáticas, de tipagem, de gestão de
 ### 2.1 Diretivas de Cabeçalho (Nível 0.1–1)
 
 ```luso
-.nível "1"                 ; Valores válidos: "0.1", "0.2", "0.3", "1", "2", "3"
+.nível "1"                 ; Valores válidos: "0.1", "0.2", "0.3", "0.4", "1", "2", "3"
 .arquitetura "x86_64"      ; Identificador de arquitetura em tabelas_arquitetura/
 .modelo "x86_64_moderno"   ; Perfil de processador em perfis_processador/
 .global simbolo1, simbolo2 ; Exportação de símbolos para ficheiros objeto
@@ -60,7 +60,9 @@ Ordem de resolução:
 ```ebnf
 programa_n1    ::= { diretiva | etiqueta_def | instrucao_n1 | diretiva_dados } ;
 etiqueta_def   ::= IDENTIFICADOR ":" ;
-instrucao_n1   ::= MNEMONICA [ "(" [ operando { "," operando } ] ")" ] ;
+instrucao_n1   ::= MNEMONICA [ "(" [ operando { separador operando } ] ")" | operando { separador operando } ] ;
+separador      ::= ","                      (* Nível 0.3: apenas vírgula *)
+                 | "," | PREPOSICAO ;       (* Níveis 0.4 e 1: vírgula ou preposição oficial em minúsculas *)
 operando       ::= REGISTO
                  | IMEDIATO
                  | IDENTIFICADOR
@@ -70,13 +72,14 @@ operando       ::= REGISTO
 diretiva_dados ::= "origem" IMEDIATO | "octetos" lista_octetos | "palavras" lista_palavras ;
 ```
 
-Sub-níveis de baixo nível (conversão direta pedagógica bidirecional `1 ↔ 0.3 ↔ 0.2 ↔ 0.1` e descendente a partir de `3` e `2`):
-- **1 (Linguagem de Montagem Multi-Arquitetura / Portátil):** permite registos universais (`acumulador`, `contador`, `dados`, `base`, `ponteiro_pilha`, `ponteiro_base`, entre outros) e síntese automática de instruções ausentes via bloco `portatil.sequencia_equivalente` da tabela da arquitetura, permitindo compilar o mesmo código para várias arquiteturas.
-- **0.3 (Linguagem de Montagem Direta de Processador / Nativo Literal):** exige a diretiva `.modelo` (além de `.arquitetura`), proíbe registos universais abstratos (exigindo registos nativos como `registo_acumulador_64`), proíbe síntese portátil oculta e rejeita instruções ou módulos desativados no perfil do processador ativo. Cada instrução corresponde 1-para-1 à lógica e aos códigos de operação reais desse modelo de processador.
-- **0.2 (Hexadecimal Direto):** tradução direta, octeto a octeto, do Nível 0.3 para dígitos hexadecimais literais (`0-9`, `A-F`, quantidade par de dígitos; comentários `;` ou `//` permitidos). Funciona tanto como vista pedagógica gerada pelo tradutor como como entrada direta que pode ser verificada contra o Nível 0.3 (`lusocodigo verificar` ou `--contra`) ou convertida para `0.1`, `0.3` ou `1`.
-- **0.1 (Binário Direto e Visual):** conversão direta do Nível 0.2 ou 0.3 para dígitos binários literais (`0` e `1`, quantidade total múltipla de oito dígitos binários; comentários `;` ou `//` permitidos). Funciona tanto como vista pedagógica (incluindo representação visual gráfica em texto com `█` para `1` e `░` para `0` via `--visual`) como como entrada direta verificável contra o Nível 0.3 e convertível para `0.2`, `0.3` ou `1`.
+Sub-níveis de baixo nível (conversão direta pedagógica bidirecional `1 ↔ 0.4 ↔ 0.3 ↔ 0.2 ↔ 0.1`, tradução bidirecional com inglês clássico e descendente a partir de `3` e `2`):
+- **1 (Linguagem de Montagem Multi-Arquitetura / Portátil):** permite registos universais (`acumulador`, `contador`, `dados`, `base`, `ponteiro_pilha`, `ponteiro_base`, entre outros), aceita livremente vírgulas (`,`) ou preposições oficiais em minúsculas como separadores neutros (mantendo inalterada a ordem portátil dos operandos) e realiza síntese automática de instruções ausentes via bloco `portatil.sequencia_equivalente` da tabela da arquitetura, permitindo compilar o mesmo código para várias arquiteturas.
+- **0.4 (Linguagem de Montagem Luso — Ordem Uniforme):** exige `.arquitetura` e `.modelo`, mantém tradução estrita 1-para-1 sem registos universais nem síntese oculta, impõe uma ordem fixa uniforme com o destino sempre no fim (`origem → destino` em 2 operandos e `esquerda, direita → destino` em 3 operandos) e aceita livremente vírgulas (`,`) ou preposições oficiais (`para`, `em`, `de`, `com`, `por`, `a`, `sobre`, `no`, `na`, `do`, `da`, `ao`) como separadores neutros.
+- **0.3 (Linguagem de Montagem Direta de Processador / Clássico):** exige a diretiva `.modelo` (além de `.arquitetura`), aceita exclusivamente vírgulas (`,`) como separador, segue estritamente a ordem nativa da arquitetura (incluindo `origem, destino` em `guardar_memória` nas arquiteturas `arm64` e `riscv64`), proíbe registos universais abstratos, proíbe síntese portátil oculta e rejeita instruções ou módulos desativados no perfil do processador ativo. Cada instrução corresponde 1-para-1 à lógica e aos códigos de operação reais desse modelo de processador.
+- **0.2 (Hexadecimal Direto):** tradução direta, octeto a octeto, do Nível 0.3 para dígitos hexadecimais literais (`0-9`, `A-F`, quantidade par de dígitos; comentários `;` ou `//` permitidos). Funciona tanto como vista pedagógica gerada pelo tradutor como como entrada direta que pode ser verificada contra o Nível 0.3/0.4 (`lusocodigo verificar` ou `--contra`) ou convertida para `0.1`, `0.3`, `0.4`, `1` ou `ingles`.
+- **0.1 (Binário Direto e Visual):** conversão direta do Nível 0.2 ou 0.3 para dígitos binários literais (`0` e `1`, quantidade total múltipla de oito dígitos binários; comentários `;` ou `//` permitidos). Funciona tanto como vista pedagógica (incluindo representação visual gráfica em texto com `█` para `1` e `░` para `0` via `--visual`) como como entrada direta verificável contra o Nível 0.3/0.4 e convertível para `0.2`, `0.3`, `0.4`, `1` ou `ingles`.
 
-> **Regra de preservação de ficheiros:** o comando `lusocodigo traduzir` nunca altera o ficheiro original — sem `-o` mostra o resultado no terminal; com `-o <ficheiro.luso>` gera um novo ficheiro no caminho indicado, respeitando a arquitetura (`--alvo`) e o modelo de processador (`--modelo`) escolhidos.
+> **Regra de preservação de ficheiros e tradução clássica:** o comando `lusocodigo traduzir` nunca altera o ficheiro original — sem `-o` mostra o resultado no terminal; com `-o <ficheiro>` gera um novo ficheiro no caminho indicado, respeitando a arquitetura (`--alvo`) e o modelo de processador (`--modelo`) escolhidos. Suporta ainda importação de linguagem de montagem clássica em inglês (`--de-ingles`) e exportação (`--para ingles`), bem como desmontagem de executáveis Linux, Windows, macOS e binários puros via `lusocodigo desmontar --para {raiox,0.2,0.3,0.4,1,ingles}`.
 
 ### 3.2 Nível 2 (Estruturado)
 

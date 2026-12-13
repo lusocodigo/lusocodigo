@@ -692,7 +692,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "mov"
     },
     "mover_registo": {
       "mesclar_variantes": true,
@@ -889,7 +890,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "mov"
     },
     "somar": {
       "mesclar_variantes": true,
@@ -1086,7 +1088,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "add"
     }
   }
 }

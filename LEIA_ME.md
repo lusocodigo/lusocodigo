@@ -14,8 +14,9 @@ O LusoCódigo separa rigorosamente a linguagem da máquina: o núcleo binário n
 - **Compilador multinível real (`0.1` a `3`) com conversão direta pedagógica:**
   - **Nível 3 (Alto Nível):** `estrutura`, `lista`, `dicionário`, `texto`, `decimal`, referências `fraco`, gestão automática de memória por contagem automática de referências, biblioteca padrão (`biblioteca/`) e interoperabilidade com linguagem C (`externo`).
   - **Nível 2 (Estruturado):** tipagem estática (`inteiro_8`, `inteiro_16`, `inteiro_32`, `inteiro_64`, `decimal`, `ponteiro`, `caractere`, `booleano`), funções, `se`/`se_não_se`/`se_não`, `enquanto`, `para_cada`, alocação por blocos, otimizador de representação intermédia (varrimento linear) e blocos `montador_início` ... `montador_fim` embutidos.
-  - **Nível 1 (Linguagem de Montagem Multi-Arquitetura / Portátil):** linguagem de montagem portátil com registos universais (`acumulador`, `contador`, `dados`, `base`, `ponteiro_pilha`, entre outros) e síntese automática entre arquiteturas (`x86_64`, `arm64`, `riscv64`, `avr`, `z80`, `mos6502`).
-  - **Nível 0.3 (Linguagem de Montagem Direta de Processador / Nativo Literal):** linguagem de montagem direta para **uma arquitetura e um modelo específico de processador** (`.arquitetura` e `.modelo`), usando exclusivamente os registos nativos, a lógica e os códigos de operação reais desse modelo (correspondência 1-para-1, sem registos universais nem síntese oculta).
+  - **Nível 1 (Linguagem de Montagem Multi-Arquitetura / Portátil):** linguagem de montagem portátil com registos universais (`acumulador`, `contador`, `dados`, `base`, `ponteiro_pilha`, entre outros), síntese automática entre arquiteturas (`x86_64`, `arm64`, `riscv64`, `avr`, `z80`, `mos6502`) e separadores opcionais por vírgula ou preposição em minúsculas (mantendo a ordem portátil de operandos).
+  - **Nível 0.4 (Linguagem de Montagem Luso — Ordem Uniforme):** rigor literal 1-para-1 com uma arquitetura e um modelo específico de processador (`.arquitetura` e `.modelo`, sem síntese nem registos universais), mas com ordem fixa uniforme de operandos (destino sempre no fim: `origem → destino` e `esquerda, direita → destino`) e aceitando livremente vírgulas ou preposições em Português (`para`, `em`, `de`, `com`, entre outras).
+  - **Nível 0.3 (Linguagem de Montagem Direta de Processador / Clássico):** linguagem de montagem direta 1-para-1 para **uma arquitetura e um modelo específico de processador** (`.arquitetura` e `.modelo`), usando exclusivamente vírgulas, os registos nativos, a ordem nativa dos operandos e os códigos de operação reais desse modelo (sem registos universais nem síntese oculta).
   - **Nível 0.2 (Hexadecimal Direto):** tradução direta, octeto a octeto, das instruções do Nível 0.3 para código hexadecimal literal (`0-9`, `A-F`).
   - **Nível 0.1 (Binário Direto e Visual):** conversão direta do Nível 0.2 ou 0.3 para binário puro (`0` e `1` em octetos de oito dígitos binários), com opção de representação visual gráfica em texto (`█`/`░`) para inspeção pedagógica.
 - **Multi-arquitetura orientada a dados:** `x86_64`, `arm64`, `riscv64`, `avr`, `z80`, `mos6502` — com extensões modulares (`bits`, `sem_sinal`, `enderecamento_indexado`, `sub_larguras`, `multimedia_64`, `vetores_128`, `vetores_256`, `cifra_bloco`, `decimal_64`, `circuito_completo`) e perfis de processador com herança (`perfis_processador/`).
@@ -36,7 +37,10 @@ O LusoCódigo separa rigorosamente a linguagem da máquina: o núcleo binário n
   Nível 1 — Linguagem de Montagem Multi-Arquitetura (Portátil)
         ▲  │  [montador + sintese_nivel1 | traduzir --para ... --alvo ... --modelo ...]
         │  ▼
-  Nível 0.3 — Linguagem de Montagem Direta de Processador (.arquitetura + .modelo, 1-para-1)
+  Nível 0.4 — Linguagem de Montagem Luso (1-para-1, destino no fim, vírgulas ou preposições)
+        ▲  │  [tradutor_classico ◄──► linguagem de montagem clássica em inglês]
+        │  ▼
+  Nível 0.3 — Linguagem de Montagem Clássica de Processador (1-para-1, ordem nativa, só vírgulas)
         ▲  │  [motor_binario + tabela + perfis  ◄──►  desmontador + raio_x]
         │  ▼
   Nível 0.2 — Hexadecimal Direto (octeto a octeto)   ◄──►  verificação 1-para-1 contra 0.3
@@ -70,10 +74,11 @@ Comandos instalados:
 
 ## Exemplos Rápidos
 
-### Nível 1 → 0.3 → 0.2 → 0.1 — O mesmo programa em 4 camadas pedagógicas
+### Nível 1 → 0.4 → 0.3 → 0.2 → 0.1 — O mesmo programa em 5 camadas pedagógicas
 
-O exemplo de soma (`1 + 2 + ... + 10 = 55`) existe em quatro ficheiros equivalentes octeto a octeto:
+O exemplo de soma (`1 + 2 + ... + 10 = 55`) existe em cinco ficheiros equivalentes octeto a octeto:
 - **Nível 1 (Linguagem de Montagem Multi-Arquitetura):** [nivel1_soma_portatil.luso](file:///c:/Users/JPara/Desktop/Luso_Código/exemplos/nivel1_soma_portatil.luso)
+- **Nível 0.4 (Linguagem de Montagem Luso — ordem fixa e preposições):** [nivel04_soma_luso_x86_64.luso](file:///c:/Users/JPara/Desktop/Luso_Código/exemplos/nivel04_soma_luso_x86_64.luso)
 - **Nível 0.3 (Linguagem de Montagem Direta `x86_64_generico`):** [nivel03_soma_nativa_x86_64.luso](file:///c:/Users/JPara/Desktop/Luso_Código/exemplos/nivel03_soma_nativa_x86_64.luso)
 - **Nível 0.2 (Hexadecimal Direto):** [nivel02_soma_hexadecimal.luso](file:///c:/Users/JPara/Desktop/Luso_Código/exemplos/nivel02_soma_hexadecimal.luso)
 - **Nível 0.1 (Binário Direto e Visual `█`/`░`):** [nivel01_soma_binario.luso](file:///c:/Users/JPara/Desktop/Luso_Código/exemplos/nivel01_soma_binario.luso)
@@ -130,12 +135,12 @@ Veja também [nivel3_ola_mundo.luso](file:///c:/Users/JPara/Desktop/Luso_Código
 | Subcomando | Descrição | Exemplo |
 |------------|-----------|---------|
 | `compilar` | Compila `.luso` para executável, objeto, binário ou hexadecimal (aceita `--sem-otimizacao`, `--biblioteca`, `--formato`) | `lusocodigo compilar exemplos/nivel2_fatorial.luso --alvo x86_64 --formato elf -o fatorial` |
-| `traduzir` | Converte livremente entre níveis (`3 -> 2 -> 1 ↔ 0.3 ↔ 0.2 ↔ 0.1`, aceita `--para`, `--alvo`, `--modelo`, `--visual`) | `lusocodigo traduzir exemplos/nivel01_soma_binario.luso --para 0.3 --alvo x86_64 --modelo x86_64_generico` |
+| `traduzir` | Converte livremente entre níveis (`3 -> 2 -> 1 ↔ 0.4 ↔ 0.3 ↔ 0.2 ↔ 0.1`) e inglês clássico (`--para`, `--de-ingles`, `--preposicoes`, `--alvo`, `--modelo`, `--visual`) | `lusocodigo traduzir programa.s --de-ingles --para 0.4 --preposicoes --alvo x86_64` |
 | `verificar` | Verifica ortografia, tipos, codificação e equivalência de `0.1`/`0.2` contra `0.3` (`--contra`, `--alvo`, `--modelo`) | `lusocodigo verificar exemplos/nivel01_soma_binario.luso --contra exemplos/nivel03_soma_nativa_x86_64.luso` |
 | `corrigir` | Corrige acentuação de palavras-chave e mnemónicas | `lusocodigo corrigir ficheiro.luso --aplicar` |
 | `simular` | Executa passo-a-passo no simulador interno (aceita `--rastreio`) | `lusocodigo simular exemplos/nivel2_fatorial.luso --alvo x86_64 --rastreio` |
 | `inspecionar` | Relatório Raio-X Pedagógico (código, octetos, dígitos binários e `--visual`) | `lusocodigo inspecionar exemplos/nivel1_soma_portatil.luso --visual` |
-| `desmontar` | Desmonta um binário puro na cadeia ascendente `0.1 -> 0.2 -> 0.3 -> 1` (aceita `--largura-bits`) | `lusocodigo desmontar prog.bin --alvo avr --largura-bits` |
+| `desmontar` | Desmonta executáveis Linux, Windows, macOS ou binários puros para Raio-X, `0.2`, `0.3`, `0.4`, `1` ou `ingles` (`--para`, `--preposicoes`) | `lusocodigo desmontar prog.elf --para 0.4 --preposicoes` |
 | `ajuda` | Lista modelos de processador, categorias ou instruções | `lusocodigo ajuda --modelo x86_64_moderno` |
 | `comparar` | Compara dois perfis de processador | `lusocodigo comparar --modelos x86_64_classico x86_64_moderno` |
 | `servidor-editor` | Inicia o servidor de editor via entrada e saída padrão | `lusocodigo servidor-editor` |

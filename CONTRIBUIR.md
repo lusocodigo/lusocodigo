@@ -22,13 +22,14 @@ Luso_Código/
 ├── biblioteca/              # Biblioteca padrão em .luso (matematica, colecoes, texto, formatacao)
 ├── documentacao/            # Especificação formal (ESPECIFICACAO.md) e manual (MANUAL_INICIANTE.md)
 ├── empacotadores/           # executavel_linux.py, executavel_windows.py, executavel_macos.py,
-│                            # objeto_linux.py, objeto_windows.py, binario_puro.py, convencao_chamada.py
-├── exemplos/                # Programas de demonstração nos Níveis 0.1, 0.2, 0.3, 1, 2 e 3
+│                            # objeto_linux.py, objeto_windows.py, binario_puro.py,
+│                            # leitor_binarios.py, convencao_chamada.py
+├── exemplos/                # Programas de demonstração nos Níveis 0.1, 0.2, 0.3, 0.4, 1, 2 e 3
 ├── ferramentas/             # linha_comandos.py, servidor_editor.py, protocolo_editor.py,
 │                            # dicionario_ortografico.py, raio_x.py, terminal_utf8.py, validacao_cruzada.py
 ├── nucleo/                  # motor_binario.py, montador.py, perfis.py, sintese_nivel1.py,
-│   │                        # simulador.py, desmontador.py, lexico.py, modulos.py, tabela.py,
-│   │                        # representacao_intermedia.py, erros.py
+│   │                        # tradutor_classico.py, simulador.py, desmontador.py, lexico.py,
+│   │                        # modulos.py, tabela.py, representacao_intermedia.py, erros.py
 │   ├── nivel2/              # lexico_n2.py, sintatico_n2.py, arvore_n2.py, verificador_n2.py,
 │   │                        # otimizador_n2.py, gerador_n2.py, execucao_n2.py
 │   └── nivel3/              # lexico_n3.py, sintatico_n3.py, arvore_n3.py, verificador_n3.py,

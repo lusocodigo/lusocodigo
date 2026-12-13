@@ -131,7 +131,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "aesenc"
     },
     "cifrar_último_bloco_128": {
       "categoria": "criptografia",
@@ -255,7 +256,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "aesenclast"
     },
     "decifrar_bloco_128": {
       "categoria": "criptografia",
@@ -380,7 +382,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "aesdec"
     },
     "decifrar_último_bloco_128": {
       "categoria": "criptografia",
@@ -504,7 +507,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "aesdeclast"
     },
     "inverter_colunas_bloco_128": {
       "categoria": "criptografia",
@@ -629,7 +633,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "aesimc"
     }
   }
 }

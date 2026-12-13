@@ -26,7 +26,7 @@ from nucleo.tabela import (
     carregar_tabela_dados,
 )
 
-NIVEIS_SUPORTADOS: tuple[str, ...] = ("0.1", "0.2", "0.3", "1", "2", "3")
+NIVEIS_SUPORTADOS: tuple[str, ...] = ("0.1", "0.2", "0.3", "0.4", "1", "2", "3")
 _RAIZ_PROJETO = Path(__file__).resolve().parent.parent
 _DIR_PERFIS_PADRAO = _RAIZ_PROJETO / "perfis_processador"
 _DIR_TABELAS_PADRAO = _RAIZ_PROJETO / "tabelas_arquitetura"
@@ -157,7 +157,7 @@ def extrair_diretivas_cabecalho(codigo_fonte: str) -> tuple[DiretivasCabecalho, 
             if argumento not in NIVEIS_SUPORTADOS:
                 raise ErroSintatico(
                     f"Nível inválido '{argumento}' na diretiva '.nível'. "
-                    "Valores suportados: 0.1, 0.2, 0.3, 1, 2, 3.",
+                    "Valores suportados: 0.1, 0.2, 0.3, 0.4, 1, 2, 3.",
                     linha=num_linha,
                     coluna=1,
                 )

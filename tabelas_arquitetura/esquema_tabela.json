@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Esquema Universal de Tabela de Arquitetura",
-  "description": "Contrato formal que define metadados do processador, ordem dos bytes, mapa híbrido de registos (universais e específicos) e regras declarativas de codificação de opcodes para o motor binário multi-alvo (Nível 0).",
+  "description": "Contrato formal que define metadados do processador, ordem dos octetos, mapa híbrido de registos (universais e específicos) e regras declarativas de codificação de códigos de operação para o motor binário multi-alvo (Níveis 0.1 a 0.4 e 1).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -158,6 +158,47 @@
         "descricao": {
           "type": "string",
           "description": "Notas técnicas adicionais sobre a arquitetura."
+        },
+        "sintaxe_classica": {
+          "type": "object",
+          "description": "Convenções de sintaxe da linguagem de montagem clássica em inglês para importação e exportação bidirecional.",
+          "additionalProperties": false,
+          "properties": {
+            "dialeto": {
+              "type": "string",
+              "enum": [
+                "intel",
+                "arm64",
+                "riscv",
+                "avr",
+                "z80",
+                "mos6502"
+              ]
+            },
+            "estilo_memoria": {
+              "type": "string",
+              "enum": [
+                "colchetes",
+                "colchetes_imediato_cardinal",
+                "deslocamento_parenteses",
+                "parenteses",
+                "direto_cifrao"
+              ]
+            },
+            "ordem_operandos_padrao_03": {
+              "type": "string",
+              "enum": [
+                "canonica",
+                "origem_destino"
+              ]
+            },
+            "ordem_operandos_padrao_04": {
+              "type": "string",
+              "enum": [
+                "origem_destino"
+              ]
+            }
+          }
         }
       }
     },
@@ -555,7 +596,15 @@
         },
         "nome_nativo_referencia": {
           "type": "string",
-          "description": "Nome técnico externo de referência usado exclusivamente para diagnóstico e validação cruzada (objdump/llvm-mc)."
+          "description": "Nome técnico externo de referência usado para diagnóstico, tradução clássica e validação cruzada."
+        },
+        "aliases_nativos": {
+          "type": "array",
+          "description": "Nomes alternativos aceites na linguagem de montagem clássica para este registo.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         },
         "descricao": {
           "type": "string",
@@ -618,6 +667,34 @@
           "type": "boolean",
           "description": "Indica se a instrução modifica sinalizadores de estado do processador."
         },
+        "mnemonica_classica": {
+          "type": "string",
+          "description": "Mnemónica padrão em linguagem de montagem clássica em inglês."
+        },
+        "aliases_classicos": {
+          "type": "array",
+          "description": "Mnemónicas alternativas em inglês aceites na importação clássica.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "ordem_operandos_03": {
+          "type": "array",
+          "description": "Ordem nativa dos nomes de operandos no Nível 0.3 quando difere da ordem canónica interna.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "ordem_operandos_04": {
+          "type": "array",
+          "description": "Ordem explícita dos nomes de operandos no Nível 0.4 quando difere da regra uniforme.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
         "semantica_rtl": {
           "type": "string",
           "description": "Expressão RTL declarativa do efeito semântico da instrução (esquema v2)."
@@ -656,7 +733,7 @@
     },
     "bloco_nativo": {
       "type": "object",
-      "description": "Metadados e variantes de emissão literal 1-para-1 em metal (Nível 0.3).",
+      "description": "Metadados e variantes de emissão literal 1-para-1 em metal (Níveis 0.3 e 0.4).",
       "additionalProperties": false,
       "properties": {
         "suportado": {
@@ -746,6 +823,42 @@
         "descricao": {
           "type": "string",
           "description": "Descrição opcional desta variante."
+        },
+        "mnemonica_classica": {
+          "type": "string",
+          "description": "Mnemónica específica desta variante em linguagem de montagem clássica em inglês."
+        },
+        "aliases_classicos": {
+          "type": "array",
+          "description": "Mnemónicas alternativas em inglês para esta variante.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "operandos_implicitos_classicos": {
+          "type": "object",
+          "description": "Operandos fixos omitidos na sintaxe clássica em inglês mas presentes na assinatura Luso.",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "ordem_operandos_03": {
+          "type": "array",
+          "description": "Ordem nativa específica desta variante no Nível 0.3.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "ordem_operandos_04": {
+          "type": "array",
+          "description": "Ordem explícita específica desta variante no Nível 0.4.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         },
         "operandos": {
           "type": "array",

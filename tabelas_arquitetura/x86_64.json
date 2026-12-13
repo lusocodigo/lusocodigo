@@ -19,7 +19,13 @@
     "alinhamento_instrucao_bytes": 1,
     "alinhamento_pilha_bytes": 16,
     "unidade_enderecamento_codigo": "byte",
-    "descricao": "Tabela base de instruções fundamentais de 64 bits para o motor binário Nível 0."
+    "descricao": "Tabela base de instruções fundamentais de 64 bits para o motor binário Nível 0.",
+    "sintaxe_classica": {
+      "dialeto": "intel",
+      "estilo_memoria": "colchetes",
+      "ordem_operandos_padrao_03": "canonica",
+      "ordem_operandos_padrao_04": "origem_destino"
+    }
   },
   "ordem_bytes": {
     "dados": "little_endian",
@@ -348,6 +354,10 @@
               "largura_bytes": 8,
               "sinalizado": false
             }
+          ],
+          "mnemonica_classica": "movabs",
+          "aliases_classicos": [
+            "mov"
           ]
         },
         {
@@ -423,9 +433,14 @@
               "largura_bytes": 8,
               "sinalizado": true
             }
+          ],
+          "mnemonica_classica": "movabs",
+          "aliases_classicos": [
+            "mov"
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "mov"
     },
     "mover_registo": {
       "categoria": "movimentacao",
@@ -526,7 +541,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "mov"
     },
     "carregar_memória": {
       "categoria": "memoria",
@@ -1282,7 +1298,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "mov"
     },
     "guardar_memória": {
       "categoria": "memoria",
@@ -2038,7 +2055,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "mov"
     },
     "empilhar": {
       "categoria": "pilha",
@@ -2103,7 +2121,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "push"
     },
     "desempilhar": {
       "categoria": "pilha",
@@ -2168,7 +2187,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "pop"
     },
     "somar": {
       "categoria": "aritmetica",
@@ -2444,7 +2464,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "add"
     },
     "subtrair": {
       "categoria": "aritmetica",
@@ -2720,7 +2741,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "sub"
     },
     "incrementar": {
       "categoria": "aritmetica",
@@ -2802,7 +2824,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "inc"
     },
     "decrementar": {
       "categoria": "aritmetica",
@@ -2884,7 +2907,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "dec"
     },
     "e_lógico": {
       "categoria": "logica",
@@ -3160,7 +3184,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "and"
     },
     "ou_lógico": {
       "categoria": "logica",
@@ -3436,7 +3461,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "or"
     },
     "ou_exclusivo": {
       "categoria": "logica",
@@ -3712,7 +3738,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "xor"
     },
     "comparar": {
       "categoria": "comparacao",
@@ -3988,7 +4015,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "cmp"
     },
     "saltar": {
       "categoria": "controlo_fluxo",
@@ -4019,7 +4047,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "jmp"
     },
     "saltar_se_igual": {
       "categoria": "controlo_fluxo",
@@ -4051,6 +4080,10 @@
             }
           ]
         }
+      ],
+      "mnemonica_classica": "je",
+      "aliases_classicos": [
+        "jz"
       ]
     },
     "saltar_se_diferente": {
@@ -4083,6 +4116,10 @@
             }
           ]
         }
+      ],
+      "mnemonica_classica": "jne",
+      "aliases_classicos": [
+        "jnz"
       ]
     },
     "chamar_rotina": {
@@ -4114,7 +4151,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "call"
     },
     "retornar": {
       "categoria": "controlo_fluxo",
@@ -4132,7 +4170,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "ret"
     },
     "nenhuma_operação": {
       "categoria": "sistema",
@@ -4150,7 +4189,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "nop"
     },
     "interromper": {
       "categoria": "sistema",
@@ -4166,7 +4206,8 @@
                 "CC"
               ]
             }
-          ]
+          ],
+          "mnemonica_classica": "int3"
         },
         {
           "identificador": "vetor_imm8",
@@ -4193,7 +4234,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "int"
     },
     "chamada_sistema": {
       "categoria": "sistema",
@@ -4212,7 +4254,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "syscall"
     },
     "multiplicar": {
       "categoria": "aritmetica",
@@ -4315,7 +4358,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "imul"
     },
     "dividir": {
       "categoria": "aritmetica",
@@ -4434,7 +4478,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "idiv"
     },
     "resto_divisão": {
       "categoria": "aritmetica",
@@ -4561,7 +4606,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "idiv_rem"
     },
     "negar": {
       "categoria": "aritmetica",
@@ -4643,7 +4689,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "neg"
     },
     "saltar_se_menor": {
       "categoria": "controlo_fluxo",
@@ -4675,6 +4722,10 @@
             }
           ]
         }
+      ],
+      "mnemonica_classica": "jl",
+      "aliases_classicos": [
+        "jnge"
       ]
     },
     "saltar_se_menor_ou_igual": {
@@ -4707,6 +4758,10 @@
             }
           ]
         }
+      ],
+      "mnemonica_classica": "jle",
+      "aliases_classicos": [
+        "jng"
       ]
     },
     "saltar_se_maior": {
@@ -4739,6 +4794,10 @@
             }
           ]
         }
+      ],
+      "mnemonica_classica": "jg",
+      "aliases_classicos": [
+        "jnle"
       ]
     },
     "saltar_se_maior_ou_igual": {
@@ -4771,6 +4830,10 @@
             }
           ]
         }
+      ],
+      "mnemonica_classica": "jge",
+      "aliases_classicos": [
+        "jnl"
       ]
     },
     "chamar_endereço": {
@@ -4848,7 +4911,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "call"
     },
     "guardar_octeto": {
       "categoria": "memoria",
@@ -4952,7 +5016,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "mov"
     }
   }
 }

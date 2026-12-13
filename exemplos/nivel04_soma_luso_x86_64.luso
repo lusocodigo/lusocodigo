@@ -1,0 +1,20 @@
+; ============================================================================
+; Exemplo Nível 0.4 — Linguagem de Montagem Luso (ordem fixa: origem -> destino)
+; Conceito: rigor literal 1-para-1 com o modelo específico `x86_64_generico`
+;           (sem síntese nem registos universais), mas com ordem uniforme
+;           (destino sempre no fim) e preposições opcionais em Português.
+; ============================================================================
+
+.nível "0.4"
+.arquitetura "x86_64"
+.modelo "x86_64_generico"
+
+inicio:
+    mover_valor 0 para registo_acumulador_64
+    mover_valor 10 para registo_contador_64
+ciclo:
+    somar registo_contador_64 em registo_acumulador_64
+    decrementar registo_contador_64
+    comparar registo_contador_64 com 0
+    saltar_se_diferente ciclo
+    retornar

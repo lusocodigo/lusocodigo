@@ -2,24 +2,32 @@
 
 Este módulo implementa a ponte entre o código-fonte de baixo nível e a
 representação intermédia ou código de máquina direto, integrando a cadeia
-pedagógica de conversão direta bidirecional (`1 ↔ 0.3 ↔ 0.2 ↔ 0.1`):
-- **Nível 1 (Linguagem de Montagem Multi-Arquitetura / Montagem Portátil)**: permite registos
-  universais (`acumulador`, `contador`, …), registos de extensões e síntese
-  automática de instruções indisponíveis (via `sintese_nivel1.py`), aceitando
-  ainda blocos explícitos `montagem ... fim montagem` ou `nativo ... fim nativo`
-  onde o compilador impõe temporariamente o rigor do Nível 0.3;
-- **Nível 0.3 (Linguagem de Montagem Direto de processador / Nativo Literal)**: correspondência estrita
-  1-para-1 com a arquitetura e o modelo específico escolhidos em `.arquitetura` e
-  `.modelo`. Proíbe registos universais abstratos e qualquer síntese oculta de
-  instruções ausentes nos circuitos físicos desse processador;
+pedagógica de conversão direta bidirecional (`1 ↔ 0.4 ↔ 0.3 ↔ 0.2 ↔ 0.1`):
+- **Nível 1 (Linguagem de Montagem Multi-Arquitetura / Portátil)**: permite
+  registos universais (`acumulador`, `contador`, …), registos de extensões,
+  separadores opcionais por vírgula ou preposição em minúsculas (mantendo a
+  ordem portátil de operandos) e síntese automática de instruções indisponíveis
+  (via `sintese_nivel1.py`), aceitando ainda blocos explícitos
+  `montagem ... fim montagem` ou `nativo ... fim nativo` onde vigora
+  temporariamente o rigor estrito de 1-para-1;
+- **Nível 0.4 (Linguagem de Montagem Luso — Ordem Uniforme)**: correspondência
+  estrita 1-para-1 com a arquitetura e o modelo escolhidos em `.arquitetura` e
+  `.modelo` (sem registos universais nem síntese oculta), com ordem uniforme de
+  operandos com o destino sempre no fim (`origem → destino` e
+  `esquerda, direita → destino`) e separadores neutros por vírgula ou preposição;
+- **Nível 0.3 (Linguagem de Montagem Clássica de Processador)**: correspondência
+  estrita 1-para-1 com a arquitetura e o modelo escolhidos em `.arquitetura` e
+  `.modelo`, usando exclusivamente vírgulas (`,`) e a ordem nativa dos operandos
+  da arquitetura (incluindo `origem, destino` em `guardar_memória` no ARM64 e
+  RISC-V), sem registos universais nem síntese oculta;
 - **Nível 0.2 (Hexadecimal Direto)**: tradução direta, octeto a octeto, do
   Nível 0.3 para dígitos hexadecimais literais (pares `0-9`, `A-F`), utilizável
-  tanto como vista pedagógica quanto como entrada direta para verificação de `0.3`
-  ou conversão para cima/baixo;
+  tanto como vista pedagógica quanto como entrada direta para verificação ou
+  conversão para cima e para baixo;
 - **Nível 0.1 (Binário Direto e Visual)**: conversão direta para dígitos binários
-  literais (`0` e `1`, agrupados em octetos de 8 bits; com opção de visualização
-  gráfica em texto `█`/`░` no tradutor e no Raio-X), igualmente utilizável como
-  entrada direta para verificação de `0.3` ou conversão para `0.2`, `0.3` e `1`.
+  literais (`0` e `1`, agrupados em octetos de oito dígitos; com opção de
+  visualização gráfica em texto `█`/`░` no tradutor e no Raio-X), igualmente
+  utilizável como entrada direta para verificação ou conversão.
 """
 
 from __future__ import annotations
@@ -90,6 +98,79 @@ from nucleo.sintese_nivel1 import (
 
 
 
+# Preposições oficiais em minúsculas aceites como separadores neutros de operandos nos Níveis 0.4 e 1.
+PREPOSICOES_SEPARADORAS_NIVEL_04: frozenset[str] = frozenset(
+    {
+        "para",
+        "em",
+        "de",
+        "com",
+        "por",
+        "a",
+        "sobre",
+        "no",
+        "na",
+        "do",
+        "da",
+        "ao",
+    }
+)
+
+
+def _tipo_operando_compativel(op: Operando, tipo_esperado: str) -> bool:
+    """Verifica se a natureza sintática do operando corresponde ao tipo esperado numa variante."""
+    if tipo_esperado == "registo":
+        return isinstance(op, OperandoRegisto)
+    if tipo_esperado == "imediato":
+        return isinstance(op, OperandoImediato)
+    if tipo_esperado == "etiqueta":
+        return isinstance(op, (OperandoEtiqueta, OperandoImediato))
+    if tipo_esperado == "memoria_indireta":
+        return isinstance(op, OperandoMemoriaIndireta)
+    if tipo_esperado == "memoria_base_deslocamento":
+        return isinstance(op, OperandoMemoriaBaseDeslocamento)
+    if tipo_esperado == "memoria_indexada":
+        return isinstance(op, OperandoMemoriaIndexada)
+    if tipo_esperado == "memoria_direta":
+        return isinstance(op, OperandoMemoriaDireta)
+    return False
+
+
+def _reordenar_operandos_para_canonica(
+    mnemonica: str,
+    operandos: list[Operando],
+    tabela: TabelaArquitetura,
+    nivel: str,
+) -> tuple[Operando, ...]:
+    """Permuta operandos da ordem do Nível 0.3 (nativa) ou 0.4 (destino no fim) para a ordem canónica."""
+    if nivel not in {"0.3", "0.4"} or len(operandos) < 2 or mnemonica not in tabela.instrucoes:
+        return tuple(operandos)
+
+    def_inst = tabela.instrucoes[mnemonica]
+    candidatos_mesmo_tam = [v for v in def_inst.variantes if len(v.operandos) == len(operandos)]
+    if not candidatos_mesmo_tam:
+        return tuple(operandos)
+
+    primeira_permutada: tuple[Operando, ...] | None = None
+    for var in candidatos_mesmo_tam:
+        ordem_nivel = tabela.obter_ordem_operandos_nivel(def_inst, var, nivel)
+        ordem_canonica = tuple(o.nome for o in var.operandos)
+        if ordem_nivel == ordem_canonica:
+            reordenados = tuple(operandos)
+        else:
+            por_nome = dict(zip(ordem_nivel, operandos))
+            reordenados = tuple(por_nome[nome] for nome in ordem_canonica)
+        if primeira_permutada is None:
+            primeira_permutada = reordenados
+        if all(
+            _tipo_operando_compativel(op, def_op.tipo)
+            for op, def_op in zip(reordenados, var.operandos)
+        ):
+            return reordenados
+
+    return primeira_permutada if primeira_permutada is not None else tuple(operandos)
+
+
 def _remover_diacriticos(texto: str) -> str:
     """Remove acentos e cedilhas apenas para gerar sugestões em mensagens de erro."""
     normalizado = unicodedata.normalize("NFD", texto)
@@ -132,11 +213,12 @@ def _validar_nome_registo_ou_sugerir(
     tabela: TabelaArquitetura,
     linha: int,
     rejeitar_universais: bool = False,
+    nivel_erro: str = "0.3",
 ) -> None:
-    """Valida a ortografia de um registo e proíbe registos universais abstratos no Nível 0.3."""
+    """Valida a ortografia de um registo e proíbe registos universais abstratos nos Níveis 0.3 e 0.4."""
     if tabela.existe_registo(nome):
-        # No Nível 0.3 (Nativo Literal), o programador deve nomear explicitamente o registo
-        # físico (específico) do processador para evitar abstrações implícitas.
+        # Nos Níveis 0.3 e 0.4 (1-para-1 com o processador), o programador deve nomear
+        # explicitamente o registo físico (específico) do chip sem abstrações implícitas.
         if (
             rejeitar_universais
             and nome in tabela.registos_universais
@@ -144,8 +226,9 @@ def _validar_nome_registo_ou_sugerir(
         ):
             sugestao_esp = tabela.registos_universais[nome]
             dica = f" Use '{sugestao_esp}'." if sugestao_esp else ""
+            rotulo = "Nível 0.3 (Nativo Literal)" if nivel_erro == "0.3" else f"Nível {nivel_erro} (Luso Literal)"
             raise ErroCodificacao(
-                f"Registo universal abstrato '{nome}' é proibido no Nível 0.3 (Nativo Literal).{dica}",
+                f"Registo universal abstrato '{nome}' é proibido no {rotulo}.{dica}",
                 linha=linha,
             )
         return
@@ -163,6 +246,7 @@ def _analisar_operando(
     tabela: TabelaArquitetura,
     registos_extra: frozenset[str] = frozenset(),
     rejeitar_universais: bool = False,
+    nivel_erro: str = "0.3",
 ) -> tuple[Operando, int]:
     """Analisa um operando individual (memória, imediato, registo ou etiqueta) a partir da posição atual."""
     tok = tokens[pos]
@@ -195,7 +279,7 @@ def _analisar_operando(
                 coluna=tok_reg.coluna,
             )
         _validar_nome_registo_ou_sugerir(
-            tok_reg.texto, tabela, tok_reg.linha, rejeitar_universais=rejeitar_universais
+            tok_reg.texto, tabela, tok_reg.linha, rejeitar_universais=rejeitar_universais, nivel_erro=nivel_erro
         )
         if not tabela.existe_registo(tok_reg.texto):
             raise ErroCodificacao(
@@ -230,7 +314,7 @@ def _analisar_operando(
 
             if tok_seg.tipo == TipoToken.MAIS and tok_terc.tipo == TipoToken.IDENTIFICADOR:
                 _validar_nome_registo_ou_sugerir(
-                    tok_terc.texto, tabela, tok_terc.linha, rejeitar_universais=rejeitar_universais
+                    tok_terc.texto, tabela, tok_terc.linha, rejeitar_universais=rejeitar_universais, nivel_erro=nivel_erro
                 )
                 if not tabela.existe_registo(tok_terc.texto):
                     raise ErroCodificacao(
@@ -323,7 +407,7 @@ def _analisar_operando(
     # ou, caso contrário, a uma referência simbólica para uma etiqueta.
     if tok.tipo == TipoToken.IDENTIFICADOR:
         _validar_nome_registo_ou_sugerir(
-            tok.texto, tabela, tok.linha, rejeitar_universais=rejeitar_universais
+            tok.texto, tabela, tok.linha, rejeitar_universais=rejeitar_universais, nivel_erro=nivel_erro
         )
         if tabela.existe_registo(tok.texto) or tok.texto in registos_extra:
             return OperandoRegisto(nome=tok.texto), pos + 1
@@ -345,12 +429,14 @@ def _validar_instrucao_nivel_03(
     tabela: TabelaArquitetura,
     perfil: PerfilCPUResolvido | None,
     instrucoes_meta: dict[str, dict[str, Any]],
+    nivel_erro: str = "0.3",
 ) -> None:
     """Garante que a instrução existe literalmente no silício do perfil ativo (sem síntese oculta)."""
+    rotulo = "Nível 0.3 (Nativo Literal)" if nivel_erro == "0.3" else f"Nível {nivel_erro} (Luso Literal)"
     if perfil is not None and mnemonica in perfil.circuitos_desativados:
         raise ErroCodificacao(
             f"Instrução '{mnemonica}' está desativada no perfil '{perfil.modelo}' e é proibida "
-            "no Nível 0.3 (Nativo Literal).",
+            f"no {rotulo}.",
             linha=linha,
         )
 
@@ -361,8 +447,7 @@ def _validar_instrucao_nivel_03(
 
     if isinstance(nativo, dict) and nativo.get("suportado") is False:
         raise ErroCodificacao(
-            f"Instrução '{mnemonica}' não é suportada nativamente no metal no Nível 0.3 "
-            "(Nativo Literal).",
+            f"Instrução '{mnemonica}' não é suportada nativamente no metal no {rotulo}.",
             linha=linha,
         )
 
@@ -379,13 +464,13 @@ def _validar_instrucao_nivel_03(
     ):
         raise ErroCodificacao(
             f"Instrução '{mnemonica}' requer o módulo '{modulo_req}', ausente ou desativado no "
-            f"perfil '{perfil.modelo}' (o Nível 0.3 proíbe síntese oculta).",
+            f"perfil '{perfil.modelo}' (o Nível {nivel_erro} proíbe síntese oculta).",
             linha=linha,
         )
 
     if nativo is None and portatil is not None:
         raise ErroCodificacao(
-            f"Instrução '{mnemonica}' exige síntese portátil, proibida no Nível 0.3 (Nativo Literal).",
+            f"Instrução '{mnemonica}' exige síntese portátil, proibida no {rotulo}.",
             linha=linha,
         )
 
@@ -393,7 +478,7 @@ def _validar_instrucao_nivel_03(
         alvo_desc = f"o perfil '{perfil.modelo}'" if perfil is not None else f"a arquitetura '{tabela.metadados.identificador}'"
         raise ErroCodificacao(
             f"Instrução '{mnemonica}' ausente no metal para {alvo_desc} "
-            "(o Nível 0.3 proíbe síntese oculta).",
+            f"(o Nível {nivel_erro} proíbe síntese oculta).",
             linha=linha,
         )
 
@@ -424,15 +509,16 @@ def _resolver_contexto_montagem(
                 linha=cabecalho.linha_arquitetura,
             )
 
-    if cabecalho.nivel == "0.3":
+    if cabecalho.nivel in {"0.3", "0.4"}:
+        rotulo_cab = "Nível 0.3 (Nativo Literal)" if cabecalho.nivel == "0.3" else "Nível 0.4 (Luso Literal)"
         if cabecalho.arquitetura is None and perfil_ativo is None:
             raise ErroCodificacao(
-                "O Nível 0.3 (Nativo Literal) exige a diretiva '.arquitetura'.",
+                f"O {rotulo_cab} exige a diretiva '.arquitetura'.",
                 linha=cabecalho.linha_nivel,
             )
         if perfil_ativo is None:
             raise ErroCodificacao(
-                "O Nível 0.3 (Nativo Literal) exige a diretiva '.modelo'.",
+                f"O {rotulo_cab} exige a diretiva '.modelo'.",
                 linha=cabecalho.linha_nivel,
             )
 
@@ -578,8 +664,13 @@ def analisar_montagem(
                 pos += 1
             continue
 
-        # Dentro de um bloco `montagem` ou `nativo` vigora sempre o rigor estrito do Nível 0.3.
-        nivel_corrente = "0.3" if pilha_blocos else nivel_efetivo
+        # Dentro de um bloco `montagem` ou `nativo` vigora sempre o rigor literal 1-para-1
+        # (preservando o Nível 0.4 caso o ficheiro já esteja em 0.4, ou impondo 0.3 dentro de Nível 1).
+        nivel_corrente = (
+            nivel_efetivo
+            if (pilha_blocos and nivel_efetivo in {"0.3", "0.4"})
+            else ("0.3" if pilha_blocos else nivel_efetivo)
+        )
         # Diretivas de programação direta no equipamento físico (bare-metal): `origem` fixa o endereço atual
         # e `octetos`/`palavras` emitem dados literais diretamente no fluxo binário.
         if mnemonica in {"origem", "octetos", "palavras"}:
@@ -687,14 +778,15 @@ def analisar_montagem(
                     f"Use exatamente '{sugestao}'.",
                     linha=tok_atual.linha,
                 )
-            # No Nível 0.3, produz um diagnóstico específico se a instrução existir noutra extensão ou exigir síntese.
-            if nivel_corrente == "0.3":
+            # Nos Níveis 0.3 e 0.4, produz um diagnóstico específico se a instrução exigir síntese ou extensão.
+            if nivel_corrente in {"0.3", "0.4"}:
                 _validar_instrucao_nivel_03(
                     mnemonica=mnemonica,
                     linha=tok_atual.linha,
                     tabela=tabela_efetiva,
                     perfil=perfil_ativo,
                     instrucoes_meta=instrucoes_meta,
+                    nivel_erro=nivel_corrente,
                 )
             raise ErroCodificacao(
                 f"Instrução desconhecida '{mnemonica}' para a arquitetura "
@@ -705,9 +797,27 @@ def analisar_montagem(
         pos += 1
         operandos: list[Operando] = []
         regs_extras_op = registos_extra if nivel_corrente == "1" else frozenset()
-        rejeitar_univ_op = nivel_corrente == "0.3"
+        rejeitar_univ_op = nivel_corrente in {"0.3", "0.4"}
+        aceita_preposicoes = nivel_corrente in {"0.4", "1"}
+
+        def _eh_separador_preposicao(indice_tok: int) -> bool:
+            tok_sep = tokens[indice_tok]
+            if tok_sep.tipo != TipoToken.IDENTIFICADOR:
+                return False
+            if tok_sep.texto not in PREPOSICOES_SEPARADORAS_NIVEL_04:
+                return False
+            prox = tokens[indice_tok + 1]
+            return prox.tipo not in {
+                TipoToken.NOVA_LINHA,
+                TipoToken.FIM_FICHEIRO,
+                TipoToken.FECHA_PARENTESE,
+                TipoToken.VIRGULA,
+            }
+
         # Aceita quer a sintaxe funcional com parênteses `instrucao(op1, op2)`,
         # quer a sintaxe clássica separada por espaços `instrucao op1, op2`.
+        # Nos Níveis 0.4 e 1, além da vírgula (','), preposições oficiais em minúsculas funcionam como separador neutro.
+        # No Nível 0.3 (Clássico), apenas a vírgula (',') é aceite.
         if tokens[pos].tipo == TipoToken.ABRE_PARENTESE:
             pos += 1
             if tokens[pos].tipo != TipoToken.FECHA_PARENTESE:
@@ -718,14 +828,36 @@ def analisar_montagem(
                         tabela_efetiva,
                         registos_extra=regs_extras_op,
                         rejeitar_universais=rejeitar_univ_op,
+                        nivel_erro=nivel_corrente,
                     )
                     operandos.append(operando)
                     if tokens[pos].tipo == TipoToken.VIRGULA:
                         pos += 1
                         continue
+                    if aceita_preposicoes and _eh_separador_preposicao(pos):
+                        pos += 1
+                        continue
                     break
             if tokens[pos].tipo != TipoToken.FECHA_PARENTESE:
                 tok_err = tokens[pos]
+                if nivel_corrente == "0.3" and _eh_separador_preposicao(pos):
+                    raise ErroSintatico(
+                        f"Preposição '{tok_err.texto}' não é permitida no Nível 0.3; "
+                        "use ',' no Nível 0.3 ou passe para o Nível 0.4 ou 1.",
+                        linha=tok_err.linha,
+                        coluna=tok_err.coluna,
+                    )
+                if (
+                    nivel_corrente in {"0.4", "1"}
+                    and tok_err.tipo == TipoToken.IDENTIFICADOR
+                    and tok_err.texto.lower() in PREPOSICOES_SEPARADORAS_NIVEL_04
+                    and tok_err.texto != tok_err.texto.lower()
+                ):
+                    raise ErroSintatico(
+                        f"Preposição '{tok_err.texto}' deve ser escrita em minúsculas ('{tok_err.texto.lower()}').",
+                        linha=tok_err.linha,
+                        coluna=tok_err.coluna,
+                    )
                 raise ErroSintatico(
                     f"Esperado ')' ou ',', encontrado '{tok_err.texto}'.",
                     linha=tok_err.linha,
@@ -740,36 +872,68 @@ def analisar_montagem(
                     tabela_efetiva,
                     registos_extra=regs_extras_op,
                     rejeitar_universais=rejeitar_univ_op,
+                    nivel_erro=nivel_corrente,
                 )
                 operandos.append(operando)
                 if tokens[pos].tipo == TipoToken.VIRGULA:
+                    pos += 1
+                    continue
+                if aceita_preposicoes and _eh_separador_preposicao(pos):
                     pos += 1
                     continue
                 break
 
         if tokens[pos].tipo not in {TipoToken.NOVA_LINHA, TipoToken.FIM_FICHEIRO}:
             tok_err = tokens[pos]
+            if nivel_corrente == "0.3" and _eh_separador_preposicao(pos):
+                raise ErroSintatico(
+                    f"Preposição '{tok_err.texto}' não é permitida no Nível 0.3; "
+                    "use ',' no Nível 0.3 ou passe para o Nível 0.4 ou 1.",
+                    linha=tok_err.linha,
+                    coluna=tok_err.coluna,
+                )
+            if (
+                nivel_corrente in {"0.4", "1"}
+                and tok_err.tipo == TipoToken.IDENTIFICADOR
+                and tok_err.texto.lower() in PREPOSICOES_SEPARADORAS_NIVEL_04
+                and tok_err.texto != tok_err.texto.lower()
+            ):
+                raise ErroSintatico(
+                    f"Preposição '{tok_err.texto}' deve ser escrita em minúsculas ('{tok_err.texto.lower()}').",
+                    linha=tok_err.linha,
+                    coluna=tok_err.coluna,
+                )
             raise ErroSintatico(
                 f"Esperado fim de linha ou ',', encontrado '{tok_err.texto}'.",
                 linha=tok_err.linha,
                 coluna=tok_err.coluna,
             )
 
-        # Distinção fundamental entre Nível 0.3 (1-para-1 literal) e Nível 1 (síntese portátil):
-        # no Nível 0.3 validamos que a instrução existe no equipamento físico do perfil; no Nível 1, se faltar
-        # nativamente, recorremos a `_sintetizar_instrucao_nivel1` para expandir a receita portátil.
-        if nivel_corrente == "0.3":
+        # Normaliza a ordem dos operandos do Nível 0.3 (nativa) ou Nível 0.4 (destino no fim)
+        # para a ordem canónica interna esperada pelo motor binário.
+        operandos_canonicos = _reordenar_operandos_para_canonica(
+            mnemonica=mnemonica,
+            operandos=operandos,
+            tabela=tabela_efetiva,
+            nivel=nivel_corrente,
+        )
+
+        # Distinção fundamental entre Níveis 0.3/0.4 (1-para-1 literal) e Nível 1 (síntese portátil):
+        # nos Níveis 0.3 e 0.4 validamos que a instrução existe no equipamento físico do perfil;
+        # no Nível 1, se faltar nativamente, recorremos a `_sintetizar_instrucao_nivel1`.
+        if nivel_corrente in {"0.3", "0.4"}:
             _validar_instrucao_nivel_03(
                 mnemonica=mnemonica,
                 linha=tok_atual.linha,
                 tabela=tabela_efetiva,
                 perfil=perfil_ativo,
                 instrucoes_meta=instrucoes_meta,
+                nivel_erro=nivel_corrente,
             )
             itens.append(
                 InstrucaoMontagem(
                     mnemonica=mnemonica,
-                    operandos=tuple(operandos),
+                    operandos=operandos_canonicos,
                     linha=tok_atual.linha,
                 )
             )

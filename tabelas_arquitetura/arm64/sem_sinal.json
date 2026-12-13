@@ -49,6 +49,10 @@
             }
           ]
         }
+      ],
+      "mnemonica_classica": "b.hi",
+      "aliases_classicos": [
+        "bhi"
       ]
     },
     "saltar_se_acima_ou_igual": {
@@ -95,6 +99,11 @@
             }
           ]
         }
+      ],
+      "mnemonica_classica": "b.hs",
+      "aliases_classicos": [
+        "bhs",
+        "b.cs"
       ]
     },
     "saltar_se_abaixo": {
@@ -141,6 +150,11 @@
             }
           ]
         }
+      ],
+      "mnemonica_classica": "b.lo",
+      "aliases_classicos": [
+        "blo",
+        "b.cc"
       ]
     },
     "saltar_se_abaixo_ou_igual": {
@@ -187,6 +201,10 @@
             }
           ]
         }
+      ],
+      "mnemonica_classica": "b.ls",
+      "aliases_classicos": [
+        "bls"
       ]
     },
     "dividir_sem_sinal": {
@@ -267,7 +285,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "udiv"
     },
     "carregar_octeto_sem_sinal": {
       "categoria": "memoria",
@@ -402,7 +421,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "ldrb"
     }
   }
 }

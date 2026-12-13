@@ -176,7 +176,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "mov"
     },
     "somar_vetor_avançado_128_32": {
       "categoria": "vetor",
@@ -299,7 +300,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "add"
     },
     "subtrair_vetor_avançado_128_32": {
       "categoria": "vetor",
@@ -422,7 +424,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "sub"
     },
     "ou_exclusivo_vetor_avançado_128": {
       "categoria": "vetor",
@@ -543,7 +546,8 @@
             }
           ]
         }
-      ]
+      ],
+      "mnemonica_classica": "eor"
     }
   }
 }

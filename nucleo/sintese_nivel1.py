@@ -1,6 +1,6 @@
 """Síntese portátil de instruções para o Nível 1 do montador LusoCódigo.
 
-Enquanto o Nível 0.3 (Nativo Literal) garante correspondência estrita de 1-para-1
+Enquanto os Níveis 0.3 e 0.4 garantem correspondência estrita de 1-para-1
 com os circuitos físicos do processador — recusando qualquer instrução ausente
 no perfil ativo —, o Nível 1 oferece portabilidade através da síntese automática:
 quando uma instrução não existe nativamente no modelo de processador escolhido,

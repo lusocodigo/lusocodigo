@@ -189,44 +189,44 @@ função pontuacao_estado_veiculo(Veiculo v, inteiro_64 limiar_ciclos, inteiro_6
 
 ; Soma toda a energia fornecida pelas sessões registadas numa estação.
 ; Parâmetros:
-;   e - estrutura `EstacaoCarga` a consultar.
+;   estacao - estrutura `EstacaoCarga` a consultar.
 ; Devolve: energia total em kWh.
 ; Conceito: acesso a campo de tipo `lista` dentro de uma estrutura.
-função energia_estacao(EstacaoCarga e) -> inteiro_64:
-    devolver somar_lista(e.sessoes_kwh)
+função energia_estacao(EstacaoCarga estacao) -> inteiro_64:
+    devolver somar_lista(estacao.sessoes_kwh)
 
 ; Calcula a energia média por sessão de carregamento numa estação.
 ; Parâmetros:
-;   e - estrutura `EstacaoCarga` a analisar.
+;   estacao - estrutura `EstacaoCarga` a analisar.
 ; Devolve: média em kWh (`decimal`), ou 0.0 se não houver sessões.
 ; Conceito: guarda contra divisão por zero quando a lista está vazia.
-função media_sessao_estacao(EstacaoCarga e) -> decimal:
-    inteiro_64 n = comprimento(e.sessoes_kwh)
+função media_sessao_estacao(EstacaoCarga estacao) -> decimal:
+    inteiro_64 n = comprimento(estacao.sessoes_kwh)
     se n == 0:
         devolver 0.0
-    devolver para_decimal(somar_lista(e.sessoes_kwh)) / para_decimal(n)
+    devolver para_decimal(somar_lista(estacao.sessoes_kwh)) / para_decimal(n)
 
 ; Calcula a percentagem de sessões com falha face ao total de sessões da estação.
 ; Parâmetros:
-;   e - estrutura `EstacaoCarga` a analisar.
+;   estacao - estrutura `EstacaoCarga` a analisar.
 ; Devolve: taxa de falhas em percentagem (`decimal`).
 ; Conceito: rácio percentual com verificação prévia de divisor não nulo.
-função taxa_falhas_estacao(EstacaoCarga e) -> decimal:
-    inteiro_64 n = comprimento(e.sessoes_kwh)
+função taxa_falhas_estacao(EstacaoCarga estacao) -> decimal:
+    inteiro_64 n = comprimento(estacao.sessoes_kwh)
     se n == 0:
         devolver 0.0
-    devolver (para_decimal(e.falhas) / para_decimal(n)) * 100.0
+    devolver (para_decimal(estacao.falhas) / para_decimal(n)) * 100.0
 
 ; Calcula a disponibilidade operacional (%) da estação descontando as falhas.
 ; Parâmetros:
-;   e - estrutura `EstacaoCarga` a analisar.
+;   estacao - estrutura `EstacaoCarga` a analisar.
 ; Devolve: percentagem de sessões bem-sucedidas (100.0 se não houver sessões).
 ; Conceito: saturação inferior a zero (`se ok < 0`) para evitar percentagens negativas.
-função disponibilidade_estacao(EstacaoCarga e) -> decimal:
-    inteiro_64 n = comprimento(e.sessoes_kwh)
+função disponibilidade_estacao(EstacaoCarga estacao) -> decimal:
+    inteiro_64 n = comprimento(estacao.sessoes_kwh)
     se n == 0:
         devolver 100.0
-    inteiro_64 ok = n - e.falhas
+    inteiro_64 ok = n - estacao.falhas
     se ok < 0:
         ok = 0
     devolver (para_decimal(ok) / para_decimal(n)) * 100.0
@@ -286,19 +286,19 @@ função imprimir_veiculo(Veiculo v, inteiro_64 pontuacao, inteiro_64 autonomia_
 
 ; Imprime os indicadores de energia, média por sessão e disponibilidade de uma estação.
 ; Parâmetros:
-;   e - estrutura `EstacaoCarga` a apresentar.
+;   estacao - estrutura `EstacaoCarga` a apresentar.
 ; Devolve: vazio.
 ; Conceito: invocação de funções de cálculo antes da formatação da linha.
-função imprimir_estacao(EstacaoCarga e) -> vazio:
-    inteiro_64 energia = energia_estacao(e)
-    decimal disp = disponibilidade_estacao(e)
-    decimal media = media_sessao_estacao(e)
+função imprimir_estacao(EstacaoCarga estacao) -> vazio:
+    inteiro_64 energia = energia_estacao(estacao)
+    decimal disp = disponibilidade_estacao(estacao)
+    decimal media = media_sessao_estacao(estacao)
     escrever("  [")
-    escrever(e.codigo)
+    escrever(estacao.codigo)
     escrever("] ")
-    escrever(e.localidade)
+    escrever(estacao.localidade)
     escrever(" | ")
-    fmt.escrever_inteiro(e.potencia_kw)
+    fmt.escrever_inteiro(estacao.potencia_kw)
     escrever("kW | energia=")
     fmt.escrever_inteiro(energia)
     escrever("kWh | media=")
