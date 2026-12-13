@@ -31,10 +31,22 @@ def _caminho_para_wsl(caminho: Path) -> str:
 
 @functools.lru_cache(maxsize=1)
 def objdump_disponivel() -> tuple[bool, tuple[str, ...]]:
-    """Deteta se o desmontador binário (GNU objdump) existe nativamente ou via Subsistema Windows para Linux (WSL)."""
-    nativo = shutil.which("objdump")
-    if nativo:
-        return True, (nativo,)
+    """Deteta se o desmontador binário GNU existe nativamente ou via Subsistema Windows para Linux."""
+    for nome_bin in ("gobjdump", "objdump"):
+        nativo = shutil.which(nome_bin)
+        if nativo:
+            try:
+                proc = subprocess.run(
+                    [nativo, "--version"],
+                    capture_output=True,
+                    text=True,
+                    timeout=10,
+                    check=False,
+                )
+                if proc.returncode == 0 and "gnu" in proc.stdout.lower():
+                    return True, (nativo,)
+            except (OSError, subprocess.SubprocessError):
+                continue
 
     wsl = shutil.which("wsl")
     if wsl:

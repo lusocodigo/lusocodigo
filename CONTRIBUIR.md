@@ -20,7 +20,7 @@ Obrigado pelo interesse em contribuir para o **LusoCódigo**! Este documento des
 
 ```
 Luso_Código/
-├── .github/workflows/       # Integração contínua (ci.yml) em Linux e Windows
+├── .github/workflows/       # Integração contínua (ci.yml em Linux, Windows e macOS) e publicação (publicar.yml)
 ├── LICENCA                  # Licença MIT
 ├── biblioteca/              # Biblioteca padrão em .luso (matematica, colecoes, texto, formatacao)
 ├── documentacao/            # Especificação formal (ESPECIFICACAO.md) e manual (MANUAL_INICIANTE.md)
