@@ -1,0 +1,101 @@
+name: Publicação de Versão
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  construir_e_publicar:
+    name: Construir pacotes e publicar lançamento
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Obter código-fonte
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar ferramentas de construção e verificação
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m pip install -e ".[dev]"
+
+      - name: Validar coerência entre etiqueta e versão do projeto
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          python - <<'EOF'
+          import os
+          import tomllib
+          from pathlib import Path
+
+          dados = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
+          versao_proj = dados["project"]["version"]
+          etiqueta = os.environ["GITHUB_REF_NAME"]
+          esperado = f"v{versao_proj}"
+          assert etiqueta == esperado, f"Etiqueta '{etiqueta}' não coincide com versão '{esperado}' em pyproject.toml."
+          print(f"Versão validada: {etiqueta}")
+          EOF
+
+      - name: Verificação estrita de tipos (mypy)
+        shell: bash
+        run: mypy nucleo empacotadores ferramentas
+
+      - name: Suíte de testes (pytest)
+        shell: bash
+        run: pytest -q --tb=short
+
+      - name: Construir pacotes distribuíveis e validar metadados
+        shell: bash
+        run: |
+          python -m build
+          python -m twine check dist/*
+
+      - name: Verificar pacote distribuível instalado fora da árvore-fonte
+        shell: bash
+        run: |
+          python - <<'EOF'
+          import pathlib
+          import subprocess
+          import tempfile
+          import venv
+
+          wheels = list(pathlib.Path("dist").glob("lusocodigo-*.whl"))
+          assert len(wheels) == 1, f"Esperado 1 pacote distribuível, obtido: {wheels}"
+          with tempfile.TemporaryDirectory() as tmp:
+              tmp_path = pathlib.Path(tmp)
+              venv_dir = tmp_path / "venv"
+              work_dir = tmp_path / "fora_do_repo"
+              work_dir.mkdir()
+              venv.create(venv_dir, with_pip=True)
+              py_venv = venv_dir / "bin" / "python"
+              cli_venv = venv_dir / "bin" / "lusocodigo"
+              subprocess.run([str(py_venv), "-m", "pip", "install", str(wheels[0])], check=True)
+              ajuda = subprocess.run(
+                  [str(cli_venv), "ajuda"],
+                  cwd=work_dir,
+                  capture_output=True,
+                  text=True,
+                  encoding="utf-8",
+                  check=True,
+              )
+              assert "x86_64_moderno" in ajuda.stdout, ajuda.stdout
+          EOF
+
+      - name: Publicar lançamento no GitHub com anexos distribuíveis
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/*.whl
+            dist/*.tar.gz
