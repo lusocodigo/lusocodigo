@@ -65,7 +65,7 @@ class ErroCodificacao(ErroLusoCodigo):
 
 
 class ErroTipo(ErroLusoCodigo):
-    """Erro de verificação de tipos estática ou de semântica no Nível 2."""
+    """Erro de verificação de tipos estática ou de semântica nos Níveis 2 e 3."""
 
     def __init__(self, mensagem: str, linha: int | None = None) -> None:
         self.linha = linha

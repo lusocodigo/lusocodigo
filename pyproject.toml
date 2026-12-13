@@ -31,7 +31,7 @@ addopts = ["-ra", "--strict-markers", "-v"]
 markers = [
     "esquema: Testes de integridade e contrato do esquema JSON de arquiteturas",
     "binario: Testes byte-a-byte de codificação binária",
-    "validacao_cruzada: Testes de validação contra ferramentas externas (objdump, llvm-mc, qemu)",
+    "validacao_cruzada: Testes de validação cruzada contra desmontador externo (GNU objdump)",
 ]
 
 [tool.mypy]

@@ -1,9 +1,12 @@
-"""Representação intermédia independente de texto para o Nível 0 e Nível 1.
+"""Representação intermédia independente de texto para o Nível 0, Nível 1 e imagens binárias.
 
-Em vez de o codificador binário ou o simulador analisarem texto diretamente, o
-analisador sintático converte o código-fonte nesta representação intermédia tipada. Esta separação clássica de compiladores permite que diferentes
-níveis da linguagem (montador de Nível 1 e gerador de Nível 2) produzam os
-mesmos objetos estruturados, consumidos uniformemente pelo motor binário e pelo
+Em vez de o codificador binário, o simulador ou os empacotadores analisarem texto
+diretamente, o analisador sintático converte o código-fonte nesta representação
+intermédia tipada. Inclui também as estruturas imutáveis ``RegiaoBinaria`` e
+``ImagemBinaria`` partilhadas entre ``empacotadores/leitor_binarios.py`` e
+``nucleo/desmontador.py``. Esta separação clássica de compiladores permite que
+diferentes níveis da linguagem (montador de Nível 1 e gerador de Nível 2) produzam
+os mesmos objetos estruturados, consumidos uniformemente pelo motor binário e pelo
 simulador.
 """
 
@@ -130,7 +133,7 @@ ItemPrograma = Union[InstrucaoMontagem, DefinicaoEtiqueta, DiretivaOrigem, Diret
 
 @dataclass(frozen=True)
 class RelocacaoObjeto:
-    """Entrada de relocação para ficheiros objeto no formato executável e ligável de 64 bits."""
+    """Entrada de relocação para ficheiros objeto relocáveis (formatos de 64 bits de Linux, Windows e macOS)."""
 
     offset: int
     simbolo: str
@@ -151,3 +154,38 @@ class ResultadoBinario:
     mapa_linhas: tuple[tuple[int, int], ...] = ()
     simbolos_globais: list[str] = field(default_factory=list)
     origem_explicita: bool = False
+
+
+# ---------------------------------------------------------------------------
+# Imagens binárias extraídas de executáveis para desmontagem
+# ---------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class RegiaoBinaria:
+    """Secção ou segmento extraído de um ficheiro binário ou executável."""
+
+    nome: str
+    endereco_virtual: int
+    dados: bytes
+    executavel: bool
+
+
+@dataclass(frozen=True)
+class ImagemBinaria:
+    """Representação uniforme de um executável ou binário puro pronto para desmontagem."""
+
+    formato: str
+    arquitetura_inferida: str | None
+    ponto_entrada: int
+    regioes: tuple[RegiaoBinaria, ...]
+    simbolos: dict[str, int] = field(default_factory=dict)
+
+    @property
+    def regioes_executaveis(self) -> tuple[RegiaoBinaria, ...]:
+        """Devolve apenas as secções ou segmentos marcados como executáveis."""
+        return tuple(r for r in self.regioes if r.executavel and r.dados)
+
+    @property
+    def regioes_dados(self) -> tuple[RegiaoBinaria, ...]:
+        """Devolve as secções de dados não executáveis."""
+        return tuple(r for r in self.regioes if not r.executavel and r.dados)

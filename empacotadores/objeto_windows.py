@@ -6,8 +6,8 @@ import struct
 from pathlib import Path
 from typing import Iterable
 
-from empacotadores.convencao_chamada import ConvencaoChamadaABI, validar_abi_resultado
-from empacotadores.objeto_linux import _classificar_simbolos
+from nucleo.convencao_chamada import ConvencaoChamadaABI, validar_abi_resultado
+from empacotadores.comum import classificar_simbolos
 from nucleo.erros import ErroEmpacotamento
 from nucleo.representacao_intermedia import ResultadoBinario
 
@@ -63,7 +63,7 @@ def empacotar_coff64_objeto(
         )
 
     # Regista símbolos locais (secção 1 = código.text), globais exportados (secção 1) e externos indefinidos (secção 0).
-    locais, globais, externos = _classificar_simbolos(resultado, simbolos_globais)
+    locais, globais, externos = classificar_simbolos(resultado, simbolos_globais)
     for nome, endereco_abs in locais:
         val_rel = max(0, endereco_abs - resultado.endereco_base)
         _adicionar_simbolo(nome, val_rel, 1, _IMAGE_SYM_CLASS_STATIC)

@@ -16,7 +16,7 @@ import re
 import struct
 from pathlib import Path
 
-from empacotadores.convencao_chamada import obter_convencao_abi
+from nucleo.convencao_chamada import obter_convencao_abi
 
 from nucleo.erros import ErroCodificacao, ErroLexico, ErroLusoCodigo, ErroSintatico, ErroTipo
 from nucleo.modulos import resolver_importacoes, resolver_importacoes_com_origem

@@ -227,3 +227,46 @@ def test_dicionario_ortografico_termos_ffi_e_acentuacao() -> None:
     erros = vocab.encontrar_erros_acentuacao("nenhuma_operacao\nretornar\n", nivel=1)
     assert len(erros) == 1
     assert erros[0].sugestao == "nenhuma_operação"
+
+
+def test_fronteiras_arquiteturais_e_compatibilidade_modulos() -> None:
+    """Garante sentido único de dependências e compatibilidade retroativa das re-exportações."""
+    import ast
+    from pathlib import Path
+
+    import empacotadores.convencao_chamada as compat_abi
+    import empacotadores.leitor_binarios as compat_leitor
+    import nucleo.convencao_chamada as nucleo_abi
+    import nucleo.representacao_intermedia as nucleo_ri
+
+    assert compat_abi.CONVENCOES_ABI is nucleo_abi.CONVENCOES_ABI
+    assert compat_leitor.ImagemBinaria is nucleo_ri.ImagemBinaria
+    assert compat_leitor.RegiaoBinaria is nucleo_ri.RegiaoBinaria
+
+    raiz = Path(__file__).resolve().parent.parent
+    violacoes: list[str] = []
+
+    for ficheiro in sorted((raiz / "nucleo").rglob("*.py")):
+        arvore = ast.parse(ficheiro.read_text(encoding="utf-8"))
+        for no in ast.walk(arvore):
+            if isinstance(no, ast.Import):
+                for alias in no.names:
+                    if alias.name.startswith("empacotadores"):
+                        violacoes.append(f"{ficheiro.relative_to(raiz)}: import {alias.name}")
+            elif isinstance(no, ast.ImportFrom) and no.module and no.module.startswith("empacotadores"):
+                violacoes.append(f"{ficheiro.relative_to(raiz)}: from {no.module}")
+            if ficheiro.name == "desmontador.py":
+                if isinstance(no, ast.ImportFrom) and no.module and "tradutor_classico" in no.module:
+                    violacoes.append(f"{ficheiro.relative_to(raiz)}: from {no.module}")
+                elif isinstance(no, ast.Import):
+                    for alias in no.names:
+                        if "tradutor_classico" in alias.name:
+                            violacoes.append(f"{ficheiro.relative_to(raiz)}: import {alias.name}")
+
+    for rel in ("empacotadores/executavel_macos.py", "empacotadores/objeto_windows.py"):
+        arvore = ast.parse((raiz / rel).read_text(encoding="utf-8"))
+        for no in ast.walk(arvore):
+            if isinstance(no, ast.ImportFrom) and no.module and "objeto_linux" in no.module:
+                violacoes.append(f"{rel}: from {no.module}")
+
+    assert violacoes == [], f"Violações de fronteira arquitetural: {violacoes}"

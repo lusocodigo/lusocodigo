@@ -5,7 +5,7 @@ from __future__ import annotations
 import struct
 from pathlib import Path
 
-from empacotadores.convencao_chamada import ConvencaoChamadaABI, validar_abi_resultado
+from nucleo.convencao_chamada import ConvencaoChamadaABI, validar_abi_resultado
 from nucleo.erros import ErroEmpacotamento
 from nucleo.representacao_intermedia import ResultadoBinario
 

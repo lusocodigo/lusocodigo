@@ -11,12 +11,15 @@ from empacotadores.executavel_macos import empacotar_macho64_executavel
 from empacotadores.executavel_windows import empacotar_pe_executavel
 from empacotadores.leitor_binarios import ler_imagem_binaria
 from ferramentas.linha_comandos import executar_cli
-from nucleo.desmontador import DesmontadorBinario
 from nucleo.erros import ErroCodificacao, ErroSintatico
 from nucleo.montador import montar_codigo_fonte, montar_ficheiro
 from nucleo.perfis import carregar_tabela_para_perfil, resolver_perfil_cpu
 from nucleo.tabela import carregar_tabela_arquivo
-from nucleo.tradutor_classico import exportar_assembly_classico, importar_assembly_classico
+from nucleo.tradutor_classico import (
+    exportar_assembly_classico,
+    formatar_imagem_desmontada,
+    importar_assembly_classico,
+)
 
 _RAIZ = Path(__file__).resolve().parent.parent
 _DIR_TABELAS = _RAIZ / "tabelas_arquitetura"
@@ -224,11 +227,10 @@ def test_leitor_executaveis_elf_pe_macho_e_desmontagem_multi_nivel(
     assert len(img_elf.regioes_executaveis) == 1
     assert img_elf.regioes_executaveis[0].dados == res_x64.codigo
 
-    desm = DesmontadorBinario(tab_x64)
-    out_02 = desm.formatar_imagem_para_nivel(img_elf, "0.2", modelo="x86_64_generico")
-    out_03 = desm.formatar_imagem_para_nivel(img_elf, "0.3", modelo="x86_64_generico")
-    out_04 = desm.formatar_imagem_para_nivel(img_elf, "0.4", modelo="x86_64_generico", usar_preposicoes=True)
-    out_en = desm.formatar_imagem_para_nivel(img_elf, "ingles", modelo="x86_64_generico")
+    out_02 = formatar_imagem_desmontada(img_elf, tab_x64, "0.2", modelo="x86_64_generico")
+    out_03 = formatar_imagem_desmontada(img_elf, tab_x64, "0.3", modelo="x86_64_generico")
+    out_04 = formatar_imagem_desmontada(img_elf, tab_x64, "0.4", modelo="x86_64_generico", usar_preposicoes=True)
+    out_en = formatar_imagem_desmontada(img_elf, tab_x64, "ingles", modelo="x86_64_generico")
     assert "48 C7 C0 00 00 00 00" in out_02
     assert montar_codigo_fonte(out_03).codigo == res_x64.codigo
     assert montar_codigo_fonte(out_04).codigo == res_x64.codigo

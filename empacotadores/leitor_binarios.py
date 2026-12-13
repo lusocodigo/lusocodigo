@@ -3,45 +3,19 @@
 Este módulo extrai, sem dependências externas, os metadados essenciais de qualquer
 binário para desmontagem: formato detetado, arquitetura inferida, ponto de entrada,
 secções executáveis separadas de secções de dados e símbolos quando presentes.
+As estruturas ``RegiaoBinaria`` e ``ImagemBinaria`` têm definição canónica em
+``nucleo/representacao_intermedia.py`` e são re-exportadas aqui por compatibilidade.
 """
 
 from __future__ import annotations
 
 import struct
-from dataclasses import dataclass, field
 
 from nucleo.erros import ErroLusoCodigo
-
-
-@dataclass(frozen=True)
-class RegiaoBinaria:
-    """Secção ou segmento extraído de um ficheiro binário ou executável."""
-
-    nome: str
-    endereco_virtual: int
-    dados: bytes
-    executavel: bool
-
-
-@dataclass(frozen=True)
-class ImagemBinaria:
-    """Representação uniforme de um executável ou binário puro pronto para desmontagem."""
-
-    formato: str
-    arquitetura_inferida: str | None
-    ponto_entrada: int
-    regioes: tuple[RegiaoBinaria, ...]
-    simbolos: dict[str, int] = field(default_factory=dict)
-
-    @property
-    def regioes_executaveis(self) -> tuple[RegiaoBinaria, ...]:
-        """Devolve apenas as secções ou segmentos marcados como executáveis."""
-        return tuple(r for r in self.regioes if r.executavel and r.dados)
-
-    @property
-    def regioes_dados(self) -> tuple[RegiaoBinaria, ...]:
-        """Devolve as secções de dados não executáveis."""
-        return tuple(r for r in self.regioes if not r.executavel and r.dados)
+from nucleo.representacao_intermedia import (
+    ImagemBinaria as ImagemBinaria,
+    RegiaoBinaria as RegiaoBinaria,
+)
 
 
 _MAQUINA_ELF_PARA_ARQ: dict[int, str] = {

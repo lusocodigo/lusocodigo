@@ -5,7 +5,8 @@ from __future__ import annotations
 import struct
 from pathlib import Path
 
-from empacotadores.convencao_chamada import ConvencaoChamadaABI, validar_abi_resultado
+from empacotadores.comum import alinhar
+from nucleo.convencao_chamada import ConvencaoChamadaABI, validar_abi_resultado
 from nucleo.erros import ErroEmpacotamento
 from nucleo.representacao_intermedia import ResultadoBinario
 
@@ -17,14 +18,6 @@ VA_IAT_EXIT_PROCESS = 0x140001038
 VA_IAT_READ_FILE = 0x140001040
 VA_IAT_VIRTUAL_ALLOC = 0x140001048
 VA_IAT_VIRTUAL_FREE = 0x140001050
-
-
-def _alinhar(valor: int, alinhamento: int) -> int:
-    """Arredonda um valor por excesso para o múltiplo mais próximo de ``alinhamento``."""
-    if alinhamento <= 0:
-        raise ErroEmpacotamento(f"Alinhamento inválido: {alinhamento}.")
-    resto = valor % alinhamento
-    return valor if resto == 0 else valor + (alinhamento - resto)
 
 
 def _construir_secao_idata(rva_idata: int, tamanho_raw: int) -> tuple[bytearray, int]:
@@ -133,7 +126,7 @@ def empacotar_pe_executavel(
     # Deslocamento no ficheiro onde começa a assinatura PE ("PE\x00\x00"), logo após o cabeçalho legado de 128 octetos.
     e_lfanew = 0x80
     tamanho_codigo = len(resultado.codigo)
-    tamanho_raw_text = _alinhar(tamanho_codigo, alinhamento_ficheiro)
+    tamanho_raw_text = alinhar(tamanho_codigo, alinhamento_ficheiro)
 
     # Quando existem importações, a secção de importações (.idata) ocupa o primeiro bloco virtual (0x1000) e a secção de código (.text) o seguinte (0x2000).
     # Procura carregamentos imediatos de 64 bits (0x48 0xB8 = mov rax, imm64) que apontem para endereços da tabela de importação (VA_IAT_*) para gerar relocações de base.
@@ -181,7 +174,7 @@ def empacotar_pe_executavel(
     tem_reloc = len(bytes_reloc) > 0
     num_secoes = (2 if com_importacoes_console else 1) + (1 if tem_reloc else 0)
     tamanho_cabecalhos_bruto = e_lfanew + 4 + 20 + 240 + (num_secoes * 40)
-    size_of_headers = _alinhar(tamanho_cabecalhos_bruto, alinhamento_ficheiro)
+    size_of_headers = alinhar(tamanho_cabecalhos_bruto, alinhamento_ficheiro)
 
     if com_importacoes_console:
         ptr_raw_idata = size_of_headers
@@ -193,16 +186,16 @@ def empacotar_pe_executavel(
         vsize_idata = 0
 
     if tem_reloc:
-        rva_reloc = rva_text + _alinhar(max(1, tamanho_codigo), alinhamento_secao)
-        tamanho_raw_reloc = _alinhar(len(bytes_reloc), alinhamento_ficheiro)
+        rva_reloc = rva_text + alinhar(max(1, tamanho_codigo), alinhamento_secao)
+        tamanho_raw_reloc = alinhar(len(bytes_reloc), alinhamento_ficheiro)
         ptr_raw_reloc = ptr_raw_text + tamanho_raw_text
-        size_of_image = _alinhar(rva_reloc + len(bytes_reloc), alinhamento_secao)
+        size_of_image = alinhar(rva_reloc + len(bytes_reloc), alinhamento_secao)
         size_of_init_data = tamanho_raw_idata + tamanho_raw_reloc
     else:
         rva_reloc = 0
         tamanho_raw_reloc = 0
         ptr_raw_reloc = 0
-        size_of_image = _alinhar(rva_text + tamanho_codigo, alinhamento_secao)
+        size_of_image = alinhar(rva_text + tamanho_codigo, alinhamento_secao)
         size_of_init_data = tamanho_raw_idata
 
     # 1. Cabeçalho mínimo do sistema de disco (MS-DOS): assinatura "MZ" e ponteiro do cabeçalho portátil (e_lfanew) no octeto 60.

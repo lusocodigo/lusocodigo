@@ -133,7 +133,7 @@ Literais inteiros fora do intervalo do tipo de destino geram `ErroTipo` em tempo
 ## 5. Gestão de Memória (Blocos no Nível 2 e Contagem Automática no Nível 3)
 
 - **Nível 2:** `alocar_memória(octetos)` e `libertar_memória(ptr)` utilizam um gestor de arena por blocos fixos de 4080 octetos (`nucleo/nivel2/execucao_n2.py`) com chamadas de sistema nativas por sistema operativo (`mmap` e `munmap` em Linux e macOS, `VirtualAlloc` e `VirtualFree` em Windows).
-- **Nível 3 (Contagem Automática de Referências):** objetos `texto`, `lista`, `dicionário` e `estrutura` possuem cabeçalho gerido por contagem de referências (`__arc_reter`, `__arc_libertar`, `__arc_libertar_estrutura` em `nucleo/nivel3/execucao_n3.py`).
+- **Nível 3 (Contagem Automática de Referências):** objetos `texto`, `lista`, `dicionário` e `estrutura` possuem cabeçalho gerido por contagem de referências (`__arc_reter` em `nucleo/nivel3/execucao_n3.py`, com `__arc_libertar` e destrutores específicos por estrutura gerados por `nucleo/nivel3/tradutor_n3.py`).
   - Atribuições e passagens incrementam e decrementam referências automaticamente.
   - Campos marcados com `fraco` numa `estrutura` não incrementam a contagem de referências, evitando ciclos de retenção.
   - A função embutida `contagem_referências(obj)` devolve o contador atual para inspeção e testes.
@@ -146,7 +146,7 @@ Literais inteiros fora do intervalo do tipo de destino geram `ErroTipo` em tempo
   - `metadados`: `identificador`, `nome_completo`, `familia`, `largura_palavra_bits`, `largura_endereco_bits`, entre outros.
   - `ordem_bytes`: `dados` e `instrucoes` (`little_endian` ou `big_endian`).
   - `registos`: mapeamento de `universais` (por exemplo, `acumulador`) e `especificos` (por exemplo, `registo_acumulador_64` com `codigo_hardware`, `largura_bits`, `classe`).
-  - `instrucoes`: variantes com lista de `operandos` e `codificacao` declarativa (`opcode_base`, `modrm`, `rex`, `mascara_bits`, `campos`, `deslocamento`, `relativo_pc`).
+  - `instrucoes`: variantes com lista de `operandos` e `segmentos` declarativos (`constante_bytes`, `byte_composto`, `palavra_bits`, `inteiro`), compostos por `campos_bits` e `transformacao`.
   - Blocos opcionais `nativo` (`suportado`, `requer_modulo`) e `portatil` (`sequencia_equivalente`) para síntese no Nível 1.
 - **Esquema de perfis de processador:** [esquema_perfil.json](file:///c:/Users/JPara/Desktop/Luso_Código/perfis_processador/esquema_perfil.json)
   - Suporta `herda_de`, `modulos_ativos`, `circuitos_extra` e `circuitos_desativados`.

@@ -7,8 +7,8 @@ import struct
 from pathlib import Path
 from typing import Iterable
 
-from empacotadores.convencao_chamada import ConvencaoChamadaABI, validar_abi_resultado
-from empacotadores.objeto_linux import _classificar_simbolos
+from nucleo.convencao_chamada import ConvencaoChamadaABI, validar_abi_resultado
+from empacotadores.comum import alinhar, classificar_simbolos
 from nucleo.erros import ErroEmpacotamento
 from nucleo.representacao_intermedia import ResultadoBinario
 
@@ -57,12 +57,6 @@ _CSMAGIC_CODEDIRECTORY = 0xFADE0C02
 _CS_ADHOC = 0x00000002
 _CS_LINKER_SIGNED = 0x00020000
 _CS_EXECSEG_MAIN_BINARY = 0x1
-
-
-def _alinhar(valor: int, alinhamento: int) -> int:
-    """Arredonda ``valor`` por excesso até ao múltiplo mais próximo de ``alinhamento``."""
-    resto = valor % alinhamento
-    return valor if resto == 0 else valor + (alinhamento - resto)
 
 
 def _construir_assinatura_adhoc(
@@ -115,7 +109,7 @@ def _construir_assinatura_adhoc(
     super_hdr = struct.pack(">III", _CSMAGIC_EMBEDDED_SIGNATURE, super_len, 1)
     blob_idx = struct.pack(">II", 0, 20)
     super_blob = super_hdr + blob_idx + cd
-    return super_blob.ljust(_alinhar(len(super_blob), 16), b"\x00")
+    return super_blob.ljust(alinhar(len(super_blob), 16), b"\x00")
 
 
 def empacotar_macho64_executavel(
@@ -154,9 +148,9 @@ def empacotar_macho64_executavel(
 
     # Caminhos do ligador dinâmico e da biblioteca padrão do sistema no macOS.
     dyld_path = b"/usr/lib/dyld\x00"
-    dylinker_size = _alinhar(12 + len(dyld_path), 8)  # 32 octetos alinhados a 8
+    dylinker_size = alinhar(12 + len(dyld_path), 8)  # 32 octetos alinhados a 8
     dylib_path = b"/usr/lib/libSystem.B.dylib\x00"
-    dylib_size = _alinhar(24 + len(dylib_path), 8)    # 56 octetos alinhados a 8
+    dylib_size = alinhar(24 + len(dylib_path), 8)    # 56 octetos alinhados a 8
 
     # Conjunto mínimo de 12 comandos de carregamento compatíveis com o ligador dinâmico moderno (dyld4, macOS 12+ e Apple Silicon):
     # __PAGEZERO (72) + __TEXT (152) + __LINKEDIT (72) + LC_DYLD_CHAINED_FIXUPS (16)
@@ -164,11 +158,11 @@ def empacotar_macho64_executavel(
     # + LC_LOAD_DYLINKER (32) + LC_LOAD_DYLIB (56) + LC_BUILD_VERSION (24)
     # + LC_MAIN (24) + LC_CODE_SIGNATURE (16) = 584 octetos.
     sizeofcmds = 72 + 152 + 72 + 16 + 16 + 24 + 80 + dylinker_size + dylib_size + 24 + 24 + 16
-    offset_codigo = _alinhar(32 + sizeofcmds, 16)  # Deslocamento inicial do código alinhado a 16 octetos: 624 (0x270)
+    offset_codigo = alinhar(32 + sizeofcmds, 16)  # Deslocamento inicial do código alinhado a 16 octetos: 624 (0x270)
     tamanho_codigo = len(resultado.codigo)
     # No macOS em arquitetura ARM de 64 bits (ARM64) as páginas de memória virtual têm 16 KiB (16384 octetos); em arquitetura x86 de 64 bits (x86-64) têm 4 KiB (4096 octetos).
     alinhamento_pagina = 16384 if resultado.tabela.metadados.identificador == "arm64" else 4096
-    offset_linkedit = _alinhar(offset_codigo + tamanho_codigo, alinhamento_pagina)
+    offset_linkedit = alinhar(offset_codigo + tamanho_codigo, alinhamento_pagina)
     vmsize_text = offset_linkedit
 
     # Metadados mínimos de correções encadeadas (chained fixups) sem importações externas, colocados no segmento de ligação (__LINKEDIT).
@@ -190,15 +184,15 @@ def empacotar_macho64_executavel(
 
     offset_chained = offset_linkedit
     offset_exports = offset_chained + len(chained_fixups_bytes)
-    offset_codesig = _alinhar(offset_exports + len(exports_trie_bytes), 16)
+    offset_codesig = alinhar(offset_exports + len(exports_trie_bytes), 16)
 
     # Calcula previamente o tamanho da assinatura digital para fechar os limites do segmento de ligação (__LINKEDIT).
     ident_sig = b"lusocodigo\x00"
     n_slots_sig = max(1, (offset_codesig + 4095) // 4096)
     tamanho_codesig_bruto = 12 + 8 + 88 + len(ident_sig) + n_slots_sig * 32
-    tamanho_codesig = _alinhar(tamanho_codesig_bruto, 16)
+    tamanho_codesig = alinhar(tamanho_codesig_bruto, 16)
     filesize_linkedit = (offset_codesig - offset_linkedit) + tamanho_codesig
-    vmsize_linkedit = _alinhar(filesize_linkedit, alinhamento_pagina)
+    vmsize_linkedit = alinhar(filesize_linkedit, alinhamento_pagina)
 
     # Cabeçalho principal do executável (mach_header_64, 32 octetos).
     mach_header = struct.pack(
@@ -401,7 +395,7 @@ def empacotar_macho64_objeto(
         symtab.extend(struct.pack("<IBBHQ", n_strx, n_type, n_sect, 0, n_value))
 
     # Regista símbolos locais (secção 1), globais exportados (N_EXT, secção 1) e externos indefinidos (N_UNDF | N_EXT).
-    locais, globais, externos = _classificar_simbolos(resultado, simbolos_globais)
+    locais, globais, externos = classificar_simbolos(resultado, simbolos_globais)
     for nome, endereco_abs in locais:
         _adicionar_nlist(nome, _N_SECT, 1, max(0, endereco_abs - resultado.endereco_base))
     for nome, endereco_abs in globais:
@@ -440,12 +434,12 @@ def empacotar_macho64_objeto(
 
     # Os ficheiros objeto têm apenas 2 comandos de carregamento: um segmento anónimo (LC_SEGMENT_64 com __text) e a tabela de símbolos (LC_SYMTAB).
     sizeofcmds = 152 + 24  # Comando de segmento de 64 bits (LC_SEGMENT_64: 72 + 80 octetos) + tabela de símbolos (LC_SYMTAB: 24 octetos)
-    offset_codigo = _alinhar(32 + sizeofcmds, 16)
+    offset_codigo = alinhar(32 + sizeofcmds, 16)
     tamanho_codigo = len(resultado.codigo)
     nreloc = len(resultado.relocacoes)
-    offset_relocs = _alinhar(offset_codigo + tamanho_codigo, 4) if nreloc > 0 else 0
+    offset_relocs = alinhar(offset_codigo + tamanho_codigo, 4) if nreloc > 0 else 0
     fim_relocs = (offset_relocs + len(relocs_bytes)) if nreloc > 0 else (offset_codigo + tamanho_codigo)
-    offset_symtab = _alinhar(fim_relocs, 8)
+    offset_symtab = alinhar(fim_relocs, 8)
     num_syms = len(symtab) // 16
     offset_strtab = offset_symtab + len(symtab)
 

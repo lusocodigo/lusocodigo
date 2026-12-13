@@ -44,7 +44,6 @@ from ferramentas.raio_x import (
 )
 from ferramentas.servidor_editor import executar_servidor_stdio
 from ferramentas.terminal_utf8 import configurar_terminal_utf8
-from nucleo.desmontador import DesmontadorBinario
 from nucleo.erros import ErroLusoCodigo, formatar_erro_com_contexto
 from nucleo.montador import (
     DiretivasCabecalho,
@@ -60,7 +59,7 @@ from nucleo.nivel2 import compilar_ficheiro_nivel2
 from nucleo.nivel3 import compilar_ficheiro_nivel3
 from nucleo.simulador import simular_codigo_nivel1, simular_codigo_nivel2, simular_codigo_nivel3
 from nucleo.tabela import DefinicaoInstrucao, TabelaArquitetura, carregar_tabela_arquivo
-from nucleo.tradutor_classico import importar_assembly_classico
+from nucleo.tradutor_classico import formatar_imagem_desmontada, importar_assembly_classico
 
 _DIR_TABELAS_PADRAO = Path(__file__).resolve().parent.parent / "tabelas_arquitetura"
 _DIR_PERFIS_PADRAO = Path(__file__).resolve().parent.parent / "perfis_processador"
@@ -942,9 +941,9 @@ def executar_cli(argv: Sequence[str] | None = None) -> int:
                     )
                 saida_txt = relatorio
             else:
-                desmontador = DesmontadorBinario(tabela)
-                saida_txt = desmontador.formatar_imagem_para_nivel(
+                saida_txt = formatar_imagem_desmontada(
                     imagem,
+                    tabela,
                     nivel_saida=args.para,
                     modelo=modelo_efetivo,
                     usar_preposicoes=args.preposicoes,
