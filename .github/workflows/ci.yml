@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
         python-version: ["3.12"]
 
     steps:
@@ -38,12 +38,11 @@ jobs:
         shell: bash
         run: pytest -q --tb=short
 
-      - name: Teste de distribuição por wheel fora da árvore-fonte
+      - name: Teste de pacote distribuível fora da árvore-fonte
         shell: bash
         run: |
           python - <<'EOF'
           import pathlib
-          import shutil
           import subprocess
           import sys
           import tempfile
@@ -62,7 +61,7 @@ jobs:
                   check=True,
               )
               wheels = list(dist_dir.glob("lusocodigo-*.whl"))
-              assert len(wheels) == 1, f"Esperado 1 wheel, obtido: {wheels}"
+              assert len(wheels) == 1, f"Esperado 1 pacote distribuível, obtido: {wheels}"
 
               venv.create(venv_dir, with_pip=True)
               if sys.platform == "win32":
@@ -84,14 +83,14 @@ jobs:
               )
               assert "x86_64_moderno" in ajuda.stdout, ajuda.stdout
 
-              prog = work_dir / "teste_wheel.luso"
+              prog = work_dir / "teste_pacote.luso"
               prog.write_text(
                   'importar "padrão/matematica.luso" como mat\n\n'
                   "função principal() -> inteiro_64:\n"
                   "    devolver mat.fatorial(5)\n",
                   encoding="utf-8",
               )
-              saida_elf = work_dir / "teste_wheel.elf"
+              saida_elf = work_dir / "teste_pacote.elf"
               subprocess.run(
                   [str(cli_venv), "compilar", str(prog), "--nivel", "3", "--alvo", "x86_64", "--formato", "elf", "-o", str(saida_elf)],
                   cwd=work_dir,
