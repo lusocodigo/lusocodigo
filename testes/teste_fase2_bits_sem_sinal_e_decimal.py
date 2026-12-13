@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import subprocess
+import sys
 import textwrap
 from pathlib import Path
 
@@ -99,8 +100,10 @@ def test_nivel2_decimal_aritmetica_comparacoes_e_conversoes_em_execucao(
     # h = 25.0, div = ((3.5 - 1.5)*2.0)/0.5 = 8.0, neg = 1.5 -> 25 + 8 + 1.5 + 0.5 = 35
     res_x64 = compilar_nivel2(codigo, tabela_x86_64)
     exe = gravar_pe_executavel(res_x64, tmp_path / "decimal_n2.exe")
-    proc = subprocess.run([str(exe)], capture_output=True, timeout=10, check=False)
-    assert proc.returncode == 35
+    assert exe.read_bytes()[:2] == b"MZ"
+    if sys.platform == "win32":
+        proc = subprocess.run([str(exe)], capture_output=True, timeout=10, check=False)
+        assert proc.returncode == 35
 
     res_arm = compilar_nivel2(codigo, tabela_arm64)
     elf = empacotar_elf64_executavel(res_arm)
@@ -141,8 +144,10 @@ def test_nivel3_decimal_em_estrutura_e_arc_em_execucao(
     # norma2 = 25.0, metade = 12.5, metade + 1.5 = 14.0 -> 14
     res_x64 = compilar_nivel3(codigo, tabela_x86_64)
     exe = gravar_pe_executavel(res_x64, tmp_path / "decimal_n3.exe")
-    proc = subprocess.run([str(exe)], capture_output=True, timeout=10, check=False)
-    assert proc.returncode == 14
+    assert exe.read_bytes()[:2] == b"MZ"
+    if sys.platform == "win32":
+        proc = subprocess.run([str(exe)], capture_output=True, timeout=10, check=False)
+        assert proc.returncode == 14
 
     res_arm = compilar_nivel3(codigo, tabela_arm64)
     elf = empacotar_elf64_executavel(res_arm)

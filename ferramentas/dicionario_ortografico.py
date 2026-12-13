@@ -36,9 +36,9 @@ from nucleo.nivel3.arvore_n3 import TIPOS_BASE_N3
 from nucleo.nivel3.lexico_n3 import PALAVRAS_CHAVE_N3
 from nucleo.nivel3.sintatico_n3 import analisar_nivel3
 from nucleo.nivel3.verificador_n3 import FUNCOES_PADRAO_N3, verificar_tipos_nivel3
+from nucleo.recursos import obter_diretorio_tabelas
 from nucleo.tabela import TabelaArquitetura, carregar_tabela_arquivo
 
-_DIR_RAIZ_PADRAO = Path(__file__).resolve().parent.parent
 _PADRAO_IDENTIFICADOR = re.compile(
     r"[A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç_][A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_]*"
 )
@@ -350,7 +350,7 @@ class VocabularioLusoCodigo:
 
     def __init__(self, diretorio_tabelas: Path | None = None) -> None:
         """Inicializa os índices e carrega o vocabulário base e as tabelas de arquitetura."""
-        self.diretorio_tabelas = diretorio_tabelas or (_DIR_RAIZ_PADRAO / "tabelas_arquitetura")
+        self.diretorio_tabelas = diretorio_tabelas or obter_diretorio_tabelas()
         self.tabelas: dict[str, TabelaArquitetura] = {}
         self.entradas: dict[str, EntradaVocabulario] = {}
         self._indice_sem_acento: dict[str, str] = {}

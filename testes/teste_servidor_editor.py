@@ -12,6 +12,7 @@ from ferramentas.servidor_editor import (
     executar_servidor_stdio,
     ler_mensagem_lsp,
 )
+from nucleo.recursos import obter_versao_pacote
 
 
 def test_vocabulario_corrige_palavras_todos_os_niveis_preservando_strings_e_comentarios() -> None:
@@ -172,5 +173,6 @@ def test_transporte_stdio_content_length_utf8() -> None:
     m2 = ler_mensagem_lsp(saida)
     m3 = ler_mensagem_lsp(saida)
     assert m1 is not None and m1["id"] == 1
+    assert m1["result"]["serverInfo"]["version"] == obter_versao_pacote()
     assert m2 is not None and m2["params"]["diagnostics"] == []
     assert m3 is not None and m3["id"] == 2

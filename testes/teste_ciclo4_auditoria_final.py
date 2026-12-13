@@ -5,6 +5,7 @@ from __future__ import annotations
 import shutil
 import struct
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -158,8 +159,10 @@ função principal() -> inteiro_64:
     res = compilar_nivel2(codigo, tabela_x86_64)
     exe = tmp_path / "reg_alloc.exe"
     gravar_pe_executavel(res, exe, ponto_entrada_simbolo="__inicio_lusocodigo")
-    proc = subprocess.run([str(exe)], capture_output=True, text=True, timeout=15)
-    assert proc.returncode == 45
+    assert exe.read_bytes()[:2] == b"MZ"
+    if sys.platform == "win32":
+        proc = subprocess.run([str(exe)], capture_output=True, text=True, timeout=15)
+        assert proc.returncode == 45
 
     # Regressão específica de para_cada com 5 variáveis vivas (2*10 + 20 + 30 + 40 = 110)
     codigo_para = """
@@ -179,8 +182,10 @@ função principal() -> inteiro_64:
     res_para = compilar_nivel2(codigo_para, tabela_x86_64)
     exe_para = tmp_path / "bug_para_cada.exe"
     gravar_pe_executavel(res_para, exe_para, ponto_entrada_simbolo="__inicio_lusocodigo")
-    proc_para = subprocess.run([str(exe_para)], capture_output=True, text=True, timeout=15)
-    assert proc_para.returncode == 110
+    assert exe_para.read_bytes()[:2] == b"MZ"
+    if sys.platform == "win32":
+        proc_para = subprocess.run([str(exe_para)], capture_output=True, text=True, timeout=15)
+        assert proc_para.returncode == 110
 
     # 4. Nível 3 completo compilado com Linear Scan ativo
     res_n3 = compilar_nivel3(
@@ -189,7 +194,9 @@ função principal() -> inteiro_64:
     )
     exe_n3 = tmp_path / "reg_alloc_n3.exe"
     gravar_pe_executavel(res_n3, exe_n3, ponto_entrada_simbolo="__inicio_lusocodigo")
-    assert subprocess.run([str(exe_n3)], capture_output=True, timeout=15).returncode == 42
+    assert exe_n3.read_bytes()[:2] == b"MZ"
+    if sys.platform == "win32":
+        assert subprocess.run([str(exe_n3)], capture_output=True, timeout=15).returncode == 42
 
 
 def test_lsp_utf16_completo_e_namespace_seguro(tmp_path: Path) -> None:

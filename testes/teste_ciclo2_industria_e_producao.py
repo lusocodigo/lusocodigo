@@ -6,6 +6,7 @@ import hashlib
 import shutil
 import struct
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -47,9 +48,12 @@ def _caminho_wsl(p: Path) -> str:
     return f"/mnt/{drive}{resto}"
 
 
-def _executar_pe(tmp_path: Path, nome: str, res: ResultadoBinario) -> subprocess.CompletedProcess[str]:
+def _executar_pe(tmp_path: Path, nome: str, res: ResultadoBinario) -> subprocess.CompletedProcess[str] | None:
     exe = tmp_path / nome
     gravar_pe_executavel(res, exe, ponto_entrada_simbolo="__inicio_lusocodigo")
+    assert exe.read_bytes()[:2] == b"MZ"
+    if sys.platform != "win32":
+        return None
     return subprocess.run([str(exe)], capture_output=True, text=True, timeout=15)
 
 
@@ -176,11 +180,12 @@ função principal() -> inteiro_64:
 """
     res = compilar_nivel3(codigo, tabela_x86_64)
     proc = _executar_pe(tmp_path, "dec_fmt.exe", res)
-    assert proc.returncode == 0
-    linhas = proc.stdout.strip().splitlines()
-    assert len(linhas) == 2
-    assert "e+16" in linhas[0]
-    assert linhas[1] == "+Inf"
+    if proc is not None:
+        assert proc.returncode == 0
+        linhas = proc.stdout.strip().splitlines()
+        assert len(linhas) == 2
+        assert "e+16" in linhas[0]
+        assert linhas[1] == "+Inf"
 
 
 def test_heap_os_dinamico_maior_que_256kib_e_splitting_pe(
@@ -209,7 +214,8 @@ função principal() -> inteiro_64:
 """
     res = compilar_nivel2(codigo_n2, tabela_x86_64)
     proc = _executar_pe(tmp_path, "heap_grande.exe", res)
-    assert proc.returncode == 41
+    if proc is not None:
+        assert proc.returncode == 41
 
 
 def test_largura_reais_inteiros_e_booleano_e_fraco_arc(
@@ -227,7 +233,8 @@ função principal() -> inteiro_64:
     res_n2 = compilar_nivel2(codigo_n2, tabela_x86_64)
     proc_n2 = _executar_pe(tmp_path, "int8_wrap.exe", res_n2)
     # x = -128 -> -128 + 128 + 1 = 1
-    assert proc_n2.returncode == 1
+    if proc_n2 is not None:
+        assert proc_n2.returncode == 1
 
     codigo_n3 = """
 estrutura No:
@@ -243,7 +250,8 @@ função principal() -> inteiro_64:
     res_n3 = compilar_nivel3(codigo_n3, tabela_x86_64)
     proc_n3 = _executar_pe(tmp_path, "fraco_arc.exe", res_n3)
     # Ambos têm rc=1 porque os campos fraco não retêm -> 1*10 + 1 = 11
-    assert proc_n3.returncode == 11
+    if proc_n3 is not None:
+        assert proc_n3.returncode == 11
 
 
 @pytest.mark.skipif(not _wsl_disponivel(), reason="WSL Ubuntu com ld/readelf não disponível")

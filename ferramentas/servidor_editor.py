@@ -40,6 +40,7 @@ from nucleo.montador import (
     resolver_perfil_cpu,
 )
 from nucleo.nivel2.lexico_n2 import PALAVRAS_CHAVE_N2
+from nucleo.recursos import obter_diretorio_perfis, obter_versao_pacote
 from nucleo.tabela import DefinicaoInstrucao, TabelaArquitetura
 
 from ferramentas.protocolo_editor import (
@@ -63,7 +64,7 @@ from ferramentas.protocolo_editor import (
     ler_mensagem_lsp as ler_mensagem_lsp,
 )
 
-_DIR_PERFIS_PROCESSADOR = Path(__file__).resolve().parent.parent / "perfis_processador"
+_DIR_PERFIS_PROCESSADOR = obter_diretorio_perfis()
 _PALAVRAS_CHAVE_N2_NORM = {
     remover_diacriticos(p).casefold() for p in PALAVRAS_CHAVE_N2
 } | {"montagem", "nativo", "fim", "montador_inicio", "montador_fim"}
@@ -113,7 +114,7 @@ class ServidorLSP:
                             "documentSymbolProvider": True,
                             "definitionProvider": True,
                         },
-                        "serverInfo": {"name": "lusocodigo-editor", "version": "0.2.0"},
+                        "serverInfo": {"name": "lusocodigo-editor", "version": obter_versao_pacote()},
                     },
                 }
             ]

@@ -6,6 +6,8 @@ build-backend = "setuptools.build_meta"
 name = "lusocodigo"
 version = "0.1.0"
 description = "LusoCódigo (.luso): compilador multinível em Português de Portugal Clássico com tabelas externas de arquiteturas."
+readme = "LEIA_ME.md"
+license = { file = "LICENSE" }
 requires-python = ">=3.12"
 dependencies = []
 
@@ -20,8 +22,22 @@ dev = [
 lusocodigo = "ferramentas.linha_comandos:main"
 lusocodigo-editor = "ferramentas.servidor_editor:main"
 
-[tool.setuptools.packages.find]
-include = ["nucleo*", "empacotadores*", "ferramentas*"]
+[tool.setuptools]
+packages = [
+    "nucleo",
+    "nucleo.nivel2",
+    "nucleo.nivel3",
+    "empacotadores",
+    "ferramentas",
+    "tabelas_arquitetura",
+    "perfis_processador",
+    "biblioteca",
+]
+
+[tool.setuptools.package-data]
+tabelas_arquitetura = ["*.json", "*/*.json"]
+perfis_processador = ["*.json"]
+biblioteca = ["*.luso"]
 
 [tool.pytest.ini_options]
 testpaths = ["testes"]

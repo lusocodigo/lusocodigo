@@ -191,3 +191,9 @@ pytest -q
 - [MANUAL_INICIANTE.md](file:///c:/Users/JPara/Desktop/Luso_Código/documentacao/MANUAL_INICIANTE.md) — Manual passo a passo para iniciantes (com configuração de terminal Windows, biblioteca padrão, Raio-X e exercícios resolvidos).
 - [ESPECIFICACAO.md](file:///c:/Users/JPara/Desktop/Luso_Código/documentacao/ESPECIFICACAO.md) — Especificação formal da linguagem, gramática, tipos, contagem automática de referências e contrato das tabelas estruturadas.
 - [CONTRIBUIR.md](file:///c:/Users/JPara/Desktop/Luso_Código/CONTRIBUIR.md) — Guia de contribuição, arquitetura de módulos e como adicionar arquiteturas ou instruções.
+
+---
+
+## Licença
+
+Distribuído sob a **Licença MIT** ([LICENSE](file:///c:/Users/JPara/Desktop/Luso_Código/LICENSE)).

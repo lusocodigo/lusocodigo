@@ -45,6 +45,7 @@ from ferramentas.raio_x import (
 from ferramentas.servidor_editor import executar_servidor_stdio
 from ferramentas.terminal_utf8 import configurar_terminal_utf8
 from nucleo.erros import ErroLusoCodigo, formatar_erro_com_contexto
+from nucleo.recursos import obter_diretorio_perfis, obter_diretorio_tabelas
 from nucleo.montador import (
     DiretivasCabecalho,
     PerfilCPUResolvido,
@@ -61,8 +62,8 @@ from nucleo.simulador import simular_codigo_nivel1, simular_codigo_nivel2, simul
 from nucleo.tabela import DefinicaoInstrucao, TabelaArquitetura, carregar_tabela_arquivo
 from nucleo.tradutor_classico import formatar_imagem_desmontada, importar_assembly_classico
 
-_DIR_TABELAS_PADRAO = Path(__file__).resolve().parent.parent / "tabelas_arquitetura"
-_DIR_PERFIS_PADRAO = Path(__file__).resolve().parent.parent / "perfis_processador"
+_DIR_TABELAS_PADRAO = obter_diretorio_tabelas()
+_DIR_PERFIS_PADRAO = obter_diretorio_perfis()
 _NIVEIS_OPCOES: list[str] = ["auto", "0.1", "0.2", "0.3", "0.4", "1", "2", "3"]
 
 

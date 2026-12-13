@@ -54,13 +54,14 @@ from nucleo.nivel2.otimizador_n2 import otimizar_programa_n2
 from nucleo.nivel2.sintatico_n2 import analisar_nivel2
 from nucleo.nivel2.verificador_n2 import verificar_tipos
 from nucleo.nivel3 import traduzir_nivel3_para_nivel2
+from nucleo.recursos import obter_diretorio_perfis
 from nucleo.tabela import TabelaArquitetura
 from nucleo.tradutor_classico import (
     formatar_instrucao_classica,
     formatar_instrucao_luso_nivel,
 )
 
-_DIR_PERFIS_PADRAO = Path(__file__).resolve().parent.parent / "perfis_processador"
+_DIR_PERFIS_PADRAO = obter_diretorio_perfis()
 
 
 def _formatar_mnemonica_luso(inst: InstrucaoDesmontada) -> str:

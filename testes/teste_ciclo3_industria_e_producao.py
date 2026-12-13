@@ -5,6 +5,7 @@ from __future__ import annotations
 import shutil
 import struct
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -54,9 +55,12 @@ def _caminho_wsl(p: Path) -> str:
     return f"/mnt/{drive}{resto}"
 
 
-def _executar_pe(tmp_path: Path, nome: str, res: ResultadoBinario) -> subprocess.CompletedProcess[str]:
+def _executar_pe(tmp_path: Path, nome: str, res: ResultadoBinario) -> subprocess.CompletedProcess[str] | None:
     exe = tmp_path / nome
     gravar_pe_executavel(res, exe, ponto_entrada_simbolo="__inicio_lusocodigo")
+    assert exe.read_bytes()[:2] == b"MZ"
+    if sys.platform != "win32":
+        return None
     return subprocess.run([str(exe)], capture_output=True, text=True, timeout=15)
 
 
@@ -87,7 +91,8 @@ função principal() -> inteiro_64:
 """
     res = compilar_nivel2(codigo, tabela_x86_64)
     proc = _executar_pe(tmp_path, "heap_seguro.exe", res)
-    assert proc.returncode == 42
+    if proc is not None:
+        assert proc.returncode == 42
 
 
 def test_escopo_tipos_atribuicao_indice_para_cada_e_decimal(
@@ -116,7 +121,8 @@ função principal() -> inteiro_64:
     res_n2 = compilar_nivel2(codigo_n2, tabela_x86_64)
     proc_n2 = _executar_pe(tmp_path, "escopos.exe", res_n2)
     # (305 - 305) + 10 + (1+2+3) = 16
-    assert proc_n2.returncode == 16
+    if proc_n2 is not None:
+        assert proc_n2.returncode == 16
 
     codigo_n3 = """
 função principal() -> inteiro_64:
@@ -128,10 +134,11 @@ função principal() -> inteiro_64:
 """
     res_n3 = compilar_nivel3(codigo_n3, tabela_x86_64)
     proc_n3 = _executar_pe(tmp_path, "dec_extremos.exe", res_n3)
-    assert proc_n3.returncode == 0
-    linhas = proc_n3.stdout.strip().splitlines()
-    assert linhas[0] == "1.0e+16"
-    assert linhas[1] == "1.0e-5"
+    if proc_n3 is not None:
+        assert proc_n3.returncode == 0
+        linhas = proc_n3.stdout.strip().splitlines()
+        assert linhas[0] == "1.0e+16"
+        assert linhas[1] == "1.0e-5"
 
 
 def test_fraco_rejeita_primitivo_e_aceita_nulo_em_atribuicao() -> None:
@@ -179,8 +186,9 @@ def test_pe_aslr_reloc_e_coff_obj(
     reloc_rva, reloc_sz = struct.unpack_from("<II", pe_bytes, e_lfanew + 24 + 112 + 5 * 8)
     assert reloc_rva > 0 and reloc_sz >= 12
     proc = _executar_pe(tmp_path, "aslr.exe", res_n3)
-    assert proc.returncode == 0
-    assert "ASLR OK" in proc.stdout
+    if proc is not None:
+        assert proc.returncode == 0
+        assert "ASLR OK" in proc.stdout
 
     # COFF64 .obj via CLI --formato coff
     src_app = tmp_path / "coff_app.luso"
@@ -349,7 +357,9 @@ função principal() -> inteiro_64:
         encoding="utf-8",
     )
     res_ns = compilar_ficheiro_nivel2(main_luso, tabela_x86_64)
-    assert _executar_pe(tmp_path, "ns.exe", res_ns).returncode == 23
+    proc_ns = _executar_pe(tmp_path, "ns.exe", res_ns)
+    if proc_ns is not None:
+        assert proc_ns.returncode == 23
 
     mod_err = tmp_path / "mod_err.luso"
     mod_err.write_text("função f() -> inteiro_64:\n    inteiro_64 x = 1\n    devolver nao_existe\n", encoding="utf-8")

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -25,9 +26,12 @@ def _executar_pe(
     nome: str,
     resultado: ResultadoBinario,
     entrada: str | None = None,
-) -> subprocess.CompletedProcess[str]:
+) -> subprocess.CompletedProcess[str] | None:
     caminho = tmp_path / nome
     gravar_pe_executavel(resultado, caminho, ponto_entrada_simbolo="__inicio_lusocodigo")
+    assert caminho.read_bytes()[:2] == b"MZ"
+    if sys.platform != "win32":
+        return None
     return subprocess.run(
         [str(caminho)],
         input=entrada,
@@ -81,7 +85,8 @@ função principal() -> inteiro_64:
 
     res_x64 = compilar_nivel2(codigo, tabela_x86_64)
     proc = _executar_pe(tmp_path, "p1_construtos.exe", res_x64)
-    assert proc.returncode == 71
+    if proc is not None:
+        assert proc.returncode == 71
 
 
 def test_p1_mais_de_4_parametros_e_mais_de_32_locais_pe_e_arm64(
@@ -112,7 +117,8 @@ função principal() -> inteiro_64:
 
     res_x64 = compilar_nivel2(codigo, tabela_x86_64)
     proc = _executar_pe(tmp_path, "p1_params_locais.exe", res_x64)
-    assert proc.returncode == 62
+    if proc is not None:
+        assert proc.returncode == 62
 
 
 def test_p1_analise_retorno_definitivo_rejeita_funcao_sem_devolver(
@@ -165,8 +171,9 @@ função principal() -> inteiro_64:
     )
     res = compilar_ficheiro_nivel3(principal, tabela_x86_64)
     proc = _executar_pe(tmp_path, "p1_modulos.exe", res)
-    assert proc.returncode == 42
-    assert "Módulo OK" in proc.stdout
+    if proc is not None:
+        assert proc.returncode == 42
+        assert "Módulo OK" in proc.stdout
 
     # Teste de ciclo
     a = tmp_path / "a.luso"
@@ -200,8 +207,9 @@ função principal() -> inteiro_64:
 """
     res = compilar_nivel3(codigo, tabela_x86_64)
     proc = _executar_pe(tmp_path, "p1_n3_io.exe", res, entrada="Lusitania\n")
-    assert proc.returncode == 40
-    assert proc.stdout.strip() == "Lusitania:-42:3.14"
+    if proc is not None:
+        assert proc.returncode == 40
+        assert proc.stdout.strip() == "Lusitania:-42:3.14"
 
 
 def test_p1_lsp_evoluido_simbolos_definicao_e_diagnostico_motor() -> None:

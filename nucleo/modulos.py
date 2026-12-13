@@ -20,8 +20,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from nucleo.erros import ErroSintatico
+from nucleo.recursos import obter_diretorio_biblioteca
 
-_DIR_BIBLIOTECA_PADRAO = Path(__file__).resolve().parent.parent / "biblioteca"
+_DIR_BIBLIOTECA_PADRAO = obter_diretorio_biblioteca()
 
 _PADRAO_IMPORTAR = re.compile(
     r'^importar\s+"([^"]+)"(?:\s+como\s+([A-Za-z_ÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç]\w*))?\s*(?:(?:[;#]|//).*)?$'

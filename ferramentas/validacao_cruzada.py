@@ -15,6 +15,7 @@ from pathlib import Path
 
 from ferramentas.terminal_utf8 import configurar_terminal_utf8
 from nucleo.montador import montar_codigo_fonte
+from nucleo.recursos import obter_diretorio_tabelas
 from nucleo.tabela import TabelaArquitetura, carregar_tabela_arquivo
 
 
@@ -144,7 +145,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--tabela",
         type=Path,
-        default=Path(__file__).resolve().parent.parent / "tabelas_arquitetura" / "x86_64.json",
+        default=obter_diretorio_tabelas() / "x86_64.json",
         help="Tabela de arquitetura JSON para ficheiros .luso.",
     )
     args = parser.parse_args(list(argv) if argv is not None else None)

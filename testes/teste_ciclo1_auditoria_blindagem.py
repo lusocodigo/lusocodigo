@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -31,9 +32,12 @@ def _executar_pe(
     nome: str,
     res: ResultadoBinario,
     entrada: str | None = None,
-) -> subprocess.CompletedProcess[str]:
+) -> subprocess.CompletedProcess[str] | None:
     caminho = tmp_path / nome
     gravar_pe_executavel(res, caminho, ponto_entrada_simbolo="__inicio_lusocodigo")
+    assert caminho.read_bytes()[:2] == b"MZ"
+    if sys.platform != "win32":
+        return None
     return subprocess.run(
         [str(caminho)],
         input=entrada,
@@ -116,7 +120,8 @@ função principal() -> inteiro_64:
     res1 = compilar_nivel3(codigo_isolado, tabela_x86_64)
     proc1 = _executar_pe(tmp_path, "ler_isolado.exe", res1, entrada="Lisboa\nPorto\n")
     # 6 * 10 + 5 = 65
-    assert proc1.returncode == 65
+    if proc1 is not None:
+        assert proc1.returncode == 65
 
     # 2. UTF-8 por codepoints: "Ação" -> 4 chars, índice 1 = 'ç' (231), índice 2 = 'ã' (227)
     codigo_utf8 = """
@@ -133,7 +138,8 @@ função principal() -> inteiro_64:
 """
     res2 = compilar_nivel3(codigo_utf8, tabela_x86_64)
     proc2 = _executar_pe(tmp_path, "utf8_chars.exe", res2)
-    assert proc2.returncode == 2
+    if proc2 is not None:
+        assert proc2.returncode == 2
 
 
 def test_n3_curto_circuito_real_decimal_especiais_e_double_free_pe(
@@ -172,8 +178,9 @@ função principal() -> inteiro_64:
 """
     res = compilar_nivel3(codigo, tabela_x86_64)
     proc = _executar_pe(tmp_path, "blindagem_n3.exe", res)
-    assert proc.returncode == 1
-    assert proc.stdout.strip() == "NaN|+Inf|-Inf"
+    if proc is not None:
+        assert proc.returncode == 1
+        assert proc.stdout.strip() == "NaN|+Inf|-Inf"
 
 
 def test_detetar_nivel_importar_n2_e_comentarios_modulos(tmp_path: Path, tabela_x86_64: TabelaArquitetura) -> None:

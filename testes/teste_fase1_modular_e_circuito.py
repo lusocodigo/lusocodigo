@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -227,8 +228,10 @@ def test_montador_inicio_condicional_multi_arquitetura(
 
     res_x64 = compilar_nivel2(codigo_limpo, tabela_x86_64)
     exe = gravar_pe_executavel(res_x64, tmp_path / "condicional.exe")
-    proc = subprocess.run([str(exe)], capture_output=True, timeout=10, check=False)
-    assert proc.returncode == 42
+    assert exe.read_bytes()[:2] == b"MZ"
+    if sys.platform == "win32":
+        proc = subprocess.run([str(exe)], capture_output=True, timeout=10, check=False)
+        assert proc.returncode == 42
 
     res_arm = compilar_nivel2(codigo_limpo, tabela_arm64)
     elf = empacotar_elf64_executavel(res_arm)

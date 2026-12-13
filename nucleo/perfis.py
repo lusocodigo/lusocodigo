@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from nucleo.erros import ErroCodificacao, ErroSintatico
+from nucleo.recursos import obter_diretorio_perfis, obter_diretorio_tabelas
 from nucleo.tabela import (
     TabelaArquitetura,
     _ler_json_tabela,
@@ -28,8 +29,8 @@ from nucleo.tabela import (
 
 NIVEIS_SUPORTADOS: tuple[str, ...] = ("0.1", "0.2", "0.3", "0.4", "1", "2", "3")
 _RAIZ_PROJETO = Path(__file__).resolve().parent.parent
-_DIR_PERFIS_PADRAO = _RAIZ_PROJETO / "perfis_processador"
-_DIR_TABELAS_PADRAO = _RAIZ_PROJETO / "tabelas_arquitetura"
+_DIR_PERFIS_PADRAO = obter_diretorio_perfis()
+_DIR_TABELAS_PADRAO = obter_diretorio_tabelas()
 
 
 @dataclass(frozen=True)

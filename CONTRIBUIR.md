@@ -20,6 +20,8 @@ Obrigado pelo interesse em contribuir para o **LusoCódigo**! Este documento des
 
 ```
 Luso_Código/
+├── .github/workflows/       # Integração contínua (ci.yml) em Linux e Windows
+├── LICENSE                  # Licença MIT
 ├── biblioteca/              # Biblioteca padrão em .luso (matematica, colecoes, texto, formatacao)
 ├── documentacao/            # Especificação formal (ESPECIFICACAO.md) e manual (MANUAL_INICIANTE.md)
 ├── empacotadores/           # executavel_linux.py, executavel_windows.py, executavel_macos.py,
@@ -31,7 +33,7 @@ Luso_Código/
 ├── nucleo/                  # motor_binario.py, montador.py, perfis.py, sintese_nivel1.py,
 │   │                        # tradutor_classico.py, simulador.py, desmontador.py, lexico.py,
 │   │                        # modulos.py, tabela.py, representacao_intermedia.py,
-│   │                        # convencao_chamada.py, erros.py
+│   │                        # convencao_chamada.py, recursos.py, erros.py
 │   ├── nivel2/              # lexico_n2.py, sintatico_n2.py, arvore_n2.py, verificador_n2.py,
 │   │                        # otimizador_n2.py, gerador_n2.py, execucao_n2.py
 │   └── nivel3/              # lexico_n3.py, sintatico_n3.py, arvore_n3.py, verificador_n3.py,
