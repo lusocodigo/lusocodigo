@@ -110,7 +110,7 @@ class DefinicaoEtiqueta:
 
 @dataclass(frozen=True)
 class DiretivaOrigem:
-    """Diretiva de programação direta no equipamento físico (bare-metal) `origem <endereço>` que define ou avança o endereço atual."""
+    """Diretiva de programação direta no equipamento físico `origem <endereço>` que define ou avança o endereço atual."""
 
     endereco: int
     linha: int = 0
@@ -118,7 +118,7 @@ class DiretivaOrigem:
 
 @dataclass(frozen=True)
 class DiretivaDados:
-    """Diretiva de programação direta no equipamento físico (bare-metal) `octetos`/`palavras` que emite octetos literais no binário."""
+    """Diretiva de programação direta no equipamento físico `octetos`/`palavras` que emite octetos literais no binário."""
 
     dados: bytes
     linha: int = 0

@@ -1,8 +1,8 @@
 ; ============================================================================
 ; Exemplo Nível 0.1 — Conversão Direta para Binário e Visual (1 + ... + 10 = 55)
-; Conceito: conversão direta do Nível 0.2/0.3 para bits literais (`0` e `1`,
-;           agrupados em octetos de 8 bits), com representação visual gráfica
-;           em texto (`█` = bit 1, `░` = bit 0) nos comentários pedagógicos.
+; Conceito: conversão direta do Nível 0.2/0.3 para dígitos binários literais (`0` e `1`,
+;           agrupados em octetos de 8 dígitos binários), com representação visual gráfica
+;           em texto (`█` = dígito binário 1, `░` = dígito binário 0) nos comentários pedagógicos.
 ; ============================================================================
 
 .nível "0.1"

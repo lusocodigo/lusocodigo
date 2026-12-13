@@ -28,12 +28,12 @@ _CARACTERES_ID = frozenset(
 )
 
 _MAPA_COMPLETION_KIND: dict[str, int] = {
-    "palavra_chave": 14,     # Palavra-chave (Keyword)
-    "diretiva_montagem": 14, # Palavra-chave (Keyword)
-    "tipo": 25,              # Parâmetro de tipo (TypeParameter)
-    "funcao_padrao": 3,      # Função (Function)
-    "instrucao": 3,          # Função (Function)
-    "registo": 6,            # Variável (Variable)
+    "palavra_chave": 14,     # Palavra-chave
+    "diretiva_montagem": 14, # Palavra-chave
+    "tipo": 25,              # Parâmetro de tipo
+    "funcao_padrao": 3,      # Função
+    "instrucao": 3,          # Função
+    "registo": 6,            # Variável
 }
 
 

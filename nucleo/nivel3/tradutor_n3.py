@@ -216,7 +216,7 @@ class _TradutorNivel3:
                     ext_decls.append(f"externo função {m.group(1)}")
             partes.append("\n".join(ext_decls))
 
-        # Estruturas com até 4 campos recebem função construtora dedicada; maiores são alocadas em linha (inline).
+        # Estruturas com até 4 campos recebem função construtora dedicada; maiores são alocadas em linha.
         for idx_est, est in enumerate(self.programa.estruturas):
             self.fabricas.append(self._gerar_destrutor_estrutura(est, idx_est))
             if len(est.campos) <= 4:

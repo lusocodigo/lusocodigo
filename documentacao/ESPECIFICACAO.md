@@ -115,12 +115,12 @@ Estende o Nível 2 com:
 
 | Tipo | Largura / Representação | Intervalo / Semântica |
 |------|--------------------------|-----------------------|
-| `inteiro_8` | 8 bits com sinal | `-128 .. 127` |
-| `inteiro_16` | 16 bits com sinal | `-32768 .. 32767` |
-| `inteiro_32` | 32 bits com sinal | `-2147483648 .. 2147483647` |
-| `inteiro_64` | 64 bits com sinal | `-9223372036854775808 .. 9223372036854775807` |
-| `caractere` | 8 bits sem sinal | `0 .. 255` |
-| `booleano` | 8/64 bits | `0` (`falso`) ou `1` (`verdadeiro`) |
+| `inteiro_8` | 8 dígitos binários com sinal | `-128 .. 127` |
+| `inteiro_16` | 16 dígitos binários com sinal | `-32768 .. 32767` |
+| `inteiro_32` | 32 dígitos binários com sinal | `-2147483648 .. 2147483647` |
+| `inteiro_64` | 64 dígitos binários com sinal | `-9223372036854775808 .. 9223372036854775807` |
+| `caractere` | 8 dígitos binários sem sinal | `0 .. 255` |
+| `booleano` | 8 ou 64 dígitos binários | `0` (`falso`) ou `1` (`verdadeiro`) |
 | `decimal` | Vírgula flutuante de 64 dígitos binários | Ponto flutuante de precisão dupla |
 | `ponteiro` | 64 dígitos binários | Endereço de memória (`0` aceite como nulo) |
 | `vazio` | — | Apenas tipo de retorno de função |

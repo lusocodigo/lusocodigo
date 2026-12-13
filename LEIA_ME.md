@@ -196,4 +196,4 @@ pytest -q
 
 ## Licença
 
-Distribuído sob a **Licença MIT** ([LICENSE](file:///c:/Users/JPara/Desktop/Luso_Código/LICENSE)).
+Distribuído sob a **Licença MIT** ([LICENCA](file:///c:/Users/JPara/Desktop/Luso_Código/LICENCA)).

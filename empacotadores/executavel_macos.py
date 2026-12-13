@@ -23,7 +23,7 @@ _MH_DYLDLINK = 0x4                        # Preparado para o ligador dinâmico d
 _MH_TWOLEVEL = 0x80                       # Espaço de nomes a dois níveis (MH_TWOLEVEL)
 _MH_PIE = 0x200000                        # Executável independente de posição (MH_PIE)
 
-# Identificadores dos comandos de carregamento (load commands) que estruturam segmentos, símbolos e arranque.
+# Identificadores dos comandos de carregamento que estruturam segmentos, símbolos e arranque.
 _LC_SEGMENT_64 = 0x19                     # Mapeamento de segmento de 64 bits (LC_SEGMENT_64)
 _LC_SYMTAB = 0x02                         # Tabela de símbolos estática (LC_SYMTAB)
 _LC_DYSYMTAB = 0x0B                       # Tabela de símbolos dinâmica (LC_DYSYMTAB)
@@ -51,7 +51,7 @@ _MAPA_RELOCACOES_MACHO: dict[tuple[int, str], tuple[int, int, int]] = {
     (_CPU_TYPE_ARM64, "abs_64"): (0, 0, 3),       # Endereço absoluto de 64 bits (ARM64, ARM64_RELOC_UNSIGNED)
 }
 
-# Constantes da assinatura digital local (ad-hoc) exigida pelo macOS em arquitetura ARM de 64 bits (ARM64 / Apple Silicon).
+# Constantes da assinatura digital local exigida pelo macOS em arquitetura ARM de 64 bits (ARM64 / Apple Silicon).
 _CSMAGIC_EMBEDDED_SIGNATURE = 0xFADE0CC0
 _CSMAGIC_CODEDIRECTORY = 0xFADE0C02
 _CS_ADHOC = 0x00000002
@@ -64,7 +64,7 @@ def _construir_assinatura_adhoc(
     ident: bytes = b"lusocodigo\x00",
     exec_seg_limit: int = 0,
 ) -> bytes:
-    """Constrói um superbloco de assinatura digital local (SuperBlob LC_CODE_SIGNATURE ad-hoc) com resumos criptográficos por página (versão 0x20400)."""
+    """Constrói um superbloco de assinatura digital local (SuperBlob LC_CODE_SIGNATURE) com resumos criptográficos por página (versão 0x20400)."""
     # Divide todo o executável anterior à assinatura em páginas de 4 KiB e calcula um resumo criptográfico por página.
     code_limit = len(dados_binario)
     page_size = 4096

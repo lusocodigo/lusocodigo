@@ -35,7 +35,7 @@ Os **níveis de abstração** funcionam como uma escada de conversão direta ped
 | **0.4** | **Linguagem de Montagem Luso (Ordem Uniforme)** | Rigor 1-para-1 com um modelo de processador (`.arquitetura` e `.modelo`, sem síntese), mas com **ordem uniforme de destino no fim** (`origem → destino` e `esquerda, direita → destino`) e vírgulas ou preposições livres (`para`, `em`, `com`, `de`). | `.nível "0.4"`, `mover_valor 42 para registo_acumulador_64` |
 | **0.3** | **Linguagem de Montagem Direta de Processador (Clássico)** | Linguagem de montagem direta 1-para-1 para **uma arquitetura e um modelo específico de processador** (`.arquitetura` e `.modelo`). Usa apenas vírgulas, a ordem nativa dos operandos e os códigos de operação reais desse processador, sem registos universais nem síntese oculta. | `.nível "0.3"`, `.modelo "x86_64_generico"`, `mover_valor(registo_acumulador_64, 42)` |
 | **0.2** | **Hexadecimal Direto** | Tradução direta, octeto a octeto, das instruções do Nível 0.3 para código hexadecimal (`0-9`, `A-F`). | `.nível "0.2"`, `48 C7 C0 2A 00 00 00  C3` |
-| **0.1** | **Binário Direto e Visual** | Conversão direta do Nível 0.2/0.3 para binário puro (`0` e `1` agrupados em octetos de 8 bits), com opção de visualização gráfica em texto (`█`/`░`). | `.nível "0.1"`, `01001000 11000111 11000000 ...` |
+| **0.1** | **Binário Direto e Visual** | Conversão direta do Nível 0.2/0.3 para binário puro (`0` e `1` agrupados em octetos de 8 dígitos binários), com opção de visualização gráfica em texto (`█`/`░`). | `.nível "0.1"`, `01001000 11000111 11000000 ...` |
 
 > **Dica de aprendizagem:** começa sempre no **Nível 3**. Quando dominares variáveis, ciclos e funções, usa o comando `lusocodigo inspecionar` para veres o mesmo programa transformado em Nível 2, Nível 1 e octetos binários!
 
@@ -141,7 +141,7 @@ Uma **variável** é uma caixa com nome e tipo fixo onde guardas um valor. No Lu
 |------|--------------|---------|
 | `inteiro_64` | Números inteiros grandes com sinal (padrão recomendado) | `inteiro_64 idade = 21` |
 | `inteiro_32`, `inteiro_16`, `inteiro_8` | Inteiros mais pequenos (úteis perto do hardware) | `inteiro_8 temperatura = -5` |
-| `decimal` | Números com casas decimais (64 bits IEEE-754) | `decimal preço = 12.50` |
+| `decimal` | Números com casas decimais (64 dígitos binários IEEE-754) | `decimal preço = 12.50` |
 | `booleano` | Verdade ou mentira (`verdadeiro` ou `falso`) | `booleano ativo = verdadeiro` |
 | `caractere` | Um único caractere entre aspas simples | `caractere letra = 'A'` |
 | `texto` | Cadeia de caracteres em codificação universal entre aspas duplas | `texto cidade = "Coimbra"` |
@@ -290,11 +290,11 @@ O tipo `dicionário` representa um mapa associativo dinâmico (equivalente conce
 
 ```luso
 função principal() -> inteiro_64:
-    dicionário stock = {"maçãs": 12, "peras": 8}
-    stock["laranjas"] = 15
+    dicionário armazem = {"maçãs": 12, "peras": 8}
+    armazem["laranjas"] = 15
 
-    se contém_chave(stock, "maçãs"):
-        escrever_linha("Maçãs em armazém: " + inteiro_para_texto(stock["maçãs"]))
+    se contém_chave(armazem, "maçãs"):
+        escrever_linha("Maçãs em armazém: " + inteiro_para_texto(armazem["maçãs"]))
     devolver 0
 ```
 
@@ -466,7 +466,7 @@ lusocodigo traduzir programa.luso --para 0.2
 
 ### 8.7 Descer ao Nível 0.1 (Binário Direto e Visual em Texto)
 
-O **Nível 0.1** é a conversão direta do Nível 0.2/0.3 para dígitos binários (`0` e `1`, agrupados em octetos de 8 bits):
+O **Nível 0.1** é a conversão direta do Nível 0.2/0.3 para dígitos binários (`0` e `1`, agrupados em octetos de 8 dígitos binários):
 
 ```luso
 .nível "0.1"
@@ -476,7 +476,7 @@ O **Nível 0.1** é a conversão direta do Nível 0.2/0.3 para dígitos binário
 11000011                                                        ; C3
 ```
 
-Se quiseres ver a representação **visual gráfica em texto** (`█` para `1` e `░` para `0`) para estudar cada bit visualmente:
+Se quiseres ver a representação **visual gráfica em texto** (`█` para `1` e `░` para `0`) para estudar cada dígito binário visualmente:
 
 ```powershell
 lusocodigo traduzir programa.luso --para 0.1 --visual

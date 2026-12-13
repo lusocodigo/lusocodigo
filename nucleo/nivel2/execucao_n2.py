@@ -4,12 +4,12 @@ Gera diretamente na representação intermédia do Nível 1 o ponto de entrada
 do programa (`__inicio_lusocodigo`) e o alocador de memória dinâmica
 baseado em grandes blocos pedidos ao sistema operativo, com:
 - descritor de 32 octetos apontado por `base`:
-  `[base + 0]`  ponteiro atual de alocação sequencial (bump ponteiro);
+  `[base + 0]`  ponteiro atual de alocação sequencial;
   `[base + 8]`  limite superior do bloco grande atual;
-  `[base + 16]` cabeça da lista ligada de blocos livres (free-list);
+  `[base + 16]` cabeça da lista ligada de blocos livres;
   `[base + 24]` cabeça da lista ligada de grandes blocos do sistema operativo;
-- reaproveitamento de blocos libertados com divisão (splitting) e fusão
-  adjacente (coalescing);
+- reaproveitamento de blocos libertados com divisão e fusão
+  adjacente;
 - libertação automática de todos os grandes blocos ao terminar o programa.
 """
 
@@ -216,7 +216,7 @@ def gerar_rotinas_arena_n2(self: _SuporteRuntimeN2) -> None:
     self._emitir(_inst("saltar", _etq("__alocar_fl_ciclo")))
 
     self._emitir(DefinicaoEtiqueta("__alocar_fl_achou"))
-    # Divisão de bloco (splitting): se sobrarem >= 24 octetos (8 de cabeçalho + 16 úteis), divide o bloco
+    # Divisão de bloco: se sobrarem >= 24 octetos (8 de cabeçalho + 16 úteis), divide o bloco
     self._emitir(_inst("subtrair", _reg("dados"), _reg("acumulador")))
     if self._eh_riscv:
         self._emitir(_inst("mover_valor", _reg("índice_destino"), _imm(24)))
@@ -367,7 +367,7 @@ def gerar_rotinas_arena_n2(self: _SuporteRuntimeN2) -> None:
         self._emitir(_inst("comparar", _reg("acumulador"), _imm(0)))
         self._emitir(_inst("saltar_se_menor", _etq("__alocar_slab_falhou")))
 
-    # Aproveita eventual sobra >= 24 octetos do bloco grande anterior na lista de blocos livres (free-list)
+    # Aproveita eventual sobra >= 24 octetos do bloco grande anterior na lista de blocos livres
     self._emitir(_inst("carregar_memória", _reg("índice_origem"), _mem("base", 0)))
     self._emitir(_inst("carregar_memória", _reg("dados"), _mem("base", 8)))
     self._emitir(_inst("subtrair", _reg("dados"), _reg("índice_origem")))
@@ -428,7 +428,7 @@ def gerar_rotinas_arena_n2(self: _SuporteRuntimeN2) -> None:
         self._emitir(_inst("comparar", _reg("acumulador"), _imm(0)))
         self._emitir(_inst("saltar_se_igual", _etq("__libertar_fim")))
         self._emitir(_inst("subtrair", _reg("acumulador"), _imm(8)))
-    # Evita ciclos na lista de blocos livres (free-list) em caso de dupla libertação (double-free)
+    # Evita ciclos na lista de blocos livres em caso de dupla libertação
     self._emitir(_inst("carregar_memória", _reg("contador"), _mem("base", 16)))
     self._emitir(DefinicaoEtiqueta("__libertar_check_ciclo"))
     if self._eh_riscv:
@@ -448,7 +448,7 @@ def gerar_rotinas_arena_n2(self: _SuporteRuntimeN2) -> None:
     else:
         self._emitir(_inst("comparar", _reg("contador"), _imm(0)))
         self._emitir(_inst("saltar_se_igual", _etq("__libertar_sem_coalesce")))
-    # Fusão (coalescing) adjacente com o bloco que se encontra na cabeça da lista de blocos livres (free-list)
+    # Fusão adjacente com o bloco que se encontra na cabeça da lista de blocos livres
     self._emitir(_inst("carregar_memória", _reg("dados"), _mem("acumulador", 0)))
     self._emitir(_inst("mover_registo", _reg("índice_origem"), _reg("acumulador")))
     self._emitir(_inst("somar", _reg("índice_origem"), _imm(8)))

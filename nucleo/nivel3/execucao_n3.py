@@ -30,7 +30,7 @@ from __future__ import annotations
 #   operações sobre textos codificados em formato universal.
 # - __lista_*: vetor dinâmico com duplicação automática da capacidade quando esgotada.
 # - __dic_*: tabela associativa com entradas de 32 octetos
-#   [tipo_chave (0=inteiro, 1=texto), chave_ou_ponteiro, código_dispersão (hash), valor],
+#   [tipo_chave (0=inteiro, 1=texto), chave_ou_ponteiro, código de dispersão, valor],
 #   retendo e libertando chaves de tipo 'texto' através de contagem automática de referências.
 # - __maximo, __minimo, __valor_absoluto e __inteiro_para_texto.
 _RUNTIME_ARC_E_STDLIB_N2 = """

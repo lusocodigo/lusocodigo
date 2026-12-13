@@ -7,7 +7,7 @@ name = "lusocodigo"
 version = "0.1.0"
 description = "LusoCódigo (.luso): compilador multinível em Português de Portugal Clássico com tabelas externas de arquiteturas."
 readme = "LEIA_ME.md"
-license = { file = "LICENSE" }
+license = { file = "LICENCA" }
 requires-python = ">=3.12"
 dependencies = []
 

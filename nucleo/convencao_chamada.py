@@ -36,7 +36,7 @@ class ConvencaoChamadaABI:
 # Catálogo das convenções binárias de chamada suportadas pelas arquiteturas de 64 bits.
 CONVENCOES_ABI: dict[str, ConvencaoChamadaABI] = {
     # Convenção padrão de sistemas tipo Unix (Linux, macOS e BSD) para arquitetura de 64 bits (x86-64 / System V AMD64).
-    # Passa até 6 inteiros e 8 vetores em registos; exige pilha alinhada a 16 octetos e reserva 128 octetos de zona vermelha (red zone) abaixo do ponteiro de pilha.
+    # Passa até 6 inteiros e 8 vetores em registos; exige pilha alinhada a 16 octetos e reserva 128 octetos de zona vermelha abaixo do ponteiro de pilha.
     "system_v_amd64": ConvencaoChamadaABI(
         identificador="system_v_amd64",
         arquitetura="x86_64",
@@ -412,7 +412,7 @@ def validar_quadro_chamada(
 ) -> None:
     """Valida alinhamento da pilha, espaço sombra e preservação de registos do chamado."""
     spec = obter_convencao_abi(abi)
-    # 1. Garante que o tamanho total do quadro de ativação (pilha frame) respeita o alinhamento da pilha.
+    # 1. Garante que o tamanho total do quadro de ativação respeita o alinhamento da pilha.
     if not validar_alinhamento_pilha(tamanho_quadro, spec):
         raise ErroEmpacotamento(
             f"Tamanho de quadro de pilha ({tamanho_quadro} bytes) desalinhado para ABI "

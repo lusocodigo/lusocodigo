@@ -55,7 +55,7 @@ class _AnalisadorSintaticoN2:
         return self.tokens[self.pos]
 
     def _proximo(self, deslocamento: int = 1) -> TokenN2:
-        """Espreita uma unidade léxica futura (lookahead) sem alterar o cursor."""
+        """Espreita uma unidade léxica futura sem alterar o cursor."""
         idx = min(self.pos + deslocamento, len(self.tokens) - 1)
         return self.tokens[idx]
 

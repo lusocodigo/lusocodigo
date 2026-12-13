@@ -7,7 +7,7 @@
 
 ; Escreve um número inteiro na consola sem mudar de linha no final.
 ; Parâmetros:
-;   n - valor inteiro de 64 bits a apresentar.
+;   n - valor inteiro de 64 dígitos binários a apresentar.
 ; Devolve: vazio (apenas produz saída na consola).
 ; Conceito: conversão explícita de inteiro para texto antes da escrita.
 função escrever_inteiro(inteiro_64 n) -> vazio:
@@ -15,7 +15,7 @@ função escrever_inteiro(inteiro_64 n) -> vazio:
 
 ; Escreve um número inteiro na consola seguido de uma quebra de linha.
 ; Parâmetros:
-;   n - valor inteiro de 64 bits a apresentar.
+;   n - valor inteiro de 64 dígitos binários a apresentar.
 ; Devolve: vazio.
 ; Conceito: combinação de conversão numérica com saída de linha completa.
 função escrever_inteiro_linha(inteiro_64 n) -> vazio:

@@ -246,7 +246,7 @@
         "largura_bits": 64,
         "classe": "ponteiro",
         "nome_nativo_referencia": "x29",
-        "descricao": "Ponteiro de quadro (Frame Pointer).",
+        "descricao": "Ponteiro de quadro de pilha.",
         "aliases_nativos": [
           "fp"
         ]

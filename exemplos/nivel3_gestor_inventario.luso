@@ -14,7 +14,7 @@ importar "padrão/colecoes.luso" como col
 importar "padrão/texto.luso" como txt
 importar "padrão/formatacao.luso" como fmt
 
-; Representa um artigo em armazém com código, designação, stock e preço unitário.
+; Representa um artigo em armazém com código, designação, existências e preço unitário.
 ; Conceito: estrutura de dados para registar entidades de inventário.
 estrutura Produto:
     texto codigo
@@ -30,7 +30,7 @@ estrutura RelatorioArmazem:
     decimal valor_liquido
     decimal valor_com_iva
 
-; Calcula o valor monetário total em stock de um único produto.
+; Calcula o valor monetário total em existências de um único produto.
 ; Parâmetros:
 ;   p - estrutura `Produto` a valorizar.
 ; Devolve: produto entre a quantidade (convertida para decimal) e o preço unitário.
@@ -62,7 +62,7 @@ função imprimir_cabecalho(texto titulo) -> vazio:
 
 ; Ponto de entrada principal: valida artigos, calcula indicadores e imprime o relatório.
 ; Parâmetros: nenhum.
-; Devolve: 0 se o stock mínimo for atingido; 1 se for necessária reposição ou houver erro.
+; Devolve: 0 se as existências mínimas forem atingidas; 1 se for necessária reposição ou houver erro.
 ; Conceito: integração prática dos módulos `txt`, `col`, `mat` e `fmt` com estruturas.
 função principal() -> inteiro_64:
     ; Criação dos registos de produtos e validação inicial dos campos textuais.
@@ -108,7 +108,7 @@ função principal() -> inteiro_64:
 
     ; Avaliação final face ao limiar mínimo definido no dicionário `metas`.
     se contém_chave(metas, "min_unidades") e rel.total_unidades >= metas["min_unidades"]:
-        escrever_linha("Estado: Stock suficiente.")
+        escrever_linha("Estado: Existências suficientes.")
         devolver 0
 
     escrever_linha("Estado: Reposição necessária.")

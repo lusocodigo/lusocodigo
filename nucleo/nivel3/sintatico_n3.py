@@ -1,7 +1,7 @@
 """Analisador sintático de descida recursiva (recursive descent) para o Nível 3.
 
 A análise sintática constitui a segunda fase do compilador: recebe a lista
-linear de unidades léxicas (tokens) produzida pelo analisador léxico e verifica
+linear de unidades léxicas produzida pelo analisador léxico e verifica
 se obedecem à gramática da linguagem, construindo a árvore sintática abstrata.
 
 Cada regra gramatical corresponde a um método da classe privada, respeitando
@@ -54,29 +54,29 @@ from nucleo.nivel3.lexico_n3 import TipoTokenN3, TokenN3, analisar_lexico_nivel3
 
 
 class _AnalisadorSintaticoN3:
-    """Analisador sintático interno que consome unidades léxicas (tokens) para construir o programa."""
+    """Analisador sintático interno que consome unidades léxicas para construir o programa."""
 
     def __init__(self, tokens: list[TokenN3]) -> None:
         self.tokens = tokens
         self.pos = 0
 
     def _atual(self) -> TokenN3:
-        """Devolve a unidade léxica (token) na posição corrente sem avançar."""
+        """Devolve a unidade léxica na posição corrente sem avançar."""
         return self.tokens[self.pos]
 
     def _proximo(self, deslocamento: int = 1) -> TokenN3:
-        """Espreita uma unidade léxica (token) à frente por previsão (lookahead)."""
+        """Espreita uma unidade léxica à frente por previsão."""
         idx = min(self.pos + deslocamento, len(self.tokens) - 1)
         return self.tokens[idx]
 
     def _avancar(self) -> TokenN3:
-        """Consome a unidade léxica (token) corrente e avança para a seguinte."""
+        """Consome a unidade léxica corrente e avança para a seguinte."""
         tok = self.tokens[self.pos]
         self.pos += 1
         return tok
 
     def _consumir(self, tipo: TipoTokenN3, texto: str | None = None, msg: str | None = None) -> TokenN3:
-        """Exige que a unidade léxica (token) corrente tenha o tipo e texto esperados."""
+        """Exige que a unidade léxica corrente tenha o tipo e texto esperados."""
         tok = self._atual()
         if tok.tipo != tipo or (texto is not None and tok.texto != texto):
             detalhe = msg or f"Esperado {texto or tipo.value}, encontrado '{tok.texto}'."
@@ -313,7 +313,7 @@ class _AnalisadorSintaticoN3:
                 return InstrucaoLibertarMemoria(ponteiro=ponteiro, linha=tok.linha)
 
         if tok.tipo == TipoTokenN3.IDENTIFICADOR:
-            # Previsão (lookahead) de 2 posições para distinguir 'TipoVar nome = expr' de 'nome = expr'.
+            # Previsão de 2 posições para distinguir 'TipoVar nome = expr' de 'nome = expr'.
             if self._proximo(1).tipo == TipoTokenN3.IDENTIFICADOR and self._proximo(2).tipo == TipoTokenN3.OPERADOR and self._proximo(2).texto == "=":
                 tipo_est = self._avancar().texto
                 tok_nome = self._avancar()

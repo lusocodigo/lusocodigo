@@ -2,9 +2,9 @@
 
 Traduz a árvore sintática abstrata verificada e otimizada para instruções
 universais de baixo nível (alvos x86-64, ARM64 e RISC-V 64), gerindo:
-- alocação de registos preservados pela função chamada (callee-saved) via
-  varrimento linear (linear-scan) para variáveis locais sem sobreposição;
-- construção do quadro de pilha (pilha frame) alinhado a 16 octetos no prólogo
+- alocação de registos preservados pela função chamada via
+  varrimento linear para variáveis locais sem sobreposição;
+- construção do quadro de pilha alinhado a 16 octetos no prólogo
   e restauração no epílogo;
 - passagem de argumentos e valores de retorno segundo a convenção de chamada do sistema operativo e arquitetura alvo (Win64, System V AMD64,
   AAPCS64 e LP64D).
@@ -508,7 +508,7 @@ class _GeradorNivel2:
         """Emite prólogo, alocação de variáveis/parâmetros, corpo e epílogo de uma função."""
         self._regs_variaveis = {}
         if self.tabela.metadados.identificador == "x86_64":
-            # Aloca registos preservados (callee-saved) apenas quando não há variáveis
+            # Aloca registos preservados apenas quando não há variáveis
             # homónimas em blocos distintos nem blocos embutidos de montagem
             contagem, tem_asm = self._contar_declaracoes_fn(fn)
             if not tem_asm:
@@ -536,7 +536,7 @@ class _GeradorNivel2:
             )
         regs_salvos = sorted(regs_salvos_set)
 
-        # Prólogo do quadro de pilha (pilha frame): guarda ponteiro_base (e ligação_retorno
+        # Prólogo do quadro de pilha: guarda ponteiro_base (e ligação_retorno
         # em arquiteturas com registo de ligação) e reserva espaço alinhado a 16 octetos
         self._emitir(DefinicaoEtiqueta(fn.nome, linha=fn.linha))
         self._empilhar("ponteiro_base", linha=fn.linha)

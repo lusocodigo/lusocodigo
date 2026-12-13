@@ -2,7 +2,7 @@
 ; Biblioteca Padrão LusoCódigo — Texto (padrão/texto.luso)
 ;
 ; Fornece operações de inspeção e construção sobre cadeias de caracteres (`texto`)
-; em codificação universal de texto de oito bits.
+; em codificação universal de texto de oito dígitos binários.
 ; ============================================================================
 
 ; Verifica se uma cadeia de texto não contém quaisquer octetos.

@@ -671,7 +671,7 @@ def analisar_montagem(
             if (pilha_blocos and nivel_efetivo in {"0.3", "0.4"})
             else ("0.3" if pilha_blocos else nivel_efetivo)
         )
-        # Diretivas de programação direta no equipamento físico (bare-metal): `origem` fixa o endereço atual
+        # Diretivas de programação direta no equipamento físico: `origem` fixa o endereço atual
         # e `octetos`/`palavras` emitem dados literais diretamente no fluxo binário.
         if mnemonica in {"origem", "octetos", "palavras"}:
             pos += 1

@@ -1,5 +1,5 @@
 """Otimizador da árvore sintática abstrata, representação intermédia de três
-endereços (TAC) e alocador de registos por varrimento linear (linear-scan) do Nível 2.
+endereços (TAC) e alocador de registos por varrimento linear do Nível 2.
 
 Inclui duas frentes complementares:
 1. Otimização sobre a árvore sintática abstrata: dobragem de constantes
@@ -7,7 +7,7 @@ Inclui duas frentes complementares:
    eliminação de ramos condicionais sempre falsos/verdadeiros e eliminação de
    código morto (DCE) após `devolver`, `quebrar` ou `continuar`.
 2. Baixamento para representação intermédia de três endereços (TAC) e
-   alocação de registos físicos por varrimento linear (linear-scan) sobre os
+   alocação de registos físicos por varrimento linear sobre os
    intervalos de vida das variáveis.
 """
 
@@ -475,7 +475,7 @@ def alocar_registos_linear_scan(
     registos_fisicos: Sequence[str],
     ignorar_temporarios: bool = False,
 ) -> tuple[dict[str, str], set[str]]:
-    """Alocador de registos por varrimento linear (linear-scan, Poletto & Sarkar).
+    """Alocador de registos por varrimento linear (Poletto e Sarkar).
 
     Calcula o intervalo de vida `[início, fim]` de cada variável na representação
     intermédia, estende-o ao longo de ciclos e atribui registos físicos por

@@ -2,7 +2,7 @@
 
 Em modo de desenvolvimento na árvore-fonte, os diretórios ``tabelas_arquitetura/``,
 ``perfis_processador/`` e ``biblioteca/`` residem na raiz do repositório. Quando
-instalado através de um pacote distribuível (``wheel``), esses mesmos recursos são
+instalado através de um pacote de distribuição, esses mesmos recursos são
 instalados como pacotes de dados e localizados através de ``importlib.resources``.
 """
 

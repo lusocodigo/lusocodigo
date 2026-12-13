@@ -18,7 +18,7 @@ estrutura InstalaçãoSolar:
 
 ; Escreve um número inteiro na consola sem quebra de linha.
 ; Parâmetros:
-;   n - número inteiro de 64 bits a imprimir.
+;   n - número inteiro de 64 dígitos binários a imprimir.
 ; Devolve: vazio.
 ; Conceito: conversão de inteiro para texto com `inteiro_para_texto`.
 função escrever_inteiro(inteiro_64 n) -> vazio:
@@ -42,7 +42,7 @@ função escrever_decimal_2(decimal valor) -> vazio:
         escrever("0")
     escrever_inteiro(parte_dec)
 
-; Consulta a largura da palavra de máquina (64 bits) usando montagem embutida.
+; Consulta a largura da palavra de máquina (64 dígitos binários) usando montagem embutida.
 ; Parâmetros: nenhum.
 ; Devolve: inteiro_64 com o valor 64 gravado diretamente na variável local `bits`.
 ; Conceito: blocos `montador_início` específicos por arquitetura que escrevem na pilha.

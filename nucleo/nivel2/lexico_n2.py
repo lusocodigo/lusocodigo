@@ -1,7 +1,7 @@
 """Analisador léxico com indentação significativa e rigor ortográfico para o Nível 2.
 
 Na análise léxica por indentação, o texto-fonte é convertido numa sequência
-linear de unidades léxicas (tokens), mantendo uma pilha com os níveis de
+linear de unidades léxicas, mantendo uma pilha com os níveis de
 recuo de cada bloco para emitir marcações explícitas de abertura (`INDENTAR`)
 e fecho (`DESINDENTAR`), à semelhança de linguagens estruturadas por recuo.
 Também valida a grafia correta das palavras reservadas em Português e captura
@@ -75,7 +75,7 @@ _MAPA_SUGESTOES: dict[str, str] = {
 
 
 class TipoTokenN2(Enum):
-    """Tipos de unidades léxicas (tokens) do Nível 2."""
+    """Tipos de unidades léxicas do Nível 2."""
 
     PALAVRA_CHAVE = "PALAVRA_CHAVE"
     IDENTIFICADOR = "IDENTIFICADOR"
@@ -100,7 +100,7 @@ class TipoTokenN2(Enum):
 
 @dataclass(frozen=True)
 class TokenN2:
-    """Unidade léxica (token) produzida pelo analisador léxico do Nível 2."""
+    """Unidade léxica produzida pelo analisador léxico do Nível 2."""
 
     tipo: TipoTokenN2
     texto: str
@@ -267,7 +267,7 @@ def analisar_lexico_nivel2(codigo_fonte: str) -> list[TokenN2]:
             tokens.append(TokenN2(TipoTokenN2.NOVA_LINHA, "\n", linha_inicio, indent + 1))
             continue
 
-        # Conversão do conteúdo da linha atual em unidades léxicas (tokens)
+        # Conversão do conteúdo da linha atual em unidades léxicas
         pos = 0
         comp = len(conteudo)
         tokens_inicio_linha = len(tokens)

@@ -42,7 +42,7 @@ def empacotar_coff64_objeto(
     if abi is not None:
         validar_abi_resultado(resultado, abi)
 
-    # Os primeiros 4 octetos da tabela de cadeias de texto (cadeia de texto table) reservam espaço para o tamanho total em octetos.
+    # Os primeiros 4 octetos da tabela de cadeias de texto reservam espaço para o tamanho total em octetos.
     strtab = bytearray(4)
     symtab = bytearray()
     mapa_sym_idx: dict[str, int] = {}

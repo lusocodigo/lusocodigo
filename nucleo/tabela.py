@@ -62,7 +62,7 @@ class MetadadosArquitetura:
 
 @dataclass(frozen=True)
 class OrdemBytes:
-    """Ordem dos octetos em memória (endianness) para dados e para instruções."""
+    """Ordem dos octetos em memória para dados e para instruções."""
 
     dados: str
     instrucoes: str

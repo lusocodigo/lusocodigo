@@ -204,7 +204,7 @@
     },
     "ordem_bytes": {
       "type": "object",
-      "description": "Ordenação de bytes (endianness) independente para dados e para instruções.",
+      "description": "Ordenação de octetos independente para dados e para instruções.",
       "additionalProperties": false,
       "required": [
         "dados",

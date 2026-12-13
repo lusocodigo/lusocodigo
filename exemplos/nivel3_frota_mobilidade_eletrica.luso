@@ -81,7 +81,7 @@ função linha_separadora(inteiro_64 largura) -> vazio:
 ; Escreve um rótulo textual seguido de um valor inteiro e quebra de linha.
 ; Parâmetros:
 ;   rotulo - etiqueta descritiva do campo.
-;   valor  - número inteiro de 64 bits a imprimir.
+;   valor  - número inteiro de 64 dígitos binários a imprimir.
 ; Devolve: vazio.
 ; Conceito: reutilização de padrão repetido de escrita na saída padrão.
 função escrever_rotulo_inteiro(texto rotulo, inteiro_64 valor) -> vazio:
@@ -112,7 +112,7 @@ função escrever_rotulo_texto(texto rotulo, texto valor) -> vazio:
 ; Consulta de hardware (montagem embutida multi-arquitetura)
 ; --------------------------------------------------------------------------
 
-; Devolve a largura da palavra de máquina (64 bits) conforme a arquitetura compilada.
+; Devolve a largura da palavra de máquina (64 dígitos binários) conforme a arquitetura compilada.
 ; Parâmetros: nenhum.
 ; Devolve: 64 após escrita direta na variável local `bits` através da pilha.
 ; Conceito: blocos `montador_início` condicionais por arquitetura (`x86_64`, `arm64`, `riscv64`).

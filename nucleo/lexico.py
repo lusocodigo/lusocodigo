@@ -2,7 +2,7 @@
 
 A análise léxica é a primeira etapa de um compilador: transforma uma sequência
 contínua de caracteres (o texto do programa) numa lista estruturada de unidades
-léxicas (tokens), como identificadores, números inteiros, literais de texto e
+léxicas, como identificadores, números inteiros, literais de texto e
 pontuação, descartando espaços e comentários enquanto guarda a linha e a coluna
 exatas para diagnósticos precisos.
 """
@@ -25,7 +25,7 @@ _CARACTERES_ALFABETO_PT = (
 
 
 class TipoToken(Enum):
-    """Tipos de unidades léxicas (tokens) produzidos pelo analisador léxico do Nível 1."""
+    """Tipos de unidades léxicas produzidos pelo analisador léxico do Nível 1."""
 
     IDENTIFICADOR = "IDENTIFICADOR"
     INTEIRO = "INTEIRO"
@@ -45,7 +45,7 @@ class TipoToken(Enum):
 
 @dataclass(frozen=True)
 class Token:
-    """Unidade léxica (token) com o texto original e a posição exata no código-fonte."""
+    """Unidade léxica com o texto original e a posição exata no código-fonte."""
 
     tipo: TipoToken
     texto: str
@@ -104,7 +104,7 @@ def _ler_numero(codigo: str, indice: int, linha: int, coluna: int) -> tuple[str,
 
 
 def analisar_lexico(codigo_fonte: str) -> list[Token]:
-    """Converte o código-fonte numa lista de unidades léxicas (tokens) com rigor ortográfico."""
+    """Converte o código-fonte numa lista de unidades léxicas com rigor ortográfico."""
     tokens: list[Token] = []
     indice = 0
     tamanho = len(codigo_fonte)

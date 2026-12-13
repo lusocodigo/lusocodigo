@@ -1,7 +1,7 @@
 """Analisador léxico com indentação e rigor ortográfico para o Nível 3.
 
 A análise léxica é a primeira fase do compilador: lê o texto bruto do
-código-fonte caractere a caractere e agrupa-o em unidades léxicas (tokens),
+código-fonte caractere a caractere e agrupa-o em unidades léxicas,
 como palavras-chave, identificadores, números, textos, operadores e marcas de
 indentação.
 
@@ -103,7 +103,7 @@ _MAPA_SUGESTOES_STDLIB: dict[str, str] = {
 
 
 class TipoTokenN3(Enum):
-    """Categorias de unidades léxicas (tokens) reconhecidas no Nível 3."""
+    """Categorias de unidades léxicas reconhecidas no Nível 3."""
 
     PALAVRA_CHAVE = "PALAVRA_CHAVE"
     IDENTIFICADOR = "IDENTIFICADOR"
@@ -132,7 +132,7 @@ class TipoTokenN3(Enum):
 
 @dataclass(frozen=True)
 class TokenN3:
-    """Unidade léxica (token) produzida pelo analisador com posição de origem."""
+    """Unidade léxica produzida pelo analisador com posição de origem."""
 
     tipo: TipoTokenN3
     texto: str
@@ -141,7 +141,7 @@ class TokenN3:
     extra: str | None = None
 
 
-# Expressão regular para reconhecer o cabeçalho de um bloco de montagem em linha (inline).
+# Expressão regular para reconhecer o cabeçalho de um bloco de montagem embutido.
 _PADRAO_CABECALHO_MONTADOR_N3 = re.compile(
     r'^(montador_in[íi]cio)(?:\s*\((.*)\))?\s*:?$'
 )
@@ -233,7 +233,7 @@ def _linha_vazia_ou_comentario(linha_texto: str) -> bool:
 
 
 def analisar_lexico_nivel3(codigo_fonte: str) -> list[TokenN3]:
-    """Analisa o código-fonte Nível 3 e devolve a lista sequencial de unidades léxicas (tokens).
+    """Analisa o código-fonte Nível 3 e devolve a lista sequencial de unidades léxicas.
 
     O processo percorre o código linha a linha mantendo uma pilha de níveis de
     indentação para gerar ``INDENTAR`` e ``DESINDENTAR``, captura blocos literais
@@ -269,7 +269,7 @@ def analisar_lexico_nivel3(codigo_fonte: str) -> list[TokenN3]:
             if not pilha_indentacao or pilha_indentacao[-1] != indent:
                 raise ErroLexico("Indentação inconsistente.", linha=num_linha, coluna=1)
 
-        # Blocos de montagem são capturados em bruto até 'montador_fim' sem conversão em unidades léxicas (tokens) de Nível 3.
+        # Blocos de montagem são capturados em bruto até 'montador_fim' sem conversão em unidades léxicas de Nível 3.
         eh_montador, arquitetura_alvo = _analisar_cabecalho_montador_n3(
             conteudo, num_linha, indent + 1
         )
