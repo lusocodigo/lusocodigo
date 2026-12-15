@@ -14,7 +14,7 @@
   "properties": {
     "versao_esquema": {
       "type": "string",
-      "description": "Versão semântica do contrato do esquema (ex.: 1.0.0).",
+      "description": "Versão semântica do contrato do esquema (por exemplo: 1.0.0).",
       "pattern": "^\\d+\\.\\d+\\.\\d+$"
     },
     "estende": {
@@ -74,7 +74,7 @@
       "properties": {
         "identificador": {
           "type": "string",
-          "description": "Identificador curto único da arquitetura (ex.: x86_64, arm64, avr_atmega328p).",
+          "description": "Identificador curto único da arquitetura (por exemplo: x86_64, arm64, avr_atmega328p).",
           "pattern": "^[a-z0-9_]+$"
         },
         "nome_completo": {
@@ -245,7 +245,7 @@
           "properties": {
             "endereco_origem_padrao": {
               "type": "string",
-              "description": "Endereço hexadecimal inicial por omissão (ex.: 0x00000000).",
+              "description": "Endereço hexadecimal inicial por omissão (por exemplo: 0x00000000).",
               "pattern": "^0x[0-9A-Fa-f]+$"
             },
             "preenchimento_padrao": {
@@ -311,7 +311,7 @@
             },
             "subsistema_padrao": {
               "type": "integer",
-              "description": "Código do subsistema Windows por omissão (ex.: 3 para consola).",
+              "description": "Código do subsistema Windows por omissão (por exemplo: 3 para consola).",
               "minimum": 0
             },
             "endereco_base_padrao": {
@@ -586,7 +586,7 @@
         },
         "somente_leitura": {
           "type": "boolean",
-          "description": "Indica se o registo é apenas de leitura (ex.: registo zero).",
+          "description": "Indica se o registo é apenas de leitura (por exemplo: registo zero).",
           "default": false
         },
         "reservado_sistema": {
@@ -747,7 +747,7 @@
         },
         "requer_modulo": {
           "type": "string",
-          "description": "Identificador do módulo ou extensão de CPU exigido (ex.: sse2, avx2)."
+          "description": "Identificador do módulo ou extensão de CPU exigido (por exemplo: sse2, avx2)."
         },
         "ciclos_estimados": {
           "type": "integer",
@@ -1107,7 +1107,7 @@
         },
         "bits": {
           "type": "string",
-          "description": "Sequência binária explícita (ex.: '0101').",
+          "description": "Sequência binária explícita (por exemplo: '0101').",
           "pattern": "^[01]+$"
         }
       }
@@ -1213,7 +1213,7 @@
         },
         "bytes": {
           "type": "array",
-          "description": "Lista de bytes em formato hexadecimal de dois dígitos (ex.: ['48', 'B8']).",
+          "description": "Lista de bytes em formato hexadecimal de dois dígitos (por exemplo: ['48', 'B8']).",
           "minItems": 1,
           "items": {
             "type": "string",
@@ -1224,7 +1224,7 @@
     },
     "segmento_byte_composto": {
       "type": "object",
-      "description": "Um byte montado a partir de campos de bits (ex.: prefixo REX, byte ModR/M, byte SIB ou opcode com registo embutido).",
+      "description": "Um byte montado a partir de campos de bits (por exemplo: prefixo REX, byte ModR/M, byte SIB ou opcode com registo embutido).",
       "additionalProperties": false,
       "required": [
         "tipo",
@@ -1236,7 +1236,7 @@
         },
         "nome": {
           "type": "string",
-          "description": "Nome descritivo opcional para diagnóstico (ex.: prefixo_rex, modrm)."
+          "description": "Nome descritivo opcional para diagnóstico (por exemplo: prefixo_rex, modrm)."
         },
         "emitir_se": {
           "type": "string",

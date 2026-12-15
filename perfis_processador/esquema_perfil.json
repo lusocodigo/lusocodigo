@@ -12,12 +12,12 @@
   "properties": {
     "versao_esquema": {
       "type": "string",
-      "description": "Versão semântica do esquema de perfil (ex.: 1.0.0).",
+      "description": "Versão semântica do esquema de perfil (por exemplo: 1.0.0).",
       "pattern": "^\\d+\\.\\d+\\.\\d+$"
     },
     "modelo": {
       "type": "string",
-      "description": "Identificador único do perfil de processador (ex.: x86_64_generico, x86_64_moderno).",
+      "description": "Identificador único do perfil de processador (por exemplo: x86_64_generico, x86_64_moderno).",
       "pattern": "^[a-z0-9_]+$"
     },
     "nome_completo": {
@@ -31,7 +31,7 @@
     },
     "arquitetura": {
       "type": "string",
-      "description": "Identificador da arquitetura base associada em tabelas_arquitetura/ (ex.: x86_64, arm64).",
+      "description": "Identificador da arquitetura base associada em tabelas_arquitetura/ (por exemplo: x86_64, arm64).",
       "pattern": "^[a-z0-9_]+$"
     },
     "herda_de": {
@@ -43,7 +43,7 @@
     },
     "modulos_ativos": {
       "type": "array",
-      "description": "Lista de módulos de extensão de arquitetura ativados por este perfil (ex.: vetores_128, vetores_256).",
+      "description": "Lista de módulos de extensão de arquitetura ativados por este perfil (por exemplo: vetores_128, vetores_256).",
       "default": [],
       "items": {
         "type": "string",

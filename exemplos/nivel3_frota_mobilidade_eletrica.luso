@@ -234,14 +234,14 @@ função disponibilidade_estacao(EstacaoCarga estacao) -> decimal:
 ; Converte uma pontuação numérica (0..100) num rótulo textual de severidade.
 ; Parâmetros:
 ;   pontuacao - pontuação inteira da viatura.
-; Devolve: "OK" (>= 80), "ATENCAO" (60..79) ou "CRITICO" (< 60).
+; Devolve: "OK" (>= 80), "ATENÇÃO" (60..79) ou "CRÍTICO" (< 60).
 ; Conceito: classificação por faixas com devolução antecipada em cadeia condicional.
 função classificar_severidade(inteiro_64 pontuacao) -> texto:
     se pontuacao >= 80:
         devolver "OK"
     se pontuacao >= 60:
-        devolver "ATENCAO"
-    devolver "CRITICO"
+        devolver "ATENÇÃO"
+    devolver "CRÍTICO"
 
 ; --------------------------------------------------------------------------
 ; Relatórios
@@ -255,7 +255,7 @@ função classificar_severidade(inteiro_64 pontuacao) -> texto:
 ; Conceito: composição visual de secções de relatório na consola.
 função imprimir_cabecalho_sistema(texto cidade, inteiro_64 largura_processador) -> vazio:
     linha_separadora(52)
-    escrever_linha("=== CENTRO DE OPERACOES — MOBILIDADE ELETRICA ===")
+    escrever_linha("=== CENTRO DE OPERAÇÕES — MOBILIDADE ELÉTRICA ===")
     escrever_rotulo_texto("Cidade operativa : ", cidade)
     escrever("Largura do processador: ")
     fmt.escrever_inteiro(largura_processador)
@@ -301,7 +301,7 @@ função imprimir_estacao(EstacaoCarga estacao) -> vazio:
     fmt.escrever_inteiro(estacao.potencia_kw)
     escrever("kW | energia=")
     fmt.escrever_inteiro(energia)
-    escrever("kWh | media=")
+    escrever("kWh | média=")
     fmt.escrever_decimal_2(media)
     escrever(" | disp=")
     fmt.escrever_decimal_2(disp)
@@ -454,7 +454,7 @@ função analisar_frota() -> inteiro_64:
     inteiro_64 largura_palavra = largura_palavra_maquina()
     imprimir_cabecalho_sistema(cidade, largura_palavra)
 
-    escrever_linha("--- ESTADO DOS VEICULOS ---")
+    escrever_linha("--- ESTADO DOS VEÍCULOS ---")
     imprimir_veiculo(v1, p1, autonomias[0])
     imprimir_veiculo(v2, p2, autonomias[1])
     imprimir_veiculo(v3, p3, autonomias[2])
@@ -464,17 +464,17 @@ função analisar_frota() -> inteiro_64:
     fmt.escrever_inteiro(melhor_pts)
     escrever(" | pior=")
     fmt.escrever_inteiro(pior_pts)
-    escrever(" | media=")
+    escrever(" | média=")
     fmt.escrever_decimal_linha(media_pts)
 
-    escrever_linha("--- ESTACOES DE CARGA ---")
+    escrever_linha("--- ESTAÇÕES DE CARGA ---")
     imprimir_estacao(e1)
     imprimir_estacao(e2)
     imprimir_estacao(e3)
     imprimir_estacao(e4)
-    escrever("  Pico de energia numa estacao: ")
+    escrever("  Pico de energia numa estação: ")
     fmt.escrever_inteiro_linha(col.máximo_lista(energias))
-    escrever("  Minimo de energia numa estacao: ")
+    escrever("  Mínimo de energia numa estação: ")
     fmt.escrever_inteiro_linha(col.mínimo_lista(energias))
 
     imprimir_indicadores(ind)
@@ -489,13 +489,13 @@ função analisar_frota() -> inteiro_64:
     ; ---- Inspeção da contagem automática de referências ----
     linha_separadora(52)
     escrever_linha("--- INSPEÇÃO DE CONTAGEM DE REFERÊNCIAS ---")
-    escrever("  Veiculo v1 refs : ")
+    escrever("  Veículo v1 refs : ")
     fmt.escrever_inteiro_linha(contagem_referências(v1))
-    escrever("  Estacao e2 refs : ")
+    escrever("  Estação e2 refs : ")
     fmt.escrever_inteiro_linha(contagem_referências(e2))
-    escrever("  Lista sessoes e2: ")
+    escrever("  Lista sessões e2: ")
     fmt.escrever_inteiro_linha(contagem_referências(e2.sessoes_kwh))
-    escrever("  Dicionario cfg  : ")
+    escrever("  Dicionário cfg  : ")
     fmt.escrever_inteiro_linha(contagem_referências(cfg))
     escrever("  Indicadores refs: ")
     fmt.escrever_inteiro_linha(contagem_referências(ind))

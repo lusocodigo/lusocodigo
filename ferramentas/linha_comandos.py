@@ -1084,7 +1084,8 @@ def executar_cli(argv: Sequence[str] | None = None) -> int:
             if args.saida is not None:
                 args.saida.parent.mkdir(parents=True, exist_ok=True)
                 args.saida.write_text(saida_txt, encoding="utf-8")
-                print(f"Desmontado ({imagem.formato}, {nivel_desm}): {args.saida}")
+                formato_pub = _NOMES_PUBLICOS_FORMATOS.get(imagem.formato, imagem.formato)
+                print(f"Desmontado ({formato_pub}, {nivel_desm}): {args.saida}")
             else:
                 print(saida_txt, end="")
             return 0
