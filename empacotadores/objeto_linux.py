@@ -21,8 +21,8 @@ def extrair_simbolos_globais(codigo_fonte: str) -> tuple[str, ...]:
     vistos: set[str] = set()
     resultado: list[str] = []
     for linha in codigo_fonte.splitlines():
-        # Ignora comentários de linha iniciados por ';' ou '#' antes de procurar a diretiva.
-        sem_comentario = linha.split(";", 1)[0].split("#", 1)[0].strip()
+        # Ignora comentários de linha iniciados por ';' antes de procurar a diretiva.
+        sem_comentario = linha.split(";", 1)[0].strip()
         if not sem_comentario:
             continue
         m = _PADRAO_DIRETIVA_GLOBAL.match(sem_comentario)

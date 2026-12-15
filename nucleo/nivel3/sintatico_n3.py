@@ -400,7 +400,7 @@ class _AnalisadorSintaticoN3:
         return ()
 
     # Cadeia de precedência de expressões (da menor prioridade para a maior):
-    # ou -> e -> não -> comparação -> | -> ^ -> & -> << >> -> + - -> * / % -> unário -> pós-fixo -> primário.
+    # ou → e → não → comparação → ou_bit → ou_exclusivo_bit → e_bit → deslocar_esquerda/deslocar_direita → + - → * / resto → unário → pós-fixo → primário.
 
     def _analisar_expressao(self) -> Expressao:
         """Ponto de entrada para analisar qualquer expressão completa."""

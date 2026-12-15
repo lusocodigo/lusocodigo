@@ -92,7 +92,7 @@ class ReferenciaVariavel:
 
 @dataclass(frozen=True)
 class ExpressaoUnaria:
-    """Nó que representa uma operação com um único operando (``-``, ``~`` ou ``não``)."""
+    """Nó que representa uma operação com um único operando (``-``, ``inverter_bits`` ou ``não``)."""
 
     operador: str
     operando: Expressao
@@ -223,7 +223,7 @@ class InstrucaoEnquanto:
 
 @dataclass(frozen=True)
 class InstrucaoParaCadaIntervalo:
-    """Ciclo de iteração sobre um intervalo numérico (por exemplo, ``para_cada inteiro_64 i em 0..10``)."""
+    """Ciclo de iteração sobre um intervalo numérico (por exemplo, ``para_cada inteiro_64 i de 0 até 10``)."""
 
     tipo_variavel: str
     nome_variavel: str

@@ -178,7 +178,7 @@ class InstrucaoEnquanto:
 
 @dataclass(frozen=True)
 class InstrucaoParaCada:
-    """Ciclo contado por intervalo: para_cada tipo nome em início..fim:."""
+    """Ciclo contado por intervalo: para_cada tipo nome de início até fim:."""
 
     tipo_variavel: str
     nome_variavel: str

@@ -183,7 +183,7 @@ def gerar_rotinas_arena_n2(self: _SuporteRuntimeN2) -> None:
         self._emitir(_inst("comparar", _reg("acumulador"), _reg("contador")))
         self._emitir(_inst("saltar_se_acima", _etq("__alocar_esgotado")))
 
-    # Alinha o tamanho pedido a múltiplos de 8 octetos, com mínimo de 16 octetos (payload)
+    # Alinha o tamanho pedido a múltiplos de 8 octetos, com mínimo de 16 octetos (área útil)
     self._emitir(_inst("somar", _reg("acumulador"), _imm(7)))
     self._emitir(_inst("deslocar_direita_aritmético", _reg("acumulador"), _imm(3)))
     self._emitir(_inst("deslocar_esquerda", _reg("acumulador"), _imm(3)))

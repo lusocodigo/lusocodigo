@@ -88,7 +88,7 @@ def _limpar_argumento_diretiva(texto: str) -> str:
             chars.append(ch)
             i += 1
             continue
-        if ch in {";", "#"} or (ch == "/" and i + 1 < len(texto) and texto[i + 1] == "/"):
+        if ch == ";":
             break
         chars.append(ch)
         i += 1

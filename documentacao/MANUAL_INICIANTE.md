@@ -493,13 +493,13 @@ Podes escrever em **qualquer nível** (`0.1`, `0.2`, `0.3`, `0.4`, `1`, `2` ou `
 > - **Com `saida novo.luso`:** cria um **ficheiro novo** no caminho indicado, deixando o original intacto.
 
 ```powershell
-# Descer de nível e guardar em novos ficheiros (3/2/1 -> 0.4 -> 0.3 -> 0.2 -> 0.1)
+# Descer de nível e guardar em novos ficheiros (3/2/1 → 0.4 → 0.3 → 0.2 → 0.1)
 lusocodigo traduzir exemplos/nivel1_soma_portatil.luso para nivel 0.4 com preposicoes arquitetura x86_64 modelo x86_64_generico saida soma_04.luso
 lusocodigo traduzir soma_04.luso para nivel 0.3 arquitetura x86_64 modelo x86_64_generico saida soma_03.luso
 lusocodigo traduzir soma_03.luso para nivel 0.2 arquitetura x86_64 modelo x86_64_generico saida soma_02.luso
 lusocodigo traduzir soma_02.luso para nivel 0.1 arquitetura x86_64 modelo x86_64_generico com visual saida soma_01.luso
 
-# Subir de nível (0.1 -> 0.2 -> 0.3 -> 1)
+# Subir de nível (0.1 → 0.2 → 0.3 → 1)
 lusocodigo traduzir soma_01.luso para nivel 0.2 arquitetura x86_64 modelo x86_64_generico saida volta_02.luso
 lusocodigo traduzir soma_02.luso para nivel 0.3 arquitetura x86_64 modelo x86_64_generico saida volta_03.luso
 lusocodigo traduzir soma_03.luso para nivel 1 arquitetura x86_64 modelo x86_64_generico saida volta_1.luso

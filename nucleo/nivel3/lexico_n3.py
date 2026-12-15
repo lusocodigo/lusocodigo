@@ -477,7 +477,7 @@ def analisar_lexico_nivel3(codigo_fonte: str) -> list[TokenN3]:
                 while pos < comp and ("0" <= conteudo[pos] <= "9" or conteudo[pos] == "_"):
                     pos += 1
                 eh_decimal = False
-                # Garante que '1..10' é lido como inteiro + intervalo '..' e não como decimal.
+                # Garante que '1..10' aciona o erro explícito do operador legado '..' em vez de ser lido como número decimal.
                 if (
                     pos + 1 < comp
                     and conteudo[pos] == "."

@@ -32,7 +32,6 @@ pedagógica de conversão direta bidirecional (`1 ↔ 0.4 ↔ 0.3 ↔ 0.2 ↔ 0.
 
 from __future__ import annotations
 
-import json
 import unicodedata
 from collections.abc import Iterable
 from pathlib import Path
@@ -59,38 +58,21 @@ from nucleo.representacao_intermedia import (
 from nucleo.motor_binario import MotorBinario
 from nucleo.tabela import (
     TabelaArquitetura,
-    _ler_json_tabela,
-    _mesclar_fragmento_dados,
-    _resolver_caminho_extensao,
     carregar_tabela_arquivo,
-    carregar_tabela_dados,
 )
 
 from nucleo.perfis import (
-    NIVEIS_SUPORTADOS as NIVEIS_SUPORTADOS,
-    _DIR_PERFIS_PADRAO as _DIR_PERFIS_PADRAO,
     _DIR_TABELAS_PADRAO as _DIR_TABELAS_PADRAO,
-    _RAIZ_PROJETO as _RAIZ_PROJETO,
     DiretivasCabecalho as DiretivasCabecalho,
     PerfilCPUResolvido as PerfilCPUResolvido,
-    _carregar_dados_base_sem_extensoes as _carregar_dados_base_sem_extensoes,
-    _identificador_extensao_modulo as _identificador_extensao_modulo,
-    _limpar_argumento_diretiva as _limpar_argumento_diretiva,
     _modulo_requerido_instrucao as _modulo_requerido_instrucao,
     _obter_metadados_arquitetura as _obter_metadados_arquitetura,
-    _unir_ordenado as _unir_ordenado,
     carregar_tabela_para_perfil as carregar_tabela_para_perfil,
     extrair_diretivas_cabecalho as extrair_diretivas_cabecalho,
     resolver_perfil_cpu as resolver_perfil_cpu,
 )
 from nucleo.sintese_nivel1 import (
-    _REGISTOS_ESCALARES_SINTESE as _REGISTOS_ESCALARES_SINTESE,
-    _adaptar_operando_sintese as _adaptar_operando_sintese,
-    _emitir_instrucao_adaptada as _emitir_instrucao_adaptada,
-    _indice_registo_vetor as _indice_registo_vetor,
     _instrucao_nativa_disponivel as _instrucao_nativa_disponivel,
-    _largura_esperada_instrucao as _largura_esperada_instrucao,
-    _mapear_registo_sintese as _mapear_registo_sintese,
     _sintetizar_instrucao_nivel1 as _sintetizar_instrucao_nivel1,
 )
 

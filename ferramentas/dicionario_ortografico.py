@@ -63,8 +63,8 @@ _PALAVRAS_INGLESAS_PROIBIDAS: frozenset[str] = frozenset(
 
 _DESCRICOES_PALAVRAS: dict[str, str] = {
     "função": "Declara uma função tipada.",
-    "externo": "Declara uma função externa resolvida na ligação (FFI).",
-    "fraco": "Marca um campo de estrutura como referência fraca sem retenção ARC.",
+    "externo": "Declara uma função externa resolvida na ligação.",
+    "fraco": "Marca um campo de estrutura como referência fraca sem retenção automática.",
     "estrutura": "Declara um tipo estruturado composto por campos.",
     "devolver": "Retorna da função atual com ou sem valor.",
     "devolve": "Indica o tipo de retorno na declaração de uma função.",
@@ -72,7 +72,7 @@ _DESCRICOES_PALAVRAS: dict[str, str] = {
     "se_não_se": "Ramo condicional intermédio após se.",
     "se_não": "Ramo alternativo de uma condição se.",
     "enquanto": "Ciclo condicional.",
-    "para_cada": "Ciclo por intervalo (de inicio até fim) ou coleção (em lista/texto).",
+    "para_cada": "Ciclo por intervalo (de início até fim) ou coleção (em lista/texto).",
     "de": "Inicia o limite inferior de um intervalo em para_cada.",
     "até": "Indica o limite superior de um intervalo em para_cada.",
     "quebrar": "Interrompe imediatamente o ciclo atual.",
@@ -308,7 +308,7 @@ def detetar_nivel_codigo(codigo_fonte: str) -> int:
         if re.search(rf"\b{re.escape(marcador)}\s*\(", codigo_sem_comentarios, flags=re.IGNORECASE):
             return 3
     codigo_sem_cabecalho_asm = re.sub(
-        r'(?:montador_in[íi]cio|MONTADOR_IN[ÍI]CIO)(?:\s+[a-z0-9_]+|\s*\(\s*"[^"]*"\s*\))?\s*:?'
+        r'(?:montador_in[íi]cio|MONTADOR_IN[ÍI]CIO)(?:\s+[a-z0-9_]+)?\s*:?'
         r'|^\s*(?:importar|IMPORTAR)\s+"[^"]*"(?:\s+(?:como|COMO)\s+\w+)?'
         r'|^\s*(?:octetos|OCTETOS|bytes|BYTES)\b.*$'
         r'|^\s*\.(?:arquitetura|modelo|n[íi]vel|glob(?:al|l))\b.*$',

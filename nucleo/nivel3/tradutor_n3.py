@@ -24,7 +24,6 @@ from nucleo.representacao_intermedia import ResultadoBinario
 from nucleo.modulos import resolver_importacoes, resolver_importacoes_com_origem
 from nucleo.nivel2 import compilar_nivel2
 from nucleo.nivel3.arvore_n3 import (
-    TIPOS_INTEIROS_N3,
     AcessoCampo,
     AcessoIndice,
     AlocarMemoria,

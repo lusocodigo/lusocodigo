@@ -242,7 +242,7 @@ def analisar_lexico_nivel2(codigo_fonte: str) -> list[TokenN2]:
                     coluna=1,
                 )
 
-        # Captura literal do bloco `montador_início[(alvo)] ... montador_fim`
+        # Captura literal do bloco `montador_início [alvo]: ... montador_fim`
         # sem segmentar as instruções do Nível 1 no seu interior
         eh_montador, arquitetura_alvo = _analisar_cabecalho_montador(
             conteudo, num_linha, indent + 1
@@ -398,7 +398,7 @@ def analisar_lexico_nivel2(codigo_fonte: str) -> list[TokenN2]:
                 while pos < comp and ("0" <= conteudo[pos] <= "9" or conteudo[pos] == "_"):
                     pos += 1
                 eh_decimal = False
-                # Só trata '.' como separador decimal se não for o operador de intervalo '..'
+                # Garante que '1..10' aciona o erro explícito do operador legado '..' em vez de ser lido como número decimal.
                 if (
                     pos + 1 < comp
                     and conteudo[pos] == "."

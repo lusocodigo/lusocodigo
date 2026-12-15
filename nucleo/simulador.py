@@ -27,7 +27,6 @@ from nucleo.representacao_intermedia import (
     InstrucaoMontagem,
     ItemPrograma,
     Operando,
-    OperandoEtiqueta,
     OperandoImediato,
     OperandoMemoriaBaseDeslocamento,
     OperandoMemoriaDireta,
@@ -197,7 +196,7 @@ class SimuladorNivel1:
         reg_mmap_len: str,
         reg_write_len: str,
     ) -> int:
-        """Executa chamadas ao sistema operativo Linux (syscall) segundo a interface binária de aplicação em ARM64 ou RISC-V 64."""
+        """Executa chamadas ao sistema operativo Linux segundo a interface binária de aplicação em ARM64 ou RISC-V 64."""
         sys_num = self._ler_reg(estado, reg_num)
         # 222 = mmap (reserva blocos alinhados a 16 octetos na memória dinâmica simulada / memória dinâmica)
         if sys_num == 222:

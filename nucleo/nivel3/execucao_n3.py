@@ -832,7 +832,7 @@ função __ler_linha devolve ponteiro:
 """.strip()
 
 # Entrada e saída para Linux em arquitetura de 64 dígitos binários (x86-64) usando
-# chamadas ao sistema operativo (syscalls) diretas de escrita (1) e leitura (0).
+# chamadas ao sistema operativo diretas de escrita (1) e leitura (0).
 _RUNTIME_IO_LINUX_X86_64_N2 = """
 função __escrever_stdout_linux_x64(ponteiro buf, inteiro_64 tam) devolve vazio:
     montador_início:
@@ -920,7 +920,7 @@ função __ler_linha devolve ponteiro:
 """.strip()
 
 # Entrada e saída para Linux em arquitetura ARM de 64 dígitos binários (ARM64) usando
-# chamadas ao sistema operativo (syscalls) de escrita (64) e leitura (63).
+# chamadas ao sistema operativo de escrita (64) e leitura (63).
 _RUNTIME_IO_LINUX_ARM64_N2 = """
 função __escrever_stdout_arm64(ponteiro buf, inteiro_64 tam) devolve vazio:
     montador_início:
@@ -1009,7 +1009,7 @@ função __ler_linha devolve ponteiro:
 
 
 # Entrada e saída para Linux em arquitetura RISC-V de 64 dígitos binários (RISC-V 64)
-# usando chamadas ao sistema operativo (syscalls) de escrita (64) e leitura (63).
+# usando chamadas ao sistema operativo de escrita (64) e leitura (63).
 _RUNTIME_IO_LINUX_RISCV64_N2 = """
 função __escrever_stdout_riscv64(ponteiro buf, inteiro_64 tam) devolve vazio:
     montador_início:
@@ -1098,7 +1098,7 @@ função __ler_linha devolve ponteiro:
 
 
 # Entrada e saída para macOS no formato executável do macOS,
-# com blocos condicionais de chamadas ao sistema operativo (syscalls) para
+# com blocos condicionais de chamadas ao sistema operativo para
 # arquitetura de 64 dígitos binários (x86-64) e arquitetura ARM de 64 dígitos binários (ARM64).
 _RUNTIME_IO_MACHO_N2 = """
 função __escrever_stdout_macho(ponteiro buf, inteiro_64 tam) devolve vazio:
