@@ -7,8 +7,8 @@ sintática principal:
 - Caminhos relativos locais procuram primeiro junto do ficheiro que importa e,
   caso não existam localmente, recorrem à biblioteca padrão;
 - Quando é indicado um pseudónimo (`importar "..." como pseudonimo`), os símbolos de
-  topo do módulo importado são isolados com o prefixo `alias__` para criar um
-  espaço de nomes (namespace) próprio sem colisões;
+  topo do módulo importado são isolados com o prefixo `pseudonimo__` para criar um
+  espaço de nomes próprio sem colisões;
 - É mantido um mapa linha-a-linha (`MapaOrigem`) para que quaisquer erros no
   código expandido apontem para o ficheiro e linha originais.
 """
@@ -135,7 +135,7 @@ def _resolver_com_origem_rec(
             m = _PADRAO_IMPORTAR.fullmatch(linha_sem_fim)
             if m is None:
                 raise ErroSintatico(
-                    'Sintaxe inválida em importar. Use: importar "caminho/modulo.luso" [como alias]',
+                    'Sintaxe inválida em importar. Use: importar "caminho/modulo.luso" [como pseudonimo]',
                     linha=num_linha,
                 )
             relativo = m.group(1)

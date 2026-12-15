@@ -6,7 +6,7 @@
 ; Calcula o fatorial de `n` por recursão (n! = n * (n - 1)!).
 ; Parâmetros:
 ;   n - número inteiro de 64 dígitos binários não negativo.
-; Devolve: o valor de n! (devolve 1 no caso base n <= 1).
+; Devolve: o valor de n! (devolve 1 no caso base n menor_ou_igual 1).
 ; Conceito: decomposição recursiva com caso base (`se`) e passo recursivo (`se_não`).
 função fatorial(inteiro_64 n) devolve inteiro_64:
     se n menor_ou_igual 1:

@@ -525,7 +525,7 @@ class MotorBinario:
             for campo in segmento.campos_bits:
                 if campo.bit_destino + campo.largura_bits > segmento.largura_bits:
                     raise ErroCodificacao(
-                        f"Campo de bits excede largura da palavra ({segmento.largura_bits} bits).",
+                        f"Campo de dígitos binários excede largura da palavra ({segmento.largura_bits} dígitos binários).",
                         linha=linha,
                     )
                 palavra |= self._avaliar_campo_bits(
@@ -571,7 +571,7 @@ class MotorBinario:
                 sinalizado=segmento.sinalizado,
             ):
                 raise ErroCodificacao(
-                    f"Valor {valor} fora do intervalo de {segmento.largura_bytes} byte(s) "
+                    f"Valor {valor} fora do intervalo de {segmento.largura_bytes} octeto(s) "
                     f"({'com sinal' if segmento.sinalizado else 'sem sinal'}).",
                     linha=linha,
                 )
@@ -601,7 +601,7 @@ class MotorBinario:
         for campo in segmento.campos_bits:
             if campo.bit_destino + campo.largura_bits > 8:
                 raise ErroCodificacao(
-                    "Campo de bits excede 8 bits num segmento byte_composto.",
+                    "Campo de dígitos binários excede 8 dígitos num segmento de octeto composto.",
                     linha=linha,
                 )
             valor_byte |= self._avaliar_campo_bits(
@@ -707,7 +707,7 @@ class MotorBinario:
                     val_pre += campo.transformacao.somar
                 if val_pre % passo != 0:
                     raise ErroCodificacao(
-                        f"Endereço {val_pre} desalinhado para deslocamento de {passo} bytes.",
+                        f"Endereço {val_pre} desalinhado para deslocamento de {passo} octetos.",
                         linha=linha,
                     )
 
@@ -729,7 +729,7 @@ class MotorBinario:
                     passo_implicit = 1 << campo.bit_origem
                     if valor % passo_implicit != 0:
                         raise ErroCodificacao(
-                            f"Deslocamento {valor} desalinhado para múltiplo de {passo_implicit} bytes.",
+                            f"Deslocamento {valor} desalinhado para múltiplo de {passo_implicit} octetos.",
                             linha=linha,
                         )
                 larg_val = largura_total_operando or campo.largura_bits
@@ -739,21 +739,21 @@ class MotorBinario:
                     if not (min_rel <= valor <= max_rel):
                         raise ErroCodificacao(
                             f"Deslocamento relativo {valor} fora do alcance de "
-                            f"{larg_val} bits ({min_rel}..{max_rel}).",
+                            f"{larg_val} dígitos binários ({min_rel} até {max_rel}).",
                             linha=linha,
                         )
                 else:
                     max_abs = (1 << larg_val) - 1
                     if not (0 <= valor <= max_abs):
                         raise ErroCodificacao(
-                            f"Endereço absoluto {valor} fora do alcance de {larg_val} bits.",
+                            f"Endereço absoluto {valor} fora do alcance de {larg_val} dígitos binários.",
                             linha=linha,
                         )
 
             extraido = (valor >> campo.bit_origem) & mascara
             return extraido << campo.bit_destino
 
-        raise ErroCodificacao("Tipo de campo de bits desconhecido.", linha=linha)
+        raise ErroCodificacao("Tipo de campo de dígitos binários desconhecido.", linha=linha)
 
     def _resolver_valor_referencia(
         self,
@@ -830,7 +830,7 @@ class MotorBinario:
             divisor = 2 if unidade == "palavra_16" else 4
             if endereco_alvo % divisor != 0:
                 raise ErroCodificacao(
-                    f"Endereço absoluto ({endereco_alvo} bytes) não está alinhado à "
+                    f"Endereço absoluto ({endereco_alvo} octetos) não está alinhado à "
                     f"unidade de código '{unidade}'.",
                     linha=linha,
                 )
@@ -847,7 +847,7 @@ class MotorBinario:
             divisor = 2 if unidade == "palavra_16" else 4
             if diferenca_bytes % divisor != 0:
                 raise ErroCodificacao(
-                    f"Deslocamento relativo ({diferenca_bytes} bytes) não está alinhado à "
+                    f"Deslocamento relativo ({diferenca_bytes} octetos) não está alinhado à "
                     f"unidade de código '{unidade}'.",
                     linha=linha,
                 )

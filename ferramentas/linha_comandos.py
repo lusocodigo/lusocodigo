@@ -217,7 +217,7 @@ def _formatar_ajuda_modelo(
         for var in def_inst.variantes:
             ops = ", ".join(
                 f"{op.nome}: {op.tipo}"
-                + (f" ({op.largura_bits} bits)" if op.largura_bits is not None else "")
+                + (f" ({op.largura_bits} dígitos binários)" if op.largura_bits is not None else "")
                 for op in var.operandos
             ) or "(sem operandos)"
             linhas.append(f"  - {var.identificador}: {ops}")

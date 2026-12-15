@@ -752,14 +752,14 @@ def analisar_montagem(
                     if mnemonica == "octetos":
                         if not (-128 <= valor_d <= 255):
                             raise ErroCodificacao(
-                                f"Valor {valor_d} fora do intervalo de 1 byte.",
+                                f"Valor {valor_d} fora do intervalo de 1 octeto.",
                                 linha=tok_val.linha,
                             )
                         buf_dados.extend(valor_d.to_bytes(1, byteorder="little", signed=valor_d < 0))
                     else:
                         if not (-32768 <= valor_d <= 65535):
                             raise ErroCodificacao(
-                                f"Valor {valor_d} fora do intervalo de palavra de 16 bits.",
+                                f"Valor {valor_d} fora do intervalo de palavra de 16 dígitos binários.",
                                 linha=tok_val.linha,
                             )
                         buf_dados.extend(
@@ -986,12 +986,10 @@ def analisar_montagem(
 
 
 def _remover_comentario_linha_bruta(linha: str) -> str:
-    """Remove comentários `;` ou `//` numa linha bruta dos Níveis 0.1 (binário) e 0.2 (hexadecimal)."""
+    """Remove comentários `;` numa linha bruta dos Níveis 0.1 (binário) e 0.2 (hexadecimal)."""
     pos_pv = linha.find(";")
-    pos_barras = linha.find("//")
-    cortes = [p for p in (pos_pv, pos_barras) if p != -1]
-    if cortes:
-        return linha[: min(cortes)]
+    if pos_pv != -1:
+        return linha[:pos_pv]
     return linha
 
 
@@ -1020,7 +1018,7 @@ def _montar_nivel_01_ou_02(
                 continue
             if ch not in validos:
                 desc = (
-                    "apenas bits '0' e '1'"
+                    "apenas dígitos binários '0' e '1'"
                     if nivel == "0.1"
                     else "apenas dígitos hexadecimais (0-9, A-F)"
                 )
@@ -1035,7 +1033,7 @@ def _montar_nivel_01_ou_02(
     if nivel == "0.1":
         if len(junto) % 8 != 0:
             raise ErroCodificacao(
-                f"Quantidade total de bits ({len(junto)}) no Nível 0.1 deve ser múltipla de 8.",
+                f"Quantidade total de dígitos binários ({len(junto)}) no Nível 0.1 deve ser múltipla de 8.",
                 linha=ultima_linha,
             )
         codigo_bytes = bytes(int(junto[i : i + 8], 2) for i in range(0, len(junto), 8))

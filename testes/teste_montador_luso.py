@@ -15,7 +15,7 @@ from nucleo.tabela import TabelaArquitetura
 def test_lexico_suporta_comentarios_e_literais_variados() -> None:
     fonte = (
         "; Comentário com ponto e vírgula\n"
-        "// Comentário com barra dupla\n"
+        "; Outro comentário de linha\n"
         "mover_valor acumulador, 0x2A\n"
         "somar acumulador, 0b0001_0010\n"
     )
@@ -24,6 +24,9 @@ def test_lexico_suporta_comentarios_e_literais_variados() -> None:
     inteiros = [t.texto for t in tokens if t.tipo == TipoToken.INTEIRO]
     assert identificadores == ["mover_valor", "acumulador", "somar", "acumulador"]
     assert inteiros == ["0x2A", "0b0001_0010"]
+
+    with pytest.raises(ErroLexico, match=r"use ';'"):
+        analisar_lexico("// comentário antigo\n")
 
 
 def test_lexico_rejeita_caractere_invalido_com_linha_e_coluna() -> None:

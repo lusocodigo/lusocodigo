@@ -16,7 +16,7 @@
 inicio:
     mover_valor 0 para acumulador
     mover_valor 10 para contador
-; Ciclo principal: acumula `contador` em `acumulador` e repete enquanto `contador != 0`.
+; Ciclo principal: acumula `contador` em `acumulador` e repete enquanto `contador diferente 0`.
 ciclo:
     somar contador em acumulador
     decrementar contador

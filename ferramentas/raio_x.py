@@ -176,9 +176,9 @@ def _normalizar_entrada_binaria(entrada_binaria: bytes | bytearray | str) -> byt
         if any(ch not in ("0", "1") for ch in bits):
             raise ErroLusoCodigo("A cadeia binária deve conter apenas os dígitos '0' e '1'.")
         if len(bits) % 8 != 0:
-            raise ErroLusoCodigo("A cadeia binária deve ter um comprimento múltiplo de 8 bits.")
+            raise ErroLusoCodigo("A cadeia binária deve ter um comprimento múltiplo de 8 dígitos binários.")
         return bytes(int(bits[i : i + 8], 2) for i in range(0, len(bits), 8))
-    raise TypeError("A entrada binária deve ser do tipo bytes, bytearray ou cadeia de bits.")
+    raise TypeError("A entrada binária deve ser uma sequência de octetos ou uma cadeia de dígitos binários.")
 def _filtrar_funcoes_utilizador_n2(codigo_n2: str) -> tuple[list[str], int]:
     """Separa as funções escritas pelo utilizador das rotinas internas (`__...`) do ambiente de execução."""
     linhas_utilizador: list[str] = []
@@ -339,7 +339,7 @@ def gerar_relatorio_raio_x(
     if codigo_n2 is not None:
         linhas_usr, qtd_rt = _filtrar_funcoes_utilizador_n2(codigo_n2)
         secoes.append("")
-        secoes.append(f"--- Camada Intermédia Nível 2 (código do utilizador; {qtd_rt} rotinas runtime omitidas) ---")
+        secoes.append(f"--- Camada Intermédia Nível 2 (código do utilizador; {qtd_rt} rotinas internas omitidas) ---")
         secoes.extend(linhas_usr[:60])
         if len(linhas_usr) > 60:
             secoes.append(f"  ... ({len(linhas_usr) - 60} linhas omitidas)")
@@ -689,8 +689,8 @@ def comparar_com_referencia(
     return (
         False,
         f"Divergência detetada no octeto 0x{pos_div:04X} ({arq_id}, modelo '{modelo_desc}'):\n"
-        f"  Ficheiro    : {len(res_a.codigo)} octeto(s) | hex: {hex_a} | bits: {bits_a}\n"
-        f"  Referência  : {len(res_b.codigo)} octeto(s) | hex: {hex_b} | bits: {bits_b}",
+        f"  Ficheiro    : {len(res_a.codigo)} octeto(s) | hexadecimal: {hex_a} | binário: {bits_a}\n"
+        f"  Referência  : {len(res_b.codigo)} octeto(s) | hexadecimal: {hex_b} | binário: {bits_b}",
     )
 
 

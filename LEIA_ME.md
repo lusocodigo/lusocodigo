@@ -29,10 +29,10 @@ O LusoCódigo separa rigorosamente a linguagem da máquina: o núcleo binário n
 
 ```
   Código .luso (Nível 3 — Alto Nível)
-        │  [lexico_n3 -> sintatico_n3 -> verificador_n3 -> tradutor_n3 + execucao_n3]
+        │  [lexico_n3 → sintatico_n3 → verificador_n3 → tradutor_n3 + execucao_n3]
         ▼
   Código .luso (Nível 2 — Estruturado)  ◄── (ou entrada direta Nível 2)
-        │  [lexico_n2 -> sintatico_n2 -> verificador_n2 -> otimizador_n2 -> gerador_n2 + convencao_chamada + execucao_n2]
+        │  [lexico_n2 → sintatico_n2 → verificador_n2 → otimizador_n2 → gerador_n2 + convencao_chamada + execucao_n2]
         ▼
   Nível 1 — Linguagem de Montagem Multi-Arquitetura (Portátil)
         ▲  │  [montador + sintese_nivel1 | traduzir para nivel ... arquitetura ... modelo ...]
@@ -137,7 +137,7 @@ Veja também [nivel3_ola_mundo.luso](file:///c:/Users/JPara/Desktop/Luso_Código
 | Subcomando | Descrição | Exemplo |
 |------------|-----------|---------|
 | `compilar` | Compila `.luso` para executável, objeto, binário ou hexadecimal (aceita `sem otimizacao`, `com biblioteca`, `formato`) | `lusocodigo compilar exemplos/nivel2_fatorial.luso arquitetura x86_64 formato executavel_linux saida fatorial` |
-| `traduzir` | Converte livremente entre níveis (`3 -> 2 -> 1 ↔ 0.4 ↔ 0.3 ↔ 0.2 ↔ 0.1`) e inglês clássico (`para nivel`, `de ingles`, `com preposicoes`, `arquitetura`, `modelo`, `com visual`) | `lusocodigo traduzir programa.s de ingles para nivel 0.4 com preposicoes arquitetura x86_64` |
+| `traduzir` | Converte livremente entre níveis (`3 → 2 → 1 ↔ 0.4 ↔ 0.3 ↔ 0.2 ↔ 0.1`) e inglês clássico (`para nivel`, `de ingles`, `com preposicoes`, `arquitetura`, `modelo`, `com visual`) | `lusocodigo traduzir programa.s de ingles para nivel 0.4 com preposicoes arquitetura x86_64` |
 | `verificar` | Verifica ortografia, tipos, codificação e equivalência de `0.1`/`0.2` contra `0.3` (`contra`, `arquitetura`, `modelo`) | `lusocodigo verificar exemplos/nivel01_soma_binario.luso contra exemplos/nivel03_soma_nativa_x86_64.luso` |
 | `corrigir` | Corrige acentuação de palavras-chave e mnemónicas | `lusocodigo corrigir ficheiro.luso aplicar` |
 | `simular` | Executa passo-a-passo no simulador interno (aceita `com rastreio`) | `lusocodigo simular exemplos/nivel2_fatorial.luso arquitetura x86_64 com rastreio` |

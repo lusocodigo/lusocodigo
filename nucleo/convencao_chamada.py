@@ -341,7 +341,7 @@ def obter_convencao_abi(abi: str | ConvencaoChamadaABI) -> ConvencaoChamadaABI:
     if chave not in CONVENCOES_ABI:
         suportadas = ", ".join(sorted(CONVENCOES_ABI))
         raise ErroEmpacotamento(
-            f"Convenção ABI '{abi}' desconhecida. Convenções suportadas: {suportadas}."
+            f"Convenção de chamada '{abi}' desconhecida. Convenções suportadas: {suportadas}."
         )
     return CONVENCOES_ABI[chave]
 
@@ -352,7 +352,7 @@ def inferir_abi_para_formato(formato: str, arquitetura: str) -> ConvencaoChamada
     nome_abi = _MAPA_FORMATO_ARQ_ABI.get(chave)
     if nome_abi is None:
         raise ErroEmpacotamento(
-            f"Não existe convenção ABI definida para o formato '{formato}' "
+            f"Não existe convenção de chamada definida para o formato '{formato}' "
             f"na arquitetura '{arquitetura}'."
         )
     return CONVENCOES_ABI[nome_abi]
@@ -397,7 +397,7 @@ def validar_abi_resultado(
     spec_normalizada = "aarch64" if spec.arquitetura == "arm64" else spec.arquitetura
     if arq_normalizada != spec_normalizada:
         raise ErroEmpacotamento(
-            f"A convenção ABI '{spec.identificador}' requer arquitetura '{spec.arquitetura}' "
+            f"A convenção de chamada '{spec.identificador}' requer arquitetura '{spec.arquitetura}' "
             f"(obtido '{arq}')."
         )
     return spec
@@ -415,14 +415,14 @@ def validar_quadro_chamada(
     # 1. Garante que o tamanho total do quadro de ativação respeita o alinhamento da pilha.
     if not validar_alinhamento_pilha(tamanho_quadro, spec):
         raise ErroEmpacotamento(
-            f"Tamanho de quadro de pilha ({tamanho_quadro} bytes) desalinhado para ABI "
-            f"'{spec.identificador}' (requer múltiplo de {spec.alinhamento_pilha} bytes)."
+            f"Tamanho de quadro de pilha ({tamanho_quadro} octetos) desalinhado para convenção de chamada "
+            f"'{spec.identificador}' (requer múltiplo de {spec.alinhamento_pilha} octetos)."
         )
     # 2. Garante a reserva mínima de espaço sombra exigida antes de invocar funções externas (por exemplo, 32 octetos na convenção Win64).
     if espaco_sombra_alocado < spec.espaco_sombra:
         raise ErroEmpacotamento(
-            f"Espaço sombra insuficiente ({espaco_sombra_alocado} bytes) para ABI "
-            f"'{spec.identificador}' (mínimo {spec.espaco_sombra} bytes)."
+            f"Espaço sombra insuficiente ({espaco_sombra_alocado} octetos) para convenção de chamada "
+            f"'{spec.identificador}' (mínimo {spec.espaco_sombra} octetos)."
         )
     # 3. Verifica que todo o registo preservado modificado pela função foi salvaguardado no prólogo;
     # os registos dedicados ao ponteiro de pilha são geridos diretamente pelo prólogo/epílogo.
@@ -435,6 +435,6 @@ def validar_quadro_chamada(
     nao_guardados = sorted((alterados & preservados) - guardados)
     if nao_guardados:
         raise ErroEmpacotamento(
-            f"Registos preservados pelo chamado não salvaguardados na ABI "
+            f"Registos preservados pelo chamado não salvaguardados na convenção de chamada "
             f"'{spec.identificador}': {', '.join(nao_guardados)}."
         )

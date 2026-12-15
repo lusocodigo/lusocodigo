@@ -297,7 +297,7 @@ função principal devolve inteiro_64:
     devolver 42
 """
     rel = gerar_relatorio_raio_x(codigo_n3, tabela_x86_64)
-    assert "rotinas runtime omitidas" in rel
+    assert "rotinas internas omitidas" in rel
     assert "função principal devolve inteiro_64:" in rel
 
     bin_path = tmp_path / "prog.bin"

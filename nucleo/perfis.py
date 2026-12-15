@@ -212,26 +212,26 @@ def resolver_perfil_cpu(
     if modelo in _visitados:
         cadeia = " -> ".join([*_visitados, modelo])
         raise ErroCodificacao(
-            f"Ciclo de herança detetado nos perfis de CPU: {cadeia}."
+            f"Ciclo de herança detetado nos perfis de processador: {cadeia}."
         )
 
     dir_base = diretorio_perfis or _DIR_PERFIS_PADRAO
     caminho = dir_base / f"{modelo}.json"
     if not caminho.is_file():
         raise ErroCodificacao(
-            f"Perfil de CPU '{modelo}' não encontrado em '{dir_base}'."
+            f"Perfil de processador '{modelo}' não encontrado em '{dir_base}'."
         )
 
     try:
         dados = json.loads(caminho.read_text(encoding="utf-8"))
     except json.JSONDecodeError as erro:
         raise ErroCodificacao(
-            f"JSON inválido no perfil de CPU '{caminho}': {erro}"
+            f"Formato de dados inválido no perfil de processador '{caminho}': {erro}"
         ) from erro
 
     if not isinstance(dados, dict) or "arquitetura" not in dados:
         raise ErroCodificacao(
-            f"Perfil de CPU '{modelo}' inválido: campo 'arquitetura' em falta."
+            f"Perfil de processador '{modelo}' inválido: campo 'arquitetura' em falta."
         )
 
     arquitetura = str(dados["arquitetura"])
@@ -379,7 +379,7 @@ def _obter_metadados_arquitetura(
     arquitetura: str,
     diretorio_tabelas: str,
 ) -> tuple[dict[str, dict[str, Any]], frozenset[str]]:
-    """Lê metadados `nativo`/`portatil` e registos de extensões da arquitetura com memória intermédia (cache)."""
+    """Lê metadados `nativo`/`portatil` e registos de extensões da arquitetura com memória intermédia."""
     dir_tabs = Path(diretorio_tabelas)
     instrucoes_meta: dict[str, dict[str, Any]] = {}
     registos_extra: set[str] = set()

@@ -98,7 +98,7 @@ função principal devolve inteiro_64:
     fmt.escrever_inteiro_linha(maior_lote)
     escrever("Média por referência: ")
     fmt.escrever_decimal_linha(media_lote)
-    escrever("Referências com >= 6 un.: ")
+    escrever("Referências com 6 ou mais unidades: ")
     fmt.escrever_inteiro_linha(comprimento(reposicao))
     escrever("Valor líquido (EUR): ")
     fmt.escrever_decimal_linha(rel.valor_liquido)

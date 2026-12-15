@@ -1,5 +1,5 @@
 ; ============================================================================
-; Exemplo Nível 0.4 — Linguagem de Montagem Luso (ordem fixa: origem -> destino)
+; Exemplo Nível 0.4 — Linguagem de Montagem Luso (ordem fixa: origem → destino)
 ; Conceito: rigor literal 1-para-1 com o modelo específico `x86_64_generico`
 ;           (sem síntese nem registos universais), mas com ordem uniforme
 ;           (destino sempre no fim) e preposições opcionais em Português.

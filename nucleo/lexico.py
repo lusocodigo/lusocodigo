@@ -142,17 +142,19 @@ def analisar_lexico(codigo_fonte: str) -> list[Token]:
             coluna = 1
             continue
 
-        # Comentários de estilo tradicional em montagem (';') ou estilo C ('//') são
-        # ignorados até ao final da linha.
+        # Comentário único em LusoCódigo (';') é ignorado até ao final da linha.
         if caractere == ";":
             while indice < tamanho and codigo_fonte[indice] != "\n":
                 indice += 1
             continue
 
-        if caractere == "/" and indice + 1 < tamanho and codigo_fonte[indice + 1] == "/":
-            while indice < tamanho and codigo_fonte[indice] != "\n":
-                indice += 1
-            continue
+        if caractere == "#" or (caractere == "/" and indice + 1 < tamanho and codigo_fonte[indice + 1] == "/"):
+            marcador = "#" if caractere == "#" else "//"
+            raise ErroLexico(
+                f"Marcador de comentário '{marcador}' não é permitido; use ';' para comentários.",
+                linha=linha,
+                coluna=coluna,
+            )
 
         if caractere in simbolos_simples:
             tokens.append(Token(simbolos_simples[caractere], caractere, linha, coluna))

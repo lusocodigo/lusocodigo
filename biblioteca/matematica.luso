@@ -8,7 +8,7 @@
 ; Calcula a potência inteira `base` elevada a `exp` (para expoentes não negativos).
 ; Parâmetros:
 ;   base - valor inteiro da base.
-;   exp  - expoente inteiro (>= 0; devolve 0 se for negativo).
+;   exp  - expoente inteiro (0 ou maior; devolve 0 se for negativo).
 ; Devolve: resultado de `base` multiplicado por si mesmo `exp` vezes.
 ; Conceito: acumulação multiplicativa iterativa com validação de entrada.
 função potência(inteiro_64 base, inteiro_64 exp) devolve inteiro_64:
@@ -23,7 +23,7 @@ função potência(inteiro_64 base, inteiro_64 exp) devolve inteiro_64:
 
 ; Calcula o fatorial de um número inteiro não negativo (n!).
 ; Parâmetros:
-;   n - inteiro cujo fatorial se pretende calcular (para n <= 1 devolve 1).
+;   n - inteiro cujo fatorial se pretende calcular (para n menor_ou_igual 1 devolve 1).
 ; Devolve: o produto 1 * 2 * ... * n.
 ; Conceito: cálculo iterativo de fatorial como alternativa económica à recursão.
 função fatorial(inteiro_64 n) devolve inteiro_64:

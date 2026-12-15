@@ -264,7 +264,7 @@ função principal devolve inteiro_64:
 
 ### 6.2 Listas (`lista`)
 
-Na sintaxe atual do LusoCódigo, o tipo `lista` representa uma lista dinâmica de inteiros (`inteiro_64`) gerida automaticamente por contagem de referências, desempenhando o papel de uma lista de inteiros (`lista<inteiro_64>`):
+Na sintaxe atual do LusoCódigo, o tipo `lista` representa uma lista dinâmica de inteiros (`inteiro_64`) gerida automaticamente por contagem de referências:
 
 - `adicionar(minha_lista, valor)` — acrescenta um inteiro no fim;
 - `remover_último(minha_lista)` — remove e devolve o último elemento;
@@ -285,7 +285,7 @@ função principal devolve inteiro_64:
 
 ### 6.3 Dicionários (`dicionário`)
 
-O tipo `dicionário` representa um mapa associativo dinâmico (equivalente concetual a `dicionário<texto, inteiro_64>`): associa chaves (`texto` ou inteiros) a valores inteiros.
+O tipo `dicionário` representa um mapa associativo dinâmico: associa chaves (`texto` ou inteiros) a valores inteiros.
 
 - `contém_chave(mapa, chave)` — verifica se a chave existe (`1` se existe, `0` se não existe).
 
@@ -675,7 +675,7 @@ função principal devolve inteiro_64:
 
     se txt.começa_com(a.código, "AL-") e contém_chave(notas, a.nome):
         escrever(a.nome)
-        escrever(" -> Nota: ")
+        escrever(" — Nota: ")
         escrever_linha(inteiro_para_texto(notas[a.nome]))
         devolver 0
 

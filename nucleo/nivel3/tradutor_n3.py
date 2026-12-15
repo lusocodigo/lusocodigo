@@ -801,7 +801,7 @@ class _TradutorNivel3:
 
         if isinstance(expr, ExpressaoBinaria):
             if expr.operador in {"e", "ou"}:
-                # Avaliação em curto-circuito (short-circuit): o lado direito só corre se necessário.
+                # Avaliação em curto-circuito: o lado direito só corre se necessário.
                 res_bool = self._novo_id("bool_cc")
                 temps_esq: list[str] = []
                 esq_s = self._traduzir_expr(expr.esquerda, linhas, indent, temps_esq)

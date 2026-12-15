@@ -95,7 +95,7 @@ _DESCRICOES_PALAVRAS: dict[str, str] = {
     "deslocar_esquerda": "Operador de deslocamento de dígitos binários para a esquerda.",
     "deslocar_direita": "Operador de deslocamento de dígitos binários para a direita.",
     "importar": "Importa funções e estruturas de outro ficheiro .luso.",
-    "como": "Define um alias de módulo numa diretiva importar.",
+    "como": "Define um pseudónimo de módulo numa diretiva importar.",
     "alocar_memória": "Aloca um bloco de memória em octetos e devolve ponteiro.",
     "libertar_memória": "Liberta um bloco previamente alocado.",
     "montagem": "Inicia um bloco de código de montagem literal.",
@@ -245,7 +245,7 @@ def _remover_comentarios_para_detecao(codigo_fonte: str) -> str:
         ignorados = _intervalos_ignorados_na_linha(linha)
         corte = len(linha)
         for ini, fim in ignorados:
-            if fim == len(linha) and linha[ini : ini + 1] in {";", "#"} or linha[ini : ini + 2] == "//":
+            if fim == len(linha) and linha[ini : ini + 1] == ";":
                 corte = min(corte, ini)
         linhas_limpas.append(linha[:corte])
     return "\n".join(linhas_limpas)
@@ -330,7 +330,7 @@ def _intervalos_ignorados_na_linha(linha_texto: str) -> list[tuple[int, int]]:
     comp = len(linha_texto)
     while pos < comp:
         ch = linha_texto[pos]
-        if ch in {";", "#"} or (ch == "/" and pos + 1 < comp and linha_texto[pos + 1] == "/"):
+        if ch == ";":
             intervalos.append((pos, comp))
             break
         if ch in {'"', "'"}:
@@ -562,7 +562,7 @@ class VocabularioLusoCodigo:
             if m_std:
                 ini_s, fim_s = m_std.span(1)
                 corte_coment = min(
-                    (i for i, f in ignorados if f == len(linha) and linha[i : i + 1] in {";", "#"} or linha[i : i + 2] == "//"),
+                    (i for i, f in ignorados if f == len(linha) and linha[i : i + 1] == ";"),
                     default=len(linha),
                 )
                 if fim_s <= corte_coment:
@@ -660,9 +660,6 @@ class VocabularioLusoCodigo:
                                 codigo="delimitador_invalido",
                             )
                         )
-                    fim_codigo = pos
-                    break
-                if ch == "#" or (ch == "/" and pos + 1 < comp and linha[pos + 1] == "/"):
                     fim_codigo = pos
                     break
                 pos += 1
