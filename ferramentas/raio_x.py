@@ -57,22 +57,28 @@ from nucleo.nivel3 import traduzir_nivel3_para_nivel2
 from nucleo.recursos import obter_diretorio_perfis
 from nucleo.tabela import TabelaArquitetura
 from nucleo.tradutor_classico import (
+    escolher_preposicao_nivel_04,
     formatar_instrucao_classica,
     formatar_instrucao_luso_nivel,
+    ordenar_operandos_de_canonica,
 )
 
 _DIR_PERFIS_PADRAO = obter_diretorio_perfis()
 
 
 def _formatar_mnemonica_luso(inst: InstrucaoDesmontada) -> str:
-    """Formata uma instrução desmontada na sintaxe LusoCódigo (`mnemónica(operandos)`)."""
+    """Formata uma instrução desmontada na sintaxe LusoCódigo sem parênteses."""
     if inst.operandos_texto:
-        return f"{inst.mnemonica}({inst.operandos_texto})"
+        return f"{inst.mnemonica} {inst.operandos_texto}"
     return inst.mnemonica
 
 
-def _formatar_item_ir_n1(item: ItemPrograma) -> str:
-    """Converte um item da representação intermédia de Nível 1 para texto legível."""
+def _formatar_item_ir_n1(
+    item: ItemPrograma,
+    tabela: TabelaArquitetura | None = None,
+    usar_preposicoes: bool = True,
+) -> str:
+    """Converte um item da representação intermédia de Nível 1 para texto legível sem parênteses."""
     if isinstance(item, DefinicaoEtiqueta):
         return f"{item.nome}:"
     if isinstance(item, DiretivaOrigem):
@@ -81,8 +87,25 @@ def _formatar_item_ir_n1(item: ItemPrograma) -> str:
         bytes_txt = ", ".join(f"0x{b:02X}" for b in item.dados)
         return f"octetos {bytes_txt}"
     if item.operandos:
-        ops_txt = ", ".join(_formatar_operando(op) for op in item.operandos)
-        return f"    {item.mnemonica}({ops_txt})"
+        ops = item.operandos
+        def_inst = tabela.instrucoes.get(item.mnemonica) if tabela is not None else None
+        if tabela is not None and def_inst is not None and len(ops) >= 2:
+            var = next((v for v in def_inst.variantes if len(v.operandos) == len(ops)), None)
+            if var is not None:
+                ops = ordenar_operandos_de_canonica(ops, def_inst, var, tabela, "1")
+        elif len(ops) == 2 and item.mnemonica not in {"comparar", "comparar_decimal"}:
+            ops = (ops[1], ops[0])
+        elif len(ops) == 3 and item.mnemonica not in {"saltar_se_igual", "saltar_se_diferente", "saltar_se_menor", "saltar_se_maior_igual"}:
+            ops = (ops[1], ops[2], ops[0])
+        textos = [_formatar_operando(op) for op in ops]
+        if usar_preposicoes and def_inst is not None and len(textos) >= 2:
+            partes = [textos[0]]
+            for idx in range(1, len(textos)):
+                prep = escolher_preposicao_nivel_04(def_inst, idx - 1, len(textos))
+                partes.append(prep)
+                partes.append(textos[idx])
+            return f"    {item.mnemonica} " + " ".join(partes)
+        return f"    {item.mnemonica} {', '.join(textos)}"
     return f"    {item.mnemonica}"
 
 
@@ -110,13 +133,28 @@ def _elevar_operando_para_nivel1(op: Operando, mapa_inverso: dict[str, str]) -> 
 def _formatar_instrucao_nivel1_elevada(
     inst: InstrucaoDesmontada,
     mapa_inverso: dict[str, str],
+    tabela: TabelaArquitetura | None = None,
+    usar_preposicoes: bool = False,
 ) -> str:
-    """Reconstrói uma instrução desmontada em Nível 0.3 para a forma portátil de Nível 1."""
+    """Reconstrói uma instrução desmontada em Nível 0.3 para a forma portátil de Nível 1 (sem parênteses)."""
     if not inst.operandos:
         return inst.mnemonica
-    ops_elev = [_elevar_operando_para_nivel1(op, mapa_inverso) for op in inst.operandos]
-    ops_txt = ", ".join(_formatar_operando(op) for op in ops_elev)
-    return f"{inst.mnemonica}({ops_txt})"
+    ops_base = inst.operandos
+    def_inst = tabela.instrucoes.get(inst.mnemonica) if tabela is not None else None
+    if tabela is not None and def_inst is not None:
+        var = next((v for v in def_inst.variantes if v.identificador == inst.variante_id), None)
+        if var is not None:
+            ops_base = ordenar_operandos_de_canonica(inst.operandos, def_inst, var, tabela, "1")
+    ops_elev = [_elevar_operando_para_nivel1(op, mapa_inverso) for op in ops_base]
+    textos = [_formatar_operando(op) for op in ops_elev]
+    if usar_preposicoes and def_inst is not None and len(textos) >= 2:
+        partes = [textos[0]]
+        for idx in range(1, len(textos)):
+            prep = escolher_preposicao_nivel_04(def_inst, idx - 1, len(textos))
+            partes.append(prep)
+            partes.append(textos[idx])
+        return f"{inst.mnemonica} " + " ".join(partes)
+    return f"{inst.mnemonica} {', '.join(textos)}"
 
 
 def formatar_binario_visual(dados: bytes | bytearray) -> str:
@@ -185,6 +223,8 @@ def _filtrar_ir_utilizador_n1(
     itens: list[ItemPrograma],
     nomes_usr: set[str],
     nomes_rt: set[str],
+    tabela: TabelaArquitetura | None = None,
+    usar_preposicoes: bool = True,
 ) -> list[str]:
     """Filtra os itens da representação intermédia de Nível 1 para destacar apenas o código do utilizador."""
     linhas: list[str] = []
@@ -196,9 +236,9 @@ def _filtrar_ir_utilizador_n1(
             elif item.nome in nomes_rt:
                 em_rt = True
         if not em_rt:
-            linhas.append(_formatar_item_ir_n1(item))
+            linhas.append(_formatar_item_ir_n1(item, tabela=tabela, usar_preposicoes=usar_preposicoes))
     if not linhas and itens:
-        return [_formatar_item_ir_n1(item) for item in itens]
+        return [_formatar_item_ir_n1(item, tabela=tabela, usar_preposicoes=usar_preposicoes) for item in itens]
     return linhas
 
 
@@ -259,18 +299,18 @@ def gerar_relatorio_raio_x(
                     if 1 <= item.linha <= len(linhas_src) and item.mnemonica not in linhas_src[item.linha - 1]:
                         houve_sintese = True
             if houve_sintese:
-                linhas_ir_n1 = [_formatar_item_ir_n1(item) for item in itens_n1]
+                linhas_ir_n1 = [_formatar_item_ir_n1(item, tabela=resultado.tabela) for item in itens_n1]
     elif nivel_efetivo == 2:
         resultado, itens_n1, nomes_usr, nomes_rt = _compilar_n2_com_ir(
             codigo_res, tabela, so_efetivo, diretorio_base=diretorio_base
         )
-        linhas_ir_n1 = _filtrar_ir_utilizador_n1(itens_n1, nomes_usr, nomes_rt)
+        linhas_ir_n1 = _filtrar_ir_utilizador_n1(itens_n1, nomes_usr, nomes_rt, tabela=resultado.tabela)
     else:
         codigo_n2 = traduzir_nivel3_para_nivel2(codigo_res, alvo_so=so_efetivo, diretorio_base=diretorio_base)
         resultado, itens_n1, nomes_usr, nomes_rt = _compilar_n2_com_ir(
             codigo_n2, tabela, so_efetivo
         )
-        linhas_ir_n1 = _filtrar_ir_utilizador_n1(itens_n1, nomes_usr, nomes_rt)
+        linhas_ir_n1 = _filtrar_ir_utilizador_n1(itens_n1, nomes_usr, nomes_rt, tabela=resultado.tabela)
 
     # 3. Desmontar o binário gerado para obter mnemónicas literais, hexadecimal e campos de bits.
     tabela_efetiva = resultado.tabela
@@ -409,15 +449,15 @@ def converter_para_nivel(
         codigo_n2 = traduzir_nivel3_para_nivel2(codigo_res, alvo_so=so_efetivo, diretorio_base=diretorio_base)
         resultado, itens_n1, nomes_usr, nomes_rt = _compilar_n2_com_ir(codigo_n2, tabela, so_efetivo)
         if destino == "1":
-            linhas_ir = _filtrar_ir_utilizador_n1(itens_n1, nomes_usr, nomes_rt)
-            return f'.nível "1"\n.arquitetura "{arq_id}"\n\n' + "\n".join(linhas_ir) + "\n"
+            linhas_ir = _filtrar_ir_utilizador_n1(itens_n1, nomes_usr, nomes_rt, tabela=resultado.tabela, usar_preposicoes=usar_preposicoes)
+            return f".nível 1\n.arquitetura {arq_id}\n\n" + "\n".join(linhas_ir) + "\n"
     elif nivel_origem_str == "2":
         resultado, itens_n1, nomes_usr, nomes_rt = _compilar_n2_com_ir(
             codigo_res, tabela, so_efetivo, diretorio_base=diretorio_base
         )
         if destino == "1":
-            linhas_ir = _filtrar_ir_utilizador_n1(itens_n1, nomes_usr, nomes_rt)
-            return f'.nível "1"\n.arquitetura "{arq_id}"\n\n' + "\n".join(linhas_ir) + "\n"
+            linhas_ir = _filtrar_ir_utilizador_n1(itens_n1, nomes_usr, nomes_rt, tabela=resultado.tabela, usar_preposicoes=usar_preposicoes)
+            return f".nível 1\n.arquitetura {arq_id}\n\n" + "\n".join(linhas_ir) + "\n"
     elif nivel_origem_str == "1":
         perfil_ativo = resolver_perfil_cpu(modelo_efetivo) if modelo_efetivo else None
         _, corpo_limpo = extrair_diretivas_cabecalho(codigo_res)
@@ -476,17 +516,19 @@ def converter_para_nivel(
         for reg_univ, reg_esp in tabela_efetiva.registos_universais.items():
             if reg_esp is not None and reg_esp not in mapa_inverso:
                 mapa_inverso[reg_esp] = reg_univ
-        linhas = [f'.nível "1"', f'.arquitetura "{arq_id}"', ""]
+        linhas = [".nível 1", f".arquitetura {arq_id}", ""]
         for inst in instrucoes:
             for etq in _etiquetas_para_instrucao(inst):
                 linhas.append(f"{etq}:")
-            linhas.append(f"    {_formatar_instrucao_nivel1_elevada(inst, mapa_inverso)}")
+            linhas.append(
+                f"    {_formatar_instrucao_nivel1_elevada(inst, mapa_inverso, tabela=tabela_efetiva, usar_preposicoes=usar_preposicoes)}"
+            )
         return "\n".join(linhas) + "\n"
 
     if destino in {"0.3", "0.4"}:
-        linhas = [f'.nível "{destino}"', f'.arquitetura "{arq_id}"']
+        linhas = [f".nível {destino}", f".arquitetura {arq_id}"]
         if modelo_efetivo:
-            linhas.append(f'.modelo "{modelo_efetivo}"')
+            linhas.append(f".modelo {modelo_efetivo}")
         linhas.append("")
         for inst in instrucoes:
             for etq in _etiquetas_para_instrucao(inst):
@@ -509,9 +551,9 @@ def converter_para_nivel(
         return "\n".join(linhas) + "\n"
 
     if destino == "0.2":
-        linhas = [f'.nível "0.2"', f'.arquitetura "{arq_id}"']
+        linhas = [".nível 0.2", f".arquitetura {arq_id}"]
         if modelo_efetivo:
-            linhas.append(f'.modelo "{modelo_efetivo}"')
+            linhas.append(f".modelo {modelo_efetivo}")
         linhas.append("")
         for inst in instrucoes:
             hex_str = " ".join(f"{b:02X}" for b in inst.bytes_brutos)
@@ -520,9 +562,9 @@ def converter_para_nivel(
         return "\n".join(linhas) + "\n"
 
     # destino == "0.1"
-    linhas = [f'.nível "0.1"', f'.arquitetura "{arq_id}"']
+    linhas = [".nível 0.1", f".arquitetura {arq_id}"]
     if modelo_efetivo:
-        linhas.append(f'.modelo "{modelo_efetivo}"')
+        linhas.append(f".modelo {modelo_efetivo}")
     linhas.append("")
     for inst in instrucoes:
         bits_str = " ".join(f"{b:08b}" for b in inst.bytes_brutos)
@@ -738,5 +780,5 @@ def inspecionar_ascendente(
     for inst in instrucoes:
         for etq_def in _etiquetas_para_instrucao(inst):
             secoes.append(f"{etq_def}:")
-        secoes.append(_formatar_instrucao_nivel1_elevada(inst, mapa_inverso))
+        secoes.append(_formatar_instrucao_nivel1_elevada(inst, mapa_inverso, tabela=tabela))
     return "\n".join(secoes) + "\n"

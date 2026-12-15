@@ -19,8 +19,8 @@ def test_bare_metal_origem_bytes_palavras_e_i32hex() -> None:
     codigo = """
     origem 0x8000
 inicio:
-    mover_valor(acumulador, 0x42)
-    guardar_memória([0x0010], acumulador)
+    mover_valor 0x42, acumulador
+    guardar_memória acumulador, [0x0010]
     origem 0x8008
 tabela:
     octetos "LUSO", 0
@@ -53,8 +53,8 @@ def test_elf64_objeto_relocavel_x86_64_e_riscv64(
 ) -> None:
     codigo_x64 = """
 soma:
-    mover_registo(acumulador, argumento_1)
-    somar(acumulador, argumento_2)
+    mover_registo argumento_1, acumulador
+    somar argumento_2, acumulador
     retornar
 """
     res = montar_codigo_fonte(codigo_x64, tabela_x86_64)
@@ -68,7 +68,7 @@ soma:
     gravar_elf64_objeto(res, caminho_o)
 
     tabela_rv = carregar_tabela_arquivo(_DIR_TABELAS / "riscv64.json")
-    res_rv = montar_codigo_fonte("inicio:\n    mover_valor(acumulador, 7)\n    retornar\n", tabela_rv)
+    res_rv = montar_codigo_fonte("inicio:\n    mover_valor 7, acumulador\n    retornar\n", tabela_rv)
     obj_rv = empacotar_elf64_objeto(res_rv)
     e_type_rv, e_machine_rv = struct.unpack_from("<HH", obj_rv, 16)
     assert e_type_rv == 1
@@ -85,15 +85,15 @@ def test_avr_hardware_completo_byte_a_byte() -> None:
     tabela_avr = carregar_tabela_arquivo(_DIR_TABELAS / "avr.json")
     codigo = """
     ativar_interrupções
-    ativar_bit_porta(5, 3)
-    limpar_bit_porta(5, 3)
-    ler_porta_entrada_saída(registo_geral_16_8, 0x16)
-    escrever_porta_entrada_saída(0x18, registo_geral_16_8)
-    carregar_memória(registo_geral_17_8, [0x0100])
-    guardar_memória([0x0100], registo_geral_17_8)
-    multiplicar(registo_geral_16_8, registo_geral_17_8)
-    deslocar_direita_lógico(registo_geral_16_8)
-    inverter_bits(registo_geral_16_8)
+    ativar_bit_porta 5, 3
+    limpar_bit_porta 5, 3
+    ler_porta_entrada_saída 0x16, registo_geral_16_8
+    escrever_porta_entrada_saída registo_geral_16_8, 0x18
+    carregar_memória [0x0100], registo_geral_17_8
+    guardar_memória registo_geral_17_8, [0x0100]
+    multiplicar registo_geral_17_8, registo_geral_16_8
+    deslocar_direita_lógico registo_geral_16_8
+    inverter_bits registo_geral_16_8
     desativar_interrupções
     retornar_interrupção
 """
@@ -119,13 +119,13 @@ def test_mos6502_e_z80_byte_a_byte() -> None:
     tabela_6502 = carregar_tabela_arquivo(_DIR_TABELAS / "mos6502.json")
     codigo_6502 = """
     origem 0x8000
-    mover_valor(acumulador, 10)
+    mover_valor 10, acumulador
     limpar_transporte
-    somar(acumulador, 5)
-    guardar_memória([0x0040], acumulador)
-    guardar_memória([0x2000], acumulador)
-    comparar(acumulador, 15)
-    saltar_se_igual(ok)
+    somar 5, acumulador
+    guardar_memória acumulador, [0x0040]
+    guardar_memória acumulador, [0x2000]
+    comparar acumulador, 15
+    saltar_se_igual ok
     interrupção_programa
 ok:
     retornar
@@ -145,12 +145,12 @@ ok:
 
     tabela_z80 = carregar_tabela_arquivo(_DIR_TABELAS / "z80.json")
     codigo_z80 = """
-    mover_valor(registo_par_hl_16, 0x4000)
-    mover_valor(acumulador, 0x55)
-    guardar_memória([registo_par_hl_16], acumulador)
-    escrever_porta_entrada_saída(0xFE, acumulador)
-    comparar(acumulador, 0x55)
-    saltar_se_igual(fim)
+    mover_valor 0x4000, registo_par_hl_16
+    mover_valor 0x55, acumulador
+    guardar_memória acumulador, [registo_par_hl_16]
+    escrever_porta_entrada_saída acumulador, 0xFE
+    comparar acumulador, 0x55
+    saltar_se_igual fim
     nenhuma_operação
 fim:
     parar_processador
@@ -171,11 +171,11 @@ fim:
 def test_riscv64_rv64im_byte_a_byte() -> None:
     tabela_rv = carregar_tabela_arquivo(_DIR_TABELAS / "riscv64.json")
     codigo_rv = """
-    mover_valor(registo_geral_10_64, 6)
-    mover_valor(registo_geral_11_64, 7)
-    multiplicar(registo_geral_10_64, registo_geral_11_64)
-    saltar_se_igual(registo_geral_10_64, registo_geral_11_64, fim)
-    somar(registo_geral_10_64, 1)
+    mover_valor 6, registo_geral_10_64
+    mover_valor 7, registo_geral_11_64
+    multiplicar registo_geral_11_64, registo_geral_10_64
+    saltar_se_igual registo_geral_10_64, registo_geral_11_64, fim
+    somar 1, registo_geral_10_64
 fim:
     retornar
 """

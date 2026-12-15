@@ -5,10 +5,10 @@ representação intermédia ou código de máquina direto, integrando a cadeia
 pedagógica de conversão direta bidirecional (`1 ↔ 0.4 ↔ 0.3 ↔ 0.2 ↔ 0.1`):
 - **Nível 1 (Linguagem de Montagem Multi-Arquitetura / Portátil)**: permite
   registos universais (`acumulador`, `contador`, …), registos de extensões,
-  separadores opcionais por vírgula ou preposição em minúsculas (mantendo a
-  ordem portátil de operandos) e síntese automática de instruções indisponíveis
-  (via `sintese_nivel1.py`), aceitando ainda blocos explícitos
-  `montagem ... fim montagem` ou `nativo ... fim nativo` onde vigora
+  ordem uniforme com destino no fim (`origem → destino`) sem parênteses,
+  separadores por preposição oficial ou vírgula e síntese automática de
+  instruções indisponíveis (via `sintese_nivel1.py`), aceitando ainda blocos
+  explícitos `montagem ... fim montagem` ou `nativo ... fim nativo` onde vigora
   temporariamente o rigor estrito de 1-para-1;
 - **Nível 0.4 (Linguagem de Montagem Luso — Ordem Uniforme)**: correspondência
   estrita 1-para-1 com a arquitetura e o modelo escolhidos em `.arquitetura` e
@@ -141,9 +141,39 @@ def _reordenar_operandos_para_canonica(
     operandos: list[Operando],
     tabela: TabelaArquitetura,
     nivel: str,
+    instrucoes_meta: dict[str, dict[str, Any]] | None = None,
 ) -> tuple[Operando, ...]:
-    """Permuta operandos da ordem do Nível 0.3 (nativa) ou 0.4 (destino no fim) para a ordem canónica."""
-    if nivel not in {"0.3", "0.4"} or len(operandos) < 2 or mnemonica not in tabela.instrucoes:
+    """Permuta operandos da ordem do Nível 0.3 (nativa) ou 0.4/1 (destino no fim) para a ordem canónica."""
+    if nivel not in {"0.3", "0.4", "1"} or len(operandos) < 2:
+        return tuple(operandos)
+
+    if mnemonica not in tabela.instrucoes:
+        if nivel == "1" and instrucoes_meta and mnemonica in instrucoes_meta:
+            vars_meta = instrucoes_meta[mnemonica].get("variantes")
+            if isinstance(vars_meta, list):
+                for var_m in vars_meta:
+                    ops_m = var_m.get("operandos") if isinstance(var_m, dict) else None
+                    if not isinstance(ops_m, list) or len(ops_m) != len(operandos):
+                        continue
+                    nomes = tuple(str(o.get("nome", "")) for o in ops_m if isinstance(o, dict))
+                    if len(nomes) != len(operandos):
+                        continue
+                    if len(nomes) == 2:
+                        destinos_possiveis = {"destino", "memoria", "endereco", "porta"}
+                        origens_possiveis = {
+                            "origem",
+                            "valor",
+                            "memoria",
+                            "endereco",
+                            "porta",
+                            "contagem",
+                            "divisor",
+                            "ponteiro_z",
+                        }
+                        if nomes[0] in destinos_possiveis and nomes[1] in origens_possiveis and nomes[1] != "destino":
+                            return (operandos[1], operandos[0])
+                    elif len(nomes) == 3 and nomes[0] == "destino":
+                        return (operandos[2], operandos[0], operandos[1])
         return tuple(operandos)
 
     def_inst = tabela.instrucoes[mnemonica]
@@ -675,9 +705,14 @@ def analisar_montagem(
         # e `octetos`/`palavras` emitem dados literais diretamente no fluxo binário.
         if mnemonica in {"origem", "octetos", "palavras"}:
             pos += 1
-            com_par = tokens[pos].tipo == TipoToken.ABRE_PARENTESE
-            if com_par:
-                pos += 1
+            if tokens[pos].tipo == TipoToken.ABRE_PARENTESE:
+                exemplo = "origem 0x100" if mnemonica == "origem" else f"{mnemonica} 0x90"
+                raise ErroSintatico(
+                    f"Sintaxe com parênteses não é permitida em diretivas (encontrado '{mnemonica}('). "
+                    f"Escreva sem parênteses, por exemplo: '{exemplo}'.",
+                    linha=tokens[pos].linha,
+                    coluna=tokens[pos].coluna,
+                )
             if mnemonica == "origem":
                 tok_addr = tokens[pos]
                 if tok_addr.tipo != TipoToken.INTEIRO:
@@ -688,10 +723,6 @@ def analisar_montagem(
                     )
                 endereco = _converter_inteiro(tok_addr.texto, tok_addr.linha, tok_addr.coluna)
                 pos += 1
-                if com_par:
-                    if tokens[pos].tipo != TipoToken.FECHA_PARENTESE:
-                        raise ErroSintatico("Esperado ')' após origem.", linha=tokens[pos].linha, coluna=tokens[pos].coluna)
-                    pos += 1
                 if tokens[pos].tipo not in {TipoToken.NOVA_LINHA, TipoToken.FIM_FICHEIRO}:
                     raise ErroSintatico("Esperado fim de linha após origem.", linha=tokens[pos].linha, coluna=tokens[pos].coluna)
                 itens.append(DiretivaOrigem(endereco=endereco, linha=tok_atual.linha))
@@ -750,10 +781,6 @@ def analisar_montagem(
                     pos += 1
                     continue
                 break
-            if com_par:
-                if tokens[pos].tipo != TipoToken.FECHA_PARENTESE:
-                    raise ErroSintatico(f"Esperado ')' após {mnemonica}.", linha=tokens[pos].linha, coluna=tokens[pos].coluna)
-                pos += 1
             if tokens[pos].tipo not in {TipoToken.NOVA_LINHA, TipoToken.FIM_FICHEIRO}:
                 raise ErroSintatico(f"Esperado fim de linha após {mnemonica}.", linha=tokens[pos].linha, coluna=tokens[pos].coluna)
             itens.append(DiretivaDados(dados=bytes(buf_dados), linha=tok_atual.linha))
@@ -810,61 +837,28 @@ def analisar_montagem(
             return prox.tipo not in {
                 TipoToken.NOVA_LINHA,
                 TipoToken.FIM_FICHEIRO,
-                TipoToken.FECHA_PARENTESE,
                 TipoToken.VIRGULA,
             }
 
-        # Aceita quer a sintaxe funcional com parênteses `instrucao(op1, op2)`,
-        # quer a sintaxe clássica separada por espaços `instrucao op1, op2`.
+        # Modelo único sem parênteses nos Níveis 0.3, 0.4 e 1.
         # Nos Níveis 0.4 e 1, além da vírgula (','), preposições oficiais em minúsculas funcionam como separador neutro.
         # No Nível 0.3 (Clássico), apenas a vírgula (',') é aceite.
         if tokens[pos].tipo == TipoToken.ABRE_PARENTESE:
-            pos += 1
-            if tokens[pos].tipo != TipoToken.FECHA_PARENTESE:
-                while True:
-                    operando, pos = _analisar_operando(
-                        tokens,
-                        pos,
-                        tabela_efetiva,
-                        registos_extra=regs_extras_op,
-                        rejeitar_universais=rejeitar_univ_op,
-                        nivel_erro=nivel_corrente,
-                    )
-                    operandos.append(operando)
-                    if tokens[pos].tipo == TipoToken.VIRGULA:
-                        pos += 1
-                        continue
-                    if aceita_preposicoes and _eh_separador_preposicao(pos):
-                        pos += 1
-                        continue
-                    break
-            if tokens[pos].tipo != TipoToken.FECHA_PARENTESE:
-                tok_err = tokens[pos]
-                if nivel_corrente == "0.3" and _eh_separador_preposicao(pos):
-                    raise ErroSintatico(
-                        f"Preposição '{tok_err.texto}' não é permitida no Nível 0.3; "
-                        "use ',' no Nível 0.3 ou passe para o Nível 0.4 ou 1.",
-                        linha=tok_err.linha,
-                        coluna=tok_err.coluna,
-                    )
-                if (
-                    nivel_corrente in {"0.4", "1"}
-                    and tok_err.tipo == TipoToken.IDENTIFICADOR
-                    and tok_err.texto.lower() in PREPOSICOES_SEPARADORAS_NIVEL_04
-                    and tok_err.texto != tok_err.texto.lower()
-                ):
-                    raise ErroSintatico(
-                        f"Preposição '{tok_err.texto}' deve ser escrita em minúsculas ('{tok_err.texto.lower()}').",
-                        linha=tok_err.linha,
-                        coluna=tok_err.coluna,
-                    )
+            tok_par = tokens[pos]
+            if nivel_corrente == "0.3":
                 raise ErroSintatico(
-                    f"Esperado ')' ou ',', encontrado '{tok_err.texto}'.",
-                    linha=tok_err.linha,
-                    coluna=tok_err.coluna,
+                    f"Sintaxe com parênteses não é permitida no Nível 0.3 (encontrado '{mnemonica}('). "
+                    f"Escreva os operandos sem parênteses e separados por vírgula, por exemplo: '{mnemonica} registo_acumulador_64, 0'.",
+                    linha=tok_par.linha,
+                    coluna=tok_par.coluna,
                 )
-            pos += 1
-        elif tokens[pos].tipo not in {TipoToken.NOVA_LINHA, TipoToken.FIM_FICHEIRO}:
+            raise ErroSintatico(
+                f"Sintaxe com parênteses não é permitida no Nível {nivel_corrente} (encontrado '{mnemonica}('). "
+                f"Escreva os operandos sem parênteses, por exemplo: '{mnemonica} 0 para acumulador'.",
+                linha=tok_par.linha,
+                coluna=tok_par.coluna,
+            )
+        if tokens[pos].tipo not in {TipoToken.NOVA_LINHA, TipoToken.FIM_FICHEIRO}:
             while True:
                 operando, pos = _analisar_operando(
                     tokens,
@@ -909,13 +903,14 @@ def analisar_montagem(
                 coluna=tok_err.coluna,
             )
 
-        # Normaliza a ordem dos operandos do Nível 0.3 (nativa) ou Nível 0.4 (destino no fim)
+        # Normaliza a ordem dos operandos do Nível 0.3 (nativa) ou Níveis 0.4/1 (destino no fim)
         # para a ordem canónica interna esperada pelo motor binário.
         operandos_canonicos = _reordenar_operandos_para_canonica(
             mnemonica=mnemonica,
             operandos=operandos,
             tabela=tabela_efetiva,
             nivel=nivel_corrente,
+            instrucoes_meta=instrucoes_meta,
         )
 
         # Distinção fundamental entre Níveis 0.3/0.4 (1-para-1 literal) e Nível 1 (síntese portátil):
@@ -955,7 +950,7 @@ def analisar_montagem(
                 itens.append(
                     InstrucaoMontagem(
                         mnemonica=mnemonica,
-                        operandos=tuple(operandos),
+                        operandos=operandos_canonicos,
                         linha=tok_atual.linha,
                     )
                 )
@@ -963,7 +958,7 @@ def analisar_montagem(
                 itens.extend(
                     _sintetizar_instrucao_nivel1(
                         mnemonica=mnemonica,
-                        operandos=tuple(operandos),
+                        operandos=operandos_canonicos,
                         linha=tok_atual.linha,
                         tabela=tabela_efetiva,
                         perfil=perfil_ativo,
@@ -974,7 +969,7 @@ def analisar_montagem(
             itens.append(
                 InstrucaoMontagem(
                     mnemonica=mnemonica,
-                    operandos=tuple(operandos),
+                    operandos=operandos_canonicos,
                     linha=tok_atual.linha,
                 )
             )
@@ -1012,8 +1007,9 @@ def _montar_nivel_01_ou_02(
     """Converte entrada literal de Nível 0.1 (binário) ou Nível 0.2 (hexadecimal) em octetos.
 
     Estes dois níveis permitem tanto a escrita direta de bits/hexadecimal como a
-    posterior verificação contra o Nível 0.3 (`verificar_contra_nivel03` / `--contra`)
-    e a conversão bidirecional para `0.1`, `0.2`, `0.3` ou `1` (`converter_para_nivel`).
+    posterior verificação contra o Nível 0.3 (`verificar_contra_nivel03` ou
+    `lusocodigo verificar <f> contra <f03>`) e a conversão bidirecional para
+    `0.1`, `0.2`, `0.3` ou `1` (`converter_para_nivel`).
     """
     digitos: list[str] = []
     ultima_linha = 1

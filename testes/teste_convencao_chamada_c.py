@@ -88,7 +88,7 @@ def test_emissao_simbolos_global_elf64_o(tabela_x86_64: TabelaArquitetura) -> No
         "helper_local:\n"
         "    nenhuma_operação\n"
         "soma_c:\n"
-        "    mover_valor acumulador, 7\n"
+        "    mover_valor 7, acumulador\n"
         "funcao_exportada_c:\n"
         "    retornar\n"
     )
@@ -114,7 +114,7 @@ def test_emissao_simbolos_global_coff64_obj(tabela_x86_64: TabelaArquitetura) ->
         "helper_local:\n"
         "    nenhuma_operação\n"
         "soma_c:\n"
-        "    mover_valor acumulador, 42\n"
+        "    mover_valor 42, acumulador\n"
         "funcao_exportada_c:\n"
         "    retornar\n"
     )

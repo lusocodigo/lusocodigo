@@ -119,16 +119,16 @@ função escrever_rotulo_texto(texto rotulo, texto valor) -> vazio:
 função largura_palavra_maquina() -> inteiro_64:
     inteiro_64 bits = 0
     montador_início("x86_64"):
-        mover_valor(acumulador, 64)
-        guardar_memória([ponteiro_base - 8], acumulador)
+        mover_valor 64 para acumulador
+        guardar_memória acumulador em [ponteiro_base - 8]
     montador_fim
     montador_início("arm64"):
-        mover_valor(acumulador, 64)
-        guardar_memória([ponteiro_base - 8], acumulador)
+        mover_valor 64 para acumulador
+        guardar_memória acumulador em [ponteiro_base - 8]
     montador_fim
     montador_início("riscv64"):
-        mover_valor(acumulador, 64)
-        guardar_memória([ponteiro_base - 8], acumulador)
+        mover_valor 64 para acumulador
+        guardar_memória acumulador em [ponteiro_base - 8]
     montador_fim
     devolver bits
 

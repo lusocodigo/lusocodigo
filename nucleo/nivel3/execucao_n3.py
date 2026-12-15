@@ -42,106 +42,106 @@ função __arc_reter(ponteiro obj) -> ponteiro:
 função __ler_ponteiro(ponteiro obj, inteiro_64 idx) -> ponteiro:
     ponteiro res = 0
     montador_início:
-        carregar_memória(contador, [ponteiro_base - 8])
-        carregar_memória(dados, [ponteiro_base - 16])
-        mover_valor(acumulador, 8)
-        multiplicar(dados, acumulador)
-        somar(contador, dados)
-        carregar_memória(acumulador, [contador])
-        guardar_memória([ponteiro_base - 24], acumulador)
+        carregar_memória [ponteiro_base - 8] para contador
+        carregar_memória [ponteiro_base - 16] para dados
+        mover_valor 8 para acumulador
+        multiplicar acumulador com dados
+        somar dados em contador
+        carregar_memória [contador] para acumulador
+        guardar_memória acumulador em [ponteiro_base - 24]
     montador_fim
     devolver res
 
 função __ler_decimal(ponteiro obj, inteiro_64 idx) -> decimal:
     decimal res = 0.0
     montador_início:
-        carregar_memória(contador, [ponteiro_base - 8])
-        carregar_memória(dados, [ponteiro_base - 16])
-        mover_valor(acumulador, 8)
-        multiplicar(dados, acumulador)
-        somar(contador, dados)
-        carregar_memória(acumulador, [contador])
-        guardar_memória([ponteiro_base - 24], acumulador)
+        carregar_memória [ponteiro_base - 8] para contador
+        carregar_memória [ponteiro_base - 16] para dados
+        mover_valor 8 para acumulador
+        multiplicar acumulador com dados
+        somar dados em contador
+        carregar_memória [contador] para acumulador
+        guardar_memória acumulador em [ponteiro_base - 24]
     montador_fim
     devolver res
 
 função __ler_byte(ponteiro buf, inteiro_64 idx) -> inteiro_64:
     inteiro_64 res = 0
     montador_início("x86_64"):
-        carregar_memória(contador, [ponteiro_base - 8])
-        carregar_memória(dados, [ponteiro_base - 16])
-        somar(contador, dados)
-        carregar_octeto_sem_sinal(acumulador, [contador])
-        guardar_memória([ponteiro_base - 24], acumulador)
+        carregar_memória [ponteiro_base - 8] para contador
+        carregar_memória [ponteiro_base - 16] para dados
+        somar dados em contador
+        carregar_octeto_sem_sinal [contador] para acumulador
+        guardar_memória acumulador em [ponteiro_base - 24]
     montador_fim
     montador_início("arm64"):
-        carregar_memória(contador, [ponteiro_base - 8])
-        carregar_memória(dados, [ponteiro_base - 16])
-        somar(contador, dados)
-        carregar_octeto_sem_sinal(acumulador, [contador])
-        guardar_memória([ponteiro_base - 24], acumulador)
+        carregar_memória [ponteiro_base - 8] para contador
+        carregar_memória [ponteiro_base - 16] para dados
+        somar dados em contador
+        carregar_octeto_sem_sinal [contador] para acumulador
+        guardar_memória acumulador em [ponteiro_base - 24]
     montador_fim
     montador_início("riscv64"):
-        carregar_memória(contador, [ponteiro_base - 8])
-        carregar_memória(dados, [ponteiro_base - 16])
-        somar(contador, dados)
-        mover_valor(acumulador, 7)
-        e_lógico(acumulador, contador)
-        mover_valor(índice_origem, -8)
-        e_lógico(contador, índice_origem)
-        carregar_memória(dados, [contador])
+        carregar_memória [ponteiro_base - 8] para contador
+        carregar_memória [ponteiro_base - 16] para dados
+        somar dados em contador
+        mover_valor 7 para acumulador
+        e_lógico contador com acumulador
+        mover_valor -8 para índice_origem
+        e_lógico índice_origem com contador
+        carregar_memória [contador] para dados
     __ler_byte_rv_loop:
-        saltar_se_igual(acumulador, registo_geral_0_64, __ler_byte_rv_fim)
-        deslocar_direita_lógico(dados, 8)
-        somar(acumulador, -1)
-        saltar(__ler_byte_rv_loop)
+        saltar_se_igual acumulador, registo_geral_0_64, __ler_byte_rv_fim
+        deslocar_direita_lógico 8 para dados
+        somar -1 em acumulador
+        saltar __ler_byte_rv_loop
     __ler_byte_rv_fim:
-        mover_valor(acumulador, 255)
-        e_lógico(dados, acumulador)
-        guardar_memória([ponteiro_base - 24], dados)
+        mover_valor 255 para acumulador
+        e_lógico acumulador com dados
+        guardar_memória dados em [ponteiro_base - 24]
     montador_fim
     devolver res
 
 função __gravar_byte(ponteiro buf, inteiro_64 idx, inteiro_64 valor) -> vazio:
     montador_início("x86_64"):
-        carregar_memória(contador, [ponteiro_base - 8])
-        carregar_memória(dados, [ponteiro_base - 16])
-        somar(contador, dados)
-        carregar_memória(acumulador, [ponteiro_base - 24])
-        guardar_octeto([contador], acumulador)
+        carregar_memória [ponteiro_base - 8] para contador
+        carregar_memória [ponteiro_base - 16] para dados
+        somar dados em contador
+        carregar_memória [ponteiro_base - 24] para acumulador
+        guardar_octeto acumulador em [contador]
     montador_fim
     montador_início("arm64"):
-        carregar_memória(contador, [ponteiro_base - 8])
-        carregar_memória(dados, [ponteiro_base - 16])
-        somar(contador, dados)
-        carregar_memória(acumulador, [ponteiro_base - 24])
-        guardar_octeto([contador], acumulador)
+        carregar_memória [ponteiro_base - 8] para contador
+        carregar_memória [ponteiro_base - 16] para dados
+        somar dados em contador
+        carregar_memória [ponteiro_base - 24] para acumulador
+        guardar_octeto acumulador em [contador]
     montador_fim
     montador_início("riscv64"):
-        carregar_memória(índice_destino, [ponteiro_base - 24])
-        mover_valor(acumulador, 255)
-        e_lógico(índice_destino, acumulador)
-        mover_valor(índice_origem, 255)
-        carregar_memória(contador, [ponteiro_base - 8])
-        carregar_memória(dados, [ponteiro_base - 16])
-        somar(contador, dados)
-        mover_valor(acumulador, 7)
-        e_lógico(acumulador, contador)
-        mover_valor(dados, -8)
-        e_lógico(contador, dados)
-        carregar_memória(dados, [contador])
+        carregar_memória [ponteiro_base - 24] para índice_destino
+        mover_valor 255 para acumulador
+        e_lógico acumulador com índice_destino
+        mover_valor 255 para índice_origem
+        carregar_memória [ponteiro_base - 8] para contador
+        carregar_memória [ponteiro_base - 16] para dados
+        somar dados em contador
+        mover_valor 7 para acumulador
+        e_lógico contador com acumulador
+        mover_valor -8 para dados
+        e_lógico dados com contador
+        carregar_memória [contador] para dados
     __gravar_byte_rv_loop:
-        saltar_se_igual(acumulador, registo_geral_0_64, __gravar_byte_rv_fim)
-        deslocar_esquerda(índice_origem, 8)
-        deslocar_esquerda(índice_destino, 8)
-        somar(acumulador, -1)
-        saltar(__gravar_byte_rv_loop)
+        saltar_se_igual acumulador, registo_geral_0_64, __gravar_byte_rv_fim
+        deslocar_esquerda 8 para índice_origem
+        deslocar_esquerda 8 para índice_destino
+        somar -1 em acumulador
+        saltar __gravar_byte_rv_loop
     __gravar_byte_rv_fim:
-        mover_valor(acumulador, -1)
-        ou_exclusivo(índice_origem, acumulador)
-        e_lógico(dados, índice_origem)
-        ou_lógico(dados, índice_destino)
-        guardar_memória([contador], dados)
+        mover_valor -1 para acumulador
+        ou_exclusivo acumulador com índice_origem
+        e_lógico índice_origem com dados
+        ou_lógico índice_destino com dados
+        guardar_memória dados em [contador]
     montador_fim
 
 função __contagem_referencias(ponteiro obj) -> inteiro_64:
@@ -719,24 +719,24 @@ _RUNTIME_IO_WINDOWS_PE_N2 = """
 função __escrever_stdout_pe(ponteiro buf, inteiro_64 tam) -> vazio:
     inteiro_64 rsp_salvo = 0
     montador_início:
-        guardar_memória([ponteiro_base - 24], ponteiro_pilha)
-        subtrair(ponteiro_pilha, 80)
-        e_lógico(ponteiro_pilha, -16)
-        mover_valor(argumento_1, -11)
-        mover_valor(acumulador, 5368713256)
-        carregar_memória(acumulador, [acumulador])
-        chamar_endereço(acumulador)
-        mover_registo(argumento_1, acumulador)
-        carregar_memória(argumento_2, [ponteiro_base - 8])
-        carregar_memória(argumento_3, [ponteiro_base - 16])
-        mover_registo(argumento_4, ponteiro_pilha)
-        somar(argumento_4, 48)
-        mover_valor(acumulador, 0)
-        guardar_memória([ponteiro_pilha + 32], acumulador)
-        mover_valor(acumulador, 5368713264)
-        carregar_memória(acumulador, [acumulador])
-        chamar_endereço(acumulador)
-        carregar_memória(ponteiro_pilha, [ponteiro_base - 24])
+        guardar_memória ponteiro_pilha em [ponteiro_base - 24]
+        subtrair 80 de ponteiro_pilha
+        e_lógico -16 com ponteiro_pilha
+        mover_valor -11 para argumento_1
+        mover_valor 5368713256 para acumulador
+        carregar_memória [acumulador] para acumulador
+        chamar_endereço acumulador
+        mover_registo acumulador para argumento_1
+        carregar_memória [ponteiro_base - 8] para argumento_2
+        carregar_memória [ponteiro_base - 16] para argumento_3
+        mover_registo ponteiro_pilha para argumento_4
+        somar 48 em argumento_4
+        mover_valor 0 para acumulador
+        guardar_memória acumulador em [ponteiro_pilha + 32]
+        mover_valor 5368713264 para acumulador
+        carregar_memória [acumulador] para acumulador
+        chamar_endereço acumulador
+        carregar_memória [ponteiro_base - 24] para ponteiro_pilha
     montador_fim
 
 função __escrever(ponteiro t) -> vazio:
@@ -772,27 +772,27 @@ função __ler_stdin_pe(ponteiro buf, inteiro_64 max_tam) -> inteiro_64:
     inteiro_64 rsp_salvo = 0
     inteiro_64 lidos = 0
     montador_início:
-        guardar_memória([ponteiro_base - 24], ponteiro_pilha)
-        subtrair(ponteiro_pilha, 80)
-        e_lógico(ponteiro_pilha, -16)
-        mover_valor(argumento_1, -10)
-        mover_valor(acumulador, 5368713256)
-        carregar_memória(acumulador, [acumulador])
-        chamar_endereço(acumulador)
-        mover_registo(argumento_1, acumulador)
-        mover_valor(acumulador, 0)
-        guardar_memória([ponteiro_pilha + 48], acumulador)
-        guardar_memória([ponteiro_pilha + 32], acumulador)
-        carregar_memória(argumento_2, [ponteiro_base - 8])
-        carregar_memória(argumento_3, [ponteiro_base - 16])
-        mover_registo(argumento_4, ponteiro_pilha)
-        somar(argumento_4, 48)
-        mover_valor(acumulador, 5368713280)
-        carregar_memória(acumulador, [acumulador])
-        chamar_endereço(acumulador)
-        carregar_memória(acumulador, [ponteiro_pilha + 48])
-        guardar_memória([ponteiro_base - 32], acumulador)
-        carregar_memória(ponteiro_pilha, [ponteiro_base - 24])
+        guardar_memória ponteiro_pilha em [ponteiro_base - 24]
+        subtrair 80 de ponteiro_pilha
+        e_lógico -16 com ponteiro_pilha
+        mover_valor -10 para argumento_1
+        mover_valor 5368713256 para acumulador
+        carregar_memória [acumulador] para acumulador
+        chamar_endereço acumulador
+        mover_registo acumulador para argumento_1
+        mover_valor 0 para acumulador
+        guardar_memória acumulador em [ponteiro_pilha + 48]
+        guardar_memória acumulador em [ponteiro_pilha + 32]
+        carregar_memória [ponteiro_base - 8] para argumento_2
+        carregar_memória [ponteiro_base - 16] para argumento_3
+        mover_registo ponteiro_pilha para argumento_4
+        somar 48 em argumento_4
+        mover_valor 5368713280 para acumulador
+        carregar_memória [acumulador] para acumulador
+        chamar_endereço acumulador
+        carregar_memória [ponteiro_pilha + 48] para acumulador
+        guardar_memória acumulador em [ponteiro_base - 32]
+        carregar_memória [ponteiro_base - 24] para ponteiro_pilha
     montador_fim
     devolver lidos
 
@@ -836,11 +836,11 @@ função __ler_linha() -> ponteiro:
 _RUNTIME_IO_LINUX_X86_64_N2 = """
 função __escrever_stdout_linux_x64(ponteiro buf, inteiro_64 tam) -> vazio:
     montador_início:
-        mover_valor(acumulador, 1)
-        mover_valor(índice_destino, 1)
-        carregar_memória(índice_origem, [ponteiro_base - 8])
-        carregar_memória(dados, [ponteiro_base - 16])
-        chamada_sistema()
+        mover_valor 1 para acumulador
+        mover_valor 1 para índice_destino
+        carregar_memória [ponteiro_base - 8] para índice_origem
+        carregar_memória [ponteiro_base - 16] para dados
+        chamada_sistema
     montador_fim
 
 função __escrever(ponteiro t) -> vazio:
@@ -875,12 +875,12 @@ função __escrever_linha(ponteiro t) -> vazio:
 função __ler_stdin_linux_x64(ponteiro buf, inteiro_64 max_tam) -> inteiro_64:
     inteiro_64 lidos = 0
     montador_início:
-        mover_valor(acumulador, 0)
-        mover_valor(índice_destino, 0)
-        carregar_memória(índice_origem, [ponteiro_base - 8])
-        carregar_memória(dados, [ponteiro_base - 16])
-        chamada_sistema()
-        guardar_memória([ponteiro_base - 24], acumulador)
+        mover_valor 0 para acumulador
+        mover_valor 0 para índice_destino
+        carregar_memória [ponteiro_base - 8] para índice_origem
+        carregar_memória [ponteiro_base - 16] para dados
+        chamada_sistema
+        guardar_memória acumulador em [ponteiro_base - 24]
     montador_fim
     devolver lidos
 
@@ -924,11 +924,11 @@ função __ler_linha() -> ponteiro:
 _RUNTIME_IO_LINUX_ARM64_N2 = """
 função __escrever_stdout_arm64(ponteiro buf, inteiro_64 tam) -> vazio:
     montador_início:
-        mover_valor(registo_geral_8_64, 64)
-        mover_valor(registo_geral_0_64, 1)
-        carregar_memória(registo_geral_1_64, [ponteiro_base - 8])
-        carregar_memória(registo_geral_2_64, [ponteiro_base - 16])
-        chamada_sistema()
+        mover_valor 64 para registo_geral_8_64
+        mover_valor 1 para registo_geral_0_64
+        carregar_memória [ponteiro_base - 8] para registo_geral_1_64
+        carregar_memória [ponteiro_base - 16] para registo_geral_2_64
+        chamada_sistema
     montador_fim
 
 função __escrever(ponteiro t) -> vazio:
@@ -963,12 +963,12 @@ função __escrever_linha(ponteiro t) -> vazio:
 função __ler_stdin_arm64(ponteiro buf, inteiro_64 max_tam) -> inteiro_64:
     inteiro_64 lidos = 0
     montador_início:
-        mover_valor(registo_geral_8_64, 63)
-        mover_valor(registo_geral_0_64, 0)
-        carregar_memória(registo_geral_1_64, [ponteiro_base - 8])
-        carregar_memória(registo_geral_2_64, [ponteiro_base - 16])
-        chamada_sistema()
-        guardar_memória([ponteiro_base - 24], registo_geral_0_64)
+        mover_valor 63 para registo_geral_8_64
+        mover_valor 0 para registo_geral_0_64
+        carregar_memória [ponteiro_base - 8] para registo_geral_1_64
+        carregar_memória [ponteiro_base - 16] para registo_geral_2_64
+        chamada_sistema
+        guardar_memória registo_geral_0_64 em [ponteiro_base - 24]
     montador_fim
     devolver lidos
 
@@ -1013,11 +1013,11 @@ função __ler_linha() -> ponteiro:
 _RUNTIME_IO_LINUX_RISCV64_N2 = """
 função __escrever_stdout_riscv64(ponteiro buf, inteiro_64 tam) -> vazio:
     montador_início:
-        mover_valor(registo_geral_17_64, 64)
-        mover_valor(registo_geral_10_64, 1)
-        carregar_memória(registo_geral_11_64, [ponteiro_base - 8])
-        carregar_memória(registo_geral_12_64, [ponteiro_base - 16])
-        chamada_sistema()
+        mover_valor 64 para registo_geral_17_64
+        mover_valor 1 para registo_geral_10_64
+        carregar_memória [ponteiro_base - 8] para registo_geral_11_64
+        carregar_memória [ponteiro_base - 16] para registo_geral_12_64
+        chamada_sistema
     montador_fim
 
 função __escrever(ponteiro t) -> vazio:
@@ -1052,12 +1052,12 @@ função __escrever_linha(ponteiro t) -> vazio:
 função __ler_stdin_riscv64(ponteiro buf, inteiro_64 max_tam) -> inteiro_64:
     inteiro_64 lidos = 0
     montador_início:
-        mover_valor(registo_geral_17_64, 63)
-        mover_valor(registo_geral_10_64, 0)
-        carregar_memória(registo_geral_11_64, [ponteiro_base - 8])
-        carregar_memória(registo_geral_12_64, [ponteiro_base - 16])
-        chamada_sistema()
-        guardar_memória([ponteiro_base - 24], registo_geral_10_64)
+        mover_valor 63 para registo_geral_17_64
+        mover_valor 0 para registo_geral_10_64
+        carregar_memória [ponteiro_base - 8] para registo_geral_11_64
+        carregar_memória [ponteiro_base - 16] para registo_geral_12_64
+        chamada_sistema
+        guardar_memória registo_geral_10_64 em [ponteiro_base - 24]
     montador_fim
     devolver lidos
 
@@ -1103,18 +1103,18 @@ função __ler_linha() -> ponteiro:
 _RUNTIME_IO_MACHO_N2 = """
 função __escrever_stdout_macho(ponteiro buf, inteiro_64 tam) -> vazio:
     montador_início("x86_64"):
-        mover_valor(acumulador, 0x2000004)
-        mover_valor(índice_destino, 1)
-        carregar_memória(índice_origem, [ponteiro_base - 8])
-        carregar_memória(dados, [ponteiro_base - 16])
-        chamada_sistema()
+        mover_valor 0x2000004 para acumulador
+        mover_valor 1 para índice_destino
+        carregar_memória [ponteiro_base - 8] para índice_origem
+        carregar_memória [ponteiro_base - 16] para dados
+        chamada_sistema
     montador_fim
     montador_início("arm64"):
-        mover_valor(registo_geral_16_64, 4)
-        mover_valor(registo_geral_0_64, 1)
-        carregar_memória(registo_geral_1_64, [ponteiro_base - 8])
-        carregar_memória(registo_geral_2_64, [ponteiro_base - 16])
-        chamada_sistema()
+        mover_valor 4 para registo_geral_16_64
+        mover_valor 1 para registo_geral_0_64
+        carregar_memória [ponteiro_base - 8] para registo_geral_1_64
+        carregar_memória [ponteiro_base - 16] para registo_geral_2_64
+        chamada_sistema
     montador_fim
 
 função __escrever(ponteiro t) -> vazio:
@@ -1149,20 +1149,20 @@ função __escrever_linha(ponteiro t) -> vazio:
 função __ler_stdin_macho(ponteiro buf, inteiro_64 max_tam) -> inteiro_64:
     inteiro_64 lidos = 0
     montador_início("x86_64"):
-        mover_valor(acumulador, 0x2000003)
-        mover_valor(índice_destino, 0)
-        carregar_memória(índice_origem, [ponteiro_base - 8])
-        carregar_memória(dados, [ponteiro_base - 16])
-        chamada_sistema()
-        guardar_memória([ponteiro_base - 24], acumulador)
+        mover_valor 0x2000003 para acumulador
+        mover_valor 0 para índice_destino
+        carregar_memória [ponteiro_base - 8] para índice_origem
+        carregar_memória [ponteiro_base - 16] para dados
+        chamada_sistema
+        guardar_memória acumulador em [ponteiro_base - 24]
     montador_fim
     montador_início("arm64"):
-        mover_valor(registo_geral_16_64, 3)
-        mover_valor(registo_geral_0_64, 0)
-        carregar_memória(registo_geral_1_64, [ponteiro_base - 8])
-        carregar_memória(registo_geral_2_64, [ponteiro_base - 16])
-        chamada_sistema()
-        guardar_memória([ponteiro_base - 24], registo_geral_0_64)
+        mover_valor 3 para registo_geral_16_64
+        mover_valor 0 para registo_geral_0_64
+        carregar_memória [ponteiro_base - 8] para registo_geral_1_64
+        carregar_memória [ponteiro_base - 16] para registo_geral_2_64
+        chamada_sistema
+        guardar_memória registo_geral_0_64 em [ponteiro_base - 24]
     montador_fim
     devolver lidos
 

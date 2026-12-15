@@ -202,7 +202,7 @@ função principal() -> inteiro_64:
         encoding="utf-8",
     )
     out_obj = tmp_path / "coff_app.obj"
-    assert executar_cli(["compilar", str(src_app), "--alvo", "x86_64", "--formato", "coff", "-o", str(out_obj)]) == 0
+    assert executar_cli(["compilar", str(src_app), "arquitetura", "x86_64", "formato", "objeto_windows", "saida", str(out_obj)]) == 0
     coff = out_obj.read_bytes()
     machine, nsec, _ts, ptr_sym, nsym, _opt, _chars = struct.unpack_from("<HHIIIHH", coff, 0)
     assert machine == 0x8664
@@ -238,8 +238,8 @@ função principal() -> inteiro_64:
     bib_n3_o = tmp_path / "bib_n3.o"
     app_n3_o = tmp_path / "app_n3.o"
     app_n3_elf = tmp_path / "app_n3.elf"
-    assert executar_cli(["compilar", str(bib_n3), "--alvo", "x86_64", "--formato", "obj", "--biblioteca", "-o", str(bib_n3_o)]) == 0
-    assert executar_cli(["compilar", str(app_n3), "--alvo", "x86_64", "--formato", "obj", "-o", str(app_n3_o)]) == 0
+    assert executar_cli(["compilar", str(bib_n3), "arquitetura", "x86_64", "formato", "objeto_linux", "com", "biblioteca", "saida", str(bib_n3_o)]) == 0
+    assert executar_cli(["compilar", str(app_n3), "arquitetura", "x86_64", "formato", "objeto_linux", "saida", str(app_n3_o)]) == 0
 
     r_n3 = subprocess.run(
         ["wsl", "-d", "Ubuntu", "--", "sh", "-c",
@@ -274,8 +274,8 @@ função principal() -> inteiro_64:
     bib_n2_o = tmp_path / "bib_n2.o"
     app_n2_o = tmp_path / "app_n2.o"
     app_n2_elf = tmp_path / "app_n2.elf"
-    assert executar_cli(["compilar", str(bib_n2), "--alvo", "x86_64", "--formato", "obj", "--biblioteca", "-o", str(bib_n2_o)]) == 0
-    assert executar_cli(["compilar", str(app_n2), "--alvo", "x86_64", "--formato", "obj", "-o", str(app_n2_o)]) == 0
+    assert executar_cli(["compilar", str(bib_n2), "arquitetura", "x86_64", "formato", "objeto_linux", "com", "biblioteca", "saida", str(bib_n2_o)]) == 0
+    assert executar_cli(["compilar", str(app_n2), "arquitetura", "x86_64", "formato", "objeto_linux", "saida", str(app_n2_o)]) == 0
 
     r_n2 = subprocess.run(
         ["wsl", "-d", "Ubuntu", "--", "sh", "-c",
@@ -307,7 +307,7 @@ função principal() -> inteiro_64:
     )
     app_libc_o = tmp_path / "app_libc.o"
     app_libc_elf = tmp_path / "app_libc.elf"
-    assert executar_cli(["compilar", str(app_libc), "--alvo", "x86_64", "--formato", "obj", "-o", str(app_libc_o)]) == 0
+    assert executar_cli(["compilar", str(app_libc), "arquitetura", "x86_64", "formato", "objeto_linux", "saida", str(app_libc_o)]) == 0
 
     r_libc = subprocess.run(
         ["wsl", "-d", "Ubuntu", "--", "sh", "-c",
@@ -388,19 +388,21 @@ função principal() -> inteiro_64:
 
 
 def test_desmontador_roundtrip_seis_arquiteturas() -> None:
+    from nucleo.tradutor_classico import formatar_instrucao_luso_nivel
+
     casos = [
-        ("x86_64.json", "mover_valor(acumulador, 42)\nsomar(acumulador, 8)\nretornar\n"),
-        ("arm64.json", "mover_valor(acumulador, 42)\ndeslocar_esquerda(acumulador, 3)\nretornar\n"),
-        ("riscv64.json", "mover_valor(acumulador, 42)\nretornar\n"),
-        ("avr.json", "mover_valor(registo_geral_16_8, 7)\ndormir_processador\n"),
-        ("mos6502.json", "mover_valor(acumulador, 10)\ninterrupção_programa\n"),
-        ("z80.json", "mover_valor(acumulador, 20)\nparar_processador\n"),
+        ("x86_64.json", "mover_valor 42, acumulador\nsomar 8, acumulador\nretornar\n"),
+        ("arm64.json", "mover_valor 42, acumulador\ndeslocar_esquerda 3, acumulador\nretornar\n"),
+        ("riscv64.json", "mover_valor 42, acumulador\nretornar\n"),
+        ("avr.json", "mover_valor 7, registo_geral_16_8\ndormir_processador\n"),
+        ("mos6502.json", "mover_valor 10, acumulador\ninterrupção_programa\n"),
+        ("z80.json", "mover_valor 20, acumulador\nparar_processador\n"),
     ]
     for arq, asm in casos:
         tabela = carregar_tabela_arquivo(_DIR_TABELAS / arq)
         res = montar_codigo_fonte(asm, tabela)
         insts = DesmontadorBinario(tabela).desmontar(res.codigo)
         assert len(insts) >= 2, f"Falha round-trip em {arq}"
-        re_asm = "\n".join(f"{i.mnemonica}({i.operandos_texto})" if i.operandos_texto else i.mnemonica for i in insts)
+        re_asm = "\n".join(formatar_instrucao_luso_nivel(i, tabela, nivel="1") for i in insts)
         res2 = montar_codigo_fonte(re_asm, tabela)
         assert res2.codigo == res.codigo, f"Bytes divergentes em round-trip de {arq}"

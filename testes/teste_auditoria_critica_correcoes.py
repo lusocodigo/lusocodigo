@@ -63,7 +63,7 @@ def test_motor_rejeita_salto_fora_de_alcance_em_palavra_bits(
     # ARM64 B.EQ fora de alcance (> 1 MiB) — não deve truncar silenciosamente
     with pytest.raises(ErroCodificacao, match="fora do alcance"):
         montar_codigo_fonte(
-            "saltar_se_igual(alvo)\n" + ("nenhuma_operação()\n" * 262200) + "alvo:\n",
+            "saltar_se_igual alvo\n" + ("nenhuma_operação\n" * 262200) + "alvo:\n",
             tabela_arm64,
         )
 
@@ -73,13 +73,13 @@ def test_arm64_rejeita_sp_como_xzr_e_x16_em_resto_divisao(
     tabela_x86_64: TabelaArquitetura,
 ) -> None:
     with pytest.raises(ErroCodificacao, match="Nenhuma variante compatível"):
-        montar_codigo_fonte("multiplicar(ponteiro_pilha, acumulador)", tabela_arm64)
+        montar_codigo_fonte("multiplicar acumulador, ponteiro_pilha", tabela_arm64)
     with pytest.raises(ErroCodificacao, match="Nenhuma variante compatível"):
-        montar_codigo_fonte("resto_divisão(acumulador, registo_geral_16_64)", tabela_arm64)
+        montar_codigo_fonte("resto_divisão registo_geral_16_64, acumulador", tabela_arm64)
 
     # Paridade ARM64/x86-64: deslocamento por 0 e sub-largura 8-bit sem sinal 0xFF
-    assert len(montar_codigo_fonte("deslocar_esquerda(acumulador, 0)", tabela_arm64).codigo) == 4
-    res_u8 = montar_codigo_fonte("mover_valor(registo_acumulador_8, 0xFF)", tabela_x86_64)
+    assert len(montar_codigo_fonte("deslocar_esquerda 0, acumulador", tabela_arm64).codigo) == 4
+    res_u8 = montar_codigo_fonte("mover_valor 0xFF, registo_acumulador_8", tabela_x86_64)
     assert res_u8.codigo.hex().upper() == "40B0FF"
 
 
@@ -87,7 +87,7 @@ def test_empacotadores_sem_deslocamento_duplo_e_macho_arm64_16kib(
     tabela_x86_64: TabelaArquitetura,
     tabela_arm64: TabelaArquitetura,
 ) -> None:
-    res_x64 = montar_codigo_fonte("nenhuma_operação()\ninicio: retornar()", tabela_x86_64, endereco_base=0x1000)
+    res_x64 = montar_codigo_fonte("nenhuma_operação\ninicio: retornar", tabela_x86_64, endereco_base=0x1000)
     assert res_x64.simbolos["inicio"] == 0x1001
 
     pe_bytes = empacotar_pe_executavel(res_x64, ponto_entrada_simbolo="inicio")
@@ -99,7 +99,7 @@ def test_empacotadores_sem_deslocamento_duplo_e_macho_arm64_16kib(
     ep_elf = struct.unpack_from("<Q", elf_bytes, 24)[0]
     assert ep_elf == 0x400000 + 176 + 1
 
-    res_arm = montar_codigo_fonte("nenhuma_operação()\ninicio: retornar()", tabela_arm64, endereco_base=0x2000)
+    res_arm = montar_codigo_fonte("nenhuma_operação\ninicio: retornar", tabela_arm64, endereco_base=0x2000)
     macho_bytes = empacotar_macho64_executavel(res_arm, ponto_entrada_simbolo="inicio")
     # __TEXT vmsize em offset 32 (header) + 72 (__PAGEZERO) + 32 = 136
     vmsize_text = struct.unpack_from("<Q", macho_bytes, 136)[0]
@@ -114,7 +114,7 @@ def test_execucao_real_elf64_linux_x86_64_nivel2_e_nivel3_via_wsl(tmp_path: Path
         encoding="utf-8",
     )
     elf_n2 = tmp_path / "teste_n2.elf"
-    assert executar_cli(["compilar", str(src_n2), "--alvo", "x86_64", "--formato", "elf", "-o", str(elf_n2)]) == 0
+    assert executar_cli(["compilar", str(src_n2), "arquitetura", "x86_64", "formato", "executavel_linux", "saida", str(elf_n2)]) == 0
 
     src_n3 = tmp_path / "teste_n3.luso"
     src_n3.write_text(
@@ -122,7 +122,7 @@ def test_execucao_real_elf64_linux_x86_64_nivel2_e_nivel3_via_wsl(tmp_path: Path
         encoding="utf-8",
     )
     elf_n3 = tmp_path / "teste_n3.elf"
-    assert executar_cli(["compilar", str(src_n3), "--alvo", "x86_64", "--formato", "elf", "-o", str(elf_n3)]) == 0
+    assert executar_cli(["compilar", str(src_n3), "arquitetura", "x86_64", "formato", "executavel_linux", "saida", str(elf_n3)]) == 0
 
     # Copiar para /tmp dentro do WSL para garantir permissão +x
     p2_wsl = f"/mnt/{elf_n2.drive[0].lower()}{elf_n2.as_posix().split(':', 1)[1]}"

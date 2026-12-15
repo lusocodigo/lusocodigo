@@ -244,7 +244,7 @@ class DesmontadorBinario:
             hex_str = " ".join(f"{b:02X}" for b in inst.bytes_brutos)
             cabecalho = (
                 f"0x{inst.endereco:08X} | {hex_str:<24} | "
-                f"{inst.mnemonica}({inst.operandos_texto})"
+                f"{inst.mnemonica} {inst.operandos_texto}"
                 if inst.operandos_texto
                 else f"0x{inst.endereco:08X} | {hex_str:<24} | {inst.mnemonica}"
             )

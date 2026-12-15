@@ -20,15 +20,15 @@ def test_z80_instrucoes_hardware_e_ponta_a_ponta(tmp_path: Path) -> None:
     .arquitetura "z80"
     .nível "1"
     inicio:
-        mover_valor(acumulador, 0x2A)
-        escrever_porta_entrada_saída(0x10, acumulador)
-        ler_porta_entrada_saída(acumulador, 0x10)
-        incrementar(acumulador)
-        comparar(acumulador, 0x2B)
-        saltar_se_igual(fim)
-        decrementar_e_saltar(inicio)
+        mover_valor 0x2A, acumulador
+        escrever_porta_entrada_saída acumulador, 0x10
+        ler_porta_entrada_saída 0x10, acumulador
+        incrementar acumulador
+        comparar acumulador, 0x2B
+        saltar_se_igual fim
+        decrementar_e_saltar inicio
     fim:
-        parar_processador()
+        parar_processador
     """
     res = montar_codigo_fonte(codigo, tabela=tab)
     # 0x3E 0x2A | 0xD3 0x10 | 0xDB 0x10 | 0x3C | 0xFE 0x2B | 0xCA .. | 0x10 .. | 0x76
@@ -53,15 +53,15 @@ def test_mos6502_instrucoes_e_empacotamento(tmp_path: Path) -> None:
     .nível "1"
     origem 0x0600
     inicio:
-        limpar_transporte()
-        mover_valor(acumulador, 0x05)
-        somar(acumulador, 0x03)
-        deslocar_esquerda(acumulador)
-        comparar(acumulador, 0x10)
-        saltar_se_igual(fim)
-        nenhuma_operação()
+        limpar_transporte
+        mover_valor 0x05, acumulador
+        somar 0x03, acumulador
+        deslocar_esquerda acumulador
+        comparar acumulador, 0x10
+        saltar_se_igual fim
+        nenhuma_operação
     fim:
-        retornar()
+        retornar
     """
     res = montar_codigo_fonte(codigo, tabela=tab)
     # CLC=0x18, LDA #05=0xA9 0x05, ADC #03=0x69 0x03, ASL A=0x0A, CMP #10=0xC9 0x10
@@ -83,16 +83,16 @@ def test_avr_pilha_subrotina_e_desmontagem(tmp_path: Path) -> None:
     .arquitetura "avr"
     .nível "1"
     inicio:
-        mover_valor(registo_geral_16_8, 0x07)
-        empilhar(registo_geral_16_8)
-        incrementar(registo_geral_16_8)
-        desempilhar(registo_geral_17_8)
-        chamar_rotina(aux)
-        saltar(fim)
+        mover_valor 0x07, registo_geral_16_8
+        empilhar registo_geral_16_8
+        incrementar registo_geral_16_8
+        desempilhar registo_geral_17_8
+        chamar_rotina aux
+        saltar fim
     aux:
-        retornar()
+        retornar
     fim:
-        nenhuma_operação()
+        nenhuma_operação
     """
     res = montar_codigo_fonte(codigo, tabela=tab)
     assert len(res.codigo) >= 16
@@ -114,14 +114,14 @@ def test_riscv64_extensao_m_e_deslocamentos() -> None:
     .arquitetura "riscv64"
     .nível "1"
     inicio:
-        mover_valor(acumulador, 12)
-        mover_valor(contador, 5)
-        multiplicar(acumulador, contador)
-        dividir(acumulador, contador)
-        resto_divisão(acumulador, contador)
-        deslocar_esquerda(acumulador, 2)
-        deslocar_direita_aritmético(acumulador, 1)
-        retornar()
+        mover_valor 12, acumulador
+        mover_valor 5, contador
+        multiplicar contador, acumulador
+        dividir contador, acumulador
+        resto_divisão contador, acumulador
+        deslocar_esquerda 2, acumulador
+        deslocar_direita_aritmético 1, acumulador
+        retornar
     """
     res = montar_codigo_fonte(codigo, tabela=tab)
     assert len(res.codigo) == 8 * 4

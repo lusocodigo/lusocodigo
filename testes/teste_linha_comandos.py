@@ -20,12 +20,12 @@ from ferramentas.terminal_utf8 import configurar_terminal_utf8
 def test_cli_compilar_nivel1_nivel2_nivel3_e_arm64(tmp_path: Path) -> None:
     # Nível 1 -> bin e hex
     n1 = tmp_path / "prog_n1.luso"
-    n1.write_text("mover_valor(acumulador, 42)\nretornar()\n", encoding="utf-8")
+    n1.write_text("mover_valor 42 para acumulador\nretornar\n", encoding="utf-8")
     bin_out = tmp_path / "prog_n1.bin"
     hex_out = tmp_path / "prog_n1.hex"
-    assert executar_cli(["compilar", str(n1), "--formato", "bin", "-o", str(bin_out)]) == 0
+    assert executar_cli(["compilar", str(n1), "formato", "binario_puro", "saida", str(bin_out)]) == 0
     assert bin_out.read_bytes().hex().upper() == "48C7C02A000000C3"
-    assert executar_cli(["compilar", str(n1), "--formato", "hex", "-o", str(hex_out)]) == 0
+    assert executar_cli(["compilar", str(n1), "formato", "hexadecimal_intel", "saida", str(hex_out)]) == 0
     assert ":00000001FF" in hex_out.read_text(encoding="utf-8")
 
     # Nível 3 -> ARM64 ELF64 + Windows PE .exe
@@ -41,12 +41,12 @@ def test_cli_compilar_nivel1_nivel2_nivel3_e_arm64(tmp_path: Path) -> None:
         encoding="utf-8",
     )
     elf_out = tmp_path / "prog_n3_arm64.elf"
-    assert executar_cli(["compilar", str(n3), "--alvo", "arm64", "-o", str(elf_out)]) == 0
+    assert executar_cli(["compilar", str(n3), "arquitetura", "arm64", "saida", str(elf_out)]) == 0
     assert struct.unpack_from("<H", elf_out.read_bytes(), 18)[0] == 183
 
     if sys.platform == "win32":
         exe_out = tmp_path / "prog_n3.exe"
-        assert executar_cli(["compilar", str(n3), "--alvo", "x86_64", "-o", str(exe_out)]) == 0
+        assert executar_cli(["compilar", str(n3), "arquitetura", "x86_64", "saida", str(exe_out)]) == 0
         assert subprocess.run([str(exe_out)], check=False).returncode == 42
 
 
@@ -72,12 +72,12 @@ def test_cli_traduzir_verificar_e_corrigir(tmp_path: Path, capsys: pytest.Captur
     assert "função" in capturado.err
 
     # corrigir --aplicar corrige o ficheiro no disco
-    assert executar_cli(["corrigir", str(ficheiro), "--aplicar"]) == 0
+    assert executar_cli(["corrigir", str(ficheiro), "aplicar"]) == 0
     assert executar_cli(["verificar", str(ficheiro)]) == 0
 
     # traduzir gera código Nível 2 com ARC
     n2_out = tmp_path / "traduzido_n2.luso"
-    assert executar_cli(["traduzir", str(ficheiro), "-o", str(n2_out)]) == 0
+    assert executar_cli(["traduzir", str(ficheiro), "saida", str(n2_out)]) == 0
     texto_n2 = n2_out.read_text(encoding="utf-8")
     assert "__arc_reter(" in texto_n2
     assert "__arc_libertar(" in texto_n2
@@ -85,7 +85,7 @@ def test_cli_traduzir_verificar_e_corrigir(tmp_path: Path, capsys: pytest.Captur
     # compilar o ficheiro corrigido e executar nativamente
     if sys.platform == "win32":
         exe_out = tmp_path / "corrigido.exe"
-        assert executar_cli(["compilar", str(ficheiro), "-o", str(exe_out)]) == 0
+        assert executar_cli(["compilar", str(ficheiro), "saida", str(exe_out)]) == 0
         assert subprocess.run([str(exe_out)], check=False).returncode == 42
 
 
@@ -135,7 +135,7 @@ def test_configurar_terminal_utf8_e_emissao_acentuada(
     stream_out = io.TextIOWrapper(buf_out, encoding="utf-8", errors="replace")
     monkeypatch.setattr(sys, "stdout", stream_out)
 
-    assert executar_cli(["ajuda", "--modelo", "x86_64_moderno"]) == 0
+    assert executar_cli(["ajuda", "modelo", "x86_64_moderno"]) == 0
     print("função memória operação padrão dicionário", file=stream_out)
     stream_out.flush()
     texto_emitido = buf_out.getvalue().decode("utf-8")
@@ -150,3 +150,15 @@ def test_configurar_terminal_utf8_e_emissao_acentuada(
     ):
         assert termo in texto_emitido
         assert termo.encode("utf-8") in buf_out.getvalue()
+
+
+def test_cli_rejeita_flags_hifen_e_executa_ajuda_comandos(capsys: pytest.CaptureFixture[str]) -> None:
+    assert executar_cli(["ajuda", "comandos"]) == 0
+    ajuda_txt = capsys.readouterr().out
+    assert "executavel_linux" in ajuda_txt
+    assert "--" not in ajuda_txt
+
+    for flag in ("--alvo", "-o", "--help", "-h"):
+        assert executar_cli(["compilar", "prog.luso", flag]) == 1
+        err = capsys.readouterr().err
+        assert "sem '-' ou '--'" in err or "sem '-' nem '--'" in err or "com '-' ou '--'" in err

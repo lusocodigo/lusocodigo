@@ -63,7 +63,7 @@ def test_montador_ficheiro_exige_extensao_luso(
         montar_ficheiro(ficheiro_invalido, tabela_x86_64)
 
     ficheiro_luso = tmp_path / "teste.luso"
-    ficheiro_luso.write_text("mover_valor acumulador, 7\nretornar\n", encoding="utf-8")
+    ficheiro_luso.write_text("mover_valor 7 para acumulador\nretornar\n", encoding="utf-8")
     resultado = montar_ficheiro(ficheiro_luso, tabela_x86_64)
     assert resultado.codigo.hex().upper() == "48C7C007000000C3"
 
@@ -74,12 +74,12 @@ def test_montador_programa_completo_ciclo_bytes_exatos(
     codigo = """
     ; Soma 1 + 2 + 3
     inicio:
-        mover_valor acumulador, 0
-        mover_valor contador, 3
+        mover_valor 0 para acumulador
+        mover_valor 3 para contador
     ciclo:
-        somar acumulador, contador
+        somar contador em acumulador
         decrementar contador
-        comparar contador, 0
+        comparar contador com 0
         saltar_se_diferente ciclo
         retornar
     """
@@ -100,27 +100,36 @@ def test_montador_erro_sintatico_memoria_malformada(
     tabela_x86_64: TabelaArquitetura,
 ) -> None:
     with pytest.raises(ErroSintatico):
-        montar_codigo_fonte("carregar_memória acumulador, [contador + 8\n", tabela_x86_64)
+        montar_codigo_fonte("carregar_memória [contador + 8 para acumulador\n", tabela_x86_64)
 
 
-def test_montador_suporta_parenteses_nivel1(tabela_x86_64: TabelaArquitetura) -> None:
-    com_parenteses = """
+def test_montador_rejeita_parenteses_niveis_03_04_e_1(tabela_x86_64: TabelaArquitetura) -> None:
+    with pytest.raises(ErroSintatico, match="sem parênteses"):
+        montar_codigo_fonte(".nível 1\nmover_valor(acumulador, 42)\n", tabela_x86_64)
+
+    with pytest.raises(ErroSintatico, match="sem parênteses"):
+        montar_codigo_fonte(
+            ".nível 0.3\n.arquitetura x86_64\n.modelo x86_64_generico\nmover_valor(registo_acumulador_64, 42)\n"
+        )
+
+    with pytest.raises(ErroSintatico, match="sem parênteses"):
+        montar_codigo_fonte(
+            ".nível 0.4\n.arquitetura x86_64\n.modelo x86_64_generico\nmover_valor(42, registo_acumulador_64)\n"
+        )
+
+    # Forma única de Nível 1 com preposições e vírgula produz exatamente os mesmos octetos
+    com_prep = """
     inicio:
-        mover_valor(acumulador, 42)
-        carregar_memória(contador, [ponteiro_base - 8])
-        somar(acumulador, contador)
-        retornar()
-    """
-    sem_parenteses = """
-    inicio:
-        mover_valor acumulador, 42
-        carregar_memória contador, [ponteiro_base - 8]
-        somar acumulador, contador
+        mover_valor 42 para acumulador
+        carregar_memória [ponteiro_base - 8] para contador
+        somar contador em acumulador
         retornar
     """
-    res_com = montar_codigo_fonte(com_parenteses, tabela_x86_64)
-    res_sem = montar_codigo_fonte(sem_parenteses, tabela_x86_64)
-    assert res_com.codigo == res_sem.codigo
-
-    with pytest.raises(ErroSintatico, match=r"\)"):
-        montar_codigo_fonte("mover_valor(acumulador, 42\n", tabela_x86_64)
+    com_virg = """
+    inicio:
+        mover_valor 42, acumulador
+        carregar_memória [ponteiro_base - 8], contador
+        somar contador, acumulador
+        retornar
+    """
+    assert montar_codigo_fonte(com_prep, tabela_x86_64).codigo == montar_codigo_fonte(com_virg, tabela_x86_64).codigo

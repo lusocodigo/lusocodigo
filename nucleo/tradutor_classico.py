@@ -94,17 +94,17 @@ def formatar_instrucao_luso_nivel(
     nivel: str = "0.3",
     usar_preposicoes: bool = False,
 ) -> str:
-    """Formata uma instrução desmontada em sintaxe LusoCódigo Nível 0.3 ou Nível 0.4."""
+    """Formata uma instrução desmontada em sintaxe LusoCódigo Nível 0.3, 0.4 ou 1 (sem parênteses)."""
     if inst.variante_id == "dados_brutos" or inst.mnemonica not in tabela.instrucoes:
         if inst.operandos_texto:
-            return f"{inst.mnemonica}({inst.operandos_texto})"
+            return f"{inst.mnemonica} {inst.operandos_texto}"
         return inst.mnemonica
 
     def_inst = tabela.instrucoes[inst.mnemonica]
     variante = next((v for v in def_inst.variantes if v.identificador == inst.variante_id), None)
     if variante is None:
         if inst.operandos_texto:
-            return f"{inst.mnemonica}({inst.operandos_texto})"
+            return f"{inst.mnemonica} {inst.operandos_texto}"
         return inst.mnemonica
 
     ops_ord = ordenar_operandos_de_canonica(inst.operandos, def_inst, variante, tabela, nivel)
@@ -112,7 +112,7 @@ def formatar_instrucao_luso_nivel(
         return inst.mnemonica
 
     textos = [_formatar_operando(op) for op in ops_ord]
-    if nivel == "0.4" and usar_preposicoes:
+    if nivel in {"0.4", "1"} and usar_preposicoes:
         partes = [textos[0]]
         for idx in range(1, len(textos)):
             prep = escolher_preposicao_nivel_04(def_inst, idx - 1, len(textos))
@@ -120,7 +120,7 @@ def formatar_instrucao_luso_nivel(
             partes.append(textos[idx])
         return f"{inst.mnemonica} " + " ".join(partes)
 
-    return f"{inst.mnemonica}({', '.join(textos)})"
+    return f"{inst.mnemonica} {', '.join(textos)}"
 
 
 def _formatar_operando_classico(op: Operando, tabela: TabelaArquitetura) -> str:
@@ -602,9 +602,9 @@ def importar_assembly_classico(
     arq_id = tabela.metadados.identificador
     modelo_efetivo = modelo or f"{arq_id}_generico"
     linhas_saida = [
-        f'.nível "{nivel_destino}"',
-        f'.arquitetura "{arq_id}"',
-        f'.modelo "{modelo_efetivo}"',
+        f".nível {nivel_destino}",
+        f".arquitetura {arq_id}",
+        f".modelo {modelo_efetivo}",
         "",
     ]
 
@@ -715,18 +715,18 @@ def formatar_imagem_desmontada(
             linhas.append(".intel_syntax noprefix")
         linhas.append("")
     elif destino == "0.2":
-        linhas.append('.nível "0.2"')
-        linhas.append(f'.arquitetura "{arq_id}"')
-        linhas.append(f'.modelo "{modelo_efetivo}"')
+        linhas.append(".nível 0.2")
+        linhas.append(f".arquitetura {arq_id}")
+        linhas.append(f".modelo {modelo_efetivo}")
         linhas.append("")
     elif destino in {"0.3", "0.4"}:
-        linhas.append(f'.nível "{destino}"')
-        linhas.append(f'.arquitetura "{arq_id}"')
-        linhas.append(f'.modelo "{modelo_efetivo}"')
+        linhas.append(f".nível {destino}")
+        linhas.append(f".arquitetura {arq_id}")
+        linhas.append(f".modelo {modelo_efetivo}")
         linhas.append("")
     else:
-        linhas.append('.nível "1"')
-        linhas.append(f'.arquitetura "{arq_id}"')
+        linhas.append(".nível 1")
+        linhas.append(f".arquitetura {arq_id}")
         linhas.append("")
 
     mapa_inverso: dict[str, str] = {}
@@ -756,9 +756,19 @@ def formatar_imagem_desmontada(
                     f"    {formatar_instrucao_luso_nivel(inst, tabela, nivel=destino, usar_preposicoes=usar_preposicoes)}"
                 )
             else:
-                # Nível 1: substitui registos nativos por universais quando existentes.
+                # Nível 1: reordena para destino no fim, substitui registos nativos por universais e formata sem parênteses.
+                ops_base = inst.operandos
+                def_inst_1 = tabela.instrucoes.get(inst.mnemonica)
+                var_1 = (
+                    next((v for v in def_inst_1.variantes if v.identificador == inst.variante_id), None)
+                    if def_inst_1 is not None
+                    else None
+                )
+                if def_inst_1 is not None and var_1 is not None:
+                    ops_base = ordenar_operandos_de_canonica(inst.operandos, def_inst_1, var_1, tabela, "1")
+
                 ops_elev: list[str] = []
-                for op in inst.operandos:
+                for op in ops_base:
                     if isinstance(op, OperandoRegisto):
                         ops_elev.append(mapa_inverso.get(op.nome, op.nome))
                     elif isinstance(op, OperandoMemoriaIndireta):
@@ -770,7 +780,15 @@ def formatar_imagem_desmontada(
                     else:
                         ops_elev.append(_formatar_operando(op))
                 if ops_elev:
-                    linhas.append(f"    {inst.mnemonica}({', '.join(ops_elev)})")
+                    if usar_preposicoes and def_inst_1 is not None:
+                        partes_n1 = [ops_elev[0]]
+                        for idx in range(1, len(ops_elev)):
+                            prep = escolher_preposicao_nivel_04(def_inst_1, idx - 1, len(ops_elev))
+                            partes_n1.append(prep)
+                            partes_n1.append(ops_elev[idx])
+                        linhas.append(f"    {inst.mnemonica} " + " ".join(partes_n1))
+                    else:
+                        linhas.append(f"    {inst.mnemonica} {', '.join(ops_elev)}")
                 else:
                     linhas.append(f"    {inst.mnemonica}")
 

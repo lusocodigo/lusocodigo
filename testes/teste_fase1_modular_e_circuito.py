@@ -114,7 +114,7 @@ def test_tabelas_modulares_estende_extensoes_e_extras(tmp_path: Path) -> None:
 
     tabela = carregar_tabela_arquivo(p_der)
     assert tabela.extensoes_carregadas == ("extra_zp",)
-    res = montar_codigo_fonte("nenhuma_operação()\ncarregar_direto(acumulador, [0x2A])", tabela)
+    res = montar_codigo_fonte("nenhuma_operação\ncarregar_direto [0x2A] para acumulador", tabela)
     assert res.codigo.hex().upper() == "EAEAA52A"
 
 
@@ -141,24 +141,24 @@ def test_tabelas_modulares_erros_ciclo_alvo_e_duplicado(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("codigo", "hex_esperado"),
     [
-        ("carregar_memória(acumulador, [base + contador * 8 + 16])", "488B44CB10"),
-        ("carregar_memória(registo_geral_8_64, [registo_geral_9_64 + registo_geral_10_64 * 4])", "4F8B0491"),
-        ("guardar_memória([ponteiro_base + contador * 8 - 8], acumulador)", "488944CDF8"),
-        ("carregar_endereço_efetivo(acumulador, [base + contador * 4 + 32])", "488D448B20"),
-        ("mover_valor(registo_acumulador_32, 42)", "B82A000000"),
-        ("mover_valor(registo_geral_8_32, 42)", "41B82A000000"),
-        ("mover_registo(registo_índice_origem_8, registo_acumulador_8)", "4088C6"),
-        ("mover_decimal(decimal_0, decimal_1)", "F20F10C1"),
-        ("somar_decimal(decimal_0, decimal_1)", "F20F58C1"),
-        ("somar_decimal(registo_vetor_8_128, registo_vetor_9_128)", "F2450F58C1"),
-        ("subtrair_decimal(decimal_0, decimal_1)", "F20F5CC1"),
-        ("multiplicar_decimal(decimal_0, decimal_1)", "F20F59C1"),
-        ("dividir_decimal(decimal_0, decimal_1)", "F20F5EC1"),
-        ("comparar_decimal(decimal_0, decimal_1)", "660F2EC1"),
-        ("converter_inteiro_para_decimal(decimal_0, acumulador)", "F2480F2AC0"),
-        ("converter_decimal_para_inteiro(acumulador, decimal_0)", "F2480F2CC0"),
-        ("carregar_decimal(decimal_0, [ponteiro_base - 8])", "F20F1045F8"),
-        ("guardar_decimal([base + contador * 8 + 16], decimal_1)", "F20F114CCB10"),
+        ("carregar_memória [base + contador * 8 + 16], acumulador", "488B44CB10"),
+        ("carregar_memória [registo_geral_9_64 + registo_geral_10_64 * 4], registo_geral_8_64", "4F8B0491"),
+        ("guardar_memória acumulador, [ponteiro_base + contador * 8 - 8]", "488944CDF8"),
+        ("carregar_endereço_efetivo [base + contador * 4 + 32], acumulador", "488D448B20"),
+        ("mover_valor 42, registo_acumulador_32", "B82A000000"),
+        ("mover_valor 42, registo_geral_8_32", "41B82A000000"),
+        ("mover_registo registo_acumulador_8, registo_índice_origem_8", "4088C6"),
+        ("mover_decimal decimal_1, decimal_0", "F20F10C1"),
+        ("somar_decimal decimal_1, decimal_0", "F20F58C1"),
+        ("somar_decimal registo_vetor_9_128, registo_vetor_8_128", "F2450F58C1"),
+        ("subtrair_decimal decimal_1, decimal_0", "F20F5CC1"),
+        ("multiplicar_decimal decimal_1, decimal_0", "F20F59C1"),
+        ("dividir_decimal decimal_1, decimal_0", "F20F5EC1"),
+        ("comparar_decimal decimal_0, decimal_1", "660F2EC1"),
+        ("converter_inteiro_para_decimal acumulador, decimal_0", "F2480F2AC0"),
+        ("converter_decimal_para_inteiro decimal_0, acumulador", "F2480F2CC0"),
+        ("carregar_decimal [ponteiro_base - 8], decimal_0", "F20F1045F8"),
+        ("guardar_decimal decimal_1, [base + contador * 8 + 16]", "F20F114CCB10"),
     ],
 )
 def test_x86_64_extensoes_byte_a_byte(
@@ -173,25 +173,25 @@ def test_x86_64_extensoes_byte_a_byte(
 @pytest.mark.binario
 def test_x86_64_rejeita_rsp_como_indice_sib(tabela_x86_64: TabelaArquitetura) -> None:
     with pytest.raises(ErroCodificacao, match="Nenhuma variante compatível"):
-        montar_codigo_fonte("carregar_memória(acumulador, [base + ponteiro_pilha * 8])", tabela_x86_64)
+        montar_codigo_fonte("carregar_memória [base + ponteiro_pilha * 8], acumulador", tabela_x86_64)
 
 
 @pytest.mark.binario
 @pytest.mark.parametrize(
     ("codigo", "hex_esperado"),
     [
-        ("carregar_memória(acumulador, [base + contador * 8])", "607A61F8"),
-        ("guardar_memória([base + contador], acumulador)", "606A21F8"),
-        ("mover_decimal(decimal_0, decimal_1)", "2040601E"),
-        ("somar_decimal(decimal_0, decimal_1)", "0028611E"),
-        ("subtrair_decimal(decimal_0, decimal_1)", "0038611E"),
-        ("multiplicar_decimal(decimal_0, decimal_1)", "0008611E"),
-        ("dividir_decimal(decimal_0, decimal_1)", "0018611E"),
-        ("comparar_decimal(decimal_0, decimal_1)", "0020611E"),
-        ("converter_inteiro_para_decimal(decimal_0, acumulador)", "0000629E"),
-        ("converter_decimal_para_inteiro(acumulador, decimal_0)", "0000789E"),
-        ("carregar_decimal(decimal_0, [base])", "600240FD"),
-        ("guardar_decimal([ponteiro_base - 8], decimal_1)", "A1831FFC"),
+        ("carregar_memória [base + contador * 8], acumulador", "607A61F8"),
+        ("guardar_memória acumulador, [base + contador]", "606A21F8"),
+        ("mover_decimal decimal_1, decimal_0", "2040601E"),
+        ("somar_decimal decimal_1, decimal_0", "0028611E"),
+        ("subtrair_decimal decimal_1, decimal_0", "0038611E"),
+        ("multiplicar_decimal decimal_1, decimal_0", "0008611E"),
+        ("dividir_decimal decimal_1, decimal_0", "0018611E"),
+        ("comparar_decimal decimal_0, decimal_1", "0020611E"),
+        ("converter_inteiro_para_decimal acumulador, decimal_0", "0000629E"),
+        ("converter_decimal_para_inteiro decimal_0, acumulador", "0000789E"),
+        ("carregar_decimal [base], decimal_0", "600240FD"),
+        ("guardar_decimal decimal_1, [ponteiro_base - 8]", "A1831FFC"),
     ],
 )
 def test_arm64_extensoes_byte_a_byte(
@@ -212,12 +212,12 @@ def test_montador_inicio_condicional_multi_arquitetura(
     função principal() -> inteiro_64:
         inteiro_64 res = 0
         montador_início("x86_64"):
-            mover_valor(registo_acumulador_32, 30)
-            guardar_memória([ponteiro_base - 8], acumulador)
+            mover_valor 30, registo_acumulador_32
+            guardar_memória acumulador, [ponteiro_base - 8]
         montador_fim
         montador_início("arm64"):
-            mover_valor(acumulador, 77)
-            guardar_memória([ponteiro_base - 8], acumulador)
+            mover_valor 77, acumulador
+            guardar_memória acumulador, [ponteiro_base - 8]
         montador_fim
         devolver res + 12
     """
@@ -241,7 +241,7 @@ def test_montador_inicio_condicional_multi_arquitetura(
 def test_nivel3_preserva_montador_inicio_condicional_e_ortografia() -> None:
     codigo_n3 = """função principal() -> inteiro_64:
     montador_início("x86_64"):
-        mover_valor(acumulador, 1)
+        mover_valor 1, acumulador
     montador_fim
     devolver 0
 """
@@ -286,11 +286,11 @@ def test_cli_extensao_dinamica(tmp_path: Path) -> None:
         encoding="utf-8",
     )
     fonte = tmp_path / "prog.luso"
-    fonte.write_text("nop_duplo()\nretornar()\n", encoding="utf-8")
+    fonte.write_text("nop_duplo\nretornar\n", encoding="utf-8")
     saida = tmp_path / "prog.bin"
 
     rc = executar_cli(
-        ["compilar", str(fonte), "--alvo", "x86_64", "--formato", "bin", "--extensao", str(ext), "-o", str(saida)]
+        ["compilar", str(fonte), "arquitetura", "x86_64", "formato", "binario_puro", "extensao", str(ext), "saida", str(saida)]
     )
     assert rc == 0
     assert saida.read_bytes().hex().upper() == "9090C3"

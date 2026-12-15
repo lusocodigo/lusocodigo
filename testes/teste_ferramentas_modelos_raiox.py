@@ -22,14 +22,14 @@ def test_cli_ajuda_modelos_listagem_e_comparacao(capsys: pytest.CaptureFixture[s
     assert "x86_64_generico: arquitetura x86_64" in saida_lista
     assert "x86_64_moderno: arquitetura x86_64 (herda de x86_64_generico)" in saida_lista
 
-    assert executar_cli(["ajuda", "--modelo", "x86_64_moderno"]) == 0
+    assert executar_cli(["ajuda", "modelo", "x86_64_moderno"]) == 0
     saida_moderno = capsys.readouterr().out
     assert "AJUDA DO MODELO DE PROCESSADOR: x86_64_moderno" in saida_moderno
     assert "Herança              : x86_64_generico" in saida_moderno
     assert "vetores_256" in saida_moderno
     assert "mover_vetor_256" in saida_moderno
 
-    assert executar_cli(["ajuda", "--modelo", "x86_64_generico"]) == 0
+    assert executar_cli(["ajuda", "modelo", "x86_64_generico"]) == 0
     saida_generico = capsys.readouterr().out
     assert "AJUDA DO MODELO DE PROCESSADOR: x86_64_generico" in saida_generico
     assert "Herança              : (nenhuma)" in saida_generico
@@ -166,13 +166,13 @@ def test_raio_x_inspecao_bidirecional_descendente_e_ascendente() -> None:
 
 
 def test_cli_ajuda_modelo_categoria_e_instrucao(capsys: pytest.CaptureFixture[str]) -> None:
-    assert executar_cli(["ajuda", "--modelo", "x86_64_moderno", "--categoria", "vetor"]) == 0
+    assert executar_cli(["ajuda", "modelo", "x86_64_moderno", "categoria", "vetor"]) == 0
     saida_cat = capsys.readouterr().out
     assert "AJUDA DO MODELO DE PROCESSADOR: x86_64_moderno" in saida_cat
     assert "Instruções disponíveis na categoria 'vetor'" in saida_cat
     assert "mover_vetor_256" in saida_cat
 
-    assert executar_cli(["ajuda", "--modelo", "x86_64_moderno", "--instrucao", "mover_vetor_256"]) == 0
+    assert executar_cli(["ajuda", "modelo", "x86_64_moderno", "instrucao", "mover_vetor_256"]) == 0
     saida_inst = capsys.readouterr().out
     assert "Instrução            : mover_vetor_256 (ativa neste modelo)" in saida_inst
     assert "Categoria            : vetor" in saida_inst
@@ -180,7 +180,7 @@ def test_cli_ajuda_modelo_categoria_e_instrucao(capsys: pytest.CaptureFixture[st
 
 
 def test_cli_comparar_modelos_classico_e_moderno(capsys: pytest.CaptureFixture[str]) -> None:
-    assert executar_cli(["comparar", "--modelos", "x86_64_classico", "x86_64_moderno"]) == 0
+    assert executar_cli(["comparar", "modelos", "x86_64_classico", "x86_64_moderno"]) == 0
     saida = capsys.readouterr().out
     assert "COMPARAÇÃO DE MODELOS DE PROCESSADOR: x86_64_classico vs x86_64_moderno" in saida
     assert "Exclusivos de x86_64_moderno: cifra_bloco, vetores_256" in saida
@@ -197,7 +197,7 @@ def test_cli_inspecionar_nivel3_e_desmontar_arquitetura(tmp_path: Path, capsys: 
         "    devolver 42\n",
         encoding="utf-8",
     )
-    assert executar_cli(["inspecionar", str(ficheiro_luso), "--arquitetura", "x86_64"]) == 0
+    assert executar_cli(["inspecionar", str(ficheiro_luso), "arquitetura", "x86_64"]) == 0
     saida_insp = capsys.readouterr().out
     assert "RAIO-X PEDAGÓGICO LUSOCÓDIGO" in saida_insp
     assert "Nível       : 3" in saida_insp
@@ -207,7 +207,7 @@ def test_cli_inspecionar_nivel3_e_desmontar_arquitetura(tmp_path: Path, capsys: 
 
     ficheiro_bin = tmp_path / "prog.bin"
     ficheiro_bin.write_bytes(bytes.fromhex("48 C7 C0 2A 00 00 00 C3"))
-    assert executar_cli(["desmontar", str(ficheiro_bin), "--arquitetura", "x86_64"]) == 0
+    assert executar_cli(["desmontar", str(ficheiro_bin), "arquitetura", "x86_64"]) == 0
     saida_desm = capsys.readouterr().out
     assert "=== RAIO-X ASCENDENTE (NÍVEL 0.1 -> NÍVEL 0.3) ===" in saida_desm
     assert "0.1: 01001000 11000111 11000000 00101010 00000000 00000000 00000000 | 0.2: 48 C7 C0 2A 00 00 00 | 0.3: mover_valor" in saida_desm
@@ -230,7 +230,7 @@ def test_lsp_hover_filtrado_por_modelo_e_sem_falso_positivo_mover_vetor_256() ->
                     "uri": uri_mod,
                     "languageId": "lusocodigo",
                     "version": 1,
-                    "text": ".modelo x86_64_moderno\n.nível 0.3\nmover_vetor_256(registo_vetor_largo_0_256, registo_vetor_largo_1_256)\n",
+                    "text": ".modelo x86_64_moderno\n.nível 0.3\nmover_vetor_256 registo_vetor_largo_0_256, registo_vetor_largo_1_256\n",
                 }
             },
         }
@@ -336,30 +336,30 @@ def test_conversao_direta_pedagogica_e_binario_visual_em_texto(
     # 3. Conversão direta via API: Nível 1 -> 0.3 -> 0.2 -> 0.1 (com e sem --visual)
     src_n1 = (raiz / "exemplos" / "nivel1_soma_portatil.luso").read_text(encoding="utf-8")
     conv_03 = converter_para_nivel(src_n1, "0.3", tabela_x64, modelo="x86_64_generico")
-    assert '.nível "0.3"' in conv_03
-    assert '.modelo "x86_64_generico"' in conv_03
+    assert ".nível 0.3" in conv_03
+    assert ".modelo x86_64_generico" in conv_03
     assert "registo_acumulador_64" in conv_03
     assert montar_codigo_fonte(conv_03).codigo == bin_n1
 
     conv_02 = converter_para_nivel(conv_03, "0.2", tabela_x64)
-    assert '.nível "0.2"' in conv_02
+    assert ".nível 0.2" in conv_02
     assert "48 C7 C0 00 00 00 00" in conv_02
     assert montar_codigo_fonte(conv_02).codigo == bin_n1
 
     conv_01_vis = converter_para_nivel(conv_02, "0.1", tabela_x64, visual=True)
-    assert '.nível "0.1"' in conv_01_vis
+    assert ".nível 0.1" in conv_01_vis
     assert "██░░░░██" in conv_01_vis
     assert montar_codigo_fonte(conv_01_vis).codigo == bin_n1
 
-    # 4. CLI `traduzir --para 0.1 --visual` e `inspecionar --visual`
+    # 4. CLI `traduzir para nivel 0.1 com visual` e `inspecionar com visual`
     arq_tmp = tmp_path / "soma.luso"
     arq_tmp.write_text(src_n1, encoding="utf-8")
-    assert executar_cli(["traduzir", str(arq_tmp), "--para", "0.1", "--alvo", "x86_64", "--visual"]) == 0
+    assert executar_cli(["traduzir", str(arq_tmp), "para", "nivel", "0.1", "arquitetura", "x86_64", "com", "visual"]) == 0
     saida_trad = capsys.readouterr().out
-    assert '.nível "0.1"' in saida_trad
+    assert ".nível 0.1" in saida_trad
     assert "░█░░█░░░" in saida_trad
 
-    assert executar_cli(["inspecionar", str(arq_tmp), "--alvo", "x86_64", "--visual"]) == 0
+    assert executar_cli(["inspecionar", str(arq_tmp), "arquitetura", "x86_64", "com", "visual"]) == 0
     saida_insp = capsys.readouterr().out
     assert "visual (0.1):" in saida_insp
     assert "██░░░░██" in saida_insp
@@ -387,34 +387,34 @@ def test_conversao_livre_bidirecional_e_verificacao_01_02_contra_03(
     src_03 = f_03.read_text(encoding="utf-8")
 
     out_01_para_02 = converter_para_nivel(src_01, "0.2", tabela_x64, modelo="x86_64_generico")
-    assert '.nível "0.2"' in out_01_para_02
+    assert ".nível 0.2" in out_01_para_02
     assert "48 C7 C0 00 00 00 00" in out_01_para_02
 
     out_02_para_03 = converter_para_nivel(src_02, "0.3", tabela_x64, modelo="x86_64_generico")
-    assert '.nível "0.3"' in out_02_para_03
-    assert "mover_valor(registo_acumulador_64, 0)" in out_02_para_03
+    assert ".nível 0.3" in out_02_para_03
+    assert "mover_valor registo_acumulador_64, 0" in out_02_para_03
 
     out_02_para_01 = converter_para_nivel(src_02, "0.1", tabela_x64, modelo="x86_64_generico")
-    assert '.nível "0.1"' in out_02_para_01
+    assert ".nível 0.1" in out_02_para_01
     assert "11000011" in out_02_para_01
 
     out_03_para_1 = converter_para_nivel(src_03, "1", tabela_x64, modelo="x86_64_generico")
-    assert '.nível "1"' in out_03_para_1
-    assert "mover_valor(acumulador, 0)" in out_03_para_1
+    assert ".nível 1" in out_03_para_1
+    assert "mover_valor 0, acumulador" in out_03_para_1
 
-    # 2. Nível 1 com .arquitetura x86_64 pode ser convertido para arm64 / arm64_generico via --alvo e --modelo
-    n1_x64 = '.nível "1"\n.arquitetura "x86_64"\nmover_valor(acumulador, 5)\nretornar()\n'
+    # 2. Nível 1 com .arquitetura x86_64 pode ser convertido para arm64 / arm64_generico via arquitetura e modelo
+    n1_x64 = ".nível 1\n.arquitetura x86_64\nmover_valor 5 para acumulador\nretornar\n"
     out_arm = converter_para_nivel(n1_x64, "0.3", tabela_arm, modelo="arm64_generico")
-    assert '.arquitetura "arm64"' in out_arm
-    assert '.modelo "arm64_generico"' in out_arm
+    assert ".arquitetura arm64" in out_arm
+    assert ".modelo arm64_generico" in out_arm
     assert "registo_geral_0_64" in out_arm
 
     # 3. Verificação de 0.1 e 0.2 contra 0.3 (CLI e API)
     assert verificar_contra_nivel03(src_01, tabela_x64, modelo="x86_64_generico")
-    assert executar_cli(["verificar", str(f_01), "--alvo", "x86_64", "--modelo", "x86_64_generico"]) == 0
+    assert executar_cli(["verificar", str(f_01), "arquitetura", "x86_64", "modelo", "x86_64_generico"]) == 0
     assert "verificado contra Nível 0.3" in capsys.readouterr().out
 
-    assert executar_cli(["verificar", str(f_02), "--contra", str(f_03), "--alvo", "x86_64", "--modelo", "x86_64_generico"]) == 0
+    assert executar_cli(["verificar", str(f_02), "contra", str(f_03), "arquitetura", "x86_64", "modelo", "x86_64_generico"]) == 0
     assert "Verificação 1-para-1 concluída" in capsys.readouterr().out
 
     # 4. Opcode inválido em 0.1 falha na verificação contra 0.3
@@ -426,12 +426,12 @@ def test_conversao_livre_bidirecional_e_verificacao_01_02_contra_03(
     # 5. --contra deteta divergência quando 0.2 difere de 0.3
     f_02_div = tmp_path / "div_02.luso"
     f_02_div.write_text('.nível "0.2"\n.arquitetura "x86_64"\n90 C3\n', encoding="utf-8")
-    assert executar_cli(["verificar", str(f_02_div), "--contra", str(f_03), "--alvo", "x86_64", "--modelo", "x86_64_generico"]) == 1
+    assert executar_cli(["verificar", str(f_02_div), "contra", str(f_03), "arquitetura", "x86_64", "modelo", "x86_64_generico"]) == 1
     assert "Divergência detetada" in capsys.readouterr().err
 
     # 6. CLI traduzir com escolha explícita de --alvo e --modelo
-    assert executar_cli(["traduzir", str(f_1), "--para", "0.3", "--alvo", "arm64", "--modelo", "arm64_generico"]) == 0
+    assert executar_cli(["traduzir", str(f_1), "para", "nivel", "0.3", "arquitetura", "arm64", "modelo", "arm64_generico"]) == 0
     saida_arm = capsys.readouterr().out
-    assert '.arquitetura "arm64"' in saida_arm
-    assert '.modelo "arm64_generico"' in saida_arm
+    assert ".arquitetura arm64" in saida_arm
+    assert ".modelo arm64_generico" in saida_arm
 

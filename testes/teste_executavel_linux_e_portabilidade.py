@@ -31,7 +31,7 @@ def test_estrutura_elf64_por_arquitetura(
 ) -> None:
     tabela: TabelaArquitetura = request.getfixturevalue(fixture_nome)
     res = montar_codigo_fonte(
-        "nenhuma_operação\ninicio:\nmover_valor acumulador, 42\nretornar\n",
+        "nenhuma_operação\ninicio:\nmover_valor 42, acumulador\nretornar\n",
         tabela,
     )
     elf = empacotar_elf64_executavel(res, ponto_entrada_simbolo="inicio")
@@ -75,10 +75,10 @@ def test_portabilidade_mesmo_codigo_luso_x86_64_e_arm64(
         """
         ; Soma 1 + 2 + ... + 10 = 55 usando apenas registos universais
         inicio:
-            mover_valor acumulador, 0
-            mover_valor contador, 10
+            mover_valor 0, acumulador
+            mover_valor 10, contador
         ciclo:
-            somar acumulador, contador
+            somar contador, acumulador
             decrementar contador
             comparar contador, 0
             saltar_se_diferente ciclo

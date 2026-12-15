@@ -52,9 +52,9 @@ def test_riscv_salto_negativo_round_trip_e_validacao_alcance() -> None:
     tabela_rv = carregar_tabela_arquivo(_DIR_TABELAS / "riscv64.json")
     codigo = """
 ciclo:
-    somar(registo_geral_10_64, -1)
-    saltar_se_diferente(registo_geral_10_64, registo_geral_0_64, ciclo)
-    saltar(ciclo)
+    somar -1, registo_geral_10_64
+    saltar_se_diferente registo_geral_10_64, registo_geral_0_64, ciclo
+    saltar ciclo
 """
     res = montar_codigo_fonte(codigo, tabela_rv)
     desm = DesmontadorBinario(tabela_rv)
@@ -82,7 +82,7 @@ ciclo:
     # Alcance B-type fora de [-4096, 4094] deve falhar no MotorBinario!
     nops = "\n".join(["    nenhuma_operação"] * 1100)
     codigo_longe = f"""
-    saltar_se_igual(registo_geral_10_64, registo_geral_0_64, longe)
+    saltar_se_igual registo_geral_10_64, registo_geral_0_64, longe
 {nops}
 longe:
     retornar
@@ -93,8 +93,8 @@ longe:
 
 def test_x86_64_sib_escala_round_trip(tabela_x86_64: TabelaArquitetura) -> None:
     codigo = """
-    carregar_memória(registo_acumulador_64, [registo_base_64 + registo_contador_64 * 4 + 16])
-    guardar_memória([registo_ponteiro_base_64 + registo_índice_origem_64 * 8 - 8], registo_dados_64)
+    carregar_memória [registo_base_64 + registo_contador_64 * 4 + 16], registo_acumulador_64
+    guardar_memória registo_dados_64, [registo_ponteiro_base_64 + registo_índice_origem_64 * 8 - 8]
 """
     res = montar_codigo_fonte(codigo, tabela_x86_64)
     desm = DesmontadorBinario(tabela_x86_64)
@@ -223,8 +223,8 @@ def test_i32hex_fronteira_64kib_e_elf_obj_ligacao_sem_colisao(
 
     obj_a = tmp_path / "mod_a.o"
     obj_b = tmp_path / "mod_b.o"
-    assert executar_cli(["compilar", str(mod_a), "--alvo", "x86_64", "--formato", "obj", "-o", str(obj_a)]) == 0
-    assert executar_cli(["compilar", str(mod_b), "--alvo", "x86_64", "--formato", "obj", "-o", str(obj_b)]) == 0
+    assert executar_cli(["compilar", str(mod_a), "arquitetura", "x86_64", "formato", "objeto_linux", "saida", str(obj_a)]) == 0
+    assert executar_cli(["compilar", str(mod_b), "arquitetura", "x86_64", "formato", "objeto_linux", "saida", str(obj_b)]) == 0
 
     if shutil.which("wsl"):
         p_a = _caminho_para_wsl(obj_a)
@@ -261,10 +261,10 @@ função principal() -> inteiro_64:
     t6502 = carregar_tabela_arquivo(_DIR_TABELAS / "mos6502.json")
     sim_6502 = simular_codigo_nivel1(
         """
-    mover_valor(acumulador, 10)
-    comparar(acumulador, 5)
-    saltar_se_transporte(ok)
-    mover_valor(acumulador, 99)
+    mover_valor 10, acumulador
+    comparar acumulador, 5
+    saltar_se_transporte ok
+    mover_valor 99, acumulador
 ok:
     interrupção_programa
 """,
@@ -276,12 +276,12 @@ ok:
     tz80 = carregar_tabela_arquivo(_DIR_TABELAS / "z80.json")
     sim_z80 = simular_codigo_nivel1(
         """
-    mover_valor(registo_par_hl_16, 0x1234)
-    mover_registo(acumulador, registo_auxiliar_l_8)
-    mover_valor(registo_auxiliar_b_8, 3)
+    mover_valor 0x1234, registo_par_hl_16
+    mover_registo registo_auxiliar_l_8, acumulador
+    mover_valor 3, registo_auxiliar_b_8
 laco:
-    somar(acumulador, 1)
-    decrementar_e_saltar(laco)
+    somar 1, acumulador
+    decrementar_e_saltar laco
     parar_processador
 """,
         tz80,
@@ -301,10 +301,10 @@ função principal() -> inteiro_64:
     assert "função principal()" in rel
 
     bin_path = tmp_path / "prog.bin"
-    bin_path.write_bytes(montar_codigo_fonte("mover_valor(acumulador, 7)\nretornar\n", tabela_x86_64).codigo)
-    assert executar_cli(["desmontar", str(bin_path), "--alvo", "x86_64", "--largura-bits"]) == 0
+    bin_path.write_bytes(montar_codigo_fonte("mover_valor 7, acumulador\nretornar\n", tabela_x86_64).codigo)
+    assert executar_cli(["desmontar", str(bin_path), "arquitetura", "x86_64", "com", "mapa_bits"]) == 0
     out_des = capsys.readouterr().out
-    assert "mover_valor(registo_acumulador_64, 7)" in out_des
+    assert "mover_valor registo_acumulador_64, 7" in out_des
 
     sim_n3 = simular_codigo_nivel3("função principal() -> inteiro_64:\n    devolver 33\n", tabela_x86_64)
     assert sim_n3.estado.registos["registo_acumulador_64"] == 33

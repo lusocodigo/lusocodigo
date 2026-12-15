@@ -62,10 +62,10 @@ def test_avr_salto_longo_palavra16_sem_sp_e_roundtrip() -> None:
     assert tabela_avr.registos_universais.get("ponteiro_pilha") is None
 
     codigo = """
-    saltar_longo(destino)
+    saltar_longo destino
     origem 0x20000
 destino:
-    chamar_longo(destino)
+    chamar_longo destino
     dormir_processador
 """
     res = montar_codigo_fonte(codigo, tabela_avr)
@@ -85,8 +85,8 @@ destino:
 def test_desmontador_roundtrip_6502_abs_xy_e_arm64_ubfm() -> None:
     tabela_6502 = carregar_tabela_arquivo(_DIR_TABELAS / "mos6502.json")
     prog_6502 = """
-    carregar_memória(acumulador, [registo_índice_x_8 + 0x1234])
-    carregar_memória(acumulador, [registo_índice_y_8 + 0x2000])
+    carregar_memória [registo_índice_x_8 + 0x1234], acumulador
+    carregar_memória [registo_índice_y_8 + 0x2000], acumulador
 """
     res_6502 = montar_codigo_fonte(prog_6502, tabela_6502)
     desm_6502 = DesmontadorBinario(tabela_6502).desmontar(res_6502.codigo)
@@ -95,7 +95,7 @@ def test_desmontador_roundtrip_6502_abs_xy_e_arm64_ubfm() -> None:
     assert desm_6502[1].mnemonica == "carregar_memória"
 
     tabela_arm64 = carregar_tabela_arquivo(_DIR_TABELAS / "arm64.json")
-    prog_arm64 = "deslocar_esquerda(acumulador, 5)\nretornar\n"
+    prog_arm64 = "deslocar_esquerda 5, acumulador\nretornar\n"
     res_arm64 = montar_codigo_fonte(prog_arm64, tabela_arm64)
     desm_arm64 = DesmontadorBinario(tabela_arm64).desmontar(res_arm64.codigo)
     assert len(desm_arm64) == 2
@@ -122,8 +122,8 @@ função principal() -> inteiro_64:
     tabela_rv = carregar_tabela_arquivo(_DIR_TABELAS / "riscv64.json")
     sim_rv = simular_codigo_nivel1(
         """
-    carregar_superior(registo_geral_10_64, 0x80000)
-    carregar_contador_programa_superior(registo_geral_11_64, 1)
+    carregar_superior 0x80000, registo_geral_10_64
+    carregar_contador_programa_superior 1, registo_geral_11_64
     chamada_sistema
 """,
         tabela_rv,
@@ -135,9 +135,9 @@ função principal() -> inteiro_64:
     tabela_z80 = carregar_tabela_arquivo(_DIR_TABELAS / "z80.json")
     sim_z80 = simular_codigo_nivel1(
         """
-    mover_valor(registo_par_hl_16, 0x1000)
-    mover_valor(registo_par_de_16, 0x2000)
-    mover_valor(registo_par_bc_16, 3)
+    mover_valor 0x1000, registo_par_hl_16
+    mover_valor 0x2000, registo_par_de_16
+    mover_valor 3, registo_par_bc_16
     copiar_bloco
     parar_processador
 """,
@@ -153,9 +153,9 @@ função principal() -> inteiro_64:
     tabela_6502 = carregar_tabela_arquivo(_DIR_TABELAS / "mos6502.json")
     sim_6502 = simular_codigo_nivel1(
         """
-    mover_valor(acumulador, 10)
+    mover_valor 10, acumulador
     ativar_transporte
-    somar(acumulador, 5)
+    somar 5, acumulador
     interrupção_programa
 """,
         tabela_6502,
@@ -282,8 +282,8 @@ função principal() -> inteiro_64:
     app_o = tmp_path / "app.o"
     app_elf = tmp_path / "app.elf"
 
-    assert executar_cli(["compilar", str(bib_luso), "--alvo", "x86_64", "--formato", "obj", "--biblioteca", "-o", str(bib_o)]) == 0
-    assert executar_cli(["compilar", str(app_luso), "--alvo", "x86_64", "--formato", "obj", "-o", str(app_o)]) == 0
+    assert executar_cli(["compilar", str(bib_luso), "arquitetura", "x86_64", "formato", "objeto_linux", "com", "biblioteca", "saida", str(bib_o)]) == 0
+    assert executar_cli(["compilar", str(app_luso), "arquitetura", "x86_64", "formato", "objeto_linux", "saida", str(app_o)]) == 0
 
     r_link = subprocess.run(
         [
@@ -316,7 +316,7 @@ função principal() -> inteiro_64:
         encoding="utf-8",
     )
     heap_elf = tmp_path / "heap_linux.elf"
-    assert executar_cli(["compilar", str(heap_luso), "--alvo", "x86_64", "--formato", "elf", "-o", str(heap_elf)]) == 0
+    assert executar_cli(["compilar", str(heap_luso), "arquitetura", "x86_64", "formato", "executavel_linux", "saida", str(heap_elf)]) == 0
     r_elf = subprocess.run(
         [
             "wsl",
@@ -339,7 +339,7 @@ def test_elf_pt_gnu_stack_e_macho_assinatura_sha256(
     tabela_x86_64: TabelaArquitetura,
     tabela_arm64: TabelaArquitetura,
 ) -> None:
-    res_x64 = montar_codigo_fonte("mover_valor(acumulador, 7)\nretornar\n", tabela_x86_64)
+    res_x64 = montar_codigo_fonte("mover_valor 7, acumulador\nretornar\n", tabela_x86_64)
     elf = empacotar_elf64_executavel(res_x64)
     e_phnum = struct.unpack_from("<H", elf, 56)[0]
     assert e_phnum == 2
@@ -347,7 +347,7 @@ def test_elf_pt_gnu_stack_e_macho_assinatura_sha256(
     assert p_type_2 == 0x6474E551  # PT_GNU_STACK
     assert p_flags_2 == 6           # PF_R | PF_W
 
-    res_arm = montar_codigo_fonte("mover_valor(acumulador, 7)\nretornar\n", tabela_arm64)
+    res_arm = montar_codigo_fonte("mover_valor 7, acumulador\nretornar\n", tabela_arm64)
     macho = empacotar_macho64_executavel(res_arm)
     ncmds = struct.unpack_from("<I", macho, 16)[0]
     assert ncmds == 12

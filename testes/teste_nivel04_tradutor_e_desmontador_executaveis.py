@@ -35,28 +35,28 @@ def test_nivel_03_apenas_virgulas_e_ordem_nativa_arm64_riscv() -> None:
 
     # 2. ARM64 Nível 0.3: guardar_memória segue ordem nativa (origem, destino) -> STR x0, [x1]
     res_arm_03 = montar_codigo_fonte(
-        '.nível "0.3"\n.arquitetura "arm64"\n.modelo "arm64_generico"\n'
-        "guardar_memória(registo_geral_0_64, [registo_geral_1_64])\n"
-        "retornar()\n"
+        ".nível 0.3\n.arquitetura arm64\n.modelo arm64_generico\n"
+        "guardar_memória registo_geral_0_64, [registo_geral_1_64]\n"
+        "retornar\n"
     )
-    # Equivalente em Nível 1 (ordem canónica interna destino, origem)
+    # Equivalente em Nível 1 (ordem uniforme origem -> destino)
     res_arm_n1 = montar_codigo_fonte(
-        '.nível "1"\n.arquitetura "arm64"\n'
-        "guardar_memória([registo_geral_1_64], registo_geral_0_64)\n"
-        "retornar()\n"
+        ".nível 1\n.arquitetura arm64\n"
+        "guardar_memória registo_geral_0_64 em [registo_geral_1_64]\n"
+        "retornar\n"
     )
     assert res_arm_03.codigo == res_arm_n1.codigo
 
     # 3. RISC-V Nível 0.3: guardar_memória segue ordem nativa (origem, destino) -> sd t0, 0(t1)
     res_rv_03 = montar_codigo_fonte(
-        '.nível "0.3"\n.arquitetura "riscv64"\n.modelo "riscv64_generico"\n'
-        "guardar_memória(registo_geral_5_64, [registo_geral_6_64])\n"
-        "retornar()\n"
+        ".nível 0.3\n.arquitetura riscv64\n.modelo riscv64_generico\n"
+        "guardar_memória registo_geral_5_64, [registo_geral_6_64]\n"
+        "retornar\n"
     )
     res_rv_n1 = montar_codigo_fonte(
-        '.nível "1"\n.arquitetura "riscv64"\n'
-        "guardar_memória([registo_geral_6_64], registo_geral_5_64)\n"
-        "retornar()\n"
+        ".nível 1\n.arquitetura riscv64\n"
+        "guardar_memória registo_geral_5_64 em [registo_geral_6_64]\n"
+        "retornar\n"
     )
     assert res_rv_03.codigo == res_rv_n1.codigo
 
@@ -69,10 +69,10 @@ def test_nivel_04_ordem_fixa_preposicoes_e_rigor_1_para_1() -> None:
 
     # 2. Nível 0.4 aceita vírgulas E preposições indistintamente
     bin_04_virg = montar_codigo_fonte(
-        '.nível "0.4"\n.arquitetura "x86_64"\n.modelo "x86_64_generico"\n'
-        "mover_valor(42, registo_acumulador_64)\n"
-        "somar(registo_contador_64, registo_acumulador_64)\n"
-        "retornar()\n"
+        ".nível 0.4\n.arquitetura x86_64\n.modelo x86_64_generico\n"
+        "mover_valor 42, registo_acumulador_64\n"
+        "somar registo_contador_64, registo_acumulador_64\n"
+        "retornar\n"
     ).codigo
     bin_04_prep = montar_codigo_fonte(
         '.nível "0.4"\n.arquitetura "x86_64"\n.modelo "x86_64_generico"\n'
@@ -84,10 +84,10 @@ def test_nivel_04_ordem_fixa_preposicoes_e_rigor_1_para_1() -> None:
 
     # 3. Nível 0.4 com 3 operandos em ARM64: (esquerda, direita -> destino)
     bin_arm_03 = montar_codigo_fonte(
-        '.nível "0.3"\n.arquitetura "arm64"\n.modelo "arm64_generico"\n'
-        "somar(registo_geral_0_64, registo_geral_1_64, registo_geral_2_64)\n"
-        "guardar_memória(registo_geral_0_64, [registo_geral_3_64])\n"
-        "retornar()\n"
+        ".nível 0.3\n.arquitetura arm64\n.modelo arm64_generico\n"
+        "somar registo_geral_0_64, registo_geral_1_64, registo_geral_2_64\n"
+        "guardar_memória registo_geral_0_64, [registo_geral_3_64]\n"
+        "retornar\n"
     ).codigo
     bin_arm_04 = montar_codigo_fonte(
         '.nível "0.4"\n.arquitetura "arm64"\n.modelo "arm64_generico"\n'
@@ -189,15 +189,18 @@ def test_tradutor_bidirecional_ingles_luso_multiplas_arquiteturas(
             [
                 "traduzir",
                 str(arq_asm),
-                "--de-ingles",
-                "--para",
+                "de",
+                "ingles",
+                "para",
+                "nivel",
                 "0.4",
-                "--preposicoes",
-                "--alvo",
+                "com",
+                "preposicoes",
+                "arquitetura",
                 "x86_64",
-                "--modelo",
+                "modelo",
                 "x86_64_generico",
-                "-o",
+                "saida",
                 str(arq_luso),
             ]
         )
@@ -206,7 +209,7 @@ def test_tradutor_bidirecional_ingles_luso_multiplas_arquiteturas(
     capsys.readouterr()
     assert montar_ficheiro(arq_luso).codigo == bin_esperado
 
-    assert executar_cli(["traduzir", str(arq_luso), "--para", "ingles"]) == 0
+    assert executar_cli(["traduzir", str(arq_luso), "para", "ingles"]) == 0
     saida_en = capsys.readouterr().out
     assert "mov rax, 0" in saida_en
     assert "ret" in saida_en
@@ -247,9 +250,9 @@ def test_leitor_executaveis_elf_pe_macho_e_desmontagem_multi_nivel(
 
     # 3. Mach-O 64 ARM64 -> inferência automática de arm64 e extração de __text
     res_arm = montar_codigo_fonte(
-        '.nível "0.3"\n.arquitetura "arm64"\n.modelo "arm64_generico"\n'
-        "mover_valor(registo_geral_0_64, 42)\n"
-        "retornar()\n"
+        ".nível 0.3\n.arquitetura arm64\n.modelo arm64_generico\n"
+        "mover_valor registo_geral_0_64, 42\n"
+        "retornar\n"
     )
     bytes_macho = empacotar_macho64_executavel(res_arm)
     img_macho = ler_imagem_binaria(bytes_macho)
@@ -260,12 +263,12 @@ def test_leitor_executaveis_elf_pe_macho_e_desmontagem_multi_nivel(
     # 4. CLI `desmontar` sobre executável ELF sem precisar de indicar `--alvo`
     arq_elf = tmp_path / "prog.elf"
     arq_elf.write_bytes(bytes_elf)
-    assert executar_cli(["desmontar", str(arq_elf), "--para", "0.4", "--preposicoes"]) == 0
+    assert executar_cli(["desmontar", str(arq_elf), "para", "nivel", "0.4", "com", "preposicoes"]) == 0
     saida_cli_04 = capsys.readouterr().out
-    assert '.nível "0.4"' in saida_cli_04
+    assert ".nível 0.4" in saida_cli_04
     assert "mover_valor 0 para registo_acumulador_64" in saida_cli_04
 
-    assert executar_cli(["desmontar", str(arq_elf), "--para", "ingles"]) == 0
+    assert executar_cli(["desmontar", str(arq_elf), "para", "ingles"]) == 0
     saida_cli_en = capsys.readouterr().out
     assert "mov rax, 0" in saida_cli_en
     assert "ret" in saida_cli_en
@@ -288,16 +291,19 @@ def test_blindagem_rigor_e_consistencia_niveis_01_a_3(
 
     # 2. Nível 1 aceita vírgulas ou preposições em minúsculas (mantendo a ordem do Nível 1)
     b_n1_virg = montar_codigo_fonte(
-        '.nível "1"\n.arquitetura "x86_64"\nmover_valor(acumulador, 42)\nsomar(acumulador, contador)\nretornar()\n'
+        ".nível 1\n.arquitetura x86_64\nmover_valor 42, acumulador\nsomar contador, acumulador\nretornar\n"
     ).codigo
     b_n1_prep = montar_codigo_fonte(
-        '.nível "1"\n.arquitetura "x86_64"\nmover_valor acumulador com 42\nsomar acumulador com contador\nretornar\n'
+        ".nível 1\n.arquitetura x86_64\nmover_valor 42 para acumulador\nsomar contador em acumulador\nretornar\n"
     ).codigo
     assert b_n1_prep == b_n1_virg
 
+    with pytest.raises(ErroSintatico, match=r"sem parênteses"):
+        montar_codigo_fonte(".nível 1\n.arquitetura x86_64\nmover_valor(42, acumulador)\n")
+
     # Preposições em maiúsculas proibidas no Nível 0.4 e no Nível 1
     with pytest.raises(ErroSintatico, match=r"Preposição 'COM' deve ser escrita em minúsculas"):
-        montar_codigo_fonte('.nível "1"\n.arquitetura "x86_64"\nmover_valor acumulador COM 42\n')
+        montar_codigo_fonte(".nível 1\n.arquitetura x86_64\nmover_valor 42 COM acumulador\n")
 
     with pytest.raises(ErroSintatico, match=r"Preposição 'PARA' deve ser escrita em minúsculas"):
         montar_codigo_fonte(
@@ -312,7 +318,7 @@ def test_blindagem_rigor_e_consistencia_niveis_01_a_3(
 
     # 4. CLI: traduzir 0.3 --para 2 dá erro pedagógico claro (não erro sintático de Nível 3)
     f_03 = _RAIZ / "exemplos" / "nivel03_soma_nativa_x86_64.luso"
-    assert executar_cli(["traduzir", str(f_03), "--para", "2"]) == 1
+    assert executar_cli(["traduzir", str(f_03), "para", "nivel", "2"]) == 1
     assert "Conversão direta de Nível 0.3 para Nível 2 não é aplicável" in capsys.readouterr().err
 
     # 5. CLI: verificar 0.4 sem .modelo no ficheiro aceita --modelo na linha de comandos
@@ -321,13 +327,13 @@ def test_blindagem_rigor_e_consistencia_niveis_01_a_3(
         '.nível "0.4"\n.arquitetura "x86_64"\nmover_valor 42 para registo_acumulador_64\nretornar\n',
         encoding="utf-8",
     )
-    assert executar_cli(["verificar", str(f_04_sem_mod), "--alvo", "x86_64", "--modelo", "x86_64_generico"]) == 0
+    assert executar_cli(["verificar", str(f_04_sem_mod), "arquitetura", "x86_64", "modelo", "x86_64_generico"]) == 0
     capsys.readouterr()
 
     # 6. CLI: verificar 0.1 --contra 0.4
     f_01 = _RAIZ / "exemplos" / "nivel01_soma_binario.luso"
     f_04 = _RAIZ / "exemplos" / "nivel04_soma_luso_x86_64.luso"
-    assert executar_cli(["verificar", str(f_01), "--contra", str(f_04), "--alvo", "x86_64", "--modelo", "x86_64_generico"]) == 0
+    assert executar_cli(["verificar", str(f_01), "contra", str(f_04), "arquitetura", "x86_64", "modelo", "x86_64_generico"]) == 0
     assert "Verificação 1-para-1 concluída" in capsys.readouterr().out
 
     # 7. Servidor de editor valida Nível 0.4 sem falsos positivos e deteta circuitos desativados

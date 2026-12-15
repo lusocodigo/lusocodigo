@@ -162,7 +162,7 @@ def test_nivel2_gestao_manual_memoria(
 
 
 @pytest.mark.binario
-def test_nivel2_assembly_embutido_com_parenteses(
+def test_nivel2_assembly_embutido_sem_parenteses(
     tmp_path: Path,
     tabela_x86_64: TabelaArquitetura,
     tabela_arm64: TabelaArquitetura,
@@ -171,9 +171,9 @@ def test_nivel2_assembly_embutido_com_parenteses(
     função principal() -> inteiro_64:
         inteiro_64 resultado = 0
         montador_início:
-            mover_valor(acumulador, 40)
-            somar(acumulador, 2)
-            guardar_memória([ponteiro_base - 8], acumulador)
+            mover_valor 40 para acumulador
+            somar 2 em acumulador
+            guardar_memória acumulador em [ponteiro_base - 8]
         montador_fim
         devolver resultado
     """

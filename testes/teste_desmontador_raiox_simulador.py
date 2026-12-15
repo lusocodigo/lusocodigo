@@ -25,10 +25,10 @@ _DIR_TABELAS = Path(__file__).resolve().parent.parent / "tabelas_arquitetura"
             "x86_64.json",
             """
 inicio:
-    mover_valor(acumulador, 10)
-    somar(acumulador, 5)
-    comparar(acumulador, 15)
-    saltar_se_igual(fim)
+    mover_valor 10, acumulador
+    somar 5, acumulador
+    comparar acumulador, 15
+    saltar_se_igual fim
     nenhuma_operação
 fim:
     retornar
@@ -38,10 +38,10 @@ fim:
             "arm64.json",
             """
 inicio:
-    mover_valor(registo_geral_0_64, 10)
-    somar(registo_geral_0_64, 5)
-    comparar(registo_geral_0_64, 15)
-    saltar_se_igual(fim)
+    mover_valor 10, registo_geral_0_64
+    somar 5, registo_geral_0_64
+    comparar registo_geral_0_64, 15
+    saltar_se_igual fim
     nenhuma_operação
 fim:
     retornar
@@ -51,10 +51,10 @@ fim:
             "avr.json",
             """
 inicio:
-    mover_valor(registo_geral_16_8, 42)
-    ativar_bit_porta(5, 3)
-    decrementar(registo_geral_16_8)
-    saltar_se_diferente(inicio)
+    mover_valor 42, registo_geral_16_8
+    ativar_bit_porta 5, 3
+    decrementar registo_geral_16_8
+    saltar_se_diferente inicio
     retornar
 """,
         ),
@@ -63,9 +63,9 @@ inicio:
             """
     origem 0x8000
 inicio:
-    mover_valor(acumulador, 12)
-    guardar_memória([0x0040], acumulador)
-    saltar_se_diferente(inicio)
+    mover_valor 12, acumulador
+    guardar_memória acumulador, [0x0040]
+    saltar_se_diferente inicio
     retornar
 """,
         ),
@@ -73,9 +73,9 @@ inicio:
             "z80.json",
             """
 inicio:
-    mover_valor(registo_par_hl_16, 0x4000)
-    mover_valor(acumulador, 0x55)
-    escrever_porta_entrada_saída(0xFE, acumulador)
+    mover_valor 0x4000, registo_par_hl_16
+    mover_valor 0x55, acumulador
+    escrever_porta_entrada_saída acumulador, 0xFE
     parar_processador
 """,
         ),
@@ -83,11 +83,11 @@ inicio:
             "riscv64.json",
             """
 inicio:
-    mover_valor(registo_geral_10_64, 6)
-    mover_valor(registo_geral_11_64, 7)
-    multiplicar(registo_geral_10_64, registo_geral_11_64)
-    saltar_se_igual(registo_geral_10_64, registo_geral_11_64, fim)
-    somar(registo_geral_10_64, 1)
+    mover_valor 6, registo_geral_10_64
+    mover_valor 7, registo_geral_11_64
+    multiplicar registo_geral_11_64, registo_geral_10_64
+    saltar_se_igual registo_geral_10_64, registo_geral_11_64, fim
+    somar 1, registo_geral_10_64
 fim:
     retornar
 """,
@@ -141,7 +141,7 @@ função principal() -> inteiro_64:
 
     arq = tmp_path / "insp.luso"
     arq.write_text(codigo_n3, encoding="utf-8")
-    rc = executar_cli(["inspecionar", str(arq), "--alvo", "x86_64"])
+    rc = executar_cli(["inspecionar", str(arq), "arquitetura", "x86_64"])
     assert rc == 0
     captured = capsys.readouterr()
     assert "RAIO-X PEDAGÓGICO LUSOCÓDIGO" in captured.out
@@ -154,12 +154,12 @@ def test_simulador_avr_6502_z80_riscv_e_nivel2(
     # 1. AVR com porta E/S e ciclo
     tabela_avr = carregar_tabela_arquivo(_DIR_TABELAS / "avr.json")
     prog_avr = """
-    mover_valor(registo_geral_16_8, 4)
-    ativar_bit_porta(5, 2)
+    mover_valor 4, registo_geral_16_8
+    ativar_bit_porta 5, 2
 ciclo:
-    decrementar(registo_geral_16_8)
-    saltar_se_diferente(ciclo)
-    escrever_porta_entrada_saída(0x18, registo_geral_16_8)
+    decrementar registo_geral_16_8
+    saltar_se_diferente ciclo
+    escrever_porta_entrada_saída registo_geral_16_8, 0x18
     dormir_processador
 """
     sim_avr = simular_codigo_nivel1(prog_avr, tabela_avr)
@@ -173,10 +173,10 @@ ciclo:
     tabela_6502 = carregar_tabela_arquivo(_DIR_TABELAS / "mos6502.json")
     prog_6502 = """
     origem 0x8000
-    mover_valor(acumulador, 10)
+    mover_valor 10, acumulador
     limpar_transporte
-    somar(acumulador, 32)
-    guardar_memória([0x0040], acumulador)
+    somar 32, acumulador
+    guardar_memória acumulador, [0x0040]
     interrupção_programa
 """
     sim_6502 = simular_codigo_nivel1(prog_6502, tabela_6502)
@@ -186,9 +186,9 @@ ciclo:
     # 3. Z80 com portas E/S
     tabela_z80 = carregar_tabela_arquivo(_DIR_TABELAS / "z80.json")
     prog_z80 = """
-    mover_valor(acumulador, 20)
-    somar(acumulador, 22)
-    escrever_porta_entrada_saída(0xFE, acumulador)
+    mover_valor 20, acumulador
+    somar 22, acumulador
+    escrever_porta_entrada_saída acumulador, 0xFE
     parar_processador
 """
     sim_z80 = simular_codigo_nivel1(prog_z80, tabela_z80)
@@ -198,12 +198,12 @@ ciclo:
     # 4. RISC-V RV64IM com chamada e multiplicação
     tabela_rv = carregar_tabela_arquivo(_DIR_TABELAS / "riscv64.json")
     prog_rv = """
-    mover_valor(registo_geral_10_64, 6)
-    mover_valor(registo_geral_11_64, 7)
-    chamar_rotina(mult)
+    mover_valor 6, registo_geral_10_64
+    mover_valor 7, registo_geral_11_64
+    chamar_rotina mult
     chamada_sistema
 mult:
-    multiplicar(registo_geral_10_64, registo_geral_11_64)
+    multiplicar registo_geral_11_64, registo_geral_10_64
     retornar
 """
     sim_rv = simular_codigo_nivel1(prog_rv, tabela_rv)
@@ -225,7 +225,7 @@ função principal() -> inteiro_64:
 
     arq = tmp_path / "sim.luso"
     arq.write_text(prog_avr, encoding="utf-8")
-    rc = executar_cli(["simular", str(arq), "--alvo", "avr", "--rastreio"])
+    rc = executar_cli(["simular", str(arq), "arquitetura", "avr", "com", "rastreio"])
     assert rc == 0
     out = capsys.readouterr().out
     assert "Simulação (avr)" in out

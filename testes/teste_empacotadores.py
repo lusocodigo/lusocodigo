@@ -26,7 +26,7 @@ def test_empacotador_binario_puro_e_intel_hex(tabela_x86_64: TabelaArquitetura) 
 
 @pytest.mark.binario
 def test_estrutura_cabecalho_pe32_mais(tabela_x86_64: TabelaArquitetura) -> None:
-    res = montar_codigo_fonte("mover_valor acumulador, 42\nretornar\n", tabela_x86_64)
+    res = montar_codigo_fonte("mover_valor 42, acumulador\nretornar\n", tabela_x86_64)
     pe = empacotar_pe_executavel(res)
 
     # Assinaturas MZ e PE\0\0
@@ -70,10 +70,10 @@ def test_execucao_nativa_pe_ciclo_soma_ate_10(
         """
         ; Calcula 1 + 2 + ... + 10 = 55 e devolve no código de saída
         inicio:
-            mover_valor acumulador, 0
-            mover_valor contador, 10
+            mover_valor 0, acumulador
+            mover_valor 10, contador
         ciclo:
-            somar acumulador, contador
+            somar contador, acumulador
             decrementar contador
             comparar contador, 0
             saltar_se_diferente ciclo
@@ -102,19 +102,19 @@ def test_execucao_nativa_pe_subrotina_e_pilha(
         """
         principal:
             empilhar ponteiro_base
-            mover_registo ponteiro_base, ponteiro_pilha
-            subtrair ponteiro_pilha, 16
-            mover_valor acumulador, 20
-            guardar_memória [ponteiro_base - 8], acumulador
+            mover_registo ponteiro_pilha, ponteiro_base
+            subtrair 16, ponteiro_pilha
+            mover_valor 20, acumulador
+            guardar_memória acumulador, [ponteiro_base - 8]
             chamar_rotina calcular_extra
-            carregar_memória contador, [ponteiro_base - 8]
-            somar acumulador, contador
-            somar ponteiro_pilha, 16
+            carregar_memória [ponteiro_base - 8], contador
+            somar contador, acumulador
+            somar 16, ponteiro_pilha
             desempilhar ponteiro_base
             retornar
 
         calcular_extra:
-            mover_valor acumulador, 22
+            mover_valor 22, acumulador
             retornar
         """,
         encoding="utf-8",

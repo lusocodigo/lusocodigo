@@ -28,16 +28,16 @@ def test_validacao_cruzada_objdump_binario_x86_64(
 ) -> None:
     codigo = """
     inicio:
-        empilhar(ponteiro_base)
-        mover_valor(acumulador, 20)
-        mover_valor(contador, 3)
-        multiplicar(acumulador, contador)
-        dividir(acumulador, contador)
-        decrementar(contador)
-        comparar(contador, 0)
-        saltar_se_diferente(inicio)
-        desempilhar(ponteiro_base)
-        retornar()
+        empilhar ponteiro_base
+        mover_valor 20, acumulador
+        mover_valor 3, contador
+        multiplicar contador, acumulador
+        dividir contador, acumulador
+        decrementar contador
+        comparar contador, 0
+        saltar_se_diferente inicio
+        desempilhar ponteiro_base
+        retornar
     """
     res = montar_codigo_fonte(codigo, tabela_x86_64)
     saida = desmontar_binario_x86_64(res.codigo, tmp_path)
@@ -73,24 +73,24 @@ def test_validacao_cruzada_lote_extensoes_x86_64(
     tabela_x86_64: TabelaArquitetura,
 ) -> None:
     casos = [
-        ("carregar_memória(acumulador, [base + contador * 8 + 16])", "mov rax,QWORD PTR [rbx+rcx*8+0x10]"),
-        ("carregar_memória(registo_geral_8_64, [registo_geral_9_64 + registo_geral_10_64 * 4])", "mov r8,QWORD PTR [r9+r10*4]"),
-        ("guardar_memória([ponteiro_base + contador * 8 - 8], acumulador)", "mov QWORD PTR [rbp+rcx*8-0x8],rax"),
-        ("carregar_endereço_efetivo(acumulador, [base + contador * 4 + 32])", "lea rax,[rbx+rcx*4+0x20]"),
-        ("mover_valor(registo_acumulador_32, 42)", "mov eax,0x2a"),
-        ("mover_valor(registo_geral_8_32, 42)", "mov r8d,0x2a"),
-        ("mover_registo(registo_índice_origem_8, registo_acumulador_8)", "mov sil,al"),
-        ("mover_decimal(decimal_0, decimal_1)", "movsd xmm0,xmm1"),
-        ("somar_decimal(decimal_0, decimal_1)", "addsd xmm0,xmm1"),
-        ("somar_decimal(registo_vetor_8_128, registo_vetor_9_128)", "addsd xmm8,xmm9"),
-        ("subtrair_decimal(decimal_0, decimal_1)", "subsd xmm0,xmm1"),
-        ("multiplicar_decimal(decimal_0, decimal_1)", "mulsd xmm0,xmm1"),
-        ("dividir_decimal(decimal_0, decimal_1)", "divsd xmm0,xmm1"),
-        ("comparar_decimal(decimal_0, decimal_1)", "ucomisd xmm0,xmm1"),
-        ("converter_inteiro_para_decimal(decimal_0, acumulador)", "cvtsi2sd xmm0,rax"),
-        ("converter_decimal_para_inteiro(acumulador, decimal_0)", "cvttsd2si rax,xmm0"),
-        ("carregar_decimal(decimal_0, [ponteiro_base - 8])", "movsd xmm0,QWORD PTR [rbp-0x8]"),
-        ("guardar_decimal([base + contador * 8 + 16], decimal_1)", "movsd QWORD PTR [rbx+rcx*8+0x10],xmm1"),
+        ("carregar_memória [base + contador * 8 + 16], acumulador", "mov rax,QWORD PTR [rbx+rcx*8+0x10]"),
+        ("carregar_memória [registo_geral_9_64 + registo_geral_10_64 * 4], registo_geral_8_64", "mov r8,QWORD PTR [r9+r10*4]"),
+        ("guardar_memória acumulador, [ponteiro_base + contador * 8 - 8]", "mov QWORD PTR [rbp+rcx*8-0x8],rax"),
+        ("carregar_endereço_efetivo [base + contador * 4 + 32], acumulador", "lea rax,[rbx+rcx*4+0x20]"),
+        ("mover_valor 42, registo_acumulador_32", "mov eax,0x2a"),
+        ("mover_valor 42, registo_geral_8_32", "mov r8d,0x2a"),
+        ("mover_registo registo_acumulador_8, registo_índice_origem_8", "mov sil,al"),
+        ("mover_decimal decimal_1, decimal_0", "movsd xmm0,xmm1"),
+        ("somar_decimal decimal_1, decimal_0", "addsd xmm0,xmm1"),
+        ("somar_decimal registo_vetor_9_128, registo_vetor_8_128", "addsd xmm8,xmm9"),
+        ("subtrair_decimal decimal_1, decimal_0", "subsd xmm0,xmm1"),
+        ("multiplicar_decimal decimal_1, decimal_0", "mulsd xmm0,xmm1"),
+        ("dividir_decimal decimal_1, decimal_0", "divsd xmm0,xmm1"),
+        ("comparar_decimal decimal_0, decimal_1", "ucomisd xmm0,xmm1"),
+        ("converter_inteiro_para_decimal acumulador, decimal_0", "cvtsi2sd xmm0,rax"),
+        ("converter_decimal_para_inteiro decimal_0, acumulador", "cvttsd2si rax,xmm0"),
+        ("carregar_decimal [ponteiro_base - 8], decimal_0", "movsd xmm0,QWORD PTR [rbp-0x8]"),
+        ("guardar_decimal decimal_1, [base + contador * 8 + 16]", "movsd QWORD PTR [rbx+rcx*8+0x10],xmm1"),
     ]
     saidas = validar_lote_x86_64(casos, tabela_x86_64, tmp_path)
     assert len(saidas) == len(casos)
@@ -103,24 +103,24 @@ def test_validacao_cruzada_lote_fase2_bits_e_sem_sinal(
     tabela_x86_64: TabelaArquitetura,
 ) -> None:
     casos = [
-        ("deslocar_esquerda(acumulador, 16)", "shl rax,0x10"),
-        ("deslocar_esquerda(registo_geral_8_64, registo_contador_8)", "shl r8,cl"),
-        ("deslocar_direita_lógico(acumulador, 4)", "shr rax,0x4"),
-        ("deslocar_direita_aritmético(contador, 3)", "sar rcx,0x3"),
-        ("rodar_esquerda(acumulador, 5)", "rol rax,0x5"),
-        ("rodar_direita(registo_geral_9_64, 7)", "ror r9,0x7"),
-        ("inverter_bits(acumulador)", "not rax"),
-        ("encontrar_primeiro_bit(acumulador, contador)", "bsf rax,rcx"),
-        ("encontrar_último_bit(registo_geral_8_64, registo_geral_9_64)", "bsr r8,r9"),
-        ("alvo: saltar_se_acima(alvo)", "ja"),
-        ("alvo: saltar_se_acima_ou_igual(alvo)", "jae"),
-        ("alvo: saltar_se_abaixo(alvo)", "jb"),
-        ("alvo: saltar_se_abaixo_ou_igual(alvo)", "jbe"),
-        ("dividir_sem_sinal(acumulador, contador)", "div rcx"),
-        ("carregar_octeto_sem_sinal(acumulador, [base])", "movzx rax,BYTE PTR [rbx]"),
-        ("carregar_octeto_sem_sinal(acumulador, [ponteiro_base - 4])", "movzx rax,BYTE PTR [rbp-0x4]"),
-        ("bits_para_decimal(decimal_0, acumulador)", "movq xmm0,rax"),
-        ("decimal_para_bits(acumulador, decimal_0)", "movq rax,xmm0"),
+        ("deslocar_esquerda 16, acumulador", "shl rax,0x10"),
+        ("deslocar_esquerda registo_contador_8, registo_geral_8_64", "shl r8,cl"),
+        ("deslocar_direita_lógico 4, acumulador", "shr rax,0x4"),
+        ("deslocar_direita_aritmético 3, contador", "sar rcx,0x3"),
+        ("rodar_esquerda 5, acumulador", "rol rax,0x5"),
+        ("rodar_direita 7, registo_geral_9_64", "ror r9,0x7"),
+        ("inverter_bits acumulador", "not rax"),
+        ("encontrar_primeiro_bit contador, acumulador", "bsf rax,rcx"),
+        ("encontrar_último_bit registo_geral_9_64, registo_geral_8_64", "bsr r8,r9"),
+        ("alvo: saltar_se_acima alvo", "ja"),
+        ("alvo: saltar_se_acima_ou_igual alvo", "jae"),
+        ("alvo: saltar_se_abaixo alvo", "jb"),
+        ("alvo: saltar_se_abaixo_ou_igual alvo", "jbe"),
+        ("dividir_sem_sinal contador, acumulador", "div rcx"),
+        ("carregar_octeto_sem_sinal [base], acumulador", "movzx rax,BYTE PTR [rbx]"),
+        ("carregar_octeto_sem_sinal [ponteiro_base - 4], acumulador", "movzx rax,BYTE PTR [rbp-0x4]"),
+        ("bits_para_decimal acumulador, decimal_0", "movq xmm0,rax"),
+        ("decimal_para_bits decimal_0, acumulador", "movq rax,xmm0"),
     ]
     saidas = validar_lote_x86_64(casos, tabela_x86_64, tmp_path)
     assert len(saidas) == len(casos)

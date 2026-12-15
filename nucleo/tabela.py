@@ -296,7 +296,7 @@ class TabelaArquitetura:
         variante: VarianteInstrucao,
         nivel: str,
     ) -> tuple[str, ...]:
-        """Devolve a sequência de nomes de operandos na ordem esperada pelo Nível 0.3 ou 0.4."""
+        """Devolve a sequência de nomes de operandos na ordem esperada pelo Nível 0.3, 0.4 ou 1."""
         canonicos = tuple(op.nome for op in variante.operandos)
         conjunto = set(canonicos)
 
@@ -306,11 +306,11 @@ class TabelaArquitetura:
                     return cand
             return canonicos
 
-        if nivel == "0.4":
+        if nivel in {"0.4", "1"}:
             for cand in (variante.ordem_operandos_04, definicao.ordem_operandos_04):
                 if cand is not None and len(cand) == len(canonicos) and set(cand) == conjunto:
                     return cand
-            # Regra uniforme do Nível 0.4: destino sempre no fim.
+            # Regra uniforme dos Níveis 0.4 e 1: destino sempre no fim.
             if len(canonicos) == 2:
                 primeiro, segundo = canonicos
                 destinos_possiveis = {"destino", "memoria", "endereco", "porta"}
@@ -318,6 +318,7 @@ class TabelaArquitetura:
                     "origem",
                     "valor",
                     "memoria",
+                    "mem",
                     "endereco",
                     "porta",
                     "contagem",

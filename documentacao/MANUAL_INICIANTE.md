@@ -31,11 +31,11 @@ Os **níveis de abstração** funcionam como uma escada de conversão direta ped
 |-------|------|-----------------|------------------------|
 | **3** | **Alto Nível** | Programas completos no dia a dia: texto, listas dinâmicas, dicionários, estruturas e biblioteca padrão, com gestão automática de memória por contagem de referências. | `escrever_linha("Olá!")`, `estrutura Aluno:`, `lista notas = [15, 18]` |
 | **2** | **Estruturado** | Programação próxima da máquina com funções, ciclos, tipos inteiros de largura fixa e gestão explícita de memória (`alocar_memória`). | `função soma(inteiro_64 a, inteiro_64 b) -> inteiro_64:` |
-| **1** | **Linguagem de Montagem Multi-Arquitetura (Portátil)** | Instruções de baixo nível usando **registos universais** (`acumulador`, `contador`, `dados`), com vírgulas ou preposições em minúsculas (mantendo a ordem portátil). O compilador traduz automaticamente para `x86_64`, `arm64`, `riscv64`, `avr`, entre outras arquiteturas. | `mover_valor(acumulador, 10)` ou `somar acumulador com contador` |
-| **0.4** | **Linguagem de Montagem Luso (Ordem Uniforme)** | Rigor 1-para-1 com um modelo de processador (`.arquitetura` e `.modelo`, sem síntese), mas com **ordem uniforme de destino no fim** (`origem → destino` e `esquerda, direita → destino`) e vírgulas ou preposições livres (`para`, `em`, `com`, `de`). | `.nível "0.4"`, `mover_valor 42 para registo_acumulador_64` |
-| **0.3** | **Linguagem de Montagem Direta de Processador (Clássico)** | Linguagem de montagem direta 1-para-1 para **uma arquitetura e um modelo específico de processador** (`.arquitetura` e `.modelo`). Usa apenas vírgulas, a ordem nativa dos operandos e os códigos de operação reais desse processador, sem registos universais nem síntese oculta. | `.nível "0.3"`, `.modelo "x86_64_generico"`, `mover_valor(registo_acumulador_64, 42)` |
-| **0.2** | **Hexadecimal Direto** | Tradução direta, octeto a octeto, das instruções do Nível 0.3 para código hexadecimal (`0-9`, `A-F`). | `.nível "0.2"`, `48 C7 C0 2A 00 00 00  C3` |
-| **0.1** | **Binário Direto e Visual** | Conversão direta do Nível 0.2/0.3 para binário puro (`0` e `1` agrupados em octetos de 8 dígitos binários), com opção de visualização gráfica em texto (`█`/`░`). | `.nível "0.1"`, `01001000 11000111 11000000 ...` |
+| **1** | **Linguagem de Montagem Multi-Arquitetura (Portátil)** | Instruções de baixo nível usando **registos universais** (`acumulador`, `contador`, `dados`), com ordem uniforme (`origem → destino`) e separadores por preposições oficiais em minúsculas ou vírgulas, sem parênteses. O compilador traduz automaticamente para `x86_64`, `arm64`, `riscv64`, `avr`, entre outras arquiteturas. | `mover_valor 10 para acumulador` ou `somar contador em acumulador` |
+| **0.4** | **Linguagem de Montagem Luso (Ordem Uniforme)** | Rigor 1-para-1 com um modelo de processador (`.arquitetura` e `.modelo`, sem síntese), com **ordem uniforme de destino no fim** (`origem → destino` e `esquerda, direita → destino`) e preposições oficiais (`para`, `em`, `com`, `de`) ou vírgulas, sem parênteses. | `.nível 0.4`, `mover_valor 42 para registo_acumulador_64` |
+| **0.3** | **Linguagem de Montagem Direta de Processador (Clássico)** | Linguagem de montagem direta 1-para-1 para **uma arquitetura e um modelo específico de processador** (`.arquitetura` e `.modelo`). Usa apenas vírgulas, a ordem nativa dos operandos e os códigos de operação reais desse processador, sem registos universais, sem parênteses nem síntese oculta. | `.nível 0.3`, `.modelo x86_64_generico`, `mover_valor registo_acumulador_64, 42` |
+| **0.2** | **Hexadecimal Direto** | Tradução direta, octeto a octeto, das instruções do Nível 0.3 para código hexadecimal (`0-9`, `A-F`). | `.nível 0.2`, `48 C7 C0 2A 00 00 00  C3` |
+| **0.1** | **Binário Direto e Visual** | Conversão direta do Nível 0.2/0.3 para binário puro (`0` e `1` agrupados em octetos de 8 dígitos binários), com opção de visualização gráfica em texto (`█`/`░`). | `.nível 0.1`, `01001000 11000111 11000000 ...` |
 
 > **Dica de aprendizagem:** começa sempre no **Nível 3**. Quando dominares variáveis, ciclos e funções, usa o comando `lusocodigo inspecionar` para veres o mesmo programa transformado em Nível 2, Nível 1 e octetos binários!
 
@@ -85,7 +85,7 @@ Se tiveres um teclado sem acentos fáceis ou te esqueceres de acentuar uma palav
   ```
 - Para aplicar as correções diretamente ao ficheiro:
   ```powershell
-  lusocodigo corrigir meu_programa.luso --aplicar
+  lusocodigo corrigir meu_programa.luso aplicar
   ```
 
 ---
@@ -122,10 +122,10 @@ Vamos perceber cada parte:
 3. **Compilar para um executável nativo:**
    ```powershell
    # No Windows (gera ola.exe)
-   lusocodigo compilar ola.luso --formato pe -o ola.exe
+   lusocodigo compilar ola.luso formato executavel_windows saida ola.exe
 
    # No Linux x86-64 (gera ola.elf)
-   lusocodigo compilar ola.luso --alvo x86_64 --formato elf -o ola.elf
+   lusocodigo compilar ola.luso arquitetura x86_64 formato executavel_linux saida ola.elf
    ```
    Depois, no Windows, podes correr `.\ola.exe` no terminal!
 
@@ -381,8 +381,8 @@ O inspetor mostra-te:
 - Cada instrução desmontada, os seus **octetos em hexadecimal** e os **campos de dígitos binários**!
 
 Podes também usar:
-- `lusocodigo traduzir programa.luso --para <nível>` — para converter diretamente entre níveis (`2`, `1`, `0.4`, `0.3`, `0.2`, `0.1` ou `ingles`), imprimindo no ecrã ou gravando num novo ficheiro com `-o novo.luso` (sem nunca alterar o original);
-- `lusocodigo simular programa.luso --rastreio` — para acompanhar cada instrução executada passo a passo.
+- `lusocodigo traduzir programa.luso para nivel <nível>` (ou `para ingles`) — para converter diretamente entre níveis (`2`, `1`, `0.4`, `0.3`, `0.2`, `0.1` ou `ingles`), imprimindo no ecrã ou gravando num novo ficheiro com `saida novo.luso` (sem nunca alterar o original);
+- `lusocodigo simular programa.luso com rastreio` — para acompanhar cada instrução executada passo a passo.
 
 ### 8.2 Descer ao Nível 2 (Estruturado)
 
@@ -401,29 +401,29 @@ Podes simular com `lusocodigo simular ficheiro_n2.luso` e ver o registo `acumula
 
 ### 8.3 Descer ao Nível 1 (Montagem Portátil)
 
-No Nível 1 escreves diretamente instruções para registos universais como `acumulador` e `contador`, podendo separar operandos com vírgulas (`,`) ou preposições oficiais em minúsculas (mantendo sempre a ordem portátil dos operandos):
+No Nível 1 escreves diretamente instruções para registos universais como `acumulador` e `contador`, seguindo sempre a ordem uniforme (`origem → destino`) sem parênteses, com preposições oficiais em minúsculas ou vírgulas (`,`):
 
 ```luso
-.nível "1"
-.arquitetura "x86_64"
+.nível 1
+.arquitetura x86_64
 
 inicio:
-    mover_valor(acumulador, 10)
-    mover_valor(contador, 32)
-    somar(acumulador, contador)
-    retornar()
+    mover_valor 10 para acumulador
+    mover_valor 32 para contador
+    somar contador em acumulador
+    retornar
 ```
 
-Se mudares `.arquitetura "x86_64"` para `.arquitetura "arm64"`, o **mesmo código** continua a funcionar!
+Se mudares `.arquitetura x86_64` para `.arquitetura arm64`, o **mesmo código** continua a funcionar!
 
 ### 8.4 Descer ao Nível 0.4 (Linguagem de Montagem Luso — Ordem Uniforme e Preposições)
 
-O **Nível 0.4** mantém o mesmo rigor 1-para-1 com o processador escolhido (`.arquitetura` e `.modelo`, sem registos universais nem síntese), mas torna a leitura e escrita uniformes em todas as arquiteturas: o **destino fica sempre no fim** (`origem → destino` em 2 operandos; `esquerda, direita → destino` em 3 operandos) e podes separar operandos livremente com **vírgulas ou preposições em Português** (`para`, `em`, `de`, `com`, entre outras):
+O **Nível 0.4** mantém o mesmo rigor 1-para-1 com o processador escolhido (`.arquitetura` e `.modelo`, sem registos universais nem síntese), mas torna a leitura e escrita uniformes em todas as arquiteturas: o **destino fica sempre no fim** (`origem → destino` em 2 operandos; `esquerda, direita → destino` em 3 operandos) sem parênteses e podes separar operandos livremente com **preposições em Português ou vírgulas** (`para`, `em`, `de`, `com`, entre outras):
 
 ```luso
-.nível "0.4"
-.arquitetura "x86_64"
-.modelo "x86_64_generico"
+.nível 0.4
+.arquitetura x86_64
+.modelo x86_64_generico
 
 inicio:
     mover_valor 42 para registo_acumulador_64
@@ -432,16 +432,16 @@ inicio:
 
 ### 8.5 Descer ao Nível 0.3 (Linguagem de Montagem Clássica de Processador)
 
-No **Nível 0.3** falas diretamente com a lógica, registos nativos, **ordem nativa dos operandos** (incluindo `origem, destino` em `guardar_memória` no ARM64 e RISC-V) e códigos de operação reais de **uma arquitetura e um modelo específico de processador** (`.arquitetura` e `.modelo`), usando **apenas vírgulas (`,`)** como separador:
+No **Nível 0.3** falas diretamente com a lógica, registos nativos, **ordem nativa dos operandos** (incluindo `origem, destino` em `guardar_memória` no ARM64 e RISC-V) e códigos de operação reais de **uma arquitetura e um modelo específico de processador** (`.arquitetura` e `.modelo`), usando **apenas vírgulas (`,`)** como separador e sem parênteses:
 
 ```luso
-.nível "0.3"
-.arquitetura "x86_64"
-.modelo "x86_64_generico"
+.nível 0.3
+.arquitetura x86_64
+.modelo x86_64_generico
 
 inicio:
-    mover_valor(registo_acumulador_64, 42)
-    retornar()
+    mover_valor registo_acumulador_64, 42
+    retornar
 ```
 
 Se tentares escrever `acumulador` nos Níveis 0.3 ou 0.4, o compilador recusa e explica que deves usar o registo nativo `registo_acumulador_64`. Se usares uma preposição no Nível 0.3, o compilador avisa que apenas os Níveis 0.4 e 1 aceitam preposições (o Nível 0.3 aceita exclusivamente vírgulas).
@@ -451,17 +451,17 @@ Se tentares escrever `acumulador` nos Níveis 0.3 ou 0.4, o compilador recusa e 
 O **Nível 0.2** é a tradução direta, octeto a octeto, das instruções do Nível 0.3 para dígitos hexadecimais. O mesmo programa de cima em `x86_64` traduz-se diretamente para:
 
 ```luso
-.nível "0.2"
-.arquitetura "x86_64"
+.nível 0.2
+.arquitetura x86_64
 
-48 C7 C0 2A 00 00 00  ; mover_valor(registo_acumulador_64, 42)
-C3                    ; retornar()
+48 C7 C0 2A 00 00 00  ; mover_valor registo_acumulador_64, 42
+C3                    ; retornar
 ```
 
 Podes gerar este nível automaticamente a partir de qualquer ficheiro superior com:
 
 ```powershell
-lusocodigo traduzir programa.luso --para 0.2
+lusocodigo traduzir programa.luso para nivel 0.2
 ```
 
 ### 8.7 Descer ao Nível 0.1 (Binário Direto e Visual em Texto)
@@ -469,8 +469,8 @@ lusocodigo traduzir programa.luso --para 0.2
 O **Nível 0.1** é a conversão direta do Nível 0.2/0.3 para dígitos binários (`0` e `1`, agrupados em octetos de 8 dígitos binários):
 
 ```luso
-.nível "0.1"
-.arquitetura "x86_64"
+.nível 0.1
+.arquitetura x86_64
 
 01001000 11000111 11000000 00101010 00000000 00000000 00000000  ; 48 C7 C0 2A 00 00 00
 11000011                                                        ; C3
@@ -479,56 +479,56 @@ O **Nível 0.1** é a conversão direta do Nível 0.2/0.3 para dígitos binário
 Se quiseres ver a representação **visual gráfica em texto** (`█` para `1` e `░` para `0`) para estudar cada dígito binário visualmente:
 
 ```powershell
-lusocodigo traduzir programa.luso --para 0.1 --visual
-lusocodigo inspecionar programa.luso --visual
+lusocodigo traduzir programa.luso para nivel 0.1 com visual
+lusocodigo inspecionar programa.luso com visual
 ```
 
 ### 8.8 Liberdade Total de Conversão, Inglês Clássico e Verificação (`1 ↔ 0.4 ↔ 0.3 ↔ 0.2 ↔ 0.1`)
 
-Podes escrever em **qualquer nível** (`0.1`, `0.2`, `0.3`, `0.4`, `1`, `2` ou `3`) e converter para cima ou para baixo escolhendo a arquitetura (`--alvo`) e o modelo específico de processador (`--modelo`):
+Podes escrever em **qualquer nível** (`0.1`, `0.2`, `0.3`, `0.4`, `1`, `2` ou `3`) e converter para cima ou para baixo escolhendo a arquitetura (`arquitetura`) e o modelo específico de processador (`modelo`):
 
 > **Importante para iniciantes:** o comando `lusocodigo traduzir` **nunca modifica o ficheiro original**.
-> - **Sem `-o`:** mostra o resultado diretamente no terminal (não cria ficheiros).
-> - **Com `-o novo.luso`:** cria um **ficheiro novo** no caminho indicado, deixando o original intacto.
+> - **Sem `saida`:** mostra o resultado diretamente no terminal (não cria ficheiros).
+> - **Com `saida novo.luso`:** cria um **ficheiro novo** no caminho indicado, deixando o original intacto.
 
 ```powershell
 # Descer de nível e guardar em novos ficheiros (3/2/1 -> 0.4 -> 0.3 -> 0.2 -> 0.1)
-lusocodigo traduzir exemplos/nivel1_soma_portatil.luso --para 0.4 --preposicoes --alvo x86_64 --modelo x86_64_generico -o soma_04.luso
-lusocodigo traduzir soma_04.luso --para 0.3 --alvo x86_64 --modelo x86_64_generico -o soma_03.luso
-lusocodigo traduzir soma_03.luso --para 0.2 --alvo x86_64 --modelo x86_64_generico -o soma_02.luso
-lusocodigo traduzir soma_02.luso --para 0.1 --alvo x86_64 --modelo x86_64_generico --visual -o soma_01.luso
+lusocodigo traduzir exemplos/nivel1_soma_portatil.luso para nivel 0.4 com preposicoes arquitetura x86_64 modelo x86_64_generico saida soma_04.luso
+lusocodigo traduzir soma_04.luso para nivel 0.3 arquitetura x86_64 modelo x86_64_generico saida soma_03.luso
+lusocodigo traduzir soma_03.luso para nivel 0.2 arquitetura x86_64 modelo x86_64_generico saida soma_02.luso
+lusocodigo traduzir soma_02.luso para nivel 0.1 arquitetura x86_64 modelo x86_64_generico com visual saida soma_01.luso
 
 # Subir de nível (0.1 -> 0.2 -> 0.3 -> 1)
-lusocodigo traduzir soma_01.luso --para 0.2 --alvo x86_64 --modelo x86_64_generico -o volta_02.luso
-lusocodigo traduzir soma_02.luso --para 0.3 --alvo x86_64 --modelo x86_64_generico -o volta_03.luso
-lusocodigo traduzir soma_03.luso --para 1 --alvo x86_64 --modelo x86_64_generico -o volta_1.luso
+lusocodigo traduzir soma_01.luso para nivel 0.2 arquitetura x86_64 modelo x86_64_generico saida volta_02.luso
+lusocodigo traduzir soma_02.luso para nivel 0.3 arquitetura x86_64 modelo x86_64_generico saida volta_03.luso
+lusocodigo traduzir soma_03.luso para nivel 1 arquitetura x86_64 modelo x86_64_generico saida volta_1.luso
 
 # Converter o mesmo código portátil de Nível 1 para outra arquitetura/modelo (ARM64) ou Nível 0.4 com preposições
-lusocodigo traduzir exemplos/nivel1_soma_portatil.luso --para 0.3 --alvo arm64 --modelo arm64_generico
-lusocodigo traduzir exemplos/nivel1_soma_portatil.luso --para 0.4 --preposicoes --alvo x86_64 --modelo x86_64_generico
+lusocodigo traduzir exemplos/nivel1_soma_portatil.luso para nivel 0.3 arquitetura arm64 modelo arm64_generico
+lusocodigo traduzir exemplos/nivel1_soma_portatil.luso para nivel 0.4 com preposicoes arquitetura x86_64 modelo x86_64_generico
 
 # Tradução bidirecional com linguagem de montagem clássica em inglês
-lusocodigo traduzir exemplos/nivel03_soma_nativa_x86_64.luso --para ingles -o soma.s
-lusocodigo traduzir soma.s --de-ingles --para 0.4 --preposicoes --alvo x86_64 --modelo x86_64_generico
+lusocodigo traduzir exemplos/nivel03_soma_nativa_x86_64.luso para ingles saida soma.s
+lusocodigo traduzir soma.s de ingles para nivel 0.4 com preposicoes arquitetura x86_64 modelo x86_64_generico
 
 # Desmontar executáveis (Linux, Windows, macOS ou binário puro) para 0.2, 0.3, 0.4 ou inglês
-lusocodigo desmontar programa.elf --para 0.4 --preposicoes
-lusocodigo desmontar programa.exe --para ingles
+lusocodigo desmontar programa.elf para nivel 0.4 com preposicoes
+lusocodigo desmontar programa.exe para ingles
 ```
 
 #### Como visualizar os novos ficheiros gerados
 - **No terminal (PowerShell):** `Get-Content soma_01.luso -Encoding UTF8` (ou abre diretamente o ficheiro `.luso` no teu editor de código).
 - **Com o Raio-X Pedagógico (todas as camadas alinhadas):**
   ```powershell
-  lusocodigo inspecionar soma_03.luso --alvo x86_64 --modelo x86_64_generico --visual
+  lusocodigo inspecionar soma_03.luso arquitetura x86_64 modelo x86_64_generico com visual
   ```
 
 #### Verificar o Nível 0.3 a partir do Nível 0.1 ou 0.2
-Os níveis **0.1** e **0.2** podem ser usados para **verificar o Nível 0.3** — garantindo que todos os dígitos binários ou octetos correspondem a instruções válidas desse modelo de processador, ou comparando 1-para-1 com um ficheiro `0.3` através de `--contra`:
+Os níveis **0.1** e **0.2** podem ser usados para **verificar o Nível 0.3** — garantindo que todos os dígitos binários ou octetos correspondem a instruções válidas desse modelo de processador, ou comparando 1-para-1 com um ficheiro `0.3` através de `contra`:
 
 ```powershell
-lusocodigo verificar exemplos/nivel01_soma_binario.luso --alvo x86_64 --modelo x86_64_generico
-lusocodigo verificar exemplos/nivel01_soma_binario.luso --contra exemplos/nivel03_soma_nativa_x86_64.luso --alvo x86_64 --modelo x86_64_generico
+lusocodigo verificar exemplos/nivel01_soma_binario.luso arquitetura x86_64 modelo x86_64_generico
+lusocodigo verificar exemplos/nivel01_soma_binario.luso contra exemplos/nivel03_soma_nativa_x86_64.luso arquitetura x86_64 modelo x86_64_generico
 ```
 
 ---
@@ -537,7 +537,7 @@ lusocodigo verificar exemplos/nivel01_soma_binario.luso --contra exemplos/nivel0
 
 | Erro / Sintoma | Causa mais comum | Como resolver |
 |----------------|------------------|---------------|
-| `Palavra reservada 'funcao' escrita sem rigor ortográfico.` | Faltou acento, cedilha ou escreveste em maiúsculas (por exemplo, `FUNÇÃO`, `se_nao`, `minimo`). | Escreve em **minúsculas com acentos exatos** (`função`, `se_não`, `mínimo`) ou corre `lusocodigo corrigir ficheiro.luso --aplicar`. |
+| `Palavra reservada 'funcao' escrita sem rigor ortográfico.` | Faltou acento, cedilha ou escreveste em maiúsculas (por exemplo, `FUNÇÃO`, `se_nao`, `minimo`). | Escreve em **minúsculas com acentos exatos** (`função`, `se_não`, `mínimo`) ou corre `lusocodigo corrigir ficheiro.luso aplicar`. |
 | `Esperado bloco indentado.` / `ErroSintatico` após `:` | As linhas dentro de `função`, `se` ou `enquanto` não estão avançadas com espaços. | Indenta de forma consistente (recomendado: **4 espaços** por nível). |
 | `Função com retorno inteiro_64 deve devolver valor.` | Esqueceste o `devolver ...` no final de uma função que promete devolver um valor. | Adiciona `devolver 0` (ou o valor adequado) em todos os caminhos da função. |
 | `Palavra em inglês proibida` (por exemplo, `if`, `return`, `while`) | Usaste sintaxe de outra linguagem por hábito. | Troca para `se`, `devolver`, `enquanto`, entre outras. |
@@ -548,7 +548,7 @@ lusocodigo verificar exemplos/nivel01_soma_binario.luso --contra exemplos/nivel0
 **Fluxo recomendado antes de compilar qualquer projeto:**
 
 ```powershell
-lusocodigo corrigir meu_codigo.luso --aplicar
+lusocodigo corrigir meu_codigo.luso aplicar
 lusocodigo verificar meu_codigo.luso
 lusocodigo compilar meu_codigo.luso
 ```
@@ -689,7 +689,7 @@ função principal() -> inteiro_64:
 
 **Enunciado:**
 - **Parte A (Nível 3):** Calcula `2` elevado a `5` usando `mat.potência(2, 5)` e devolve o resultado (`32`).
-- **Parte B (Nível 1):** Escreve um programa portátil com `.nível "1"` e `.arquitetura "x86_64"` que some os números de `5` até `1` (`5 + 4 + 3 + 2 + 1 = 15`) usando `mover_valor`, `somar`, `decrementar`, `comparar` e `saltar_se_diferente`, e testa-o com `lusocodigo simular --rastreio` e `lusocodigo inspecionar`.
+- **Parte B (Nível 1):** Escreve um programa portátil com `.nível 1` e `.arquitetura x86_64` que some os números de `5` até `1` (`5 + 4 + 3 + 2 + 1 = 15`) usando `mover_valor`, `somar`, `decrementar`, `comparar` e `saltar_se_diferente`, e testa-o com `lusocodigo simular ... com rastreio` e `lusocodigo inspecionar`.
 
 <details>
 <summary>Ver soluções completas (<code>ex5_potencia.luso</code> e <code>ex5_soma_n1.luso</code>)</summary>
@@ -709,24 +709,24 @@ função principal() -> inteiro_64:
 **Parte B (`ex5_soma_n1.luso`):**
 
 ```luso
-.nível "1"
-.arquitetura "x86_64"
+.nível 1
+.arquitetura x86_64
 
 inicio:
-    mover_valor(acumulador, 0)
-    mover_valor(contador, 5)
+    mover_valor 0 para acumulador
+    mover_valor 5 para contador
 ciclo:
-    somar(acumulador, contador)
-    decrementar(contador)
-    comparar(contador, 0)
-    saltar_se_diferente(ciclo)
-    retornar()
+    somar contador em acumulador
+    decrementar contador
+    comparar contador com 0
+    saltar_se_diferente ciclo
+    retornar
 ```
 
 Para veres o funcionamento passo a passo da Parte B:
 
 ```powershell
-lusocodigo simular ex5_soma_n1.luso --rastreio
+lusocodigo simular ex5_soma_n1.luso com rastreio
 lusocodigo inspecionar ex5_soma_n1.luso
 ```
 

@@ -20,7 +20,7 @@ O LusoCódigo separa rigorosamente a linguagem da máquina: o núcleo binário n
   - **Nível 0.2 (Hexadecimal Direto):** tradução direta, octeto a octeto, das instruções do Nível 0.3 para código hexadecimal literal (`0-9`, `A-F`).
   - **Nível 0.1 (Binário Direto e Visual):** conversão direta do Nível 0.2 ou 0.3 para binário puro (`0` e `1` em octetos de oito dígitos binários), com opção de representação visual gráfica em texto (`█`/`░`) para inspeção pedagógica.
 - **Multi-arquitetura orientada a dados:** `x86_64`, `arm64`, `riscv64`, `avr`, `z80`, `mos6502` — com extensões modulares (`bits`, `sem_sinal`, `enderecamento_indexado`, `sub_larguras`, `multimedia_64`, `vetores_128`, `vetores_256`, `cifra_bloco`, `decimal_64`, `circuito_completo`) e perfis de processador com herança (`perfis_processador/`).
-- **Empacotadores nativos integrados:** `pe` (executável Windows), `elf` (executável Linux), `obj` (objeto relocável Linux), `coff` (objeto relocável Windows), `macho` (executável macOS), `macho-obj` (objeto relocável macOS), `bin` (binário puro) e `hex` (formato hexadecimal Intel).
+- **Empacotadores nativos integrados:** `executavel_windows` (`pe`), `executavel_linux` (`elf`), `objeto_linux` (`obj`), `objeto_windows` (`coff`), `executavel_macos` (`macho`), `objeto_macos` (`macho-obj`), `binario_puro` (`bin`) e `hexadecimal_intel` (`hex`).
 - **Ferramentas de primeira classe:** interface de linha de comandos (`linha_comandos.py`) com configuração universal automática da consola (`terminal_utf8.py`), simulador passo-a-passo, desmontador (`DesmontadorBinario`), Raio-X Pedagógico (`raio_x.py`), servidor de editor (`servidor_editor.py` / `lusocodigo-editor`), e validação cruzada contra desmontador externo (`objdump`).
 
 ---
@@ -35,7 +35,7 @@ O LusoCódigo separa rigorosamente a linguagem da máquina: o núcleo binário n
         │  [lexico_n2 -> sintatico_n2 -> verificador_n2 -> otimizador_n2 -> gerador_n2 + convencao_chamada + execucao_n2]
         ▼
   Nível 1 — Linguagem de Montagem Multi-Arquitetura (Portátil)
-        ▲  │  [montador + sintese_nivel1 | traduzir --para ... --alvo ... --modelo ...]
+        ▲  │  [montador + sintese_nivel1 | traduzir para nivel ... arquitetura ... modelo ...]
         │  ▼
   Nível 0.4 — Linguagem de Montagem Luso (1-para-1, destino no fim, vírgulas ou preposições)
         ▲  │  [tradutor_classico ◄──► linguagem de montagem clássica em inglês]
@@ -85,18 +85,20 @@ O exemplo de soma (`1 + 2 + ... + 10 = 55`) existe em cinco ficheiros equivalent
 
 ```luso
 ; Nível 1 (portátil) — exemplos/nivel1_soma_portatil.luso
+.nível 1
+
 inicio:
-    mover_valor(acumulador, 0)
-    mover_valor(contador, 10)
+    mover_valor 0 para acumulador
+    mover_valor 10 para contador
 ciclo:
-    somar(acumulador, contador)
-    decrementar(contador)
-    comparar(contador, 0)
-    saltar_se_diferente(ciclo)
-    retornar()
+    somar contador em acumulador
+    decrementar contador
+    comparar contador com 0
+    saltar_se_diferente ciclo
+    retornar
 ```
 
-> **Conversão sem alterar o ficheiro original:** `lusocodigo traduzir` nunca modifica o ficheiro de entrada — sem `-o` imprime diretamente no ecrã; com `-o novo.luso` cria um novo ficheiro.
+> **Conversão sem alterar o ficheiro original:** `lusocodigo traduzir` nunca modifica o ficheiro de entrada — sem `saida` imprime diretamente no ecrã; com `saida novo.luso` cria um novo ficheiro.
 
 ### Nível 2 — Fatorial (`exemplos/nivel2_fatorial.luso`)
 
@@ -134,15 +136,15 @@ Veja também [nivel3_ola_mundo.luso](file:///c:/Users/JPara/Desktop/Luso_Código
 
 | Subcomando | Descrição | Exemplo |
 |------------|-----------|---------|
-| `compilar` | Compila `.luso` para executável, objeto, binário ou hexadecimal (aceita `--sem-otimizacao`, `--biblioteca`, `--formato`) | `lusocodigo compilar exemplos/nivel2_fatorial.luso --alvo x86_64 --formato elf -o fatorial` |
-| `traduzir` | Converte livremente entre níveis (`3 -> 2 -> 1 ↔ 0.4 ↔ 0.3 ↔ 0.2 ↔ 0.1`) e inglês clássico (`--para`, `--de-ingles`, `--preposicoes`, `--alvo`, `--modelo`, `--visual`) | `lusocodigo traduzir programa.s --de-ingles --para 0.4 --preposicoes --alvo x86_64` |
-| `verificar` | Verifica ortografia, tipos, codificação e equivalência de `0.1`/`0.2` contra `0.3` (`--contra`, `--alvo`, `--modelo`) | `lusocodigo verificar exemplos/nivel01_soma_binario.luso --contra exemplos/nivel03_soma_nativa_x86_64.luso` |
-| `corrigir` | Corrige acentuação de palavras-chave e mnemónicas | `lusocodigo corrigir ficheiro.luso --aplicar` |
-| `simular` | Executa passo-a-passo no simulador interno (aceita `--rastreio`) | `lusocodigo simular exemplos/nivel2_fatorial.luso --alvo x86_64 --rastreio` |
-| `inspecionar` | Relatório Raio-X Pedagógico (código, octetos, dígitos binários e `--visual`) | `lusocodigo inspecionar exemplos/nivel1_soma_portatil.luso --visual` |
-| `desmontar` | Desmonta executáveis Linux, Windows, macOS ou binários puros para Raio-X, `0.2`, `0.3`, `0.4`, `1` ou `ingles` (`--para`, `--preposicoes`) | `lusocodigo desmontar prog.elf --para 0.4 --preposicoes` |
-| `ajuda` | Lista modelos de processador, categorias ou instruções | `lusocodigo ajuda --modelo x86_64_moderno` |
-| `comparar` | Compara dois perfis de processador | `lusocodigo comparar --modelos x86_64_classico x86_64_moderno` |
+| `compilar` | Compila `.luso` para executável, objeto, binário ou hexadecimal (aceita `sem otimizacao`, `com biblioteca`, `formato`) | `lusocodigo compilar exemplos/nivel2_fatorial.luso arquitetura x86_64 formato executavel_linux saida fatorial` |
+| `traduzir` | Converte livremente entre níveis (`3 -> 2 -> 1 ↔ 0.4 ↔ 0.3 ↔ 0.2 ↔ 0.1`) e inglês clássico (`para nivel`, `de ingles`, `com preposicoes`, `arquitetura`, `modelo`, `com visual`) | `lusocodigo traduzir programa.s de ingles para nivel 0.4 com preposicoes arquitetura x86_64` |
+| `verificar` | Verifica ortografia, tipos, codificação e equivalência de `0.1`/`0.2` contra `0.3` (`contra`, `arquitetura`, `modelo`) | `lusocodigo verificar exemplos/nivel01_soma_binario.luso contra exemplos/nivel03_soma_nativa_x86_64.luso` |
+| `corrigir` | Corrige acentuação de palavras-chave e mnemónicas | `lusocodigo corrigir ficheiro.luso aplicar` |
+| `simular` | Executa passo-a-passo no simulador interno (aceita `com rastreio`) | `lusocodigo simular exemplos/nivel2_fatorial.luso arquitetura x86_64 com rastreio` |
+| `inspecionar` | Relatório Raio-X Pedagógico (código, octetos, dígitos binários e `com visual`) | `lusocodigo inspecionar exemplos/nivel1_soma_portatil.luso com visual` |
+| `desmontar` | Desmonta executáveis Linux, Windows, macOS ou binários puros para Raio-X, `0.2`, `0.3`, `0.4`, `1` ou `ingles` (`para nivel`, `com preposicoes`) | `lusocodigo desmontar prog.elf para nivel 0.4 com preposicoes` |
+| `ajuda` | Lista modelos de processador, categorias ou instruções | `lusocodigo ajuda modelo x86_64_moderno` |
+| `comparar` | Compara dois modelos de processador | `lusocodigo comparar modelos x86_64_classico x86_64_moderno` |
 | `servidor-editor` | Inicia o servidor de editor via entrada e saída padrão | `lusocodigo servidor-editor` |
 
 ---

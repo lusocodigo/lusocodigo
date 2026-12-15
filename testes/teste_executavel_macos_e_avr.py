@@ -48,7 +48,7 @@ def test_macho64_por_arquitetura(
 ) -> None:
     tabela: TabelaArquitetura = request.getfixturevalue(fixture_nome)
     luso = tmp_path / "m.luso"
-    luso.write_text("mover_valor(acumulador, 42)\nretornar()\n", encoding="utf-8")
+    luso.write_text("mover_valor 42, acumulador\nretornar\n", encoding="utf-8")
     res = montar_ficheiro(luso, tabela)
     macho = empacotar_macho64_executavel(res)
 
@@ -62,7 +62,7 @@ def test_macho64_por_arquitetura(
 
     out_cli = tmp_path / f"{fixture_nome}.macho"
     alvo_cli = "x86_64" if fixture_nome == "tabela_x86_64" else "arm64"
-    assert executar_cli(["compilar", str(luso), "--alvo", alvo_cli, "--formato", "macho", "-o", str(out_cli)]) == 0
+    assert executar_cli(["compilar", str(luso), "arquitetura", alvo_cli, "formato", "executavel_macos", "saida", str(out_cli)]) == 0
     assert out_cli.read_bytes() == macho
 
 

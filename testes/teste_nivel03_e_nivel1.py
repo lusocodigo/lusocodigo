@@ -200,7 +200,7 @@ def test_diretivas_global_propagam_para_elf64_stb_global() -> None:
         ".global funcao_publica\n"
         ".global segunda_publica\n"
         "funcao_publica:\n"
-        "mover_valor acumulador, 1\n"
+        "mover_valor 1 para acumulador\n"
         "retornar\n"
         "auxiliar_local:\n"
         "retornar\n"

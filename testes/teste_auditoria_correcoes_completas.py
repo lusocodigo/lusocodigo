@@ -358,7 +358,7 @@ def test_rigor_nivel_03_e_niveis_01_02() -> None:
                 f".nível 0.3\n.arquitetura x86_64\n.modelo x86_64_generico\n{mnem} registo_acumulador_64, registo_contador_64\n"
             )
         res_n1 = montar_codigo_fonte(
-            f".nível 1\n.arquitetura x86_64\n.modelo x86_64_generico\n{mnem} registo_acumulador_64, registo_contador_64\n"
+            f".nível 1\n.arquitetura x86_64\n.modelo x86_64_generico\n{mnem} registo_contador_64, registo_acumulador_64\n"
         )
         assert len(res_n1.codigo) > 0
 
@@ -406,7 +406,7 @@ def test_desmontador_sib_rsp_r12_arm64_escala8_e_decimal_sse2(
     res_arm_idx = montar_codigo_fonte(
         ".nível 1\n"
         ".arquitetura arm64\n"
-        "carregar_memória registo_geral_0_64, [registo_geral_1_64 + registo_geral_2_64 * 8]\n",
+        "carregar_memória [registo_geral_1_64 + registo_geral_2_64 * 8], registo_geral_0_64\n",
         tabela_arm64,
     )
     desm_arm = DesmontadorBinario(tabela_arm64).desmontar(res_arm_idx.codigo)
@@ -460,14 +460,14 @@ def test_raio_x_nivel_03_modelo_camada_n1_e_lifting_com_etiquetas(
     assert "--- Camada Intermédia Nível 1 ---" in rel_n1
 
     res_salto = montar_codigo_fonte(
-        ".nível 1\n.arquitetura x86_64\ninicio:\nmover_valor acumulador, 1\nsaltar inicio\n",
+        ".nível 1\n.arquitetura x86_64\ninicio:\nmover_valor 1, acumulador\nsaltar inicio\n",
         tabela_x86_64,
     )
     rel_asc = inspecionar_ascendente(res_salto.codigo, tabela_x86_64)
     assert "--- Reconstrução Equivalente Nível 1 (0.1 -> 0.2 -> 0.3 -> 1) ---" in rel_asc
     assert "etq_0x0:" in rel_asc
-    assert "mover_valor(acumulador, 1)" in rel_asc
-    assert "saltar(etq_0x0)" in rel_asc
+    assert "mover_valor 1, acumulador" in rel_asc
+    assert "saltar etq_0x0" in rel_asc
 
 
 # ---------------------------------------------------------------------------
@@ -612,7 +612,7 @@ def test_abi_e_empacotadores_arm64_coff_macho_elf_e_intel_hex(
     tabela_x86_64: TabelaArquitetura,
     tabela_arm64: TabelaArquitetura,
 ) -> None:
-    res_arm64 = montar_codigo_fonte("mover_valor acumulador, 7\nretornar\n", tabela_arm64)
+    res_arm64 = montar_codigo_fonte("mover_valor 7, acumulador\nretornar\n", tabela_arm64)
     assert validar_abi_resultado(res_arm64, "aapcs64").identificador == "aapcs64"
     assert inferir_abi_para_formato("elf", "arm64").identificador == "aapcs64"
 
@@ -629,7 +629,7 @@ def test_abi_e_empacotadores_arm64_coff_macho_elf_e_intel_hex(
         empacotar_coff64_objeto(res_rel_inv)
 
     # empacotar_macho64_objeto (MH_OBJECT = 1) e .rela.debug_line em objeto_linux
-    res_x64 = montar_codigo_fonte("mover_valor acumulador, 7\nretornar\n", tabela_x86_64)
+    res_x64 = montar_codigo_fonte("mover_valor 7, acumulador\nretornar\n", tabela_x86_64)
     macho_obj = empacotar_macho64_objeto(res_x64, simbolos_globais=["principal"])
     magic, _, _, filetype = struct.unpack_from("<IIII", macho_obj, 0)
     assert magic == 0xFEEDFACF
@@ -640,7 +640,7 @@ def test_abi_e_empacotadores_arm64_coff_macho_elf_e_intel_hex(
 
     # origem 0x0000 em mos6502 (cuja origem padrão é 0x8000) com usar_origem_padrao=False
     tabela_6502 = carregar_tabela_arquivo(diretorio_raiz / "tabelas_arquitetura" / "mos6502.json")
-    res_6502 = montar_codigo_fonte("origem 0x0000\nmover_valor registo_acumulador_8, 0x42\n", tabela_6502)
+    res_6502 = montar_codigo_fonte("origem 0x0000\nmover_valor 0x42, registo_acumulador_8\n", tabela_6502)
     ihex = empacotar_intel_hex(res_6502, usar_origem_padrao=False)
     assert ihex.splitlines()[0].startswith(":02000000")
 
@@ -745,8 +745,8 @@ def test_nivel2_e_nivel3_correcoes_completas(
         "    devolver para_inteiro(r)\n"
     )
     rel_dec_x64 = inspecionar_descendente(src_dec_abi_n2, tabela_x86_64, nivel="2", alvo_so="linux_x86_64")
-    assert "bits_para_decimal(registo_vetor_0_128, registo_acumulador_64)" in rel_dec_x64
-    assert "decimal_para_bits(registo_acumulador_64, registo_vetor_0_128)" in rel_dec_x64
+    assert "bits_para_decimal registo_vetor_0_128, registo_acumulador_64" in rel_dec_x64
+    assert "decimal_para_bits registo_acumulador_64, registo_vetor_0_128" in rel_dec_x64
     assert len(compilar_nivel2(src_dec_abi_n2, tabela_x86_64, alvo_so="linux_x86_64").codigo) > 0
     assert len(compilar_nivel2(src_dec_abi_n2, tabela_arm64, alvo_so="linux_arm64").codigo) > 0
 
@@ -764,7 +764,7 @@ def test_regressao_onda_a_cli_macho_e_origem_explicita_mos6502(
     assert linha_comandos._resolver_alvo_so(tabela_arm64, "macho-obj") == "macho"
 
     tabela_6502 = carregar_tabela_arquivo(diretorio_raiz / "tabelas_arquitetura" / "mos6502.json")
-    res_6502 = montar_codigo_fonte("origem 0x0000\nmover_valor registo_acumulador_8, 0x42\n", tabela_6502)
+    res_6502 = montar_codigo_fonte("origem 0x0000\nmover_valor 0x42, registo_acumulador_8\n", tabela_6502)
     assert res_6502.origem_explicita is True
     ihex = empacotar_intel_hex(res_6502)
     assert ihex.splitlines()[0].startswith(":02000000")
