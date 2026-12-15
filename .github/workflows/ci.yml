@@ -92,7 +92,7 @@ jobs:
               )
               saida_elf = work_dir / "teste_pacote.elf"
               subprocess.run(
-                  [str(cli_venv), "compilar", str(prog), "--nivel", "3", "--alvo", "x86_64", "--formato", "elf", "-o", str(saida_elf)],
+                  [str(cli_venv), "compilar", str(prog), "nivel", "3", "arquitetura", "x86_64", "formato", "executavel_linux", "saida", str(saida_elf)],
                   cwd=work_dir,
                   check=True,
               )
