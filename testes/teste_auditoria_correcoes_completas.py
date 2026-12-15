@@ -656,7 +656,7 @@ def test_nivel2_e_nivel3_correcoes_completas(
 ) -> None:
     # se verdadeiro: com shadowing (N2 e N3)
     src_shadow_n2 = (
-        "função principal() -> inteiro_64:\n"
+        "função principal devolve inteiro_64:\n"
         "    inteiro_64 x = 10\n"
         "    se verdadeiro:\n"
         "        inteiro_64 x = 20\n"
@@ -666,7 +666,7 @@ def test_nivel2_e_nivel3_correcoes_completas(
     assert len(compilar_nivel2(src_shadow_n2, tabela_x86_64).codigo) > 0
 
     src_shadow_n3 = (
-        "função principal() -> inteiro_64:\n"
+        "função principal devolve inteiro_64:\n"
         "    inteiro_64 x = 10\n"
         "    se verdadeiro:\n"
         "        inteiro_64 x = 20\n"
@@ -677,8 +677,8 @@ def test_nivel2_e_nivel3_correcoes_completas(
 
     # para_cada booleano rejeitado (N2 e N3)
     src_para_bool_n2 = (
-        "função principal() -> inteiro_64:\n"
-        "    para_cada booleano b em 0..1:\n"
+        "função principal devolve inteiro_64:\n"
+        "    para_cada booleano b de 0 até 1:\n"
         "        devolver 1\n"
         "    devolver 0\n"
     )
@@ -686,8 +686,8 @@ def test_nivel2_e_nivel3_correcoes_completas(
         compilar_nivel2(src_para_bool_n2, tabela_x86_64)
 
     src_para_bool_n3 = (
-        "função principal() -> inteiro_64:\n"
-        "    para_cada booleano b em 0..1:\n"
+        "função principal devolve inteiro_64:\n"
+        "    para_cada booleano b de 0 até 1:\n"
         "        devolver 1\n"
         "    devolver 0\n"
     )
@@ -705,17 +705,17 @@ def test_nivel2_e_nivel3_correcoes_completas(
         "    fraco Ramo pai\n\n"
         "estrutura Raiz:\n"
         "    Ramo b\n\n"
-        "externo função calc_c(decimal x, decimal y) -> decimal\n\n"
-        "função dobrar_dec(decimal v) -> decimal:\n"
+        "externo função calc_c(decimal x, decimal y) devolve decimal\n\n"
+        "função dobrar_dec(decimal v) devolve decimal:\n"
         "    devolver v + v\n\n"
-        "função principal() -> inteiro_64:\n"
+        "função principal devolve inteiro_64:\n"
         "    Folha f = Folha(42, 0)\n"
         "    Ramo r = Ramo(f, 0)\n"
         "    Raiz a = Raiz(r)\n"
         "    decimal d1 = 1e2\n"
         "    decimal d2 = dobrar_dec(d1)\n"
         '    escrever_linha("macho")\n'
-        "    se r.pai == 0 e d2 > 100.0:\n"
+        "    se r.pai igual 0 e d2 maior_que 100.0:\n"
         "        devolver a.b.c.valor\n"
         "    devolver 0\n"
     )
@@ -729,7 +729,7 @@ def test_nivel2_e_nivel3_correcoes_completas(
     # Delimitador ';' estilo C rejeitado sem quebrar '; comentário'
     src_semi_c = (
         "; Comentário inicial válido;\n"
-        "função principal() -> inteiro_64:\n"
+        "função principal devolve inteiro_64:\n"
         "    devolver 0;\n"
     )
     with pytest.raises(ErroLexico, match=r"Delimitador ';'"):
@@ -737,10 +737,10 @@ def test_nivel2_e_nivel3_correcoes_completas(
 
     # decimal ABI C em N2 (definição e chamada com argumento decimal em XMM0 / D0)
     src_dec_abi_n2 = (
-        "externo função ext_dec(decimal a, decimal b) -> decimal\n"
-        "função minha_dec(decimal x, decimal y) -> decimal:\n"
+        "externo função ext_dec(decimal a, decimal b) devolve decimal\n"
+        "função minha_dec(decimal x, decimal y) devolve decimal:\n"
         "    devolver ext_dec(x, y)\n"
-        "função principal() -> inteiro_64:\n"
+        "função principal devolve inteiro_64:\n"
         "    decimal r = minha_dec(1.5, 2.5)\n"
         "    devolver para_inteiro(r)\n"
     )
@@ -772,7 +772,7 @@ def test_regressao_onda_a_cli_macho_e_origem_explicita_mos6502(
 
 def test_regressao_onda_a_negacao_min_int64_ast_n2_e_n3() -> None:
     src = (
-        "função principal() -> inteiro_64:\n"
+        "função principal devolve inteiro_64:\n"
         "    devolver -(-9223372036854775808)\n"
     )
 
@@ -802,7 +802,7 @@ def test_regressao_onda_a_atribuicao_encadeada_n3_simulada(
         "estrutura Raiz:\n"
         "    Folha b\n"
         "    lista itens\n\n"
-        "função principal() -> inteiro_64:\n"
+        "função principal devolve inteiro_64:\n"
         "    Folha f = Folha(1)\n"
         "    Raiz a = Raiz(f, [10, 20])\n"
         "    a.b.c = 99\n"
@@ -823,14 +823,14 @@ def test_regressao_onda_a_riscv64_n2_n3_simulacao_e_elf64(
     tabela_rv = carregar_tabela_arquivo(diretorio_raiz / "tabelas_arquitetura" / "riscv64.json")
 
     src_n2 = (
-        "função fatorial(inteiro_64 n) -> inteiro_64:\n"
-        "    se n <= 1:\n"
+        "função fatorial(inteiro_64 n) devolve inteiro_64:\n"
+        "    se n menor_ou_igual 1:\n"
         "        devolver 1\n"
         "    devolver n * fatorial(n - 1)\n\n"
-        "função principal() -> inteiro_64:\n"
+        "função principal devolve inteiro_64:\n"
         "    inteiro_64 fat = fatorial(5)\n"
         "    inteiro_64 soma = 0\n"
-        "    para_cada inteiro_64 i em 1..5:\n"
+        "    para_cada inteiro_64 i de 1 até 5:\n"
         "        soma = soma + i\n"
         "    ponteiro buf = alocar_memória(16)\n"
         "    buf[0] = 7\n"
@@ -855,7 +855,7 @@ def test_regressao_onda_a_riscv64_n2_n3_simulacao_e_elf64(
         "estrutura Ponto:\n"
         "    inteiro_64 x\n"
         "    inteiro_64 y\n\n"
-        "função principal() -> inteiro_64:\n"
+        "função principal devolve inteiro_64:\n"
         "    Ponto p = Ponto(12, 30)\n"
         "    lista valores = [1, 2, 3]\n"
         "    adicionar(valores, 4)\n"

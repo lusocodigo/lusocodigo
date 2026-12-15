@@ -83,17 +83,17 @@ def test_nivel2_decimal_aritmetica_comparacoes_e_conversoes_em_execucao(
     tabela_arm64: TabelaArquitetura,
 ) -> None:
     codigo = textwrap.dedent("""
-    função hipotenusa_quadrada(decimal a, decimal b) -> decimal:
+    função hipotenusa_quadrada(decimal a, decimal b) devolve decimal:
         devolver a * a + b * b
 
-    função principal() -> inteiro_64:
+    função principal devolve inteiro_64:
         decimal x = 3.5
         decimal y = -1.5
         decimal soma = (x + y) * 2.0
         decimal div = soma / 0.5
         decimal h = hipotenusa_quadrada(para_decimal(3), para_decimal(4))
         decimal neg = -y
-        se x > y e y < 0.0 e h == 25.0 e div >= 8.0 e neg <= 1.5 e x != y:
+        se x maior_que y e y menor_que 0.0 e h igual 25.0 e div maior_ou_igual 8.0 e neg menor_ou_igual 1.5 e x diferente y:
             devolver para_inteiro(h + div + neg + 0.5)
         devolver 0
     """)
@@ -115,12 +115,12 @@ def test_nivel2_decimal_rejeita_mistura_implicita_e_modulo(
 ) -> None:
     with pytest.raises(ErroTipo, match="para_decimal"):
         compilar_nivel2(
-            "função principal() -> inteiro_64:\n    decimal a = 1.5 + 2\n    devolver 0\n",
+            "função principal devolve inteiro_64:\n    decimal a = 1.5 + 2\n    devolver 0\n",
             tabela_x86_64,
         )
     with pytest.raises(ErroTipo, match="não é suportado para valores 'decimal'"):
         compilar_nivel2(
-            "função principal() -> inteiro_64:\n    decimal a = 5.0 % 2.0\n    devolver 0\n",
+            "função principal devolve inteiro_64:\n    decimal a = 5.0 resto 2.0\n    devolver 0\n",
             tabela_x86_64,
         )
 
@@ -135,7 +135,7 @@ def test_nivel3_decimal_em_estrutura_e_arc_em_execucao(
         decimal x
         decimal y
 
-    função principal() -> inteiro_64:
+    função principal devolve inteiro_64:
         Vetor2D v = Vetor2D(3.0, 4.0)
         decimal norma2 = v.x * v.x + v.y * v.y
         decimal metade = norma2 / para_decimal(2)

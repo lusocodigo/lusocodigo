@@ -14,11 +14,11 @@ estrutura Pessoa:
 ; Parâmetros: nenhum.
 ; Devolve: 0 se a verificação lógica final for bem-sucedida; 1 caso contrário.
 ; Conceito: instanciação automática de estruturas, listas e escrita formatada na consola.
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     Pessoa p = Pessoa("LusoCódigo", 1)
     lista valores = [10, 20, 12]
     texto saudação = "Olá, Mundo em " + p.nome + "!"
     escrever_linha(saudação)
-    se somar_lista(valores) == 42 e p.idade == 1:
+    se somar_lista(valores) igual 42 e p.idade igual 1:
         devolver 0
     devolver 1

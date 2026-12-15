@@ -14,7 +14,7 @@ Este documento define as regras léxicas, sintáticas, de tipagem, de gestão de
    - Escritas sem diacríticos, em maiúsculas antigas ou com termos legados em inglês (por exemplo, `funcao`, `FUNÇÃO`, `MOVER_VALOR`, `ORIGEM`, `BYTES`, `std/`, `.globl`) produzem `ErroLexico` ou `ErroCodificacao` com sugestão da grafia correta (corrigível automaticamente com `lusocodigo corrigir`).
 3. **Política de comentários sem siglas nem abreviaturas:** o código-fonte do compilador, documentação, biblioteca padrão e exemplos usam comentários didáticos 100% em Português completo e claro, sem siglas, abreviaturas nem termos em inglês, para facilitar a autoaprendizagem por iniciantes.
 4. **Comentários em `.luso`:**
-   - Linha: `; ...`, `# ...` ou `// ...` até ao fim da linha.
+   - Linha: `; ...` até ao fim da linha (marcador único em todos os níveis).
 5. **Indentação significativa (Níveis 2 e 3):**
    - Blocos são delimitados por `:` seguido de aumento de indentação (`INDENTAR` / `DESINDENTAR`), à semelhança de Python.
    - Quebras de linha dentro de listas de parâmetros ou expressões não são combinadas implicitamente como continuação de linha.
@@ -76,8 +76,8 @@ Sub-níveis de baixo nível (conversão direta pedagógica bidirecional `1 ↔ 0
 - **1 (Linguagem de Montagem Multi-Arquitetura / Portátil):** permite registos universais (`acumulador`, `contador`, `dados`, `base`, `ponteiro_pilha`, `ponteiro_base`, entre outros), usa ordem uniforme com o destino no fim (`origem → destino`) sem parênteses, aceita preposições oficiais em minúsculas ou vírgulas (`,`) e realiza síntese automática de instruções ausentes via bloco `portatil.sequencia_equivalente` da tabela da arquitetura, permitindo compilar o mesmo código para várias arquiteturas.
 - **0.4 (Linguagem de Montagem Luso — Ordem Uniforme):** exige `.arquitetura` e `.modelo`, mantém tradução estrita 1-para-1 sem registos universais nem síntese oculta, impõe uma ordem fixa uniforme com o destino sempre no fim (`origem → destino` em 2 operandos e `esquerda, direita → destino` em 3 operandos) sem parênteses e aceita livremente preposições oficiais (`para`, `em`, `de`, `com`, `por`, `a`, `sobre`, `no`, `na`, `do`, `da`, `ao`) ou vírgulas (`,`).
 - **0.3 (Linguagem de Montagem Direta de Processador / Clássico):** exige a diretiva `.modelo` (além de `.arquitetura`), aceita exclusivamente vírgulas (`,`) como separador sem parênteses, segue estritamente a ordem nativa da arquitetura (incluindo `origem, destino` em `guardar_memória` nas arquiteturas `arm64` e `riscv64`), proíbe registos universais abstratos, proíbe síntese portátil oculta e rejeita instruções ou módulos desativados no perfil do processador ativo. Cada instrução corresponde 1-para-1 à lógica e aos códigos de operação reais desse modelo de processador.
-- **0.2 (Hexadecimal Direto):** tradução direta, octeto a octeto, do Nível 0.3 para dígitos hexadecimais literais (`0-9`, `A-F`, quantidade par de dígitos; comentários `;` ou `//` permitidos). Funciona tanto como vista pedagógica gerada pelo tradutor como como entrada direta que pode ser verificada contra o Nível 0.3/0.4 (`lusocodigo verificar <f> contra <f03>`) ou convertida para `0.1`, `0.3`, `0.4`, `1` ou `ingles`.
-- **0.1 (Binário Direto e Visual):** conversão direta do Nível 0.2 ou 0.3 para dígitos binários literais (`0` e `1`, quantidade total múltipla de oito dígitos binários; comentários `;` ou `//` permitidos). Funciona tanto como vista pedagógica (incluindo representação visual gráfica em texto com `█` para `1` e `░` para `0` via `com visual`) como como entrada direta verificável contra o Nível 0.3/0.4 e convertível para `0.2`, `0.3`, `0.4`, `1` ou `ingles`.
+- **0.2 (Hexadecimal Direto):** tradução direta, octeto a octeto, do Nível 0.3 para dígitos hexadecimais literais (`0-9`, `A-F`, quantidade par de dígitos; comentários `;` permitidos). Funciona tanto como vista pedagógica gerada pelo tradutor como como entrada direta que pode ser verificada contra o Nível 0.3/0.4 (`lusocodigo verificar <f> contra <f03>`) ou convertida para `0.1`, `0.3`, `0.4`, `1` ou `ingles`.
+- **0.1 (Binário Direto e Visual):** conversão direta do Nível 0.2 ou 0.3 para dígitos binários literais (`0` e `1`, quantidade total múltipla de oito dígitos binários; comentários `;` permitidos). Funciona tanto como vista pedagógica (incluindo representação visual gráfica em texto com `█` para `1` e `░` para `0` via `com visual`) como como entrada direta verificável contra o Nível 0.3/0.4 e convertível para `0.2`, `0.3`, `0.4`, `1` ou `ingles`.
 
 > **Regra de preservação de ficheiros e tradução clássica:** o comando `lusocodigo traduzir` nunca altera o ficheiro original — sem `saida` mostra o resultado no terminal; com `saida <ficheiro>` gera um novo ficheiro no caminho indicado, respeitando a arquitetura (`arquitetura`) e o modelo de processador (`modelo`) escolhidos. Suporta ainda importação de linguagem de montagem clássica em inglês (`de ingles`) e exportação (`para ingles`), bem como desmontagem de executáveis Linux, Windows, macOS e binários puros via `lusocodigo desmontar <ficheiro> para {raiox | nivel 0.2 | nivel 0.3 | nivel 0.4 | nivel 1 | ingles}`.
 
@@ -85,20 +85,26 @@ Sub-níveis de baixo nível (conversão direta pedagógica bidirecional `1 ↔ 0
 
 ```text
 programa_n2   ::= { declaracao_fn } ;
-declaracao_fn ::= [ "externo" ] "função" IDENT "(" [ params ] ")" [ "->" tipo ] ( ":" bloco_n2 | NEWLINE ) ;
+declaracao_fn ::= [ "externo" ] "função" IDENT [ "(" params ")" ] [ "devolve" tipo ] ( ":" bloco_n2 | NEWLINE ) ;
 params        ::= tipo IDENT { "," tipo IDENT } ;
 instrucao_n2  ::= tipo IDENT "=" expr
                 | IDENT "=" expr
                 | IDENT "[" expr "]" "=" expr
                 | "se" expr ":" bloco_n2 { "se_não_se" expr ":" bloco_n2 } [ "se_não" ":" bloco_n2 ]
                 | "enquanto" expr ":" bloco_n2
-                | "para_cada" tipo IDENT "em" expr ".." expr ":" bloco_n2
+                | "para_cada" tipo IDENT "de" expr "até" expr ":" bloco_n2
                 | "devolver" [ expr ]
                 | "quebrar" | "continuar"
                 | "libertar_memória" "(" expr ")"
-                | "montador_início" [ "(" TEXTO ")" ] ":" bloco_asm "montador_fim"
+                | "montador_início" [ IDENT ] ":" bloco_asm "montador_fim"
                 | expr ;
 ```
+
+Operadores dos Níveis 2 e 3:
+- Aritméticos: `+`, `-`, `*`, `/`, `resto`
+- Comparação: `igual`, `diferente`, `menor_que`, `menor_ou_igual`, `maior_que`, `maior_ou_igual`
+- Lógicos: `e`, `ou`, `não`
+- Bit a bit: `e_bit`, `ou_bit`, `ou_exclusivo_bit`, `inverter_bits`, `deslocar_esquerda`, `deslocar_direita`
 
 ### 3.3 Nível 3 (Alto Nível)
 
@@ -106,7 +112,7 @@ Estende o Nível 2 com:
 - `estrutura Nome:` seguida de campos `tipo nome` ou `fraco tipo nome`.
 - Tipos dinâmicos: `texto`, `lista`, `dicionário` e tipos de `estrutura` definidos pelo utilizador.
 - Literais compostos: `[e1, e2, ...]`, `{k1: v1, ...}`, `NomeEstrutura(arg1, ...)`.
-- `para_cada tipo var em colecao:` além de intervalos `inicio..fim`.
+- `para_cada tipo var em colecao:` além de intervalos `de inicio até fim`.
 - Acesso e atribuição de campos: `obj.campo`, `obj.campo = valor`.
 
 ---

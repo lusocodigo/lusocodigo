@@ -97,7 +97,7 @@ def _dobrar_expressao(expr: Expressao, stats: list[int]) -> Expressao:
             if expr.operador == "-" and _MIN_I64 < v_int <= _MAX_I64:
                 stats[0] += 1
                 return LiteralInteiro(valor=-v_int, linha=expr.linha)
-            if expr.operador == "~":
+            if expr.operador == "inverter_bits":
                 stats[0] += 1
                 return LiteralInteiro(valor=~v_int, linha=expr.linha)
             if expr.operador == "não":
@@ -127,31 +127,31 @@ def _dobrar_expressao(expr: Expressao, stats: list[int]) -> Expressao:
                 # Divisão inteira com truncamento em direção a zero (semântica igual ao hardware)
                 q = abs(ve) // abs(vd)
                 res = -q if (ve < 0) ^ (vd < 0) else q
-            elif op == "%" and vd != 0:
+            elif op == "resto" and vd != 0:
                 q = abs(ve) // abs(vd)
                 res_div = -q if (ve < 0) ^ (vd < 0) else q
                 res = ve - res_div * vd
-            elif op == "&":
+            elif op == "e_bit":
                 res = ve & vd
-            elif op == "|":
+            elif op == "ou_bit":
                 res = ve | vd
-            elif op == "^":
+            elif op == "ou_exclusivo_bit":
                 res = ve ^ vd
-            elif op == "<<" and 0 <= vd < 64:
+            elif op == "deslocar_esquerda" and 0 <= vd < 64:
                 res = ve << vd
-            elif op == ">>" and 0 <= vd < 64:
+            elif op == "deslocar_direita" and 0 <= vd < 64:
                 res = ve >> vd
-            elif op == "==":
+            elif op == "igual":
                 res = 1 if ve == vd else 0
-            elif op == "!=":
+            elif op == "diferente":
                 res = 1 if ve != vd else 0
-            elif op == "<":
+            elif op == "menor_que":
                 res = 1 if ve < vd else 0
-            elif op == "<=":
+            elif op == "menor_ou_igual":
                 res = 1 if ve <= vd else 0
-            elif op == ">":
+            elif op == "maior_que":
                 res = 1 if ve > vd else 0
-            elif op == ">=":
+            elif op == "maior_ou_igual":
                 res = 1 if ve >= vd else 0
             elif op == "e":
                 res = 1 if (ve != 0 and vd != 0) else 0

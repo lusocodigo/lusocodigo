@@ -160,10 +160,16 @@ class _AnalisadorSintaticoN3:
             eh_externa = True
         tok_fn = self._consumir(TipoTokenN3.PALAVRA_CHAVE, "função")
         tok_nome = self._consumir(TipoTokenN3.IDENTIFICADOR, msg="Esperado nome da função.")
-        self._consumir(TipoTokenN3.ABRE_PARENTESE, msg="Esperado '(' após nome da função.")
 
         parametros: list[Parametro] = []
-        if self._atual().tipo != TipoTokenN3.FECHA_PARENTESE:
+        if self._atual().tipo == TipoTokenN3.ABRE_PARENTESE:
+            self._avancar()
+            if self._atual().tipo == TipoTokenN3.FECHA_PARENTESE:
+                raise ErroSintatico(
+                    "Declaração de função sem parâmetros não usa '()'; escreva 'função nome devolve tipo:'.",
+                    linha=self._atual().linha,
+                    coluna=self._atual().coluna,
+                )
             while True:
                 tipo_p = self._analisar_tipo()
                 tok_p = self._consumir(TipoTokenN3.IDENTIFICADOR, msg="Esperado nome do parâmetro.")
@@ -172,10 +178,10 @@ class _AnalisadorSintaticoN3:
                     self._avancar()
                     continue
                 break
-        self._consumir(TipoTokenN3.FECHA_PARENTESE, msg="Esperado ')' após parâmetros.")
+            self._consumir(TipoTokenN3.FECHA_PARENTESE, msg="Esperado ')' após parâmetros.")
 
         tipo_retorno = "vazio"
-        if self._atual().tipo == TipoTokenN3.SETA:
+        if self._atual().tipo == TipoTokenN3.PALAVRA_CHAVE and self._atual().texto == "devolve":
             self._avancar()
             tipo_retorno = self._analisar_tipo()
 
@@ -259,10 +265,11 @@ class _AnalisadorSintaticoN3:
                 self._avancar()
                 tipo_var = self._analisar_tipo()
                 tok_var = self._consumir(TipoTokenN3.IDENTIFICADOR, msg="Esperado nome da variável do ciclo.")
-                self._consumir(TipoTokenN3.PALAVRA_CHAVE, "em", "Esperada palavra-chave 'em' em 'para_cada'.")
-                inicio_ou_colecao = self._analisar_expressao()
-                if self._atual().tipo == TipoTokenN3.INTERVALO:
+                prep = self._atual()
+                if prep.tipo == TipoTokenN3.PALAVRA_CHAVE and prep.texto == "de":
                     self._avancar()
+                    inicio = self._analisar_expressao()
+                    self._consumir(TipoTokenN3.PALAVRA_CHAVE, "até", "Esperada palavra-chave 'até' no intervalo de 'para_cada'.")
                     fim = self._analisar_expressao()
                     self._consumir(TipoTokenN3.DOIS_PONTOS, msg="Esperado ':' após intervalo.")
                     self._consumir(TipoTokenN3.NOVA_LINHA, msg="Esperada quebra de linha.")
@@ -270,20 +277,28 @@ class _AnalisadorSintaticoN3:
                     return InstrucaoParaCadaIntervalo(
                         tipo_variavel=tipo_var,
                         nome_variavel=tok_var.texto,
-                        inicio=inicio_ou_colecao,
+                        inicio=inicio,
                         fim=fim,
                         corpo=corpo,
                         linha=tok.linha,
                     )
-                self._consumir(TipoTokenN3.DOIS_PONTOS, msg="Esperado ':' após coleção em 'para_cada'.")
-                self._consumir(TipoTokenN3.NOVA_LINHA, msg="Esperada quebra de linha.")
-                corpo = self._analisar_bloco()
-                return InstrucaoParaCadaColecao(
-                    tipo_variavel=tipo_var,
-                    nome_variavel=tok_var.texto,
-                    colecao=inicio_ou_colecao,
-                    corpo=corpo,
-                    linha=tok.linha,
+                if prep.tipo == TipoTokenN3.PALAVRA_CHAVE and prep.texto == "em":
+                    self._avancar()
+                    colecao = self._analisar_expressao()
+                    self._consumir(TipoTokenN3.DOIS_PONTOS, msg="Esperado ':' após coleção em 'para_cada'.")
+                    self._consumir(TipoTokenN3.NOVA_LINHA, msg="Esperada quebra de linha.")
+                    corpo = self._analisar_bloco()
+                    return InstrucaoParaCadaColecao(
+                        tipo_variavel=tipo_var,
+                        nome_variavel=tok_var.texto,
+                        colecao=colecao,
+                        corpo=corpo,
+                        linha=tok.linha,
+                    )
+                raise ErroSintatico(
+                    "Esperado 'de <início> até <fim>' ou 'em <coleção>' em 'para_cada'.",
+                    linha=prep.linha,
+                    coluna=prep.coluna,
                 )
 
             if tok.texto == "devolver":
@@ -418,11 +433,11 @@ class _AnalisadorSintaticoN3:
         return self._analisar_comparacao()
 
     def _analisar_comparacao(self) -> Expressao:
-        """Analisa operadores relacionais (``==``, ``!=``, ``<``, ``<=``, ``>``, ``>=``)."""
+        """Analisa operadores relacionais (``igual``, ``diferente``, ``menor_que``, ``menor_ou_igual``, ``maior_que``, ``maior_ou_igual``)."""
         expr = self._analisar_ou_bits()
         while (
-            self._atual().tipo == TipoTokenN3.OPERADOR
-            and self._atual().texto in {"==", "!=", "<", "<=", ">", ">="}
+            self._atual().tipo == TipoTokenN3.PALAVRA_CHAVE
+            and self._atual().texto in {"igual", "diferente", "menor_que", "menor_ou_igual", "maior_que", "maior_ou_igual"}
         ):
             op = self._avancar()
             direita = self._analisar_ou_bits()
@@ -430,36 +445,39 @@ class _AnalisadorSintaticoN3:
         return expr
 
     def _analisar_ou_bits(self) -> Expressao:
-        """Analisa o operador bit a bit OU inclusivo (``|``)."""
+        """Analisa o operador bit a bit OU inclusivo (``ou_bit``)."""
         expr = self._analisar_xor_bits()
-        while self._atual().tipo == TipoTokenN3.OPERADOR and self._atual().texto == "|":
+        while self._atual().tipo == TipoTokenN3.PALAVRA_CHAVE and self._atual().texto == "ou_bit":
             op = self._avancar()
             direita = self._analisar_xor_bits()
-            expr = ExpressaoBinaria("|", expr, direita, op.linha)
+            expr = ExpressaoBinaria("ou_bit", expr, direita, op.linha)
         return expr
 
     def _analisar_xor_bits(self) -> Expressao:
-        """Analisa o operador bit a bit OU exclusivo (``^``)."""
+        """Analisa o operador bit a bit OU exclusivo (``ou_exclusivo_bit``)."""
         expr = self._analisar_e_bits()
-        while self._atual().tipo == TipoTokenN3.OPERADOR and self._atual().texto == "^":
+        while self._atual().tipo == TipoTokenN3.PALAVRA_CHAVE and self._atual().texto == "ou_exclusivo_bit":
             op = self._avancar()
             direita = self._analisar_e_bits()
-            expr = ExpressaoBinaria("^", expr, direita, op.linha)
+            expr = ExpressaoBinaria("ou_exclusivo_bit", expr, direita, op.linha)
         return expr
 
     def _analisar_e_bits(self) -> Expressao:
-        """Analisa o operador bit a bit E (``&``)."""
+        """Analisa o operador bit a bit E (``e_bit``)."""
         expr = self._analisar_deslocamento()
-        while self._atual().tipo == TipoTokenN3.OPERADOR and self._atual().texto == "&":
+        while self._atual().tipo == TipoTokenN3.PALAVRA_CHAVE and self._atual().texto == "e_bit":
             op = self._avancar()
             direita = self._analisar_deslocamento()
-            expr = ExpressaoBinaria("&", expr, direita, op.linha)
+            expr = ExpressaoBinaria("e_bit", expr, direita, op.linha)
         return expr
 
     def _analisar_deslocamento(self) -> Expressao:
-        """Analisa deslocamentos de dígitos binários para a esquerda ou direita (``<<``, ``>>``)."""
+        """Analisa deslocamentos de dígitos binários para a esquerda ou direita (``deslocar_esquerda``, ``deslocar_direita``)."""
         expr = self._analisar_soma()
-        while self._atual().tipo == TipoTokenN3.OPERADOR and self._atual().texto in {"<<", ">>"}:
+        while (
+            self._atual().tipo == TipoTokenN3.PALAVRA_CHAVE
+            and self._atual().texto in {"deslocar_esquerda", "deslocar_direita"}
+        ):
             op = self._avancar()
             direita = self._analisar_soma()
             expr = ExpressaoBinaria(op.texto, expr, direita, op.linha)
@@ -475,17 +493,23 @@ class _AnalisadorSintaticoN3:
         return expr
 
     def _analisar_termo(self) -> Expressao:
-        """Analisa multiplicações, divisões e restos da divisão inteira (``*``, ``/``, ``%``)."""
+        """Analisa multiplicações, divisões e restos da divisão inteira (``*``, ``/``, ``resto``)."""
         expr = self._analisar_unario()
-        while self._atual().tipo == TipoTokenN3.OPERADOR and self._atual().texto in {"*", "/", "%"}:
+        while (
+            (self._atual().tipo == TipoTokenN3.OPERADOR and self._atual().texto in {"*", "/"})
+            or (self._atual().tipo == TipoTokenN3.PALAVRA_CHAVE and self._atual().texto == "resto")
+        ):
             op = self._avancar()
             direita = self._analisar_unario()
             expr = ExpressaoBinaria(op.texto, expr, direita, op.linha)
         return expr
 
     def _analisar_unario(self) -> Expressao:
-        """Analisa operadores unários prefixados (``-`` e ``~``), dobrando sinais em literais."""
-        if self._atual().tipo == TipoTokenN3.OPERADOR and self._atual().texto in {"-", "~"}:
+        """Analisa operadores unários prefixados (``-`` e ``inverter_bits``), dobrando sinais em literais."""
+        if (
+            (self._atual().tipo == TipoTokenN3.OPERADOR and self._atual().texto == "-")
+            or (self._atual().tipo == TipoTokenN3.PALAVRA_CHAVE and self._atual().texto == "inverter_bits")
+        ):
             op = self._avancar()
             operando = self._analisar_unario()
             if op.texto == "-" and isinstance(operando, LiteralInteiro) and operando.valor >= 0:

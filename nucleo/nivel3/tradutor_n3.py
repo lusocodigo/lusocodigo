@@ -210,9 +210,9 @@ class _TradutorNivel3:
                 fontes_rt.append(_RUNTIME_DECIMAL_N2)
             if _programa_usa_io(self.programa):
                 fontes_rt.append(self._runtime_io_para_so())
-            ext_decls = ["externo função __arc_libertar(ponteiro obj) -> vazio"]
+            ext_decls = ["externo função __arc_libertar(ponteiro obj) devolve vazio"]
             for bloco_rt in fontes_rt:
-                for m in _re.finditer(r"^função\s+(__\w+\([^)]*\)\s*->\s*\w+):", bloco_rt, _re.MULTILINE):
+                for m in _re.finditer(r"^função\s+(__\w+(?:\([^)]*\))?\s+devolve\s+\w+):", bloco_rt, _re.MULTILINE):
                     ext_decls.append(f"externo função {m.group(1)}")
             partes.append("\n".join(ext_decls))
 
@@ -237,25 +237,25 @@ class _TradutorNivel3:
         dicionário e etiquetas ``>= 100`` invocam o destrutor da estrutura respetiva.
         """
         linhas = [
-            "função __arc_libertar(ponteiro obj) -> vazio:",
-            "    se obj != 0:",
+            "função __arc_libertar(ponteiro obj) devolve vazio:",
+            "    se obj diferente 0:",
             "        obj[0] = obj[0] - 1",
-            "        se obj[0] <= 0:",
+            "        se obj[0] menor_ou_igual 0:",
             "            inteiro_64 tipo_obj = obj[1]",
-            "            se tipo_obj == 2:",
+            "            se tipo_obj igual 2:",
             "                libertar_memória(__ler_ponteiro(obj, 4))",
-            "            se tipo_obj == 3:",
+            "            se tipo_obj igual 3:",
             "                __dic_destruir_entradas(obj)",
         ]
         for idx_est, est in enumerate(self.programa.estruturas):
-            linhas.append(f"            se tipo_obj == {100 + idx_est}:")
+            linhas.append(f"            se tipo_obj igual {100 + idx_est}:")
             linhas.append(f"                __destruir_{est.nome}(obj)")
         linhas.append("            libertar_memória(obj)")
         return "\n".join(linhas)
 
     def _gerar_destrutor_estrutura(self, est: DeclaracaoEstrutura, idx_est: int) -> str:
         """Gera o destrutor da estrutura, libertando apenas campos fortes (ignora ``fraco``)."""
-        linhas = [f"função __destruir_{est.nome}(ponteiro obj) -> vazio:"]
+        linhas = [f"função __destruir_{est.nome}(ponteiro obj) devolve vazio:"]
         tem_arc = False
         for idx, campo in enumerate(est.campos):
             if self.info.eh_tipo_arc(campo.tipo) and not campo.fraco:
@@ -275,10 +275,11 @@ class _TradutorNivel3:
         params = ", ".join(
             f"{_mapear_tipo_n2(c.tipo, self.info)} {c.nome}" for c in est.campos
         )
-        linhas = [f"função __criar_{est.nome}({params}) -> ponteiro:"]
+        sig_params = f"({params})" if params else ""
+        linhas = [f"função __criar_{est.nome}{sig_params} devolve ponteiro:"]
         total_slots = 2 + len(est.campos)
         linhas.append(f"    ponteiro __obj = alocar_memória({total_slots * 8})")
-        linhas.append("    se __obj == 0:")
+        linhas.append("    se __obj igual 0:")
         linhas.append("        devolver 0")
         linhas.append("    __obj[0] = 1")
         linhas.append(f"    __obj[1] = {100 + idx_est}")
@@ -303,9 +304,9 @@ class _TradutorNivel3:
         dados_bytes = texto.encode("utf-8")
         total_bytes = 24 + len(dados_bytes)
         linhas = [
-            f"função {nome_fn}() -> ponteiro:",
+            f"função {nome_fn} devolve ponteiro:",
             f"    ponteiro __t = alocar_memória({total_bytes})",
-            "    se __t == 0:",
+            "    se __t igual 0:",
             "        devolver 0",
             "    __t[0] = 1",
             "    __t[1] = 1",
@@ -325,9 +326,10 @@ class _TradutorNivel3:
             f"{_mapear_tipo_n2(p.tipo, self.info)} {p.nome}" for p in fn.parametros
         )
         ret_n2 = _mapear_tipo_n2(fn.tipo_retorno, self.info)
+        sig_params = f"({params_n2})" if params_n2 else ""
         if fn.eh_externa:
-            return f"externo função {fn.nome}({params_n2}) -> {ret_n2}"
-        linhas: list[str] = [f"função {fn.nome}({params_n2}) -> {ret_n2}:"]
+            return f"externo função {fn.nome}{sig_params} devolve {ret_n2}"
+        linhas: list[str] = [f"função {fn.nome}{sig_params} devolve {ret_n2}:"]
 
         escopos_arc: list[list[str]] = [[]]
         escopos_tipos: list[dict[str, str]] = [{}]
@@ -552,7 +554,7 @@ class _TradutorNivel3:
             linhas.append(f"{pref}inteiro_64 {ini_tmp} = {ini_str}")
             linhas.append(f"{pref}inteiro_64 {fim_tmp} = {fim_str}")
             self._emitir_libertacoes(temps_arc, linhas, indent)
-            linhas.append(f"{pref}para_cada {inst.tipo_variavel} {inst.nome_variavel} em {ini_tmp}..{fim_tmp}:")
+            linhas.append(f"{pref}para_cada {inst.tipo_variavel} {inst.nome_variavel} de {ini_tmp} até {fim_tmp}:")
             escopos_arc.append([])
             escopos_tipos.append({inst.nome_variavel: inst.tipo_variavel})
             self._pilha_ciclos_n3.append((len(escopos_arc) - 1, "para_intervalo", None))
@@ -579,7 +581,7 @@ class _TradutorNivel3:
             linhas.append(f"{pref}inteiro_64 {idx_var} = 0")
             linhas.append(f"{pref}inteiro_64 {comp_var} = __comprimento({col_tmp})")
             escopos_arc.append(list(temps_arc))
-            linhas.append(f"{pref}enquanto {idx_var} < {comp_var}:")
+            linhas.append(f"{pref}enquanto {idx_var} menor_que {comp_var}:")
             fn_obter = "__lista_obter" if t_col == "lista" else "__caractere_em"
             linhas.append(f"{'    ' * (indent + 1)}{inst.tipo_variavel} {inst.nome_variavel} = {fn_obter}({col_tmp}, {idx_var})")
             escopos_arc.append([])
@@ -666,7 +668,7 @@ class _TradutorNivel3:
 
         if isinstance(inst, BlocoMaquina):
             if inst.arquitetura_alvo is not None:
-                linhas.append(f'{pref}montador_início("{inst.arquitetura_alvo}"):')
+                linhas.append(f"{pref}montador_início {inst.arquitetura_alvo}:")
             else:
                 linhas.append(f"{pref}montador_início:")
             for l_asm in inst.codigo_montagem.splitlines():
@@ -793,8 +795,8 @@ class _TradutorNivel3:
             op_str = self._traduzir_expr(expr.operando, linhas, indent, temps_arc)
             if expr.operador == "não":
                 return f"(não {op_str})"
-            if expr.operador == "~":
-                return f"(~{op_str})"
+            if expr.operador == "inverter_bits":
+                return f"(inverter_bits {op_str})"
             return f"(-{op_str})"
 
         if isinstance(expr, ExpressaoBinaria):
@@ -832,10 +834,10 @@ class _TradutorNivel3:
                 temps_arc.append(tmp)
                 return tmp
 
-            if expr.operador in {"==", "!="} and t_esq == "texto" and t_dir == "texto":
+            if expr.operador in {"igual", "diferente"} and t_esq == "texto" and t_dir == "texto":
                 esq_s = self._traduzir_expr(expr.esquerda, linhas, indent, temps_arc)
                 dir_s = self._traduzir_expr(expr.direita, linhas, indent, temps_arc)
-                if expr.operador == "==":
+                if expr.operador == "igual":
                     return f"__textos_iguais({esq_s}, {dir_s})"
                 return f"(não __textos_iguais({esq_s}, {dir_s}))"
 
@@ -943,7 +945,7 @@ class _TradutorNivel3:
             pref = "    " * indent
             total_slots = 2 + len(est.campos)
             linhas.append(f"{pref}ponteiro {tmp_obj} = alocar_memória({total_slots * 8})")
-            linhas.append(f"{pref}se {tmp_obj} != 0:")
+            linhas.append(f"{pref}se {tmp_obj} diferente 0:")
             linhas.append(f"{pref}    {tmp_obj}[0] = 1")
             linhas.append(f"{pref}    {tmp_obj}[1] = {100 + idx_est}")
             for idx_c, (campo, arg_s) in enumerate(zip(est.campos, args_s_lista)):

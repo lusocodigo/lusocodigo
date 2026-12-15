@@ -10,8 +10,8 @@
 ;   t - texto a verificar.
 ; Devolve: verdadeiro se o texto estiver vazio; falso caso contrário.
 ; Conceito: verificação rápida de comprimento nulo com `comprimento_octetos`.
-função texto_vazio(texto t) -> booleano:
-    devolver comprimento_octetos(t) == 0
+função texto_vazio(texto t) devolve booleano:
+    devolver comprimento_octetos(t) igual 0
 
 ; Verifica se um texto começa exatamente com um determinado prefixo.
 ; Parâmetros:
@@ -19,14 +19,14 @@ função texto_vazio(texto t) -> booleano:
 ;   prefixo - sequência inicial esperada.
 ; Devolve: verdadeiro se `t` começar por `prefixo`; falso caso contrário.
 ; Conceito: comparação octeto a octeto após validar que o prefixo cabe no texto.
-função começa_com(texto t, texto prefixo) -> booleano:
+função começa_com(texto t, texto prefixo) devolve booleano:
     inteiro_64 n_texto = comprimento_octetos(t)
     inteiro_64 n_pref = comprimento_octetos(prefixo)
-    se n_pref > n_texto:
+    se n_pref maior_que n_texto:
         devolver falso
     inteiro_64 i = 0
-    enquanto i < n_pref:
-        se caractere_em(t, i) != caractere_em(prefixo, i):
+    enquanto i menor_que n_pref:
+        se caractere_em(t, i) diferente caractere_em(prefixo, i):
             devolver falso
         i = i + 1
     devolver verdadeiro
@@ -37,15 +37,15 @@ função começa_com(texto t, texto prefixo) -> booleano:
 ;   sufixo - sequência final esperada.
 ; Devolve: verdadeiro se `t` terminar por `sufixo`; falso caso contrário.
 ; Conceito: cálculo de deslocamento inicial (`n_texto - n_suf`) para comparar o fim do texto.
-função termina_com(texto t, texto sufixo) -> booleano:
+função termina_com(texto t, texto sufixo) devolve booleano:
     inteiro_64 n_texto = comprimento_octetos(t)
     inteiro_64 n_suf = comprimento_octetos(sufixo)
-    se n_suf > n_texto:
+    se n_suf maior_que n_texto:
         devolver falso
     inteiro_64 deslocamento = n_texto - n_suf
     inteiro_64 i = 0
-    enquanto i < n_suf:
-        se caractere_em(t, deslocamento + i) != caractere_em(sufixo, i):
+    enquanto i menor_que n_suf:
+        se caractere_em(t, deslocamento + i) diferente caractere_em(sufixo, i):
             devolver falso
         i = i + 1
     devolver verdadeiro
@@ -56,12 +56,12 @@ função termina_com(texto t, texto sufixo) -> booleano:
 ;   alvo - caractere procurado.
 ; Devolve: número de ocorrências de `alvo` em `t`.
 ; Conceito: acesso indexado a caracteres com `caractere_em` num ciclo `enquanto`.
-função contar_caractere(texto t, caractere alvo) -> inteiro_64:
+função contar_caractere(texto t, caractere alvo) devolve inteiro_64:
     inteiro_64 n = comprimento_octetos(t)
     inteiro_64 total = 0
     inteiro_64 i = 0
-    enquanto i < n:
-        se caractere_em(t, i) == alvo:
+    enquanto i menor_que n:
+        se caractere_em(t, i) igual alvo:
             total = total + 1
         i = i + 1
     devolver total
@@ -72,10 +72,10 @@ função contar_caractere(texto t, caractere alvo) -> inteiro_64:
 ;   vezes - número de repetições desejadas.
 ; Devolve: cadeia resultante da concatenação repetida de `t`.
 ; Conceito: acumulação de texto com `concatenar` gerida automaticamente em memória.
-função repetir_texto(texto t, inteiro_64 vezes) -> texto:
+função repetir_texto(texto t, inteiro_64 vezes) devolve texto:
     texto resultado = ""
     inteiro_64 i = 0
-    enquanto i < vezes:
+    enquanto i menor_que vezes:
         resultado = concatenar(resultado, t)
         i = i + 1
     devolver resultado

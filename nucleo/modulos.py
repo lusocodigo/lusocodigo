@@ -25,9 +25,9 @@ from nucleo.recursos import obter_diretorio_biblioteca
 _DIR_BIBLIOTECA_PADRAO = obter_diretorio_biblioteca()
 
 _PADRAO_IMPORTAR = re.compile(
-    r'^importar\s+"([^"]+)"(?:\s+como\s+([A-Za-z_ÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç]\w*))?\s*(?:(?:[;#]|//).*)?$'
+    r'^importar\s+"([^"]+)"(?:\s+como\s+([A-Za-z_ÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç]\w*))?\s*(?:;.*)?$'
 )
-_PADRAO_INICIO_MONTADOR = re.compile(r'^montador_início(?:\s*\(.*\))?\s*:?$')
+_PADRAO_INICIO_MONTADOR = re.compile(r'^montador_início(?:\s+[a-z0-9_]+)?\s*:?$')
 _PADRAO_DECL_SIMBOLO = re.compile(
     r'^(?:externo\s+)?(?:função|estrutura)\s+([A-Za-z_ÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç]\w*)\b'
 )

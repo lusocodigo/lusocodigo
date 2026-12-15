@@ -69,21 +69,21 @@ def test_regressao_heap_overflow_slab_coalesce_e_virtualfree(
     tabela_x86_64: TabelaArquitetura,
 ) -> None:
     codigo = """
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     ponteiro o1 = alocar_memória(9223372036854775801)
     ponteiro o2 = alocar_memória(9223372036854775807)
-    se o1 != 0 ou o2 != 0:
+    se o1 diferente 0 ou o2 diferente 0:
         devolver 1
     ponteiro a = alocar_memória(64)
     ponteiro b = alocar_memória(64)
-    se a == 0 ou b == 0:
+    se a igual 0 ou b igual 0:
         devolver 2
     a[0] = 30
     b[0] = 12
     libertar_memória(b)
     libertar_memória(a)
     ponteiro c = alocar_memória(120)
-    se c == 0:
+    se c igual 0:
         devolver 3
     c[0] = 42
     libertar_memória(c)
@@ -100,19 +100,19 @@ def test_escopo_tipos_atribuicao_indice_para_cada_e_decimal(
     tabela_x86_64: TabelaArquitetura,
 ) -> None:
     codigo_n2 = """
-função identidade(inteiro_64 v) -> inteiro_64:
+função identidade(inteiro_64 v) devolve inteiro_64:
     devolver v
 
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     inteiro_64 x = 300
-    se x > 0:
+    se x maior_que 0:
         inteiro_8 x = 127
         x = x + 1
     x = x + 5
     ponteiro arr = alocar_memória(16)
     arr[0] = identidade(10)
     inteiro_64 soma = 0
-    para_cada inteiro_8 i em 1..3:
+    para_cada inteiro_8 i de 1 até 3:
         soma = soma + i
     inteiro_64 r = (x - 305) + arr[0] + soma
     libertar_memória(arr)
@@ -125,7 +125,7 @@ função principal() -> inteiro_64:
         assert proc_n2.returncode == 16
 
     codigo_n3 = """
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     decimal d1 = 9999990000000000.0
     decimal d2 = 0.00001
     escrever_linha(decimal_para_texto(d1))
@@ -147,7 +147,7 @@ def test_fraco_rejeita_primitivo_e_aceita_nulo_em_atribuicao() -> None:
 estrutura Mau:
     fraco inteiro_64 n
 
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     devolver 0
 """
     )
@@ -160,7 +160,7 @@ estrutura No:
     inteiro_64 v
     fraco No prox
 
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     No a = No(1, 0)
     a.prox = a
     a.prox = 0
@@ -176,7 +176,7 @@ def test_pe_aslr_reloc_e_coff_obj(
     tabela_x86_64: TabelaArquitetura,
 ) -> None:
     res_n3 = compilar_nivel3(
-        'função principal() -> inteiro_64:\n    escrever_linha("ASLR OK")\n    devolver 0\n',
+        'função principal devolve inteiro_64:\n    escrever_linha("ASLR OK")\n    devolver 0\n',
         tabela_x86_64,
     )
     pe_bytes = empacotar_pe_executavel(res_n3)
@@ -194,9 +194,9 @@ def test_pe_aslr_reloc_e_coff_obj(
     src_app = tmp_path / "coff_app.luso"
     src_app.write_text(
         """
-externo função externa_c(inteiro_64 x) -> inteiro_64
+externo função externa_c(inteiro_64 x) devolve inteiro_64
 
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     devolver externa_c(21)
 """,
         encoding="utf-8",
@@ -219,7 +219,7 @@ def test_wsl_biblioteca_n3_n2_heap_libc_e_dwarf_debug_line(tmp_path: Path) -> No
     bib_n3 = tmp_path / "bib_n3.luso"
     bib_n3.write_text(
         """
-função tamanho_lista_texto(texto t) -> inteiro_64:
+função tamanho_lista_texto(texto t) devolve inteiro_64:
     lista lst = [comprimento(t), 10]
     devolver somar_lista(lst)
 """,
@@ -228,9 +228,9 @@ função tamanho_lista_texto(texto t) -> inteiro_64:
     app_n3 = tmp_path / "app_n3.luso"
     app_n3.write_text(
         """
-externo função tamanho_lista_texto(texto t) -> inteiro_64
+externo função tamanho_lista_texto(texto t) devolve inteiro_64
 
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     devolver tamanho_lista_texto("Luso")
 """,
         encoding="utf-8",
@@ -252,7 +252,7 @@ função principal() -> inteiro_64:
     bib_n2 = tmp_path / "bib_n2.luso"
     bib_n2.write_text(
         """
-função alocar_e_somar(inteiro_64 v) -> inteiro_64:
+função alocar_e_somar(inteiro_64 v) devolve inteiro_64:
     ponteiro p = alocar_memória(16)
     p[0] = v + 5
     inteiro_64 r = p[0]
@@ -264,9 +264,9 @@ função alocar_e_somar(inteiro_64 v) -> inteiro_64:
     app_n2 = tmp_path / "app_n2.luso"
     app_n2.write_text(
         """
-externo função alocar_e_somar(inteiro_64 v) -> inteiro_64
+externo função alocar_e_somar(inteiro_64 v) devolve inteiro_64
 
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     devolver alocar_e_somar(37)
 """,
         encoding="utf-8",
@@ -288,12 +288,12 @@ função principal() -> inteiro_64:
     app_libc = tmp_path / "app_libc.luso"
     app_libc.write_text(
         """
-externo função puts(ponteiro s) -> inteiro_64
-externo função fflush(ponteiro stream) -> inteiro_64
-externo função strlen(ponteiro s) -> inteiro_64
-externo função abs(inteiro_64 x) -> inteiro_64
+externo função puts(ponteiro s) devolve inteiro_64
+externo função fflush(ponteiro stream) devolve inteiro_64
+externo função strlen(ponteiro s) devolve inteiro_64
+externo função abs(inteiro_64 x) devolve inteiro_64
 
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     ponteiro p = alocar_memória(16)
     p[0] = 2405874830338518095
     p[1] = 0
@@ -325,7 +325,7 @@ def test_ir_otimizador_linear_scan_modulos_e_lsp_utf16(
 ) -> None:
     # 1. Otimizador AST + IR 3-Endereços + Linear Scan
     codigo = """
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     inteiro_64 a = 10 + 20 * 2
     se 0:
         a = 999
@@ -348,12 +348,12 @@ função principal() -> inteiro_64:
 
     # 2. Módulos com como alias e MapaOrigem exato
     mod_a = tmp_path / "mod_a.luso"
-    mod_a.write_text("função calc(inteiro_64 x) -> inteiro_64:\n    devolver x + 1\n", encoding="utf-8")
+    mod_a.write_text("função calc(inteiro_64 x) devolve inteiro_64:\n    devolver x + 1\n", encoding="utf-8")
     mod_b = tmp_path / "mod_b.luso"
-    mod_b.write_text("função calc(inteiro_64 x) -> inteiro_64:\n    devolver x + 2\n", encoding="utf-8")
+    mod_b.write_text("função calc(inteiro_64 x) devolve inteiro_64:\n    devolver x + 2\n", encoding="utf-8")
     main_luso = tmp_path / "main.luso"
     main_luso.write_text(
-        'importar "mod_a.luso" como a\nimportar "mod_b.luso" como b\nfunção principal() -> inteiro_64:\n    devolver a.calc(10) + b.calc(10)\n',
+        'importar "mod_a.luso" como a\nimportar "mod_b.luso" como b\nfunção principal devolve inteiro_64:\n    devolver a.calc(10) + b.calc(10)\n',
         encoding="utf-8",
     )
     res_ns = compilar_ficheiro_nivel2(main_luso, tabela_x86_64)
@@ -362,9 +362,9 @@ função principal() -> inteiro_64:
         assert proc_ns.returncode == 23
 
     mod_err = tmp_path / "mod_err.luso"
-    mod_err.write_text("função f() -> inteiro_64:\n    inteiro_64 x = 1\n    devolver nao_existe\n", encoding="utf-8")
+    mod_err.write_text("função f devolve inteiro_64:\n    inteiro_64 x = 1\n    devolver nao_existe\n", encoding="utf-8")
     main_err = tmp_path / "main_err.luso"
-    main_err.write_text('importar "mod_err.luso"\nfunção principal() -> inteiro_64:\n    devolver 0\n', encoding="utf-8")
+    main_err.write_text('importar "mod_err.luso"\nfunção principal devolve inteiro_64:\n    devolver 0\n', encoding="utf-8")
     with pytest.raises(ErroTipo, match=r"\[mod_err\.luso:3\]"):
         compilar_ficheiro_nivel2(main_err, tabela_x86_64)
     _, mapa = resolver_importacoes_com_origem(main_err.read_text(encoding="utf-8"), tmp_path, main_err)
@@ -373,7 +373,7 @@ função principal() -> inteiro_64:
     # 3. LSP UTF-16 + cross-module textDocument/definition
     srv = ServidorLSP()
     uri_main = main_luso.as_uri()
-    txt_utf16 = '; 🚀 emoji fora do BMP\n; 🚀\nimportar "mod_a.luso"\nfunção principal() -> inteiro_64:\n    devolver calc(1)\n'
+    txt_utf16 = '; 🚀 emoji fora do BMP\n; 🚀\nimportar "mod_a.luso"\nfunção principal devolve inteiro_64:\n    devolver calc(1)\n'
     srv.processar_mensagem({"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": uri_main, "text": txt_utf16}}})
     # Linha 4: "    devolver calc(1)" -> col 13 é 'c' de 'calc'; com emoji na linha 0 testamos também hover após emoji
     linha_emoji = "texto s = \"🚀\" ; função"

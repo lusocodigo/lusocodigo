@@ -939,7 +939,7 @@ class _GeradorNivel2:
                     self._emitir(_inst("decimal_para_bits", _reg("acumulador"), _reg("decimal_0"), linha=expr.linha))
                 else:
                     self._negar("acumulador", linha=expr.linha)
-            elif expr.operador == "~":
+            elif expr.operador == "inverter_bits":
                 self._inverter_bits("acumulador", linha=expr.linha)
             elif expr.operador == "não":
                 etq_verdadeiro = self._nova_etiqueta("nao_verd")
@@ -1125,8 +1125,8 @@ class _GeradorNivel2:
                 self._emitir(DefinicaoEtiqueta(etq_fim, linha=expr.linha))
                 return
 
-            if expr.operador in {"<<", ">>"} and isinstance(expr.direita, LiteralInteiro) and 0 <= expr.direita.valor <= 63:
-                mnem_desl = "deslocar_esquerda" if expr.operador == "<<" else "deslocar_direita_aritmético"
+            if expr.operador in {"deslocar_esquerda", "deslocar_direita"} and isinstance(expr.direita, LiteralInteiro) and 0 <= expr.direita.valor <= 63:
+                mnem_desl = "deslocar_esquerda" if expr.operador == "deslocar_esquerda" else "deslocar_direita_aritmético"
                 self._gerar_expressao(expr.esquerda, escopos)
                 self._emitir(_inst(mnem_desl, _reg("acumulador"), _imm(expr.direita.valor), linha=expr.linha))
                 return
@@ -1160,19 +1160,19 @@ class _GeradorNivel2:
                 # Em x86-64, comparações decimais ativam a bandeira de paridade para NaN (não é número)
                 if self._tem_salto_paridade:
                     mapa_rel_dec = {
-                        "==": "saltar_se_igual",
-                        "!=": "saltar_se_diferente",
-                        "<": "saltar_se_abaixo",
-                        "<=": "saltar_se_abaixo_ou_igual",
-                        ">": "saltar_se_acima",
-                        ">=": "saltar_se_acima_ou_igual",
+                        "igual": "saltar_se_igual",
+                        "diferente": "saltar_se_diferente",
+                        "menor_que": "saltar_se_abaixo",
+                        "menor_ou_igual": "saltar_se_abaixo_ou_igual",
+                        "maior_que": "saltar_se_acima",
+                        "maior_ou_igual": "saltar_se_acima_ou_igual",
                     }
                     if expr.operador in mapa_rel_dec:
                         etq_verd = self._nova_etiqueta("cmpd_verd")
                         etq_falso = self._nova_etiqueta("cmpd_falso")
                         etq_fim = self._nova_etiqueta("cmpd_fim")
                         self._emitir(_inst("comparar_decimal", _reg("decimal_0"), _reg("decimal_1"), linha=expr.linha))
-                        if expr.operador == "!=":
+                        if expr.operador == "diferente":
                             self._emitir(_inst("saltar_se_paridade", _etq(etq_verd), linha=expr.linha))
                             self._emitir(_inst("saltar_se_diferente", _etq(etq_verd), linha=expr.linha))
                         else:
@@ -1187,12 +1187,12 @@ class _GeradorNivel2:
                         return
                 else:
                     mapa_rel_dec_arm = {
-                        "==": "saltar_se_igual",
-                        "!=": "saltar_se_diferente",
-                        "<": "saltar_se_abaixo",
-                        "<=": "saltar_se_abaixo_ou_igual",
-                        ">": "saltar_se_maior",
-                        ">=": "saltar_se_maior_ou_igual",
+                        "igual": "saltar_se_igual",
+                        "diferente": "saltar_se_diferente",
+                        "menor_que": "saltar_se_abaixo",
+                        "menor_ou_igual": "saltar_se_abaixo_ou_igual",
+                        "maior_que": "saltar_se_maior",
+                        "maior_ou_igual": "saltar_se_maior_ou_igual",
                     }
                     if expr.operador in mapa_rel_dec_arm:
                         etq_verd = self._nova_etiqueta("cmpd_verd")
@@ -1211,17 +1211,17 @@ class _GeradorNivel2:
                 "-": "subtrair",
                 "*": "multiplicar",
                 "/": "dividir",
-                "%": "resto_divisão",
-                "&": "e_lógico",
-                "|": "ou_lógico",
-                "^": "ou_exclusivo",
+                "resto": "resto_divisão",
+                "e_bit": "e_lógico",
+                "ou_bit": "ou_lógico",
+                "ou_exclusivo_bit": "ou_exclusivo",
             }
             if expr.operador in mapa_aritmetica:
                 self._emitir(_inst(mapa_aritmetica[expr.operador], _reg("acumulador"), _reg("contador"), linha=expr.linha))
                 return
 
-            if expr.operador in {"<<", ">>"}:
-                mnem_desl = "deslocar_esquerda" if expr.operador == "<<" else "deslocar_direita_aritmético"
+            if expr.operador in {"deslocar_esquerda", "deslocar_direita"}:
+                mnem_desl = "deslocar_esquerda" if expr.operador == "deslocar_esquerda" else "deslocar_direita_aritmético"
                 def_inst = self.tabela.obter_instrucao(mnem_desl)
                 aceita_reg64 = any(
                     len(v.operandos) == 2
@@ -1234,24 +1234,24 @@ class _GeradorNivel2:
                 return
 
             mapa_relacional = {
-                "==": "saltar_se_igual",
-                "!=": "saltar_se_diferente",
-                "<": "saltar_se_menor",
-                "<=": "saltar_se_menor_ou_igual",
-                ">": "saltar_se_maior",
-                ">=": "saltar_se_maior_ou_igual",
+                "igual": "saltar_se_igual",
+                "diferente": "saltar_se_diferente",
+                "menor_que": "saltar_se_menor",
+                "menor_ou_igual": "saltar_se_menor_ou_igual",
+                "maior_que": "saltar_se_maior",
+                "maior_ou_igual": "saltar_se_maior_ou_igual",
             }
             if expr.operador in mapa_relacional:
                 etq_verd = self._nova_etiqueta("cmp_verd")
                 etq_fim = self._nova_etiqueta("cmp_fim")
                 if self._eh_riscv:
                     mapa_riscv = {
-                        "==": ("saltar_se_igual", "acumulador", "contador"),
-                        "!=": ("saltar_se_diferente", "acumulador", "contador"),
-                        "<": ("saltar_se_menor", "acumulador", "contador"),
-                        "<=": ("saltar_se_maior_ou_igual", "contador", "acumulador"),
-                        ">": ("saltar_se_menor", "contador", "acumulador"),
-                        ">=": ("saltar_se_maior_ou_igual", "acumulador", "contador"),
+                        "igual": ("saltar_se_igual", "acumulador", "contador"),
+                        "diferente": ("saltar_se_diferente", "acumulador", "contador"),
+                        "menor_que": ("saltar_se_menor", "acumulador", "contador"),
+                        "menor_ou_igual": ("saltar_se_maior_ou_igual", "contador", "acumulador"),
+                        "maior_que": ("saltar_se_menor", "contador", "acumulador"),
+                        "maior_ou_igual": ("saltar_se_maior_ou_igual", "acumulador", "contador"),
                     }
                     mnem_rv, reg_a, reg_b = mapa_riscv[expr.operador]
                     self._emitir(_inst(mnem_rv, _reg(reg_a), _reg(reg_b), _etq(etq_verd), linha=expr.linha))

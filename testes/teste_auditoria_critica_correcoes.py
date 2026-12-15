@@ -110,7 +110,7 @@ def test_empacotadores_sem_deslocamento_duplo_e_macho_arm64_16kib(
 def test_execucao_real_elf64_linux_x86_64_nivel2_e_nivel3_via_wsl(tmp_path: Path) -> None:
     src_n2 = tmp_path / "teste_n2.luso"
     src_n2.write_text(
-        "função principal() -> inteiro_64:\n    devolver 42\n",
+        "função principal devolve inteiro_64:\n    devolver 42\n",
         encoding="utf-8",
     )
     elf_n2 = tmp_path / "teste_n2.elf"
@@ -118,7 +118,7 @@ def test_execucao_real_elf64_linux_x86_64_nivel2_e_nivel3_via_wsl(tmp_path: Path
 
     src_n3 = tmp_path / "teste_n3.luso"
     src_n3.write_text(
-        'função principal() -> inteiro_64:\n    escrever_linha("Olá Linux ELF64!")\n    devolver 7\n',
+        'função principal devolve inteiro_64:\n    escrever_linha("Olá Linux ELF64!")\n    devolver 7\n',
         encoding="utf-8",
     )
     elf_n3 = tmp_path / "teste_n3.elf"
@@ -166,31 +166,31 @@ def test_alocador_real_arc_sem_uaf_estruturas_grandes_lista_e_dicionario(
             inteiro_64 d
             inteiro_64 quinto
 
-        função somar_ate_retorno(lista lst) -> inteiro_64:
+        função somar_ate_retorno(lista lst) devolve inteiro_64:
             para_cada inteiro_64 x em [10, 20]:
                 devolver x + comprimento(lst)
             devolver 0
 
-        função principal() -> inteiro_64:
+        função principal devolve inteiro_64:
             ponteiro nulo = alocar_memória(-16)
-            se nulo != 0:
+            se nulo diferente 0:
                 devolver 1
 
             inteiro_64 i = 0
-            enquanto i < 200:
+            enquanto i menor_que 200:
                 texto tmp = "Luso" + "Código"
                 i = i + 1
 
             lista nums = [1]
             inteiro_64 k = 2
-            enquanto k <= 30:
+            enquanto k menor_ou_igual 30:
                 adicionar(nums, k)
                 k = k + 1
 
             dicionário mapa = {"a": 10}
             mapa[97] = 20
             inteiro_64 m = 0
-            enquanto m < 15:
+            enquanto m menor_que 15:
                 mapa[1000 + m] = m
                 m = m + 1
 
@@ -198,7 +198,7 @@ def test_alocador_real_arc_sem_uaf_estruturas_grandes_lista_e_dicionario(
             inteiro_64 s_ficha = f.a + f.quinto
             inteiro_64 s_ret = somar_ate_retorno(nums)
 
-            se comprimento(nums) == 30 e mapa["a"] == 10 e mapa[97] == 20 e s_ficha == 6 e s_ret == 40:
+            se comprimento(nums) igual 30 e mapa["a"] igual 10 e mapa[97] igual 20 e s_ficha igual 6 e s_ret igual 40:
                 devolver 42
             devolver 0
         """
@@ -220,7 +220,7 @@ def test_arm64_literais_grandes_e_nan_ieee754(
 ) -> None:
     codigo_int = textwrap.dedent(
         """
-        função principal() -> inteiro_64:
+        função principal devolve inteiro_64:
             inteiro_64 grande = 1000000
             inteiro_64 neg = -1000000
             devolver (grande + neg) + 42
@@ -231,21 +231,21 @@ def test_arm64_literais_grandes_e_nan_ieee754(
 
     codigo_nan = textwrap.dedent(
         """
-        função principal() -> inteiro_64:
+        função principal devolve inteiro_64:
             decimal zero = 0.0
             decimal nan = zero / zero
             inteiro_64 ok = 1
-            se nan == nan:
+            se nan igual nan:
                 ok = 0
-            se nan < 1.0:
+            se nan menor_que 1.0:
                 ok = 0
-            se nan <= 1.0:
+            se nan menor_ou_igual 1.0:
                 ok = 0
-            se nan > 1.0:
+            se nan maior_que 1.0:
                 ok = 0
-            se nan >= 1.0:
+            se nan maior_ou_igual 1.0:
                 ok = 0
-            se não (nan != nan):
+            se não (nan diferente nan):
                 ok = 0
             devolver ok
         """
@@ -262,7 +262,7 @@ def test_lexico_e_ferramentas_sem_falsos_positivos(tabela_x86_64: TabelaArquitet
     # Variáveis minúsculas válidas e '\t' dentro de string não devem falhar
     codigo = textwrap.dedent(
         """
-        função principal() -> inteiro_64:
+        função principal devolve inteiro_64:
             inteiro_64 valor = 10
             inteiro_64 total = 20
             inteiro_64 conta = 12
@@ -274,11 +274,11 @@ def test_lexico_e_ferramentas_sem_falsos_positivos(tabela_x86_64: TabelaArquitet
 
     # Termos reservados mal acentuados ('funcao', 'nao', 'dicionario') devem exigir rigor ortográfico
     with pytest.raises(ErroLexico, match="função"):
-        compilar_nivel3("função principal() -> inteiro_64:\n    inteiro_64 funcao = 1\n    devolver funcao\n", tabela_x86_64)
+        compilar_nivel3("função principal devolve inteiro_64:\n    inteiro_64 funcao = 1\n    devolver funcao\n", tabela_x86_64)
 
     # 0x vazio deve lançar ErroLexico (não ValueError)
     with pytest.raises(ErroLexico, match="inválido"):
-        compilar_nivel2("função principal() -> inteiro_64:\n    devolver 0x\n", tabela_x86_64)
+        compilar_nivel2("função principal devolve inteiro_64:\n    devolver 0x\n", tabela_x86_64)
 
     # Comentários não devem enganar detetar_nivel_codigo
     codigo_n1 = "; Calcula o máximo usando escrever\nmover_valor(acumulador, 1)\nretornar()\n"

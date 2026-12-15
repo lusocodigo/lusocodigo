@@ -371,7 +371,7 @@ class _VerificadorTiposN2:
             if t_esq == "decimal" and t_dir == "decimal":
                 if expr.operador in {"+", "-", "*", "/"}:
                     return self._registar(expr, "decimal")
-                if expr.operador in {"==", "!=", "<", "<=", ">", ">="}:
+                if expr.operador in {"igual", "diferente", "menor_que", "menor_ou_igual", "maior_que", "maior_ou_igual"}:
                     return self._registar(expr, "inteiro_64")
                 raise ErroTipo(
                     f"Operador '{expr.operador}' não é suportado para valores 'decimal'.",
@@ -383,7 +383,7 @@ class _VerificadorTiposN2:
                     "Use para_decimal(...) ou para_inteiro(...).",
                     linha=expr.linha,
                 )
-            if expr.operador in {"==", "!="} and (
+            if expr.operador in {"igual", "diferente"} and (
                 (t_esq == "ponteiro" and t_dir == "ponteiro")
                 or (t_esq == "ponteiro" and _eh_ponteiro_nulo(expr.direita))
                 or (t_dir == "ponteiro" and _eh_ponteiro_nulo(expr.esquerda))

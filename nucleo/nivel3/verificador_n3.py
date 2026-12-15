@@ -533,12 +533,12 @@ class _VerificadorTiposN3:
             t_dir = self._inferir_expressao(expr.direita, escopos)
             if expr.operador == "+" and t_esq == "texto" and t_dir == "texto":
                 return self._registar_tipo(expr, "texto")
-            if expr.operador in {"==", "!="} and t_esq == "texto" and t_dir == "texto":
+            if expr.operador in {"igual", "diferente"} and t_esq == "texto" and t_dir == "texto":
                 return self._registar_tipo(expr, "inteiro_64")
             # Permite comparar ponteiros ou estruturas com o valor nulo (0).
             eh_ptr_esq = t_esq == "ponteiro" or t_esq in self.estruturas
             eh_ptr_dir = t_dir == "ponteiro" or t_dir in self.estruturas
-            if expr.operador in {"==", "!="} and (
+            if expr.operador in {"igual", "diferente"} and (
                 (t_esq == "ponteiro" and t_dir == "ponteiro")
                 or (eh_ptr_esq and isinstance(expr.direita, LiteralInteiro) and expr.direita.valor == 0)
                 or (eh_ptr_dir and isinstance(expr.esquerda, LiteralInteiro) and expr.esquerda.valor == 0)
@@ -547,7 +547,7 @@ class _VerificadorTiposN3:
             if t_esq == "decimal" and t_dir == "decimal":
                 if expr.operador in {"+", "-", "*", "/"}:
                     return self._registar_tipo(expr, "decimal")
-                if expr.operador in {"==", "!=", "<", "<=", ">", ">="}:
+                if expr.operador in {"igual", "diferente", "menor_que", "menor_ou_igual", "maior_que", "maior_ou_igual"}:
                     return self._registar_tipo(expr, "inteiro_64")
                 raise ErroTipo(f"Operador '{expr.operador}' não é suportado para 'decimal'.", linha=expr.linha)
             if t_esq == "decimal" or t_dir == "decimal":

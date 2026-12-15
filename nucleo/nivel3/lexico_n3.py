@@ -38,17 +38,33 @@ PALAVRAS_CHAVE_N3: frozenset[str] = frozenset(
         "fraco",
         "estrutura",
         "devolver",
+        "devolve",
         "se",
         "se_não_se",
         "se_não",
         "enquanto",
         "para_cada",
+        "de",
+        "até",
         "quebrar",
         "continuar",
         "em",
         "e",
         "ou",
         "não",
+        "igual",
+        "diferente",
+        "menor_que",
+        "maior_que",
+        "menor_ou_igual",
+        "maior_ou_igual",
+        "resto",
+        "e_bit",
+        "ou_bit",
+        "ou_exclusivo_bit",
+        "inverter_bits",
+        "deslocar_esquerda",
+        "deslocar_direita",
         "importar",
         "alocar_memória",
         "libertar_memória",
@@ -113,8 +129,6 @@ class TipoTokenN3(Enum):
     TEXTO_LITERAL = "TEXTO_LITERAL"
     BLOCO_MAQUINA = "BLOCO_MAQUINA"
     OPERADOR = "OPERADOR"
-    SETA = "SETA"
-    INTERVALO = "INTERVALO"
     PONTO = "PONTO"
     ABRE_PARENTESE = "ABRE_PARENTESE"
     FECHA_PARENTESE = "FECHA_PARENTESE"
@@ -143,7 +157,7 @@ class TokenN3:
 
 # Expressão regular para reconhecer o cabeçalho de um bloco de montagem embutido.
 _PADRAO_CABECALHO_MONTADOR_N3 = re.compile(
-    r'^(montador_in[íi]cio)(?:\s*\((.*)\))?\s*:?$'
+    r'^(montador_in[íi]cio)(?:\s+(\(.*\)|[A-Za-z0-9_]+))?\s*:?$'
 )
 
 
@@ -152,8 +166,16 @@ def _analisar_cabecalho_montador_n3(
     num_linha: int,
     coluna: int,
 ) -> tuple[bool, str | None]:
-    """Verifica se a linha abre um bloco ``montador_início`` e extrai a arquitetura alvo."""
-    m = _PADRAO_CABECALHO_MONTADOR_N3.fullmatch(conteudo.strip())
+    """Verifica se a linha abre um bloco ``montador_início [arquitetura]:`` e extrai a arquitetura alvo."""
+    limpo = conteudo.strip()
+    if re.match(r'^montador_in[íi]cio\s*\(', limpo):
+        raise ErroLexico(
+            "Sintaxe antiga com parênteses em 'montador_início' não é permitida; "
+            "use 'montador_início x86_64:' ou 'montador_início:'.",
+            linha=num_linha,
+            coluna=coluna,
+        )
+    m = _PADRAO_CABECALHO_MONTADOR_N3.fullmatch(limpo)
     if m is None:
         return False, None
     palavra = m.group(1)
@@ -167,20 +189,9 @@ def _analisar_cabecalho_montador_n3(
     arg = m.group(2)
     if arg is None:
         return True, None
-    arg_limpo = arg.strip()
-    if len(arg_limpo) < 3 or not (arg_limpo.startswith('"') and arg_limpo.endswith('"')):
-        raise ErroLexico(
-            "O alvo de montador_início(\"arquitetura\") deve ser uma cadeia entre aspas.",
-            linha=num_linha,
-            coluna=coluna,
-        )
-    alvo = arg_limpo[1:-1].strip()
+    alvo = arg.strip()
     if not alvo:
-        raise ErroLexico(
-            "O alvo de montador_início(\"arquitetura\") não pode estar vazio.",
-            linha=num_linha,
-            coluna=coluna,
-        )
+        return True, None
     return True, alvo
 
 
@@ -227,9 +238,9 @@ def _expandir_indentacao_tabs_n3(linha_texto: str) -> str:
 
 
 def _linha_vazia_ou_comentario(linha_texto: str) -> bool:
-    """Indica se a linha contém apenas espaços ou começa por um comentário (``;``, ``//`` ou ``#``)."""
+    """Indica se a linha contém apenas espaços ou começa por um comentário (`;`)."""
     s = linha_texto.lstrip(" ")
-    return s == "" or s.startswith(";") or s.startswith("//") or s.startswith("#")
+    return s == "" or s.startswith(";")
 
 
 def analisar_lexico_nivel3(codigo_fonte: str) -> list[TokenN3]:
@@ -325,29 +336,46 @@ def analisar_lexico_nivel3(codigo_fonte: str) -> list[TokenN3]:
                     )
                 break
             if ch == "#" or (ch == "/" and pos + 1 < comp and conteudo[pos + 1] == "/"):
-                break
+                marcador = "#" if ch == "#" else "//"
+                raise ErroLexico(
+                    f"Marcador de comentário '{marcador}' não é permitido; use ';' para comentários.",
+                    linha=num_linha,
+                    coluna=col,
+                )
 
-            # Operadores e delimitadores compostos de dois caracteres têm prioridade sobre os simples.
+            # Operadores e delimitadores simbólicos substituídos por palavras em português são rejeitados.
             dois = conteudo[pos : pos + 2]
-            if dois == "->":
-                tokens.append(TokenN3(TipoTokenN3.SETA, "->", num_linha, col))
-                pos += 2
-                continue
-            if dois == "..":
-                tokens.append(TokenN3(TipoTokenN3.INTERVALO, "..", num_linha, col))
-                pos += 2
-                continue
-            if dois in {"==", "!=", "<=", ">=", "<<", ">>"}:
-                tokens.append(TokenN3(TipoTokenN3.OPERADOR, dois, num_linha, col))
-                pos += 2
-                continue
+            _mensagens_dois = {
+                "->": "Símbolo '->' não é permitido; use 'devolve'.",
+                "..": "Operador '..' não é permitido; use 'de <início> até <fim>'.",
+                "==": "Operador '==' não é permitido; use 'igual'.",
+                "!=": "Operador '!=' não é permitido; use 'diferente'.",
+                "<=": "Operador '<=' não é permitido; use 'menor_ou_igual'.",
+                ">=": "Operador '>=' não é permitido; use 'maior_ou_igual'.",
+                "<<": "Operador '<<' não é permitido; use 'deslocar_esquerda'.",
+                ">>": "Operador '>>' não é permitido; use 'deslocar_direita'.",
+            }
+            if dois in _mensagens_dois:
+                raise ErroLexico(_mensagens_dois[dois], linha=num_linha, coluna=col)
 
             if ch == ".":
                 tokens.append(TokenN3(TipoTokenN3.PONTO, ".", num_linha, col))
                 pos += 1
                 continue
 
-            if ch in {"+", "-", "*", "/", "%", "<", ">", "=", "&", "|", "^", "~"}:
+            _mensagens_um = {
+                "<": "Operador '<' não é permitido; use 'menor_que'.",
+                ">": "Operador '>' não é permitido; use 'maior_que'.",
+                "%": "Operador '%' não é permitido; use 'resto'.",
+                "&": "Operador '&' não é permitido; use 'e_bit'.",
+                "|": "Operador '|' não é permitido; use 'ou_bit'.",
+                "^": "Operador '^' não é permitido; use 'ou_exclusivo_bit'.",
+                "~": "Operador '~' não é permitido; use 'inverter_bits'.",
+            }
+            if ch in _mensagens_um:
+                raise ErroLexico(_mensagens_um[ch], linha=num_linha, coluna=col)
+
+            if ch in {"+", "-", "*", "/", "="}:
                 tokens.append(TokenN3(TipoTokenN3.OPERADOR, ch, num_linha, col))
                 pos += 1
                 continue

@@ -48,33 +48,33 @@ def test_p1_senao_se_quebrar_continuar_booleano_e_bits_n2_execucao_pe(
     tabela_arm64: TabelaArquitetura,
 ) -> None:
     codigo = """
-função classificar(inteiro_64 n) -> inteiro_64:
-    se n < 0:
+função classificar(inteiro_64 n) devolve inteiro_64:
+    se n menor_que 0:
         devolver 10
-    se_não_se n == 0:
+    se_não_se n igual 0:
         devolver 20
-    se_não_se n < 5:
+    se_não_se n menor_que 5:
         devolver 30
     se_não:
         devolver 40
 
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     booleano ativo = verdadeiro
     booleano desligado = falso
     inteiro_64 soma = 0
-    para_cada inteiro_64 i em 1..10:
-        se i == 3:
+    para_cada inteiro_64 i de 1 até 10:
+        se i igual 3:
             continuar
-        se i == 6:
+        se i igual 6:
             quebrar
         soma = soma + i
-    // soma = 1 + 2 + 4 + 5 = 12
-    inteiro_64 bits = ((5 & 3) | (8 ^ 1)) << 1
-    // (1 | 9) << 1 = 9 << 1 = 18
-    inteiro_64 inv = (~0) & 3
-    // inv = 3
-    inteiro_64 desl_dir = 32 >> 2
-    // desl_dir = 8
+    ; soma = 1 + 2 + 4 + 5 = 12
+    inteiro_64 bits = ((5 e_bit 3) ou_bit (8 ou_exclusivo_bit 1)) deslocar_esquerda 1
+    ; (1 ou_bit 9) deslocar_esquerda 1 = 9 deslocar_esquerda 1 = 18
+    inteiro_64 inv = (inverter_bits 0) e_bit 3
+    ; inv = 3
+    inteiro_64 desl_dir = 32 deslocar_direita 2
+    ; desl_dir = 8
     se ativo e não desligado:
         devolver soma + bits + inv + desl_dir + classificar(2)
     devolver 0
@@ -97,18 +97,18 @@ def test_p1_mais_de_4_parametros_e_mais_de_32_locais_pe_e_arm64(
     linhas_vars = "\n".join(f"    inteiro_64 v{i} = {i}" for i in range(1, 39))
     soma_vars = " + ".join(f"v{i}" for i in range(1, 39))
     codigo = f"""
-função somar_seis(inteiro_64 a, inteiro_64 b, inteiro_64 c, inteiro_64 d, inteiro_64 p5, inteiro_64 f) -> inteiro_64:
+função somar_seis(inteiro_64 a, inteiro_64 b, inteiro_64 c, inteiro_64 d, inteiro_64 p5, inteiro_64 f) devolve inteiro_64:
     devolver a + b + c + d + p5 + f
 
-função muitas_locais() -> inteiro_64:
+função muitas_locais devolve inteiro_64:
 {linhas_vars}
     devolver {soma_vars}
 
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     inteiro_64 s6 = somar_seis(1, 2, 3, 4, 5, 6)
-    // s6 = 21
+    ; s6 = 21
     inteiro_64 ml = muitas_locais()
-    // 1..38 -> 38*39/2 = 741
+    ; 1..38 -> 38*39/2 = 741
     devolver (ml - 700) + s6
 """
     # (741 - 700) + 21 = 62
@@ -125,11 +125,11 @@ def test_p1_analise_retorno_definitivo_rejeita_funcao_sem_devolver(
     tabela_x86_64: TabelaArquitetura,
 ) -> None:
     codigo = """
-função incompleta(inteiro_64 x) -> inteiro_64:
-    se x > 0:
+função incompleta(inteiro_64 x) devolve inteiro_64:
+    se x maior_que 0:
         devolver 1
 
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     devolver incompleta(5)
 """
     with pytest.raises(ErroTipo, match="devolver"):
@@ -141,7 +141,7 @@ função principal() -> inteiro_64:
 
 def test_p1_quebrar_fora_de_ciclo_rejeitado(tabela_x86_64: TabelaArquitetura) -> None:
     codigo = """
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     quebrar
     devolver 0
 """
@@ -153,7 +153,7 @@ def test_p1_modulos_importar_e_ciclo(tmp_path: Path, tabela_x86_64: TabelaArquit
     mod_math = tmp_path / "matematica.luso"
     mod_math.write_text(
         """
-função triplicar(inteiro_64 x) -> inteiro_64:
+função triplicar(inteiro_64 x) devolve inteiro_64:
     devolver x * 3
 """,
         encoding="utf-8",
@@ -163,7 +163,7 @@ função triplicar(inteiro_64 x) -> inteiro_64:
         """
 importar "matematica.luso"
 
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     escrever_linha("Módulo OK")
     devolver triplicar(14)
 """,
@@ -178,8 +178,8 @@ função principal() -> inteiro_64:
     # Teste de ciclo
     a = tmp_path / "a.luso"
     b = tmp_path / "b.luso"
-    a.write_text('importar "b.luso"\nfunção fa() -> inteiro_64:\n    devolver 1\n', encoding="utf-8")
-    b.write_text('importar "a.luso"\nfunção fb() -> inteiro_64:\n    devolver 2\n', encoding="utf-8")
+    a.write_text('importar "b.luso"\nfunção fa devolve inteiro_64:\n    devolver 1\n', encoding="utf-8")
+    b.write_text('importar "a.luso"\nfunção fb devolve inteiro_64:\n    devolver 2\n', encoding="utf-8")
     with pytest.raises(ErroLusoCodigo, match="Ciclo"):
         resolver_importacoes(a.read_text(encoding="utf-8"), diretorio_base=tmp_path)
 
@@ -189,7 +189,7 @@ def test_p1_n3_conversoes_texto_ler_linha_quebrar_continuar_pe(
     tabela_x86_64: TabelaArquitetura,
 ) -> None:
     codigo = """
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     texto nome = ler_linha()
     texto t_int = inteiro_para_texto(-42)
     texto t_dec = decimal_para_texto(3.14)
@@ -197,12 +197,12 @@ função principal() -> inteiro_64:
     lista nums = [10, 20, 30, 40]
     inteiro_64 total = 0
     para_cada inteiro_64 v em nums:
-        se v == 20:
+        se v igual 20:
             continuar
-        se v == 40:
+        se v igual 40:
             quebrar
         total = total + v
-    // total = 10 + 30 = 40
+    ; total = 10 + 30 = 40
     devolver total
 """
     res = compilar_nivel3(codigo, tabela_x86_64)
@@ -247,10 +247,10 @@ estrutura Ponto:
     inteiro_64 x
     inteiro_64 y
 
-função somar_pontos(Ponto p) -> inteiro_64:
+função somar_pontos(Ponto p) devolve inteiro_64:
     devolver p.x + p.y
 
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     Ponto q = Ponto(3, 4)
     devolver somar_pontos(q)
 """

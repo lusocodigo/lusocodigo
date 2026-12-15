@@ -30,7 +30,7 @@ Os **níveis de abstração** funcionam como uma escada de conversão direta ped
 | Nível | Nome | Para que serve? | Exemplo do que escreves |
 |-------|------|-----------------|------------------------|
 | **3** | **Alto Nível** | Programas completos no dia a dia: texto, listas dinâmicas, dicionários, estruturas e biblioteca padrão, com gestão automática de memória por contagem de referências. | `escrever_linha("Olá!")`, `estrutura Aluno:`, `lista notas = [15, 18]` |
-| **2** | **Estruturado** | Programação próxima da máquina com funções, ciclos, tipos inteiros de largura fixa e gestão explícita de memória (`alocar_memória`). | `função soma(inteiro_64 a, inteiro_64 b) -> inteiro_64:` |
+| **2** | **Estruturado** | Programação próxima da máquina com funções, ciclos, tipos inteiros de largura fixa e gestão explícita de memória (`alocar_memória`). | `função soma(inteiro_64 a, inteiro_64 b) devolve inteiro_64:` |
 | **1** | **Linguagem de Montagem Multi-Arquitetura (Portátil)** | Instruções de baixo nível usando **registos universais** (`acumulador`, `contador`, `dados`), com ordem uniforme (`origem → destino`) e separadores por preposições oficiais em minúsculas ou vírgulas, sem parênteses. O compilador traduz automaticamente para `x86_64`, `arm64`, `riscv64`, `avr`, entre outras arquiteturas. | `mover_valor 10 para acumulador` ou `somar contador em acumulador` |
 | **0.4** | **Linguagem de Montagem Luso (Ordem Uniforme)** | Rigor 1-para-1 com um modelo de processador (`.arquitetura` e `.modelo`, sem síntese), com **ordem uniforme de destino no fim** (`origem → destino` e `esquerda, direita → destino`) e preposições oficiais (`para`, `em`, `com`, `de`) ou vírgulas, sem parênteses. | `.nível 0.4`, `mover_valor 42 para registo_acumulador_64` |
 | **0.3** | **Linguagem de Montagem Direta de Processador (Clássico)** | Linguagem de montagem direta 1-para-1 para **uma arquitetura e um modelo específico de processador** (`.arquitetura` e `.modelo`). Usa apenas vírgulas, a ordem nativa dos operandos e os códigos de operação reais desse processador, sem registos universais, sem parênteses nem síntese oculta. | `.nível 0.3`, `.modelo x86_64_generico`, `mover_valor registo_acumulador_64, 42` |
@@ -97,14 +97,14 @@ Cria um ficheiro chamado `ola.luso` (guardado em codificação universal de text
 ```luso
 ; O meu primeiro programa em LusoCódigo (Nível 3)
 
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     escrever_linha("Olá, Mundo!")
     devolver 0
 ```
 
 Vamos perceber cada parte:
-- `; ...` — um **comentário** (o computador ignora; serve apenas para explicar o código a humanos). Também podes usar `# ...` ou `// ...`.
-- `função principal() -> inteiro_64:` — o ponto de entrada obrigatório do programa. Devolve um número inteiro (`inteiro_64`) ao sistema operativo.
+- `; ...` — um **comentário** (o computador ignora; serve apenas para explicar o código a humanos).
+- `função principal devolve inteiro_64:` — o ponto de entrada obrigatório do programa. Devolve um número inteiro (`inteiro_64`) ao sistema operativo.
 - **Indentação (4 espaços):** as instruções dentro da função têm de estar avançadas (4 espaços à direita). É assim que o LusoCódigo sabe o que pertence à função.
 - `escrever_linha("Olá, Mundo!")` — imprime a frase no ecrã e muda de linha.
 - `devolver 0` — indica que o programa terminou sem erros (`0` significa sucesso).
@@ -148,22 +148,23 @@ Uma **variável** é uma caixa com nome e tipo fixo onde guardas um valor. No Lu
 
 ### 4.2 Operadores
 
-- **Aritméticos:** `+` (soma), `-` (subtração), `*` (multiplicação), `/` (divisão), `%` (resto da divisão inteira).
-- **Comparação (devolvem `booleano`):** `==` (igual), `!=` (diferente), `<`, `<=`, `>`, `>=`.
+- **Aritméticos:** `+` (soma), `-` (subtração), `*` (multiplicação), `/` (divisão), `resto` (resto da divisão inteira).
+- **Comparação (devolvem `booleano`):** `igual`, `diferente`, `menor_que`, `menor_ou_igual`, `maior_que`, `maior_ou_igual`.
 - **Lógicos (sempre em português!):**
   - `e` — verdadeiro apenas se **ambas** as condições forem verdadeiras;
   - `ou` — verdadeiro se **pelo menos uma** condição for verdadeira;
   - `não` — inverte o valor lógico (`não falso` dá `verdadeiro`).
+- **Bit a bit:** `e_bit`, `ou_bit`, `ou_exclusivo_bit`, `inverter_bits`, `deslocar_esquerda`, `deslocar_direita`.
 
 ```luso
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     inteiro_64 idade = 20
     booleano tem_bilhete = verdadeiro
 
-    se idade >= 18 e tem_bilhete:
+    se idade maior_ou_igual 18 e tem_bilhete:
         escrever_linha("Entrada permitida.")
 
-    se não (idade < 12) ou tem_bilhete:
+    se não (idade menor_que 12) ou tem_bilhete:
         escrever_linha("Condição válida.")
 
     devolver 0
@@ -179,7 +180,7 @@ Como o LusoCódigo tem tipagem estática, não mistura números diretamente com 
 - `para_inteiro(x)` — converte um `decimal` para `inteiro_64` (trunca a parte decimal).
 
 ```luso
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     inteiro_64 unidades = 3
     decimal preço = 4.50
     decimal total = para_decimal(unidades) * preço
@@ -196,12 +197,12 @@ função principal() -> inteiro_64:
 ### 5.1 Decisões: `se`, `se_não_se` e `se_não`
 
 ```luso
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     inteiro_64 nota = 16
 
-    se nota >= 18:
+    se nota maior_ou_igual 18:
         escrever_linha("Excelente!")
-    se_não_se nota >= 10:
+    se_não_se nota maior_ou_igual 10:
         escrever_linha("Aprovado.")
     se_não:
         escrever_linha("Reprovado.")
@@ -214,27 +215,27 @@ função principal() -> inteiro_64:
 O bloco dentro de `enquanto` repete-se **enquanto** a condição for verdadeira:
 
 ```luso
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     inteiro_64 contador = 1
-    enquanto contador <= 5:
+    enquanto contador menor_ou_igual 5:
         escrever_linha("Passo: " + inteiro_para_texto(contador))
         contador = contador + 1
     devolver 0
 ```
 
-### 5.3 Repetição por intervalo ou coleção: `para_cada ... em ...`
+### 5.3 Repetição por intervalo ou coleção: `para_cada`
 
-Podes usar `para_cada` com um intervalo numérico (`inicio..fim`, em que `fim` é exclusivo, ou seja, `1..6` percorre `1, 2, 3, 4, 5`) ou sobre uma `lista` / `texto`:
+Podes usar `para_cada` com um intervalo numérico (`de inicio até fim`, em que `fim` é exclusivo, ou seja, `de 1 até 6` percorre `1, 2, 3, 4, 5`) ou sobre uma `lista` / `texto` (`em coleção`):
 
 - `quebrar` — sai imediatamente do ciclo;
 - `continuar` — salta o resto da volta atual e passa à próxima iteração.
 
 ```luso
-função principal() -> inteiro_64:
-    para_cada inteiro_64 n em 1..11:
-        se n == 3:
+função principal devolve inteiro_64:
+    para_cada inteiro_64 n de 1 até 11:
+        se n igual 3:
             continuar    ; salta o 3
-        se n == 7:
+        se n igual 7:
             quebrar      ; termina o ciclo ao chegar ao 7
         escrever_linha(inteiro_para_texto(n))
     devolver 0
@@ -249,13 +250,13 @@ função principal() -> inteiro_64:
 Uma função recebe parâmetros com tipo e devolve um resultado (ou `vazio` se não devolver nada):
 
 ```luso
-função dobrar(inteiro_64 x) -> inteiro_64:
+função dobrar(inteiro_64 x) devolve inteiro_64:
     devolver x * 2
 
-função saudar(texto nome) -> vazio:
+função saudar(texto nome) devolve vazio:
     escrever_linha("Bom dia, " + nome + "!")
 
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     saudar("Inês")
     escrever_linha("Dobro de 7 = " + inteiro_para_texto(dobrar(7)))
     devolver 0
@@ -271,7 +272,7 @@ Na sintaxe atual do LusoCódigo, o tipo `lista` representa uma lista dinâmica d
 - `somar_lista(minha_lista)` — soma todos os elementos.
 
 ```luso
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     lista pontuações = [10, 20, 30]
     adicionar(pontuações, 40)
     inteiro_64 último = remover_último(pontuações)
@@ -289,7 +290,7 @@ O tipo `dicionário` representa um mapa associativo dinâmico (equivalente conce
 - `contém_chave(mapa, chave)` — verifica se a chave existe (`1` se existe, `0` se não existe).
 
 ```luso
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     dicionário armazem = {"maçãs": 12, "peras": 8}
     armazem["laranjas"] = 15
 
@@ -308,7 +309,7 @@ estrutura Livro:
     inteiro_64 páginas
     decimal preço
 
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     Livro obra = Livro("Os Lusíadas", 320, 14.90)
     escrever_linha("Título: " + obra.título)
     escrever_linha("Páginas: " + inteiro_para_texto(obra.páginas))
@@ -338,7 +339,7 @@ importar "padrão/colecoes.luso" como col
 importar "padrão/texto.luso" como txt
 importar "padrão/formatacao.luso" como fmt
 
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     texto código = "PT-2026"
     se txt.começa_com(código, "PT-"):
         escrever_linha("Código português válido!")
@@ -390,10 +391,10 @@ No Nível 2 não existem `estrutura`, `lista`, `dicionário` nem `texto` dinâmi
 
 ```luso
 ; Nível 2 — Soma do dobro de dois inteiros
-função somar_dobro(inteiro_64 a, inteiro_64 b) -> inteiro_64:
+função somar_dobro(inteiro_64 a, inteiro_64 b) devolve inteiro_64:
     devolver (a + b) * 2
 
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     devolver somar_dobro(10, 11)
 ```
 
@@ -561,13 +562,13 @@ Tenta resolver cada exercício num ficheiro `.luso` antes de ver a solução!
 
 ### Exercício 1 — Calculadora de Média e Classificação
 
-**Enunciado:** Cria um programa no Nível 3 que guarde duas notas inteiras (`14` e `17`), calcule a média em `decimal`, imprima a média com `decimal_para_texto` e classifique o resultado usando `se` / `se_não_se` / `se_não` (`Bom` se `>= 14.0`, `Suficiente` se `>= 10.0`, `Insuficiente` caso contrário).
+**Enunciado:** Cria um programa no Nível 3 que guarde duas notas inteiras (`14` e `17`), calcule a média em `decimal`, imprima a média com `decimal_para_texto` e classifique o resultado usando `se` / `se_não_se` / `se_não` (`Bom` se `maior_ou_igual 14.0`, `Suficiente` se `maior_ou_igual 10.0`, `Insuficiente` caso contrário).
 
 <details>
 <summary>Ver solução completa (<code>ex1_media.luso</code>)</summary>
 
 ```luso
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     inteiro_64 nota1 = 14
     inteiro_64 nota2 = 17
     decimal média = para_decimal(nota1 + nota2) / 2.0
@@ -575,9 +576,9 @@ função principal() -> inteiro_64:
     escrever("Média: ")
     escrever_linha(decimal_para_texto(média))
 
-    se média >= 14.0:
+    se média maior_ou_igual 14.0:
         escrever_linha("Classificação: Bom")
-    se_não_se média >= 10.0:
+    se_não_se média maior_ou_igual 10.0:
         escrever_linha("Classificação: Suficiente")
     se_não:
         escrever_linha("Classificação: Insuficiente")
@@ -591,7 +592,7 @@ função principal() -> inteiro_64:
 
 ### Exercício 2 — Soma de Números Pares com `para_cada`, `continuar` e `quebrar`
 
-**Enunciado:** Importa `padrão/matematica.luso` como `mat`. Percorre os números de `1` a `10` (`1..11`). Se o número for `9`, interrompe o ciclo com `quebrar`. Se não for par (`mat.é_par`), salta com `continuar`. Soma os restantes números pares e devolve o total (`2 + 4 + 6 + 8 = 20`).
+**Enunciado:** Importa `padrão/matematica.luso` como `mat`. Percorre os números de `1` até `11` (`de 1 até 11`). Se o número for `9`, interrompe o ciclo com `quebrar`. Se não for par (`mat.é_par`), salta com `continuar`. Soma os restantes números pares e devolve o total (`2 + 4 + 6 + 8 = 20`).
 
 <details>
 <summary>Ver solução completa (<code>ex2_pares.luso</code>)</summary>
@@ -599,11 +600,11 @@ função principal() -> inteiro_64:
 ```luso
 importar "padrão/matematica.luso" como mat
 
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     inteiro_64 soma_pares = 0
 
-    para_cada inteiro_64 n em 1..11:
-        se n == 9:
+    para_cada inteiro_64 n de 1 até 11:
+        se n igual 9:
             quebrar
         se não mat.é_par(n):
             continuar
@@ -630,7 +631,7 @@ importar "padrão/colecoes.luso" como col
 importar "padrão/matematica.luso" como mat
 importar "padrão/formatacao.luso" como fmt
 
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     lista temperaturas = [18, 22, 25, 19]
     adicionar(temperaturas, 99)
     inteiro_64 descartada = remover_último(temperaturas)
@@ -668,7 +669,7 @@ estrutura Aluno:
     texto código
     texto nome
 
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     Aluno a = Aluno("AL-101", "Mariana Silva")
     dicionário notas = {"Mariana Silva": 18, "João Costa": 15}
 
@@ -699,7 +700,7 @@ função principal() -> inteiro_64:
 ```luso
 importar "padrão/matematica.luso" como mat
 
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     inteiro_64 resultado = mat.potência(2, 5)
     escrever("2 elevado a 5 = ")
     escrever_linha(inteiro_para_texto(resultado))

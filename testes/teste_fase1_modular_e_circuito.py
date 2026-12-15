@@ -209,13 +209,13 @@ def test_montador_inicio_condicional_multi_arquitetura(
     tabela_arm64: TabelaArquitetura,
 ) -> None:
     codigo_n2 = """
-    função principal() -> inteiro_64:
+    função principal devolve inteiro_64:
         inteiro_64 res = 0
-        montador_início("x86_64"):
+        montador_início x86_64:
             mover_valor 30, registo_acumulador_32
             guardar_memória acumulador, [ponteiro_base - 8]
         montador_fim
-        montador_início("arm64"):
+        montador_início arm64:
             mover_valor 77, acumulador
             guardar_memória acumulador, [ponteiro_base - 8]
         montador_fim
@@ -239,25 +239,25 @@ def test_montador_inicio_condicional_multi_arquitetura(
 
 
 def test_nivel3_preserva_montador_inicio_condicional_e_ortografia() -> None:
-    codigo_n3 = """função principal() -> inteiro_64:
-    montador_início("x86_64"):
+    codigo_n3 = """função principal devolve inteiro_64:
+    montador_início x86_64:
         mover_valor 1, acumulador
     montador_fim
     devolver 0
 """
     traduzido = traduzir_nivel3_para_nivel2(codigo_n3)
-    assert 'montador_início("x86_64"):' in traduzido
+    assert 'montador_início x86_64:' in traduzido
     assert "montador_fim" in traduzido
 
     vocab = VocabularioLusoCodigo()
     erros = vocab.encontrar_erros_acentuacao(
-        'função principal() -> inteiro_64:\n    montador_inicio("x86_64"):\n    montador_fim\n    devolver 0\n'
+        'função principal devolve inteiro_64:\n    montador_inicio("x86_64"):\n    montador_fim\n    devolver 0\n'
     )
     assert any(e.sugestao == "montador_início" for e in erros)
 
     with pytest.raises(ErroLexico, match="montador_início"):
         compilar_nivel2(
-            'função principal() -> inteiro_64:\n    montador_inicio("x86_64"):\n    montador_fim\n    devolver 0\n',
+            'função principal devolve inteiro_64:\n    montador_inicio("x86_64"):\n    montador_fim\n    devolver 0\n',
             carregar_tabela_arquivo(Path(__file__).resolve().parent.parent / "tabelas_arquitetura" / "x86_64.json"),
         )
 

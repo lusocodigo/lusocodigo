@@ -8,8 +8,8 @@
 ;   n - número inteiro de 64 dígitos binários não negativo.
 ; Devolve: o valor de n! (devolve 1 no caso base n <= 1).
 ; Conceito: decomposição recursiva com caso base (`se`) e passo recursivo (`se_não`).
-função fatorial(inteiro_64 n) -> inteiro_64:
-    se n <= 1:
+função fatorial(inteiro_64 n) devolve inteiro_64:
+    se n menor_ou_igual 1:
         devolver 1
     se_não:
         devolver n * fatorial(n - 1)
@@ -18,5 +18,5 @@ função fatorial(inteiro_64 n) -> inteiro_64:
 ; Parâmetros: nenhum.
 ; Devolve: código de estado obtido pelo cálculo de 5! (120).
 ; Conceito: invocação de função tipada a partir de `principal()`.
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     devolver fatorial(5)

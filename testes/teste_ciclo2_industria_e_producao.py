@@ -106,7 +106,7 @@ def test_desmontador_roundtrip_6502_abs_xy_e_arm64_ubfm() -> None:
 def test_simulador_n3_completo_e_instrucoes_riscv_z80_6502() -> None:
     tabela_x64 = carregar_tabela_arquivo(_DIR_TABELAS / "x86_64.json")
     codigo_n3 = """
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     texto s = "Luso" + "Código"
     lista lst = [10, 20, 30]
     adicionar(lst, 40)
@@ -170,7 +170,7 @@ def test_decimal_notacao_cientifica_inf_e_detecao_bytes(
     assert detetar_nivel_codigo('octetos "Olá"\nmover_valor(acumulador, 1)\n') == 1
 
     codigo = """
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     decimal grande = 10000000000000000.0
     decimal zero = 0.0
     decimal inf = 1.0 / zero
@@ -193,20 +193,20 @@ def test_heap_os_dinamico_maior_que_256kib_e_splitting_pe(
     tabela_x86_64: TabelaArquitetura,
 ) -> None:
     codigo_n2 = """
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     ponteiro big1 = alocar_memória(300000)
-    se big1 == 0:
+    se big1 igual 0:
         devolver 1
     big1[0] = 77
     big1[37000] = 99
     ponteiro big2 = alocar_memória(300000)
-    se big2 == 0:
+    se big2 igual 0:
         devolver 2
     big2[0] = 11
     libertar_memória(big1)
     ponteiro sub1 = alocar_memória(64)
     ponteiro sub2 = alocar_memória(64)
-    se sub1 == 0 ou sub2 == 0:
+    se sub1 igual 0 ou sub2 igual 0:
         devolver 3
     sub1[0] = 10
     sub2[0] = 20
@@ -223,7 +223,7 @@ def test_largura_reais_inteiros_e_booleano_e_fraco_arc(
     tabela_x86_64: TabelaArquitetura,
 ) -> None:
     codigo_n2 = """
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     inteiro_8 x = 127
     x = x + 1
     booleano b = verdadeiro
@@ -241,7 +241,7 @@ estrutura No:
     inteiro_64 valor
     fraco No irmao
 
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     No a = No(10, 0)
     No b = No(20, a)
     a.irmao = b
@@ -263,7 +263,7 @@ def test_wsl_ld_ligacao_dois_objetos_e_pt_gnu_stack_e_heap_mmap(
     bib_luso = tmp_path / "bib.luso"
     bib_luso.write_text(
         """
-função somar_dobro(inteiro_64 a, inteiro_64 b) -> inteiro_64:
+função somar_dobro(inteiro_64 a, inteiro_64 b) devolve inteiro_64:
     devolver (a + b) * 2
 """,
         encoding="utf-8",
@@ -271,9 +271,9 @@ função somar_dobro(inteiro_64 a, inteiro_64 b) -> inteiro_64:
     app_luso = tmp_path / "app.luso"
     app_luso.write_text(
         """
-externo função somar_dobro(inteiro_64 a, inteiro_64 b) -> inteiro_64
+externo função somar_dobro(inteiro_64 a, inteiro_64 b) devolve inteiro_64
 
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     devolver somar_dobro(10, 11)
 """,
         encoding="utf-8",
@@ -305,9 +305,9 @@ função principal() -> inteiro_64:
     heap_luso = tmp_path / "heap_linux.luso"
     heap_luso.write_text(
         """
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     ponteiro p = alocar_memória(300000)
-    se p == 0:
+    se p igual 0:
         devolver 1
     p[0] = 55
     libertar_memória(p)

@@ -128,7 +128,7 @@ def test_raio_x_pedagogico_e_cli_inspecionar(
 ) -> None:
     tabela_x64 = carregar_tabela_arquivo(_DIR_TABELAS / "x86_64.json")
     codigo_n3 = """
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     texto msg = inteiro_para_texto(20 + 22)
     escrever_linha(msg)
     devolver 42
@@ -212,12 +212,12 @@ mult:
     # 5. Nível 2 simulado em x86_64 e CLI simular
     tabela_x64 = carregar_tabela_arquivo(_DIR_TABELAS / "x86_64.json")
     prog_n2 = """
-função fatorial(inteiro_64 n) -> inteiro_64:
-    se n <= 1:
+função fatorial(inteiro_64 n) devolve inteiro_64:
+    se n menor_ou_igual 1:
         devolver 1
     devolver n * fatorial(n - 1)
 
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     devolver fatorial(5)
 """
     sim_n2 = simular_codigo_nivel2(prog_n2, tabela_x64)

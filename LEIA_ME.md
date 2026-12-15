@@ -103,13 +103,13 @@ ciclo:
 ### Nível 2 — Fatorial (`exemplos/nivel2_fatorial.luso`)
 
 ```luso
-função fatorial(inteiro_64 n) -> inteiro_64:
-    se n <= 1:
+função fatorial(inteiro_64 n) devolve inteiro_64:
+    se n menor_ou_igual 1:
         devolver 1
     se_não:
         devolver n * fatorial(n - 1)
 
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     devolver fatorial(5)
 ```
 

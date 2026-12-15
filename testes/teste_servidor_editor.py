@@ -20,20 +20,20 @@ def test_vocabulario_corrige_palavras_todos_os_niveis_preservando_strings_e_come
     codigo_errado = textwrap.dedent(
         """
         ; Comentario com FUNCAO e DICIONARIO não deve ser alterado
-        funcao principal() -> inteiro_64:
+        funcao principal devolve inteiro_64:
             texto msg = "funcao e dicionario em texto literal"
             dicionario d = {"a": 10}
             inteiro_64 numero = 5
-            se contem_chave(d, "a") e nao (numero > 10):
+            se contem_chave(d, "a") e nao (numero maior_que 10):
                 devolver maximo(numero, 42)
             se_nao:
                 devolver minimo(1, 2)
         """
     )
     corrigido = vocab.corrigir_texto_completo(codigo_errado)
-    assert "função principal()" in corrigido
+    assert "função principal devolve inteiro_64:" in corrigido
     assert "dicionário d =" in corrigido
-    assert 'contém_chave(d, "a") e não (numero > 10)' in corrigido
+    assert 'contém_chave(d, "a") e não (numero maior_que 10)' in corrigido
     assert "máximo(numero, 42)" in corrigido
     assert "se_não:" in corrigido
     assert "mínimo(1, 2)" in corrigido
@@ -157,7 +157,7 @@ def test_transporte_stdio_content_length_utf8() -> None:
                     "uri": "file:///a.luso",
                     "languageId": "lusocodigo",
                     "version": 1,
-                    "text": "função principal() -> inteiro_64:\n    devolver 42\n",
+                    "text": "função principal devolve inteiro_64:\n    devolver 42\n",
                 }
             },
         },

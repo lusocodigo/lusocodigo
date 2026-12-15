@@ -33,7 +33,7 @@ def test_cli_compilar_nivel1_nivel2_nivel3_e_arm64(tmp_path: Path) -> None:
     n3.write_text(
         textwrap.dedent(
             """
-            função principal() -> inteiro_64:
+            função principal devolve inteiro_64:
                 lista valores = [10, 12, 20]
                 devolver somar_lista(valores)
             """
@@ -55,7 +55,7 @@ def test_cli_traduzir_verificar_e_corrigir(tmp_path: Path, capsys: pytest.Captur
     ficheiro.write_text(
         textwrap.dedent(
             """
-            funcao principal() -> inteiro_64:
+            funcao principal devolve inteiro_64:
                 dicionario d = {"x": 42}
                 se contem_chave(d, "x"):
                     devolver d["x"]

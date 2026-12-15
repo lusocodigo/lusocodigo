@@ -10,15 +10,15 @@
 ;   valores - lista de inteiros a inspecionar.
 ; Devolve: o maior elemento encontrado (ou 0 se a lista estiver vazia).
 ; Conceito: pesquisa linear com guarda para lista vazia e atualização de máximo.
-função máximo_lista(lista valores) -> inteiro_64:
+função máximo_lista(lista valores) devolve inteiro_64:
     inteiro_64 n = comprimento(valores)
-    se n == 0:
+    se n igual 0:
         devolver 0
     inteiro_64 maior = valores[0]
     inteiro_64 i = 1
-    enquanto i < n:
+    enquanto i menor_que n:
         inteiro_64 atual = valores[i]
-        se atual > maior:
+        se atual maior_que maior:
             maior = atual
         i = i + 1
     devolver maior
@@ -28,15 +28,15 @@ função máximo_lista(lista valores) -> inteiro_64:
 ;   valores - lista de inteiros a inspecionar.
 ; Devolve: o menor elemento encontrado (ou 0 se a lista estiver vazia).
 ; Conceito: pesquisa linear com atualização de mínimo ao longo dos índices.
-função mínimo_lista(lista valores) -> inteiro_64:
+função mínimo_lista(lista valores) devolve inteiro_64:
     inteiro_64 n = comprimento(valores)
-    se n == 0:
+    se n igual 0:
         devolver 0
     inteiro_64 menor = valores[0]
     inteiro_64 i = 1
-    enquanto i < n:
+    enquanto i menor_que n:
         inteiro_64 atual = valores[i]
-        se atual < menor:
+        se atual menor_que menor:
             menor = atual
         i = i + 1
     devolver menor
@@ -47,9 +47,9 @@ função mínimo_lista(lista valores) -> inteiro_64:
 ;   alvo    - valor inteiro procurado.
 ; Devolve: verdadeiro se o valor existir na lista; falso caso contrário.
 ; Conceito: ciclo `para_cada` e devolução antecipada assim que o alvo é encontrado.
-função contém_inteiro(lista valores, inteiro_64 alvo) -> booleano:
+função contém_inteiro(lista valores, inteiro_64 alvo) devolve booleano:
     para_cada inteiro_64 item em valores:
-        se item == alvo:
+        se item igual alvo:
             devolver verdadeiro
     devolver falso
 
@@ -59,10 +59,10 @@ função contém_inteiro(lista valores, inteiro_64 alvo) -> booleano:
 ;   alvo    - valor cuja frequência se pretende contar.
 ; Devolve: número total de ocorrências de `alvo` na lista.
 ; Conceito: acumulação de um contador durante a travessia completa da lista.
-função contar_ocorrências(lista valores, inteiro_64 alvo) -> inteiro_64:
+função contar_ocorrências(lista valores, inteiro_64 alvo) devolve inteiro_64:
     inteiro_64 total = 0
     para_cada inteiro_64 item em valores:
-        se item == alvo:
+        se item igual alvo:
             total = total + 1
     devolver total
 
@@ -72,11 +72,11 @@ função contar_ocorrências(lista valores, inteiro_64 alvo) -> inteiro_64:
 ;   alvo    - valor inteiro procurado.
 ; Devolve: o índice da primeira ocorrência ou -1 se não existir na lista.
 ; Conceito: pesquisa sequencial por índice com retorno de sentinela (-1).
-função índice_de(lista valores, inteiro_64 alvo) -> inteiro_64:
+função índice_de(lista valores, inteiro_64 alvo) devolve inteiro_64:
     inteiro_64 n = comprimento(valores)
     inteiro_64 i = 0
-    enquanto i < n:
-        se valores[i] == alvo:
+    enquanto i menor_que n:
+        se valores[i] igual alvo:
             devolver i
         i = i + 1
     devolver -1
@@ -86,10 +86,10 @@ função índice_de(lista valores, inteiro_64 alvo) -> inteiro_64:
 ;   valores - lista de entrada.
 ; Devolve: nova lista com os mesmos elementos do fim para o início.
 ; Conceito: indexação decrescente e construção de coleção com `adicionar`.
-função inverter_lista(lista valores) -> lista:
+função inverter_lista(lista valores) devolve lista:
     lista resultado = []
     inteiro_64 i = comprimento(valores) - 1
-    enquanto i >= 0:
+    enquanto i maior_ou_igual 0:
         adicionar(resultado, valores[i])
         i = i - 1
     devolver resultado
@@ -100,9 +100,9 @@ função inverter_lista(lista valores) -> lista:
 ;   limite  - valor mínimo de referência (exclusivo).
 ; Devolve: nova lista contendo apenas os elementos maiores do que `limite`.
 ; Conceito: filtragem condicional de coleções para uma nova lista.
-função filtrar_maiores_que(lista valores, inteiro_64 limite) -> lista:
+função filtrar_maiores_que(lista valores, inteiro_64 limite) devolve lista:
     lista resultado = []
     para_cada inteiro_64 item em valores:
-        se item > limite:
+        se item maior_que limite:
             adicionar(resultado, item)
     devolver resultado

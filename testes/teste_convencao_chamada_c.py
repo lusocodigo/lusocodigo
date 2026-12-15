@@ -218,8 +218,8 @@ def test_dicionario_ortografico_termos_ffi_e_acentuacao() -> None:
         assert vocab.obter_entrada(termo) is not None
 
     codigo_valido = (
-        "externo função abs(x: inteiro_64) -> inteiro_64\n"
-        "função principal() -> inteiro_64:\n"
+        "externo função abs(x: inteiro_64) devolve inteiro_64\n"
+        "função principal devolve inteiro_64:\n"
         "    devolver abs(-42)\n"
     )
     assert vocab.encontrar_erros_acentuacao(codigo_valido, nivel=3) == []

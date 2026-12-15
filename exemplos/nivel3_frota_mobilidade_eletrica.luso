@@ -75,7 +75,7 @@ estrutura Alerta:
 ;   largura - número de traços da linha horizontal.
 ; Devolve: vazio.
 ; Conceito: delegação direta para a biblioteca de formatação (`fmt`).
-função linha_separadora(inteiro_64 largura) -> vazio:
+função linha_separadora(inteiro_64 largura) devolve vazio:
     fmt.escrever_separador(largura)
 
 ; Escreve um rótulo textual seguido de um valor inteiro e quebra de linha.
@@ -84,7 +84,7 @@ função linha_separadora(inteiro_64 largura) -> vazio:
 ;   valor  - número inteiro de 64 dígitos binários a imprimir.
 ; Devolve: vazio.
 ; Conceito: reutilização de padrão repetido de escrita na saída padrão.
-função escrever_rotulo_inteiro(texto rotulo, inteiro_64 valor) -> vazio:
+função escrever_rotulo_inteiro(texto rotulo, inteiro_64 valor) devolve vazio:
     escrever(rotulo)
     fmt.escrever_inteiro_linha(valor)
 
@@ -94,7 +94,7 @@ função escrever_rotulo_inteiro(texto rotulo, inteiro_64 valor) -> vazio:
 ;   valor  - número decimal a apresentar.
 ; Devolve: vazio.
 ; Conceito: formatação consistente de indicadores decimais em relatórios.
-função escrever_rotulo_decimal(texto rotulo, decimal valor) -> vazio:
+função escrever_rotulo_decimal(texto rotulo, decimal valor) devolve vazio:
     escrever(rotulo)
     fmt.escrever_decimal_linha(valor)
 
@@ -104,7 +104,7 @@ função escrever_rotulo_decimal(texto rotulo, decimal valor) -> vazio:
 ;   valor  - texto a apresentar.
 ; Devolve: vazio.
 ; Conceito: encapsulamento simples de impressão em duas partes.
-função escrever_rotulo_texto(texto rotulo, texto valor) -> vazio:
+função escrever_rotulo_texto(texto rotulo, texto valor) devolve vazio:
     escrever(rotulo)
     escrever_linha(valor)
 
@@ -116,17 +116,17 @@ função escrever_rotulo_texto(texto rotulo, texto valor) -> vazio:
 ; Parâmetros: nenhum.
 ; Devolve: 64 após escrita direta na variável local `largura_palavra` através da pilha.
 ; Conceito: blocos `montador_início` condicionais por arquitetura (`x86_64`, `arm64`, `riscv64`).
-função largura_palavra_maquina() -> inteiro_64:
+função largura_palavra_maquina devolve inteiro_64:
     inteiro_64 largura_palavra = 0
-    montador_início("x86_64"):
+    montador_início x86_64:
         mover_valor 64 para acumulador
         guardar_memória acumulador em [ponteiro_base - 8]
     montador_fim
-    montador_início("arm64"):
+    montador_início arm64:
         mover_valor 64 para acumulador
         guardar_memória acumulador em [ponteiro_base - 8]
     montador_fim
-    montador_início("riscv64"):
+    montador_início riscv64:
         mover_valor 64 para acumulador
         guardar_memória acumulador em [ponteiro_base - 8]
     montador_fim
@@ -141,12 +141,12 @@ função largura_palavra_maquina() -> inteiro_64:
 ;   mat - texto da matrícula a validar.
 ; Devolve: verdadeiro se for válida; falso caso contrário.
 ; Conceito: validação defensiva com operadores lógicos e funções de `padrão/texto.luso`.
-função validar_matricula(texto mat) -> booleano:
+função validar_matricula(texto mat) devolve booleano:
     se txt.texto_vazio(mat):
         devolver falso
     se não txt.começa_com(mat, "AA-") e não txt.começa_com(mat, "EV-") e não txt.começa_com(mat, "PT-"):
         devolver falso
-    devolver comprimento_octetos(mat) >= 6
+    devolver comprimento_octetos(mat) maior_ou_igual 6
 
 ; Estima os quilómetros restantes a partir da autonomia nominal e da carga atual.
 ; Parâmetros:
@@ -154,7 +154,7 @@ função validar_matricula(texto mat) -> booleano:
 ;   carga_pct - percentagem atual da bateria (limitada a 0..100).
 ; Devolve: autonomia estimada em quilómetros inteiros.
 ; Conceito: proteção de intervalo com `mat.limitar_intervalo` antes do cálculo proporcional.
-função autonomia_restante_estimada(Veiculo v, inteiro_64 carga_pct) -> inteiro_64:
+função autonomia_restante_estimada(Veiculo v, inteiro_64 carga_pct) devolve inteiro_64:
     inteiro_64 carga = mat.limitar_intervalo(carga_pct, 0, 100)
     devolver (v.autonomia_km * carga) / 100
 
@@ -164,7 +164,7 @@ função autonomia_restante_estimada(Veiculo v, inteiro_64 carga_pct) -> inteiro
 ;   tarifa - preço unitário em euros por kWh.
 ; Devolve: custo total em euros (`decimal`).
 ; Conceito: conversão de inteiro para decimal antes da multiplicação financeira.
-função custo_sessao_eur(inteiro_64 kwh, decimal tarifa) -> decimal:
+função custo_sessao_eur(inteiro_64 kwh, decimal tarifa) devolve decimal:
     devolver para_decimal(kwh) * tarifa
 
 ; Calcula uma pontuação de saúde operacional entre 0 e 100 para uma viatura.
@@ -174,16 +174,16 @@ função custo_sessao_eur(inteiro_64 kwh, decimal tarifa) -> decimal:
 ;   limiar_odometro - quilometragem máxima antes da penalização.
 ; Devolve: pontuação inteira no intervalo [0, 100] (quanto maior, melhor o estado).
 ; Conceito: sistema de pontuação por penalizações acumuladas e limitação final ao intervalo.
-função pontuacao_estado_veiculo(Veiculo v, inteiro_64 limiar_ciclos, inteiro_64 limiar_odometro) -> inteiro_64:
+função pontuacao_estado_veiculo(Veiculo v, inteiro_64 limiar_ciclos, inteiro_64 limiar_odometro) devolve inteiro_64:
     ; Inicia com a pontuação máxima (100) e aplica deduções por cada critério excedido.
     inteiro_64 pontos = 100
-    se v.ciclos_carga > limiar_ciclos:
+    se v.ciclos_carga maior_que limiar_ciclos:
         pontos = pontos - 25
-    se v.odómetro_km > limiar_odometro:
+    se v.odómetro_km maior_que limiar_odometro:
         pontos = pontos - 20
-    se v.consumo_kwh_100km > 25.0:
+    se v.consumo_kwh_100km maior_que 25.0:
         pontos = pontos - 15
-    se v.autonomia_km < 180:
+    se v.autonomia_km menor_que 180:
         pontos = pontos - 10
     devolver mat.limitar_intervalo(pontos, 0, 100)
 
@@ -192,7 +192,7 @@ função pontuacao_estado_veiculo(Veiculo v, inteiro_64 limiar_ciclos, inteiro_6
 ;   estacao - estrutura `EstacaoCarga` a consultar.
 ; Devolve: energia total em kWh.
 ; Conceito: acesso a campo de tipo `lista` dentro de uma estrutura.
-função energia_estacao(EstacaoCarga estacao) -> inteiro_64:
+função energia_estacao(EstacaoCarga estacao) devolve inteiro_64:
     devolver somar_lista(estacao.sessoes_kwh)
 
 ; Calcula a energia média por sessão de carregamento numa estação.
@@ -200,9 +200,9 @@ função energia_estacao(EstacaoCarga estacao) -> inteiro_64:
 ;   estacao - estrutura `EstacaoCarga` a analisar.
 ; Devolve: média em kWh (`decimal`), ou 0.0 se não houver sessões.
 ; Conceito: guarda contra divisão por zero quando a lista está vazia.
-função media_sessao_estacao(EstacaoCarga estacao) -> decimal:
+função media_sessao_estacao(EstacaoCarga estacao) devolve decimal:
     inteiro_64 n = comprimento(estacao.sessoes_kwh)
-    se n == 0:
+    se n igual 0:
         devolver 0.0
     devolver para_decimal(somar_lista(estacao.sessoes_kwh)) / para_decimal(n)
 
@@ -211,9 +211,9 @@ função media_sessao_estacao(EstacaoCarga estacao) -> decimal:
 ;   estacao - estrutura `EstacaoCarga` a analisar.
 ; Devolve: taxa de falhas em percentagem (`decimal`).
 ; Conceito: rácio percentual com verificação prévia de divisor não nulo.
-função taxa_falhas_estacao(EstacaoCarga estacao) -> decimal:
+função taxa_falhas_estacao(EstacaoCarga estacao) devolve decimal:
     inteiro_64 n = comprimento(estacao.sessoes_kwh)
-    se n == 0:
+    se n igual 0:
         devolver 0.0
     devolver (para_decimal(estacao.falhas) / para_decimal(n)) * 100.0
 
@@ -222,12 +222,12 @@ função taxa_falhas_estacao(EstacaoCarga estacao) -> decimal:
 ;   estacao - estrutura `EstacaoCarga` a analisar.
 ; Devolve: percentagem de sessões bem-sucedidas (100.0 se não houver sessões).
 ; Conceito: saturação inferior a zero (`se ok < 0`) para evitar percentagens negativas.
-função disponibilidade_estacao(EstacaoCarga estacao) -> decimal:
+função disponibilidade_estacao(EstacaoCarga estacao) devolve decimal:
     inteiro_64 n = comprimento(estacao.sessoes_kwh)
-    se n == 0:
+    se n igual 0:
         devolver 100.0
     inteiro_64 ok = n - estacao.falhas
-    se ok < 0:
+    se ok menor_que 0:
         ok = 0
     devolver (para_decimal(ok) / para_decimal(n)) * 100.0
 
@@ -236,10 +236,10 @@ função disponibilidade_estacao(EstacaoCarga estacao) -> decimal:
 ;   pontuacao - pontuação inteira da viatura.
 ; Devolve: "OK" (>= 80), "ATENÇÃO" (60..79) ou "CRÍTICO" (< 60).
 ; Conceito: classificação por faixas com devolução antecipada em cadeia condicional.
-função classificar_severidade(inteiro_64 pontuacao) -> texto:
-    se pontuacao >= 80:
+função classificar_severidade(inteiro_64 pontuacao) devolve texto:
+    se pontuacao maior_ou_igual 80:
         devolver "OK"
-    se pontuacao >= 60:
+    se pontuacao maior_ou_igual 60:
         devolver "ATENÇÃO"
     devolver "CRÍTICO"
 
@@ -253,7 +253,7 @@ função classificar_severidade(inteiro_64 pontuacao) -> texto:
 ;   bits_cpu - largura da palavra de máquina detetada.
 ; Devolve: vazio.
 ; Conceito: composição visual de secções de relatório na consola.
-função imprimir_cabecalho_sistema(texto cidade, inteiro_64 largura_processador) -> vazio:
+função imprimir_cabecalho_sistema(texto cidade, inteiro_64 largura_processador) devolve vazio:
     linha_separadora(52)
     escrever_linha("=== CENTRO DE OPERAÇÕES — MOBILIDADE ELÉTRICA ===")
     escrever_rotulo_texto("Cidade operativa : ", cidade)
@@ -269,7 +269,7 @@ função imprimir_cabecalho_sistema(texto cidade, inteiro_64 largura_processador
 ;   autonomia_est - autonomia restante estimada em quilómetros.
 ; Devolve: vazio.
 ; Conceito: combinação de escrita de texto, inteiros e decimais na mesma linha.
-função imprimir_veiculo(Veiculo v, inteiro_64 pontuacao, inteiro_64 autonomia_est) -> vazio:
+função imprimir_veiculo(Veiculo v, inteiro_64 pontuacao, inteiro_64 autonomia_est) devolve vazio:
     escrever("  [")
     escrever(v.matricula)
     escrever("] ")
@@ -289,7 +289,7 @@ função imprimir_veiculo(Veiculo v, inteiro_64 pontuacao, inteiro_64 autonomia_
 ;   estacao - estrutura `EstacaoCarga` a apresentar.
 ; Devolve: vazio.
 ; Conceito: invocação de funções de cálculo antes da formatação da linha.
-função imprimir_estacao(EstacaoCarga estacao) -> vazio:
+função imprimir_estacao(EstacaoCarga estacao) devolve vazio:
     inteiro_64 energia = energia_estacao(estacao)
     decimal disp = disponibilidade_estacao(estacao)
     decimal media = media_sessao_estacao(estacao)
@@ -312,7 +312,7 @@ função imprimir_estacao(EstacaoCarga estacao) -> vazio:
 ;   a - estrutura `Alerta` a apresentar.
 ; Devolve: vazio.
 ; Conceito: formatação uniforme de registos de notificação.
-função imprimir_alerta(Alerta a) -> vazio:
+função imprimir_alerta(Alerta a) devolve vazio:
     escrever("  * ")
     escrever(a.severidade)
     escrever(" [")
@@ -325,7 +325,7 @@ função imprimir_alerta(Alerta a) -> vazio:
 ;   ind - estrutura `IndicadoresFrota` preenchida pela análise.
 ; Devolve: vazio.
 ; Conceito: separação clara entre o cálculo dos dados e a sua apresentação.
-função imprimir_indicadores(IndicadoresFrota ind) -> vazio:
+função imprimir_indicadores(IndicadoresFrota ind) devolve vazio:
     linha_separadora(52)
     escrever_linha("--- INDICADORES GLOBAIS DA FROTA ---")
     escrever_rotulo_inteiro("Veiculos registados     : ", ind.total_veiculos)
@@ -347,7 +347,7 @@ função imprimir_indicadores(IndicadoresFrota ind) -> vazio:
 ; Devolve: 0 se a frota cumprir os parâmetros; 1 se exigir intervenção; 2 se houver erro de matrícula.
 ; Conceito: fluxo completo com configuração em dicionário, validação, métricas,
 ;           alertas, relatório, inspeção de referências e estatísticas auxiliares.
-função analisar_frota() -> inteiro_64:
+função analisar_frota devolve inteiro_64:
     ; ---- Configuração operacional (limiares de alerta e meta) ----
     dicionário cfg = {"limiar_ciclos": 1200, "limiar_odometro": 180000, "carga_media_pct": 72, "limiar_energia_estacao": 400, "meta_disponibilidade": 92}
 
@@ -406,7 +406,7 @@ função analisar_frota() -> inteiro_64:
     ; Constrói a lista de pontuações críticas (< 60) percorrendo `pontuacoes`.
     lista pts_baixos = []
     para_cada inteiro_64 pts em pontuacoes:
-        se pts < 60:
+        se pts menor_que 60:
             adicionar(pts_baixos, pts)
 
     inteiro_64 n_criticos = comprimento(pts_baixos)
@@ -443,11 +443,11 @@ função analisar_frota() -> inteiro_64:
     Alerta a4 = Alerta("AVISO", "Estacoes acima do limiar de energia detetadas.", 201)
     Alerta a5 = Alerta("OK", "Disponibilidade global dentro da meta.", 300)
 
-    se n_criticos == 0:
+    se n_criticos igual 0:
         a3 = Alerta("OK", "Nenhum veiculo em estado critico.", 202)
-    se n_sobrecarga == 0:
+    se n_sobrecarga igual 0:
         a4 = Alerta("OK", "Nenhuma estacao sobrecarregada.", 203)
-    se disp_media < para_decimal(cfg["meta_disponibilidade"]):
+    se disp_media menor_que para_decimal(cfg["meta_disponibilidade"]):
         a5 = Alerta("CRITICO", "Disponibilidade abaixo da meta operacional.", 301)
 
     ; ---- Saída do relatório ----
@@ -521,7 +521,7 @@ função analisar_frota() -> inteiro_64:
 
     ; ---- Decisão final de saída ----
     linha_separadora(52)
-    se n_criticos > 0 ou disp_media < para_decimal(cfg["meta_disponibilidade"]):
+    se n_criticos maior_que 0 ou disp_media menor_que para_decimal(cfg["meta_disponibilidade"]):
         escrever_linha("RESULTADO: Intervencao operacional recomendada.")
         devolver 1
 
@@ -536,5 +536,5 @@ função analisar_frota() -> inteiro_64:
 ; Parâmetros: nenhum.
 ; Devolve: código de saída retornado por `analisar_frota()`.
 ; Conceito: separação entre o ponto de entrada (`principal`) e a lógica principal.
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     devolver analisar_frota()

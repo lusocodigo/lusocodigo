@@ -81,13 +81,13 @@ def test_elf_obj_comparacoes_decimais_sem_colisao_cmpd(
 ) -> None:
     # Dois ficheiros .o com comparações DECIMAL não podem colidir em __cmpd_*
     res_a = compilar_nivel2(
-        "função cmp_a(decimal x, decimal y) -> inteiro_64:\n    se x < y:\n        devolver 1\n    devolver 0\n",
+        "função cmp_a(decimal x, decimal y) devolve inteiro_64:\n    se x menor_que y:\n        devolver 1\n    devolver 0\n",
         tabela_x86_64,
         alvo_so="linux_x86_64",
         emitir_arranque=False,
     )
     res_b = compilar_nivel2(
-        "externo função cmp_a(decimal x, decimal y) -> inteiro_64\nfunção principal() -> inteiro_64:\n    decimal a = 1.5\n    decimal b = 2.5\n    se a < b:\n        devolver cmp_a(a, b) + 41\n    devolver 0\n",
+        "externo função cmp_a(decimal x, decimal y) devolve inteiro_64\nfunção principal devolve inteiro_64:\n    decimal a = 1.5\n    decimal b = 2.5\n    se a menor_que b:\n        devolver cmp_a(a, b) + 41\n    devolver 0\n",
         tabela_x86_64,
         alvo_so="linux_x86_64",
         emitir_arranque=True,
@@ -121,7 +121,7 @@ def test_divisao_i64_exata_e_linear_scan_backedges_e_integracao_gerador(
 ) -> None:
     # 1. Divisão inteira > 2^53 sem perda de precisão float64
     prog = analisar_nivel2(
-        "função principal() -> inteiro_64:\n    devolver 9007199254740993 / 3\n"
+        "função principal devolve inteiro_64:\n    devolver 9007199254740993 / 3\n"
     )
     prog_otim, _ = otimizar_programa_n2(prog)
     # 9007199254740993 // 3 = 3002399751580331 exato (float64 daria ...330)
@@ -147,13 +147,13 @@ def test_divisao_i64_exata_e_linear_scan_backedges_e_integracao_gerador(
 
     # 3. Execução nativa PE usando variáveis reais alocadas em R12..R15 (incluindo loop PARA_CADA e chamada)
     codigo = """
-função somar_ciclo(inteiro_64 n) -> inteiro_64:
+função somar_ciclo(inteiro_64 n) devolve inteiro_64:
     inteiro_64 acc = 0
-    para_cada inteiro_64 i em 1..n:
+    para_cada inteiro_64 i de 1 até n:
         acc = acc + i
     devolver acc
 
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     devolver somar_ciclo(9)
 """
     res = compilar_nivel2(codigo, tabela_x86_64)
@@ -166,17 +166,17 @@ função principal() -> inteiro_64:
 
     # Regressão específica de para_cada com 5 variáveis vivas (2*10 + 20 + 30 + 40 = 110)
     codigo_para = """
-função bug_para_cada() -> inteiro_64:
+função bug_para_cada devolve inteiro_64:
     inteiro_64 a = 10
     inteiro_64 b = 20
     inteiro_64 c = 30
     inteiro_64 d = 40
     inteiro_64 r = 0
-    para_cada inteiro_64 i em 1..2:
+    para_cada inteiro_64 i de 1 até 2:
         r = r + a
     devolver r + b + c + d
 
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     devolver bug_para_cada()
 """
     res_para = compilar_nivel2(codigo_para, tabela_x86_64)
@@ -189,7 +189,7 @@ função principal() -> inteiro_64:
 
     # 4. Nível 3 completo compilado com Linear Scan ativo
     res_n3 = compilar_nivel3(
-        'função principal() -> inteiro_64:\n    lista l = [10, 20, 12]\n    devolver somar_lista(l)\n',
+        'função principal devolve inteiro_64:\n    lista l = [10, 20, 12]\n    devolver somar_lista(l)\n',
         tabela_x86_64,
     )
     exe_n3 = tmp_path / "reg_alloc_n3.exe"
@@ -202,10 +202,10 @@ função principal() -> inteiro_64:
 def test_lsp_utf16_completo_e_namespace_seguro(tmp_path: Path) -> None:
     # 1. Namespace não altera strings, comentários nem montador_início
     mod_txt = (
-        'função calc(inteiro_64 x) -> inteiro_64:\n'
+        'função calc(inteiro_64 x) devolve inteiro_64:\n'
         '    ; comentário sobre calc\n'
         '    devolver x + 1\n'
-        'função texto_teste() -> texto:\n'
+        'função texto_teste devolve texto:\n'
         '    devolver "calc"\n'
     )
     ns = _aplicar_namespace_modulo(mod_txt, "m")
@@ -216,7 +216,7 @@ def test_lsp_utf16_completo_e_namespace_seguro(tmp_path: Path) -> None:
     # 2. LSP codeAction, formatting e documentSymbol em UTF-16 após emoji 🚀
     srv = ServidorLSP()
     uri = (tmp_path / "u16_all.luso").as_uri()
-    txt = 'texto e = "🚀"\n; 🚀\nfunção func_ok() -> inteiro_64:\n    devolver 1\n'
+    txt = 'texto e = "🚀"\n; 🚀\nfunção func_ok devolve inteiro_64:\n    devolver 1\n'
     srv.processar_mensagem(
         {"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": uri, "text": txt}}}
     )
@@ -225,7 +225,7 @@ def test_lsp_utf16_completo_e_namespace_seguro(tmp_path: Path) -> None:
     )[0]["result"]
     assert syms[0]["name"] == "func_ok"
 
-    txt_fmt = 'função principal() -> inteiro_64:\n    texto x = "🚀" + inteiro_para_texto(maximo(1, 2))\n    devolver 1\n'
+    txt_fmt = 'função principal devolve inteiro_64:\n    texto x = "🚀" + inteiro_para_texto(maximo(1, 2))\n    devolver 1\n'
     uri_fmt = (tmp_path / "u16_fmt.luso").as_uri()
     srv.processar_mensagem(
         {"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": uri_fmt, "text": txt_fmt}}}

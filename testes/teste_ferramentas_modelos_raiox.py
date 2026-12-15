@@ -136,7 +136,7 @@ def test_raio_x_inspecao_bidirecional_descendente_e_ascendente() -> None:
 
     # Descendente: Nível 3 -> 0.3 -> 0.2 -> 0.1
     codigo_n3 = (
-        "função principal() -> inteiro_64:\n"
+        "função principal devolve inteiro_64:\n"
         "    texto msg = inteiro_para_texto(20 + 22)\n"
         "    escrever_linha(msg)\n"
         "    devolver 42\n"
@@ -191,7 +191,7 @@ def test_cli_comparar_modelos_classico_e_moderno(capsys: pytest.CaptureFixture[s
 def test_cli_inspecionar_nivel3_e_desmontar_arquitetura(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     ficheiro_luso = tmp_path / "prog_n3.luso"
     ficheiro_luso.write_text(
-        "função principal() -> inteiro_64:\n"
+        "função principal devolve inteiro_64:\n"
         "    texto msg = inteiro_para_texto(20 + 22)\n"
         "    escrever_linha(msg)\n"
         "    devolver 42\n",

@@ -35,7 +35,7 @@ estrutura RelatorioArmazem:
 ;   p - estrutura `Produto` a valorizar.
 ; Devolve: produto entre a quantidade (convertida para decimal) e o preço unitário.
 ; Conceito: conversão explícita de tipo inteiro para decimal em expressões aritméticas.
-função calcular_valor_produto(Produto p) -> decimal:
+função calcular_valor_produto(Produto p) devolve decimal:
     devolver para_decimal(p.quantidade) * p.preco_unitario
 
 ; Constrói um resumo de armazém aplicando a taxa de IVA ao valor líquido.
@@ -46,7 +46,7 @@ função calcular_valor_produto(Produto p) -> decimal:
 ;   taxa_iva      - taxa decimal do imposto (por exemplo, 0.23 para 23%).
 ; Devolve: estrutura `RelatorioArmazem` preenchida com totais líquidos e com imposto.
 ; Conceito: função fábrica que agrega parâmetros num novo objeto estruturado.
-função gerar_relatorio(texto nome_armazem, lista quantidades, decimal total_liquido, decimal taxa_iva) -> RelatorioArmazem:
+função gerar_relatorio(texto nome_armazem, lista quantidades, decimal total_liquido, decimal taxa_iva) devolve RelatorioArmazem:
     inteiro_64 unidades = somar_lista(quantidades)
     decimal total_iva = total_liquido * (1.0 + taxa_iva)
     devolver RelatorioArmazem(nome_armazem, unidades, total_liquido, total_iva)
@@ -56,7 +56,7 @@ função gerar_relatorio(texto nome_armazem, lista quantidades, decimal total_li
 ;   titulo - texto do cabeçalho a apresentar.
 ; Devolve: vazio.
 ; Conceito: reutilização de funções importadas através do prefixo `fmt.`.
-função imprimir_cabecalho(texto titulo) -> vazio:
+função imprimir_cabecalho(texto titulo) devolve vazio:
     escrever_linha(titulo)
     fmt.escrever_separador(38)
 
@@ -64,7 +64,7 @@ função imprimir_cabecalho(texto titulo) -> vazio:
 ; Parâmetros: nenhum.
 ; Devolve: 0 se as existências mínimas forem atingidas; 1 se for necessária reposição ou houver erro.
 ; Conceito: integração prática dos módulos `txt`, `col`, `mat` e `fmt` com estruturas.
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     ; Criação dos registos de produtos e validação inicial dos campos textuais.
     Produto p1 = Produto("PT-001", "Painel Solar 400W", 12, 145.50)
     Produto p2 = Produto("PT-002", "Inversor Híbrido 5kW", 4, 620.00)
@@ -107,7 +107,7 @@ função principal() -> inteiro_64:
     fmt.escrever_separador(38)
 
     ; Avaliação final face ao limiar mínimo definido no dicionário `metas`.
-    se contém_chave(metas, "min_unidades") e rel.total_unidades >= metas["min_unidades"]:
+    se contém_chave(metas, "min_unidades") e rel.total_unidades maior_ou_igual metas["min_unidades"]:
         escrever_linha("Estado: Existências suficientes.")
         devolver 0
 

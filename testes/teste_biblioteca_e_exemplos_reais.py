@@ -16,7 +16,7 @@ def test_stdlib_matematica_e_colecoes_em_simulador() -> None:
 importar "padrão/matematica.luso" como mat
 importar "padrão/colecoes.luso" como col
 
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     lista xs = [4, 9, 4, 2, 15]
     inteiro_64 p = mat.potência(3, 4)
     inteiro_64 f = mat.fatorial(5)
@@ -29,7 +29,7 @@ função principal() -> inteiro_64:
     inteiro_64 idx = col.índice_de(xs, 15)
     lista inv = col.inverter_lista(xs)
     lista filt = col.filtrar_maiores_que(xs, 5)
-    se mat.é_par(10) e col.contém_inteiro(xs, 9) e inv[0] == 15 e comprimento(filt) == 2:
+    se mat.é_par(10) e col.contém_inteiro(xs, 9) e inv[0] igual 15 e comprimento(filt) igual 2:
         devolver p + f + g + m + lim + mx + mn + oc + idx
     devolver -1
 """
@@ -46,12 +46,12 @@ def test_stdlib_texto_em_simulador() -> None:
     codigo = """
 importar "padrão/texto.luso" como txt
 
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     se txt.texto_vazio("") e não txt.texto_vazio("abc"):
         se txt.começa_com("LusoCodigo", "Luso") e txt.termina_com("LusoCodigo", "digo"):
             inteiro_64 c = txt.contar_caractere("banana", 'a')
             texto rep = txt.repetir_texto("ab", 3)
-            se c == 3 e textos_iguais(rep, "ababab"):
+            se c igual 3 e textos_iguais(rep, "ababab"):
                 devolver 1
     devolver 0
 """

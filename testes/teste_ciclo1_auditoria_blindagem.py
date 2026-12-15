@@ -112,7 +112,7 @@ def test_n3_ler_linha_isolado_e_multilinha_e_utf8_codepoints_pe(
 ) -> None:
     # 1. ler_linha() isolado numa declaração sem escrever() no programa
     codigo_isolado = """
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     texto a = ler_linha()
     texto b = ler_linha()
     devolver comprimento(a) * 10 + comprimento(b)
@@ -125,14 +125,14 @@ função principal() -> inteiro_64:
 
     # 2. UTF-8 por codepoints: "Ação" -> 4 chars, índice 1 = 'ç' (231), índice 2 = 'ã' (227)
     codigo_utf8 = """
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     texto palavra = "Ação"
     inteiro_64 qtd = 0
     para_cada caractere c em palavra:
-        se c == 'ç' ou c == 'ã':
+        se c igual 'ç' ou c igual 'ã':
             qtd = qtd + 1
     caractere seg = caractere_em(palavra, 1)
-    se seg == 'ç' e comprimento(palavra) == 4:
+    se seg igual 'ç' e comprimento(palavra) igual 4:
         devolver qtd
     devolver 0
 """
@@ -147,11 +147,11 @@ def test_n3_curto_circuito_real_decimal_especiais_e_double_free_pe(
     tabela_x86_64: TabelaArquitetura,
 ) -> None:
     codigo = """
-função bomba(lista lst) -> inteiro_64:
+função bomba(lista lst) devolve inteiro_64:
     adicionar(lst, 999)
     devolver 1
 
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     lista lst = [1]
     booleano f = falso
     booleano v = verdadeiro
@@ -166,13 +166,13 @@ função principal() -> inteiro_64:
     decimal inf_neg = -1.0 / zero
     escrever_linha(decimal_para_texto(nan_val) + "|" + decimal_para_texto(inf_pos) + "|" + decimal_para_texto(inf_neg))
 
-    // Double-free e OOM/overflow seguros
+    ; Double-free e OOM/overflow seguros
     ponteiro p = alocar_memória(32)
     libertar_memória(p)
     libertar_memória(p)
     ponteiro q = alocar_memória(32)
     ponteiro impossivel = alocar_memória(9223372036854775800)
-    se q != 0 e impossivel == 0:
+    se q diferente 0 e impossivel igual 0:
         devolver comprimento(lst)
     devolver 99
 """
@@ -185,9 +185,9 @@ função principal() -> inteiro_64:
 
 def test_detetar_nivel_importar_n2_e_comentarios_modulos(tmp_path: Path, tabela_x86_64: TabelaArquitetura) -> None:
     mod = tmp_path / "ajuda.luso"
-    mod.write_text("função dobro(inteiro_64 x) -> inteiro_64:\n    devolver x * 2\n", encoding="utf-8")
+    mod.write_text("função dobro(inteiro_64 x) devolve inteiro_64:\n    devolver x * 2\n", encoding="utf-8")
     prog = tmp_path / "app_n2.luso"
-    conteudo = 'importar "ajuda.luso" ; comentario permitido\n\nfunção principal() -> inteiro_64:\n    devolver dobro(21)\n'
+    conteudo = 'importar "ajuda.luso" ; comentario permitido\n\nfunção principal devolve inteiro_64:\n    devolver dobro(21)\n'
     prog.write_text(conteudo, encoding="utf-8")
 
     assert detetar_nivel_codigo(conteudo) == 2
@@ -217,9 +217,9 @@ def test_i32hex_fronteira_64kib_e_elf_obj_ligacao_sem_colisao(
 
     # Dois módulos N2 compilados como formato objeto_linux devem ter __epilogo_principal como STB_LOCAL e ligar sem colisão
     mod_a = tmp_path / "mod_a.luso"
-    mod_a.write_text("função func_a() -> inteiro_64:\n    se 1:\n        devolver 10\n    devolver 0\nfunção principal() -> inteiro_64:\n    devolver func_a()\n", encoding="utf-8")
+    mod_a.write_text("função func_a devolve inteiro_64:\n    se 1:\n        devolver 10\n    devolver 0\nfunção principal devolve inteiro_64:\n    devolver func_a()\n", encoding="utf-8")
     mod_b = tmp_path / "mod_b.luso"
-    mod_b.write_text("função func_b() -> inteiro_64:\n    se 1:\n        devolver 20\n    devolver 0\nfunção principal() -> inteiro_64:\n    devolver func_b()\n", encoding="utf-8")
+    mod_b.write_text("função func_b devolve inteiro_64:\n    se 1:\n        devolver 20\n    devolver 0\nfunção principal devolve inteiro_64:\n    devolver func_b()\n", encoding="utf-8")
 
     obj_a = tmp_path / "mod_a.o"
     obj_b = tmp_path / "mod_b.o"
@@ -248,10 +248,10 @@ def test_simulador_abi_6_params_flags_6502_z80_e_cli_desmontar(
 ) -> None:
     # 1. Nível 2 com 6 parâmetros simulado em x86_64 (exige passo_sp=8 no simulador)
     prog_6p = """
-função somar6(inteiro_64 a, inteiro_64 b, inteiro_64 c, inteiro_64 d, inteiro_64 p5, inteiro_64 f) -> inteiro_64:
+função somar6(inteiro_64 a, inteiro_64 b, inteiro_64 c, inteiro_64 d, inteiro_64 p5, inteiro_64 f) devolve inteiro_64:
     devolver a + b + c + d + p5 + f
 
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     devolver somar6(1, 2, 3, 4, 5, 6)
 """
     sim6 = simular_codigo_nivel2(prog_6p, tabela_x86_64)
@@ -291,14 +291,14 @@ laco:
 
     # 4. Raio-X em N3 mostra código do utilizador, e CLI desmontar + simular N3 funcionam
     codigo_n3 = """
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     texto s = inteiro_para_texto(42)
     escrever_linha(s)
     devolver 42
 """
     rel = gerar_relatorio_raio_x(codigo_n3, tabela_x86_64)
     assert "rotinas runtime omitidas" in rel
-    assert "função principal()" in rel
+    assert "função principal devolve inteiro_64:" in rel
 
     bin_path = tmp_path / "prog.bin"
     bin_path.write_bytes(montar_codigo_fonte("mover_valor 7, acumulador\nretornar\n", tabela_x86_64).codigo)
@@ -306,5 +306,5 @@ função principal() -> inteiro_64:
     out_des = capsys.readouterr().out
     assert "mover_valor registo_acumulador_64, 7" in out_des
 
-    sim_n3 = simular_codigo_nivel3("função principal() -> inteiro_64:\n    devolver 33\n", tabela_x86_64)
+    sim_n3 = simular_codigo_nivel3("função principal devolve inteiro_64:\n    devolver 33\n", tabela_x86_64)
     assert sim_n3.estado.registos["registo_acumulador_64"] == 33

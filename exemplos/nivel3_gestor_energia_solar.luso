@@ -21,7 +21,7 @@ estrutura InstalaçãoSolar:
 ;   n - número inteiro de 64 dígitos binários a imprimir.
 ; Devolve: vazio.
 ; Conceito: conversão de inteiro para texto com `inteiro_para_texto`.
-função escrever_inteiro(inteiro_64 n) -> vazio:
+função escrever_inteiro(inteiro_64 n) devolve vazio:
     escrever(inteiro_para_texto(n))
 
 ; Formata e escreve um valor decimal arredondado a duas casas decimais.
@@ -29,16 +29,16 @@ função escrever_inteiro(inteiro_64 n) -> vazio:
 ;   valor - número decimal a apresentar.
 ; Devolve: vazio.
 ; Conceito: aritmética de ponto fixo (centésimos) para formatação numérica precisa.
-função escrever_decimal_2(decimal valor) -> vazio:
-    se valor < 0.0:
+função escrever_decimal_2(decimal valor) devolve vazio:
+    se valor menor_que 0.0:
         escrever("-")
         valor = -valor
     inteiro_64 centesimos = para_inteiro(valor * 100.0 + 0.5)
     inteiro_64 parte_int = centesimos / 100
-    inteiro_64 parte_dec = centesimos % 100
+    inteiro_64 parte_dec = centesimos resto 100
     escrever_inteiro(parte_int)
     escrever(".")
-    se parte_dec < 10:
+    se parte_dec menor_que 10:
         escrever("0")
     escrever_inteiro(parte_dec)
 
@@ -46,13 +46,13 @@ função escrever_decimal_2(decimal valor) -> vazio:
 ; Parâmetros: nenhum.
 ; Devolve: inteiro_64 com o valor 64 gravado diretamente na variável local `largura_palavra`.
 ; Conceito: blocos `montador_início` específicos por arquitetura que escrevem na pilha.
-função largura_cpu_hardware() -> inteiro_64:
+função largura_cpu_hardware devolve inteiro_64:
     inteiro_64 largura_palavra = 0
-    montador_início("x86_64"):
+    montador_início x86_64:
         mover_valor 64 para acumulador
         guardar_memória acumulador em [ponteiro_base - 8]
     montador_fim
-    montador_início("arm64"):
+    montador_início arm64:
         mover_valor 64 para acumulador
         guardar_memória acumulador em [ponteiro_base - 8]
     montador_fim
@@ -65,7 +65,7 @@ função largura_cpu_hardware() -> inteiro_64:
 ;   horas    - número de horas medidas.
 ; Devolve: percentagem de eficiência em tipo `decimal`.
 ; Conceito: acesso a campos de estrutura e cálculo em vírgula flutuante.
-função calcular_eficiencia(InstalaçãoSolar inst, inteiro_64 total_wh, inteiro_64 horas) -> decimal:
+função calcular_eficiencia(InstalaçãoSolar inst, inteiro_64 total_wh, inteiro_64 horas) devolve decimal:
     decimal total_kwh = para_decimal(total_wh) / 1000.0
     decimal capacidade = inst.potência_kw * para_decimal(horas)
     devolver (total_kwh / capacidade) * 100.0
@@ -78,7 +78,7 @@ função calcular_eficiencia(InstalaçãoSolar inst, inteiro_64 total_wh, inteir
 ;   eficiência - eficiência média calculada (%).
 ; Devolve: vazio.
 ; Conceito: encapsulamento da apresentação de resultados numa função dedicada.
-função imprimir_resumo(InstalaçãoSolar inst, inteiro_64 total_wh, inteiro_64 pico_wh, decimal eficiência) -> vazio:
+função imprimir_resumo(InstalaçãoSolar inst, inteiro_64 total_wh, inteiro_64 pico_wh, decimal eficiência) devolve vazio:
     escrever_linha("=== Relatório Solar ===")
     escrever("Local: ")
     escrever_linha(inst.nome)
@@ -96,7 +96,7 @@ função imprimir_resumo(InstalaçãoSolar inst, inteiro_64 total_wh, inteiro_64
 ; Parâmetros: nenhum.
 ; Devolve: 0 se a meta energética em `dicionário` for atingida; 1 caso contrário.
 ; Conceito: orquestração completa de listas, dicionários, ciclos e relatório na saída padrão.
-função principal() -> inteiro_64:
+função principal devolve inteiro_64:
     ; Instanciação da estrutura e inicialização das coleções de dados (lista e dicionário).
     InstalaçãoSolar parque = InstalaçãoSolar("Parque Alentejo", 3.0, 0.18)
 
@@ -112,9 +112,9 @@ função principal() -> inteiro_64:
     inteiro_64 horas_pico = 0
 
     para_cada inteiro_64 w em leituras:
-        se w > pico_wh:
+        se w maior_que pico_wh:
             pico_wh = w
-        se w >= 1500:
+        se w maior_ou_igual 1500:
             horas_pico = horas_pico + 1
 
     ; Avaliação da eficiência, receita e apresentação do resumo completo.
@@ -134,7 +134,7 @@ função principal() -> inteiro_64:
     escrever_linha("")
 
     ; Verificação da meta de produção armazenada no dicionário `metas`.
-    se contém_chave(metas, "alvo_wh") e total_wh >= metas["alvo_wh"]:
+    se contém_chave(metas, "alvo_wh") e total_wh maior_ou_igual metas["alvo_wh"]:
         escrever_linha("Estado: Meta atingida!")
         devolver 0
 
