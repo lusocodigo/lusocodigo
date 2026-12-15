@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import argparse
 import functools
 import re
 import shutil
@@ -138,31 +137,45 @@ def validar_lote_x86_64(
 def main(argv: Sequence[str] | None = None) -> int:
     """Ponto de entrada na interface de linha de comandos para validação cruzada com desmontador externo."""
     configurar_terminal_utf8()
-    parser = argparse.ArgumentParser(
-        prog="lusocodigo-validacao-cruzada",
-        description="Validação cruzada de código máquina e ELF64 contra GNU objdump.",
-    )
-    parser.add_argument(
-        "ficheiro",
-        nargs="?",
-        type=Path,
-        default=None,
-        help="Ficheiro .luso, .bin ou .elf/.o a desmontar (por omissão: verifica disponibilidade do objdump).",
-    )
-    parser.add_argument(
-        "--elf",
-        action="store_true",
-        help="Trata o ficheiro de entrada como ELF64.",
-    )
-    parser.add_argument(
-        "--tabela",
-        type=Path,
-        default=obter_diretorio_tabelas() / "x86_64.json",
-        help="Tabela de arquitetura JSON para ficheiros .luso.",
-    )
-    args = parser.parse_args(list(argv) if argv is not None else None)
+    tokens = list(sys.argv[1:] if argv is None else argv)
+    for tok in tokens:
+        if tok.startswith("-"):
+            print(
+                f"Erro: opção '{tok}' inválida; use palavras-chave em português sem '-' ou '--' "
+                "(ex.: 'lusocodigo-validacao-cruzada programa.luso formato executavel_linux tabela tabelas_arquitetura/x86_64.json').",
+                file=sys.stderr,
+            )
+            return 1
 
-    if args.ficheiro is None:
+    caminho: Path | None = None
+    como_elf = False
+    caminho_tabela = obter_diretorio_tabelas() / "x86_64.json"
+
+    i = 0
+    while i < len(tokens):
+        tok = tokens[i]
+        chave = tok.casefold()
+        if chave == "formato":
+            if i + 1 >= len(tokens):
+                print("Erro: a palavra-chave 'formato' exige um valor (ex.: 'executavel_linux').", file=sys.stderr)
+                return 1
+            fmt = tokens[i + 1].casefold()
+            como_elf = fmt in {"executavel_linux", "objeto_linux", "elf", "obj"}
+            i += 2
+        elif chave == "tabela":
+            if i + 1 >= len(tokens):
+                print("Erro: a palavra-chave 'tabela' exige o caminho de uma tabela.", file=sys.stderr)
+                return 1
+            caminho_tabela = Path(tokens[i + 1])
+            i += 2
+        elif caminho is None:
+            caminho = Path(tok)
+            i += 1
+        else:
+            print(f"Erro: argumento inesperado '{tok}'.", file=sys.stderr)
+            return 1
+
+    if caminho is None:
         disponivel, cmd = objdump_disponivel()
         if disponivel:
             print(f"objdump disponível: {' '.join(cmd)}")
@@ -170,16 +183,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("GNU objdump não está disponível neste ambiente.", file=sys.stderr)
         return 1
 
-    caminho: Path = args.ficheiro
     if not caminho.is_file():
         print(f"Erro: ficheiro não encontrado: {caminho}", file=sys.stderr)
         return 1
 
     try:
-        if args.elf or caminho.suffix.lower() in {".elf", ".o"}:
+        if como_elf or caminho.suffix.lower() in {".elf", ".o"}:
             print(desmontar_elf(caminho), end="")
         elif caminho.suffix.lower() == ".luso":
-            tabela = carregar_tabela_arquivo(args.tabela)
+            tabela = carregar_tabela_arquivo(caminho_tabela)
             res = montar_codigo_fonte(caminho.read_text(encoding="utf-8"), tabela)
             with tempfile.TemporaryDirectory() as tmp:
                 print(desmontar_binario_x86_64(res.codigo, Path(tmp)), end="")

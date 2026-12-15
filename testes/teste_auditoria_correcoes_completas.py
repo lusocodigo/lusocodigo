@@ -11,7 +11,7 @@ from typing import Any
 
 import pytest
 
-from empacotadores.convencao_chamada import inferir_abi_para_formato, validar_abi_resultado
+from nucleo.convencao_chamada import inferir_abi_para_formato, validar_abi_resultado
 from empacotadores.binario_puro import empacotar_intel_hex
 from empacotadores.executavel_linux import empacotar_elf64_executavel
 from empacotadores.executavel_macos import empacotar_macho64_objeto

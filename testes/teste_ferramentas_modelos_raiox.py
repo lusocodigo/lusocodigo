@@ -1,4 +1,4 @@
-"""Testes focados para `ajuda --modelo`, filtragem LSP por `.modelo`/`.nível 0.3` e Raio-X bidirecional."""
+"""Testes focados para `ajuda modelo`, filtragem LSP por `.modelo`/`.nível 0.3` e Raio-X bidirecional."""
 
 from __future__ import annotations
 
@@ -333,7 +333,7 @@ def test_conversao_direta_pedagogica_e_binario_visual_em_texto(
     bin_n01 = montar_ficheiro(raiz / "exemplos" / "nivel01_soma_binario.luso").codigo
     assert bin_n1 == bin_n03 == bin_n02 == bin_n01
 
-    # 3. Conversão direta via API: Nível 1 -> 0.3 -> 0.2 -> 0.1 (com e sem --visual)
+    # 3. Conversão direta via API: Nível 1 -> 0.3 -> 0.2 -> 0.1 (com e sem visual)
     src_n1 = (raiz / "exemplos" / "nivel1_soma_portatil.luso").read_text(encoding="utf-8")
     conv_03 = converter_para_nivel(src_n1, "0.3", tabela_x64, modelo="x86_64_generico")
     assert ".nível 0.3" in conv_03
@@ -423,13 +423,13 @@ def test_conversao_livre_bidirecional_e_verificacao_01_02_contra_03(
     with pytest.raises(ErroCodificacao, match=r"não correspondem a nenhuma instrução válida de Nível 0\.3"):
         verificar_contra_nivel03(f_01_inv.read_text(encoding="utf-8"), tabela_x64, modelo="x86_64_generico")
 
-    # 5. --contra deteta divergência quando 0.2 difere de 0.3
+    # 5. 'contra' deteta divergência quando 0.2 difere de 0.3
     f_02_div = tmp_path / "div_02.luso"
     f_02_div.write_text('.nível "0.2"\n.arquitetura "x86_64"\n90 C3\n', encoding="utf-8")
     assert executar_cli(["verificar", str(f_02_div), "contra", str(f_03), "arquitetura", "x86_64", "modelo", "x86_64_generico"]) == 1
     assert "Divergência detetada" in capsys.readouterr().err
 
-    # 6. CLI traduzir com escolha explícita de --alvo e --modelo
+    # 6. CLI traduzir com escolha explícita de arquitetura e modelo
     assert executar_cli(["traduzir", str(f_1), "para", "nivel", "0.3", "arquitetura", "arm64", "modelo", "arm64_generico"]) == 0
     saida_arm = capsys.readouterr().out
     assert ".arquitetura arm64" in saida_arm

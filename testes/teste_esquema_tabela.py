@@ -128,7 +128,7 @@ def test_todas_as_referencias_internas_resolvem(
 def test_padrao_mnemonicas_aceita_portugues_acentuado(
     esquema_tabela: dict[str, Any],
 ) -> None:
-    """Valida o padrão regex das mnemónicas para Português de Portugal Clássico."""
+    """Valida o padrão regex das mnemónicas para Português Clássico."""
     padrao_texto = esquema_tabela["properties"]["instrucoes"]["propertyNames"]["pattern"]
     padrao = re.compile(padrao_texto)
 

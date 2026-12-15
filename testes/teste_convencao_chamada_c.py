@@ -6,7 +6,7 @@ import struct
 
 import pytest
 
-from empacotadores.convencao_chamada import (
+from nucleo.convencao_chamada import (
     CONVENCOES_ABI,
     calcular_reserva_pilha,
     inferir_abi_para_formato,
@@ -234,12 +234,9 @@ def test_fronteiras_arquiteturais_e_compatibilidade_modulos() -> None:
     import ast
     from pathlib import Path
 
-    import empacotadores.convencao_chamada as compat_abi
     import empacotadores.leitor_binarios as compat_leitor
-    import nucleo.convencao_chamada as nucleo_abi
     import nucleo.representacao_intermedia as nucleo_ri
 
-    assert compat_abi.CONVENCOES_ABI is nucleo_abi.CONVENCOES_ABI
     assert compat_leitor.ImagemBinaria is nucleo_ri.ImagemBinaria
     assert compat_leitor.RegiaoBinaria is nucleo_ri.RegiaoBinaria
 

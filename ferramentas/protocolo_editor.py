@@ -170,11 +170,8 @@ _PADRAO_MNEMONICA_LSP = re.compile(r"^\s*([A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâ�
 _DIRETIVAS_MONTAGEM_LSP: tuple[str, ...] = ("origem", "octetos", "palavras")
 _PALAVRAS_SECCAO_DADOS = frozenset(
     {
-        "secção",
-        "seccao",
         "dados",
         "código",
-        "codigo",
         "texto",
         "global",
         "externo",
@@ -183,13 +180,6 @@ _PALAVRAS_SECCAO_DADOS = frozenset(
         "octetos",
         "palavra",
         "palavras",
-        "dupla",
-        "quádrupla",
-        "quadrupla",
-        "alinhar",
-        "reservar",
-        "byte",
-        "bytes",
     }
 )
 

@@ -215,7 +215,7 @@ def test_i32hex_fronteira_64kib_e_elf_obj_ligacao_sem_colisao(
     assert ":020000040001F9" in linhas
     assert ":0A0000000708090A0B0C0D0E0F1083" in linhas
 
-    # Dois módulos N2 compilados como --formato obj devem ter __epilogo_principal como STB_LOCAL e ligar sem colisão
+    # Dois módulos N2 compilados como formato objeto_linux devem ter __epilogo_principal como STB_LOCAL e ligar sem colisão
     mod_a = tmp_path / "mod_a.luso"
     mod_a.write_text("função func_a() -> inteiro_64:\n    se 1:\n        devolver 10\n    devolver 0\nfunção principal() -> inteiro_64:\n    devolver func_a()\n", encoding="utf-8")
     mod_b = tmp_path / "mod_b.luso"

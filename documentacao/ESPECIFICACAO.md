@@ -9,7 +9,7 @@ Este documento define as regras léxicas, sintáticas, de tipagem, de gestão de
 ## 1. Princípios Arquiteturais e Rigor Linguístico
 
 1. **Codificação universal e consola Windows:** todos os ficheiros `.luso` devem estar em codificação universal de texto de oito dígitos binários. As ferramentas da linha de comandos ativam automaticamente esta codificação (página de código `65001`) no Windows através de `ferramentas/terminal_utf8.py` para garantir a apresentação correta de acentos e cedilhas.
-2. **100% Português de Portugal e sintaxe 100% em minúsculas:** todas as palavras-chave, tipos base, mnemónicas, diretivas (`.nível`, `.arquitetura`, `.modelo`, `.global`, `origem`, `octetos`, `palavras`), blocos (`montagem`, `nativo`, `montador_início`, `montador_fim`), registos (`acumulador`, `registo_acumulador_64`), funções embutidas (`comprimento_octetos`, `contagem_referências`, `remover_último`) e funções da biblioteca padrão (`padrão/*.luso`) são escritos exclusivamente em **minúsculas** e com a acentuação exata em Português de Portugal Clássico.
+2. **100% Português Clássico e sintaxe 100% em minúsculas:** todas as palavras-chave, tipos base, mnemónicas, diretivas (`.nível`, `.arquitetura`, `.modelo`, `.global`, `origem`, `octetos`, `palavras`), blocos (`montagem`, `nativo`, `montador_início`, `montador_fim`), registos (`acumulador`, `registo_acumulador_64`), funções embutidas (`comprimento_octetos`, `contagem_referências`, `remover_último`) e funções da biblioteca padrão (`padrão/*.luso`) são escritos exclusivamente em **minúsculas** com léxico uniformizado e acentuação rigorosa em Português Clássico para falantes nativos de Português.
    - Exemplos: `função`, `se_não`, `se_não_se`, `não`, `dicionário`, `alocar_memória`, `libertar_memória`, `montador_início`, `montador_fim`, `ponteiro_base`, `índice_origem`, `.nível`, `máximo`, `mínimo`, `contém_chave`, `contagem_referências`, `remover_último`, `comprimento_octetos`.
    - Escritas sem diacríticos, em maiúsculas antigas ou com termos legados em inglês (por exemplo, `funcao`, `FUNÇÃO`, `MOVER_VALOR`, `ORIGEM`, `BYTES`, `std/`, `.globl`) produzem `ErroLexico` ou `ErroCodificacao` com sugestão da grafia correta (corrigível automaticamente com `lusocodigo corrigir`).
 3. **Política de comentários sem siglas nem abreviaturas:** o código-fonte do compilador, documentação, biblioteca padrão e exemplos usam comentários didáticos 100% em Português completo e claro, sem siglas, abreviaturas nem termos em inglês, para facilitar a autoaprendizagem por iniciantes.
@@ -53,7 +53,7 @@ Ordem de resolução:
 
 ---
 
-## 3. Gramática Resumida (EBNF)
+## 3. Gramática Resumida (Notação Formal)
 
 ### 3.1 Nível 0.1–1 (Montagem e Representações de Baixo Nível)
 

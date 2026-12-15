@@ -190,7 +190,7 @@ def test_pe_aslr_reloc_e_coff_obj(
         assert proc.returncode == 0
         assert "ASLR OK" in proc.stdout
 
-    # COFF64 .obj via CLI --formato coff
+    # COFF64 .obj via CLI formato objeto_windows
     src_app = tmp_path / "coff_app.luso"
     src_app.write_text(
         """

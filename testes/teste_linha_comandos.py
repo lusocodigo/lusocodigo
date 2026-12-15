@@ -71,7 +71,7 @@ def test_cli_traduzir_verificar_e_corrigir(tmp_path: Path, capsys: pytest.Captur
     capturado = capsys.readouterr()
     assert "função" in capturado.err
 
-    # corrigir --aplicar corrige o ficheiro no disco
+    # 'corrigir <ficheiro> aplicar' corrige o ficheiro no disco
     assert executar_cli(["corrigir", str(ficheiro), "aplicar"]) == 0
     assert executar_cli(["verificar", str(ficheiro)]) == 0
 

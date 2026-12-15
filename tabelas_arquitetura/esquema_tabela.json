@@ -79,7 +79,7 @@
         },
         "nome_completo": {
           "type": "string",
-          "description": "Nome completo legível da arquitetura em Português de Portugal.",
+          "description": "Nome completo legível da arquitetura em Português Clássico.",
           "minLength": 1
         },
         "familia": {
@@ -504,7 +504,7 @@
         },
         "especificos": {
           "type": "object",
-          "description": "Mapa de nomes completos de registos específicos do chip em Português de Portugal para a respetiva definição de hardware.",
+          "description": "Mapa de nomes completos de registos específicos do chip em Português Clássico para a respetiva definição de hardware.",
           "propertyNames": {
             "type": "string",
             "pattern": "^[a-záàâãéêíóôõúç][a-záàâãéêíóôõúç0-9_]*$"
@@ -517,7 +517,7 @@
     },
     "instrucoes": {
       "type": "object",
-      "description": "Catálogo de instruções suportadas, indexado pela mnemónica por extenso em Português de Portugal Clássico.",
+      "description": "Catálogo de instruções suportadas, indexado pela mnemónica por extenso em Português Clássico.",
       "propertyNames": {
         "type": "string",
         "pattern": "^[a-záàâãéêíóôõúç][a-záàâãéêíóôõúç0-9_]*$"
@@ -608,7 +608,7 @@
         },
         "descricao": {
           "type": "string",
-          "description": "Descrição da função do registo em Português de Portugal."
+          "description": "Descrição da função do registo em Português Clássico."
         }
       }
     },

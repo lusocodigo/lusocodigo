@@ -1,6 +1,6 @@
 # Manual do Iniciante — LusoCódigo (`.luso`)
 
-Bem-vindo ao **LusoCódigo**! Este manual foi pensado para que possas aprender a programar **passo a passo, de forma autónoma**, em **Português de Portugal** — desde o teu primeiro `"Olá, Mundo!"` até à exploração de como o computador executa o código por baixo do capô.
+Bem-vindo ao **LusoCódigo**! Este manual foi pensado para que qualquer falante nativo de Português possa aprender a programar **passo a passo, de forma autónoma**, em **Português Clássico e rigoroso** — desde o teu primeiro `"Olá, Mundo!"` até à exploração de como o computador executa o código por baixo do capô.
 
 > **Regra de ouro da sintaxe:** no LusoCódigo, toda a sintaxe da linguagem (palavras-chave, tipos, mnemónicas, diretivas e funções da biblioteca padrão) escreve-se **100% em minúsculas** e com **acentuação correta** (por exemplo, `função`, `inteiro_64`, `se_não`, `dicionário`).
 
@@ -23,7 +23,7 @@ Bem-vindo ao **LusoCódigo**! Este manual foi pensado para que possas aprender a
 
 ## 1. O que é o LusoCódigo e os Níveis de Abstração (3 → 2 → 1 → 0.4 → 0.3 → 0.2 → 0.1)
 
-O **LusoCódigo** é um compilador multinível em Português de Portugal Clássico. Ao contrário da maioria das linguagens que apenas têm um nível de programação, o LusoCódigo permite-te programar no nível mais confortável (**Nível 3**) e, quando tiveres curiosidade, descer degrau a degrau até às instruções reais do processador (**Nível 0.x**), sempre em português!
+O **LusoCódigo** é um compilador multinível em Português Clássico e rigoroso. Ao contrário da maioria das linguagens que apenas têm um nível de programação, o LusoCódigo permite-te programar no nível mais confortável (**Nível 3**) e, quando tiveres curiosidade, descer degrau a degrau até às instruções reais do processador (**Nível 0.x**), sempre em português!
 
 Os **níveis de abstração** funcionam como uma escada de conversão direta pedagógica (**3 → 2 → 1 → 0.4 → 0.3 → 0.2 → 0.1**):
 
@@ -541,8 +541,8 @@ lusocodigo verificar exemplos/nivel01_soma_binario.luso contra exemplos/nivel03_
 | `Esperado bloco indentado.` / `ErroSintatico` após `:` | As linhas dentro de `função`, `se` ou `enquanto` não estão avançadas com espaços. | Indenta de forma consistente (recomendado: **4 espaços** por nível). |
 | `Função com retorno inteiro_64 deve devolver valor.` | Esqueceste o `devolver ...` no final de uma função que promete devolver um valor. | Adiciona `devolver 0` (ou o valor adequado) em todos os caminhos da função. |
 | `Palavra em inglês proibida` (por exemplo, `if`, `return`, `while`) | Usaste sintaxe de outra linguagem por hábito. | Troca para `se`, `devolver`, `enquanto`, entre outras. |
-| `Registo universal abstrato 'acumulador' é proibido no Nível 0.3/0.4` | Usaste `acumulador` com `.nível "0.3"` ou `.nível "0.4"`. | Muda para `.nível "1"` (se queres portabilidade) ou usa o registo nativo (por exemplo, `registo_acumulador_64`). |
-| `Preposição 'para' não é permitida no Nível 0.3` | Usaste preposição em vez de vírgula num ficheiro `.nível "0.3"`. | No Nível 0.3 usa apenas `,` (ordem nativa), ou muda para `.nível "0.4"` ou `.nível "1"` para usar preposições em minúsculas. |
+| `Registo universal abstrato 'acumulador' é proibido no Nível 0.3/0.4` | Usaste `acumulador` com `.nível 0.3` ou `.nível 0.4`. | Muda para `.nível 1` (se queres portabilidade) ou usa o registo nativo (por exemplo, `registo_acumulador_64`). |
+| `Preposição 'para' não é permitida no Nível 0.3` | Usaste preposição em vez de vírgula num ficheiro `.nível 0.3`. | No Nível 0.3 usa apenas `,` (ordem nativa), ou muda para `.nível 0.4` ou `.nível 1` para usar preposições em minúsculas. |
 | `Extensão de ficheiro inválida` | Tentaste compilar um ficheiro que não termina em `.luso`. | Renomeia o ficheiro para terminar em `.luso`. |
 
 **Fluxo recomendado antes de compilar qualquer projeto:**

@@ -9,7 +9,7 @@ Obrigado pelo interesse em contribuir para o **LusoCódigo**! Este documento des
 1. **Nenhum código de operação fixo no motor:** toda a codificação binária de instruções deve ser descrita em `tabelas_arquitetura/*.json` e validada contra `tabelas_arquitetura/esquema_tabela.json`. O `MotorBinario` e o `DesmontadorBinario` são genéricos e orientados a dados.
 2. **Zero dependências externas em tempo de execução:** os pacotes `nucleo`, `empacotadores` e `ferramentas` devem usar apenas a biblioteca padrão do Python (>= 3.12). Dependências externas (`pytest`, `jsonschema`, `mypy`) são apenas para desenvolvimento e testes.
 3. **Tipagem estrita (`mypy --strict`):** todo o código Python deve passar `mypy nucleo empacotadores ferramentas` sem erros.
-4. **Rigor em Português de Portugal Clássico (100% minúsculas na sintaxe `.luso` e sem siglas em inglês):** palavras-chave, diretivas (`.nível`, `.global`, `origem`, `octetos`), mnemónicas (`mover_valor`, `cifrar_bloco_128`), registos (`acumulador`, `registo_acumulador_64`), mensagens de diagnóstico, pastas e ficheiros do projeto e módulos da biblioteca padrão seguem exclusivamente minúsculas na linguagem `.luso` e ortografia portuguesa europeia com acentuação rigorosa.
+4. **Rigor em Português Clássico (100% minúsculas na sintaxe `.luso` e sem siglas em inglês):** palavras-chave, diretivas (`.nível`, `.global`, `origem`, `octetos`), mnemónicas (`mover_valor`, `cifrar_bloco_128`), registos (`acumulador`, `registo_acumulador_64`), mensagens de diagnóstico, pastas e ficheiros do projeto e módulos da biblioteca padrão seguem exclusivamente minúsculas na linguagem `.luso` e a ortografia rigorosa uniformizada do Português Clássico.
 5. **Comentários pedagógicos 100% em Português claro, sem siglas nem abreviaturas:** todo o comentário ou texto de documentação interna deve ser claro e educativo para iniciantes, escrito em Português completo sem siglas, sem abreviaturas e sem termos em inglês.
 6. **Terminal em codificação universal automático no Windows:** qualquer novo ponto de entrada na interface de linha de comandos deve chamar `configurar_terminal_utf8()` (`ferramentas/terminal_utf8.py`) logo no arranque.
 7. **Fronteiras arquiteturais em sentido único:** o pacote `empacotadores/` pode importar de `nucleo/`, nunca o inverso; `nucleo/tradutor_classico.py` pode importar `nucleo/desmontador.py`, nunca o inverso; e utilitários partilhados entre empacotadores devem residir em `empacotadores/comum.py`.
@@ -26,7 +26,7 @@ Luso_Código/
 ├── documentacao/            # Especificação formal (ESPECIFICACAO.md) e manual (MANUAL_INICIANTE.md)
 ├── empacotadores/           # executavel_linux.py, executavel_windows.py, executavel_macos.py,
 │                            # objeto_linux.py, objeto_windows.py, binario_puro.py,
-│                            # leitor_binarios.py, comum.py, convencao_chamada.py (re-exportação)
+│                            # leitor_binarios.py, comum.py
 ├── exemplos/                # Programas de demonstração nos Níveis 0.1, 0.2, 0.3, 0.4, 1, 2 e 3
 ├── ferramentas/             # linha_comandos.py, servidor_editor.py, protocolo_editor.py,
 │                            # dicionario_ortografico.py, raio_x.py, terminal_utf8.py, validacao_cruzada.py

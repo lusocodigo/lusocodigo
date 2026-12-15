@@ -180,7 +180,7 @@ def test_tradutor_bidirecional_ingles_luso_multiplas_arquiteturas(
     assert "sta $0200" in exp_6502
     assert "rts" in exp_6502
 
-    # 5. CLI flags: `--de-ingles --para 0.4 --preposicoes` e `--para ingles`
+    # 5. CLI: `de ingles para nivel 0.4 com preposicoes` e `para ingles`
     arq_asm = tmp_path / "soma.s"
     arq_asm.write_text(asm_x64, encoding="utf-8")
     arq_luso = tmp_path / "soma_04.luso"
@@ -260,7 +260,7 @@ def test_leitor_executaveis_elf_pe_macho_e_desmontagem_multi_nivel(
     assert img_macho.arquitetura_inferida == "arm64"
     assert img_macho.regioes_executaveis[0].dados == res_arm.codigo
 
-    # 4. CLI `desmontar` sobre executável ELF sem precisar de indicar `--alvo`
+    # 4. CLI `desmontar` sobre executável ELF sem precisar de indicar `arquitetura`
     arq_elf = tmp_path / "prog.elf"
     arq_elf.write_bytes(bytes_elf)
     assert executar_cli(["desmontar", str(arq_elf), "para", "nivel", "0.4", "com", "preposicoes"]) == 0
@@ -316,12 +316,12 @@ def test_blindagem_rigor_e_consistencia_niveis_01_a_3(
     res_sim = simular_codigo_nivel1(src_04, tab_x64)
     assert res_sim.estado.registos["registo_acumulador_64"] == 55
 
-    # 4. CLI: traduzir 0.3 --para 2 dá erro pedagógico claro (não erro sintático de Nível 3)
+    # 4. CLI: traduzir 0.3 para nivel 2 dá erro pedagógico claro (não erro sintático de Nível 3)
     f_03 = _RAIZ / "exemplos" / "nivel03_soma_nativa_x86_64.luso"
     assert executar_cli(["traduzir", str(f_03), "para", "nivel", "2"]) == 1
     assert "Conversão direta de Nível 0.3 para Nível 2 não é aplicável" in capsys.readouterr().err
 
-    # 5. CLI: verificar 0.4 sem .modelo no ficheiro aceita --modelo na linha de comandos
+    # 5. CLI: verificar 0.4 sem .modelo no ficheiro aceita `modelo` na linha de comandos
     f_04_sem_mod = tmp_path / "n04_cli_modelo.luso"
     f_04_sem_mod.write_text(
         '.nível "0.4"\n.arquitetura "x86_64"\nmover_valor 42 para registo_acumulador_64\nretornar\n',
@@ -330,7 +330,7 @@ def test_blindagem_rigor_e_consistencia_niveis_01_a_3(
     assert executar_cli(["verificar", str(f_04_sem_mod), "arquitetura", "x86_64", "modelo", "x86_64_generico"]) == 0
     capsys.readouterr()
 
-    # 6. CLI: verificar 0.1 --contra 0.4
+    # 6. CLI: verificar 0.1 contra 0.4
     f_01 = _RAIZ / "exemplos" / "nivel01_soma_binario.luso"
     f_04 = _RAIZ / "exemplos" / "nivel04_soma_luso_x86_64.luso"
     assert executar_cli(["verificar", str(f_01), "contra", str(f_04), "arquitetura", "x86_64", "modelo", "x86_64_generico"]) == 0
