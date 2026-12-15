@@ -86,7 +86,7 @@ jobs:
               prog = work_dir / "teste_pacote.luso"
               prog.write_text(
                   'importar "padrão/matematica.luso" como mat\n\n'
-                  "função principal() -> inteiro_64:\n"
+                  "função principal devolve inteiro_64:\n"
                   "    devolver mat.fatorial(5)\n",
                   encoding="utf-8",
               )
