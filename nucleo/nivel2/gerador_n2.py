@@ -311,7 +311,7 @@ class _GeradorNivel2:
     def _ajustar_pilha(self, delta_bytes: int, linha: int = 0) -> None:
         """Ajusta o ponteiro da pilha em blocos até 4080 octetos.
 
-        Respeita os limites de imediatos de 12 bits em ARM64 e RISC-V e toca as
+        Respeita os limites de imediatos de 12 dígitos binários em ARM64 e RISC-V e toca as
         páginas sucessivas ao crescer para baixo para acionar as páginas de guarda
         (guard pages) em sistemas como Windows.
         """

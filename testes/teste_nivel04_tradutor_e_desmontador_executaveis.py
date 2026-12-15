@@ -282,10 +282,10 @@ def test_blindagem_rigor_e_consistencia_niveis_01_a_3(
 
     tab_x64 = carregar_tabela_arquivo(_DIR_TABELAS / "x86_64.json")
 
-    # 1. Bloco `nativo ... fim nativo` dentro de Nível 0.4 preserva regras do 0.4
+    # 1. Bloco `montagem ... fim montagem` dentro de Nível 0.4 preserva regras do 0.4
     b_nativo_04 = montar_codigo_fonte(
-        '.nível "0.4"\n.arquitetura "x86_64"\n.modelo "x86_64_generico"\n'
-        "nativo\n    mover_valor 42 para registo_acumulador_64\nfim nativo\nretornar\n"
+        ".nível 0.4\n.arquitetura x86_64\n.modelo x86_64_generico\n"
+        "montagem\n    mover_valor 42 para registo_acumulador_64\nfim montagem\nretornar\n"
     ).codigo
     assert b_nativo_04 == bytes.fromhex("48 C7 C0 2A 00 00 00 C3")
 

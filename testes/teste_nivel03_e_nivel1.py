@@ -158,9 +158,9 @@ def test_nivel1_blocos_montagem_e_nativo_aceita_e_preserva_nivel1() -> None:
         "montagem\n"
         "mover_vetor_128 registo_vetor_0_128, registo_vetor_1_128\n"
         "fim montagem\n"
-        "nativo\n"
+        "montagem\n"
         "mover_multimédia_64 registo_multimédia_0_64, registo_multimédia_1_64\n"
-        "fim nativo\n"
+        "fim montagem\n"
         "somar_vetor_256_32 registo_vetor_largo_0_256, registo_vetor_largo_1_256, registo_vetor_largo_2_256\n"
         "retornar\n"
     )
@@ -169,7 +169,7 @@ def test_nivel1_blocos_montagem_e_nativo_aceita_e_preserva_nivel1() -> None:
     assert res.codigo.hex().upper() == "660F6FC1" "0F6FC1" "660F6FC1660FFEC2660F6FC1660FFEC2" "C3"
 
 
-@pytest.mark.parametrize("bloco_ini,bloco_fim", [("montagem", "fim montagem"), ("nativo", "fim nativo")])
+@pytest.mark.parametrize("bloco_ini,bloco_fim", [("montagem", "fim montagem")])
 @pytest.mark.parametrize(
     "instrucao",
     [

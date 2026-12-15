@@ -5,7 +5,7 @@ editores de código:
 - leitura e escrita de mensagens no formato de chamada de procedimento remoto em notação
   de objetos, delimitadas pelo cabeçalho de comprimento do conteúdo (`Content-Length`);
 - conversão de colunas entre índices de texto em Python e unidades de codificação de
-  16 bits (UTF-16), exigidas pela especificação do protocolo de editor;
+  16 dígitos binários, exigidas pela especificação do protocolo de editor;
 - extração de palavras sob o cursor e listagem de funções, estruturas e etiquetas.
 """
 
@@ -76,13 +76,13 @@ def escrever_mensagem_lsp(saida: BinaryIO, mensagem: dict[str, Any]) -> None:
 
 
 def _col_py_para_utf16(linha_txt: str, col_py: int) -> int:
-    """Converte um índice de coluna em Python para unidades de 16 bits (UTF-16) usadas pelo editor."""
+    """Converte um índice de coluna em Python para unidades de 16 dígitos binários usadas pelo editor."""
     c = max(0, min(col_py, len(linha_txt)))
     return len(linha_txt[:c].encode("utf-16-le")) // 2
 
 
 def _col_utf16_para_py(linha_txt: str, col_u16: int) -> int:
-    """Converte uma posição de coluna em unidades de 16 bits (UTF-16) para o índice correspondente na cadeia de texto."""
+    """Converte uma posição de coluna em unidades de 16 dígitos binários para o índice correspondente na cadeia de texto."""
     if col_u16 <= 0:
         return 0
     acum = 0
@@ -162,7 +162,6 @@ _PALAVRAS_CABECALHO = frozenset(
         "enquanto",
         "para_cada",
         "montagem",
-        "nativo",
         "montador_início",
     }
 )

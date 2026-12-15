@@ -82,25 +82,24 @@ _DESCRICOES_PALAVRAS: dict[str, str] = {
     "como": "Define um alias de módulo numa diretiva importar.",
     "alocar_memória": "Aloca um bloco de memória em octetos e devolve ponteiro.",
     "libertar_memória": "Liberta um bloco previamente alocado.",
-    "montagem": "Inicia um bloco de código de montagem Nível 1.",
-    "nativo": "Inicia um bloco nativo Nível 0.3.",
-    "fim": "Termina um bloco montagem ou nativo.",
-    "montador_início": "Inicia um bloco embutido de Assembly Nível 1 (aceita alvo opcional).",
-    "montador_fim": "Termina o bloco embutido de Assembly Nível 1.",
-    "inteiro_8": "Inteiro com sinal de 8 bits.",
-    "inteiro_16": "Inteiro com sinal de 16 bits.",
-    "inteiro_32": "Inteiro com sinal de 32 bits.",
-    "inteiro_64": "Inteiro com sinal de 64 bits.",
+    "montagem": "Inicia um bloco de código de montagem literal.",
+    "fim": "Termina um bloco montagem.",
+    "montador_início": "Inicia um bloco embutido de Linguagem de Montagem Nível 1 (aceita alvo opcional).",
+    "montador_fim": "Termina o bloco embutido de Linguagem de Montagem Nível 1.",
+    "inteiro_8": "Inteiro com sinal de 8 dígitos binários.",
+    "inteiro_16": "Inteiro com sinal de 16 dígitos binários.",
+    "inteiro_32": "Inteiro com sinal de 32 dígitos binários.",
+    "inteiro_64": "Inteiro com sinal de 64 dígitos binários.",
     "decimal": "Número em vírgula flutuante.",
     "ponteiro": "Endereço de memória.",
-    "caractere": "Código de caractere (8 bits).",
+    "caractere": "Código de caractere (8 dígitos binários).",
     "booleano": "Tipo lógico booleano (verdadeiro ou falso).",
     "verdadeiro": "Literal booleano verdadeiro (1).",
     "falso": "Literal booleano falso (0).",
     "vazio": "Ausência de valor de retorno.",
-    "texto": "Cadeia de caracteres UTF-8 gerida por ARC.",
-    "lista": "Lista dinâmica de inteiros gerida por ARC.",
-    "dicionário": "Mapa associativo dinâmico gerido por ARC.",
+    "texto": "Cadeia de caracteres em codificação universal de texto gerida por contagem de referências.",
+    "lista": "Lista dinâmica de inteiros gerida por contagem de referências.",
+    "dicionário": "Mapa associativo dinâmico gerido por contagem de referências.",
 }
 
 _TIPOS_OFICIAIS_N3: frozenset[str] = frozenset(
@@ -123,13 +122,13 @@ _TIPOS_OFICIAIS_N3: frozenset[str] = frozenset(
 
 _DESCRICOES_DIRETIVAS_MONTAGEM: dict[str, str] = {
     "origem": "Define ou avança o endereço base de montagem.",
-    "octetos": "Emite literais de octetos (8 bits) ou cadeias UTF-8 em dados.",
-    "palavras": "Emite literais de palavras de 16 bits em dados.",
+    "octetos": "Emite literais de octetos (8 dígitos binários) ou cadeias em codificação universal de texto.",
+    "palavras": "Emite literais de palavras de 16 dígitos binários em dados.",
 }
 
 _DESCRICOES_STDLIB: dict[str, str] = {
     "comprimento": "Devolve o número de elementos/caracteres de texto, lista ou dicionário.",
-    "comprimento_octetos": "Devolve o número de octetos UTF-8 de um texto.",
+    "comprimento_octetos": "Devolve o número de octetos em codificação universal de um texto.",
     "adicionar": "Adiciona um elemento inteiro no fim da lista.",
     "remover_último": "Remove e devolve o último elemento da lista.",
     "somar_lista": "Soma todos os elementos inteiros de uma lista.",
@@ -137,16 +136,16 @@ _DESCRICOES_STDLIB: dict[str, str] = {
     "caractere_em": "Obtém o caractere na posição indicada do texto.",
     "concatenar": "Concatena dois valores texto e devolve um novo texto.",
     "textos_iguais": "Compara dois valores texto (1 se iguais, 0 caso contrário).",
-    "contagem_referências": "Devolve a contagem de referências ARC atual do objeto.",
+    "contagem_referências": "Devolve a contagem de referências atual do objeto.",
     "máximo": "Devolve o maior de dois inteiros.",
     "mínimo": "Devolve o menor de dois inteiros.",
     "valor_absoluto": "Devolve o valor absoluto de um inteiro.",
-    "escrever": "Escreve um valor texto na saída padrão (stdout).",
+    "escrever": "Escreve um valor texto na saída padrão.",
     "escrever_linha": "Escreve um valor texto seguido de quebra de linha na saída padrão.",
-    "ler_linha": "Lê uma linha de texto da entrada padrão (stdin) e devolve texto.",
-    "inteiro_para_texto": "Converte um inteiro de 64 bits para texto decimal.",
+    "ler_linha": "Lê uma linha de texto da entrada padrão e devolve texto.",
+    "inteiro_para_texto": "Converte um inteiro de 64 dígitos binários para texto decimal.",
     "decimal_para_texto": "Converte um valor decimal para texto.",
-    "para_decimal": "Converte um inteiro de 64 bits para decimal (vírgula flutuante IEEE-754).",
+    "para_decimal": "Converte um inteiro de 64 dígitos binários para decimal (vírgula flutuante de precisão dupla).",
     "para_inteiro": "Converte um valor decimal para inteiro_64 (com truncatura).",
     "é_par": "Verifica se um inteiro é par (verdadeiro ou falso).",
 }
@@ -717,7 +716,7 @@ class VocabularioLusoCodigo:
             nivel_resolvido = int(nivel_str)
 
         # Nos Níveis 0.1 (binário) e 0.2 (hexadecimal), o corpo contém dígitos literais
-        # e comentários, pelo que validamos diretamente a sintaxe de bits/hexadecimal e a sua
+        # e comentários, pelo que validamos diretamente a sintaxe de dígitos binários/hexadecimal e a sua
         # correspondência 1-para-1 com instruções válidas de Nível 0.3/0.4 na tabela/modelo ativo.
         if eh_baixo_bruto:
             diagnosticos: list[DiagnosticoLuso] = []

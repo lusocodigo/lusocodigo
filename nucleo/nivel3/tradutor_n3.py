@@ -294,7 +294,7 @@ class _TradutorNivel3:
         """Cria (ou reutiliza) uma fábrica em Nível 2 que aloca um literal ``texto`` gerido por contagem automática de referências.
 
         Cada ``texto`` tem cabeçalho de 24 octetos (contagem, etiqueta ``1`` e
-        comprimento em octetos) seguido da codificação em formato universal empacotada em palavras de 64 bits de ordem menor primeiro.
+        comprimento em octetos) seguido da codificação em formato universal empacotada em palavras de 64 dígitos binários de ordem menor primeiro.
         """
         if texto in self._textos_internados:
             return self._textos_internados[texto]

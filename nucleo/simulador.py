@@ -5,7 +5,7 @@ diretamente sobre a representação intermédia, permitindo testar e depurar
 programas sem depender do sistema operativo anfitrião. Modela:
 - Um banco de registos que respeita larguras em dígitos binários e
   particularidades arquiteturais (como o registo zero fixo em RISC-V ou pares
-  de registos de 16 bits sobrepostos a registos de 8 bits no Z80);
+  de registos de 16 dígitos binários sobrepostos a registos de 8 dígitos binários no Z80);
 - Os sinalizadores de estado do processador: Zero (`Z`), Negativo (`N`),
   Transporte (`C`), Transbordo com sinal (`V`), Paridade (`P`) e Interrupções (`I`);
 - Memória endereçável por octeto respeitando a ordem dos octetos

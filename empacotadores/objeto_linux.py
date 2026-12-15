@@ -1,4 +1,4 @@
-"""Empacotador de ficheiros objeto relocáveis no Formato Executável e Ligável de 64 bits (ELF64, extensão.o, tipo ET_REL)."""
+"""Empacotador de ficheiros objeto relocáveis no Formato Executável e Ligável de 64 dígitos binários (executável Linux de 64 dígitos binários, extensão.o, tipo ET_REL)."""
 
 from __future__ import annotations
 
@@ -69,7 +69,7 @@ def _construir_dwarf_debug_line(
     tamanho_codigo: int,
     endian: str,
 ) -> bytes:
-    """Constrói uma secção de depuração de números de linha (DWARF v4, secção.debug_line) válida para depuradores (gdb) e inspetores binários (readelf)."""
+    """Constrói uma secção de depuração de números de linha (formato de depuração versão 4, secção.debug_line) válida para depuradores (gdb) e inspetores binários (readelf)."""
     # Prólogo do programa de linhas: parâmetros de codificação e tabela com um ficheiro fonte único ("modulo.luso").
     prologo = bytearray()
     prologo.extend(struct.pack(f"{endian}BBBBB", 1, 1, 1, 0xFB, 14))  # Comprimento mínimo, linha inicial e parâmetros de linha (line_base=-5, line_range=14)
@@ -81,7 +81,7 @@ def _construir_dwarf_debug_line(
     # Programa da máquina de estados de linhas: define o endereço inicial e emite avanços de endereço/linha.
     prog = bytearray()
     prog.extend(b"\x00\x09\x02")
-    prog.extend(struct.pack(f"{endian}Q", 0))  # Código estendido de endereço base de 64 bits (DW_LNE_set_address(0)), alvo de relocação
+    prog.extend(struct.pack(f"{endian}Q", 0))  # Código estendido de endereço base de 64 dígitos binários (DW_LNE_set_address(0)), alvo de relocação
     pc_atual = 0
     linha_atual = 1
     for off, num_linha in mapa_linhas:
@@ -112,7 +112,7 @@ def empacotar_elf64_objeto(
     simbolos_globais: Iterable[str] | None = None,
     abi: str | ConvencaoChamadaABI | None = None,
 ) -> bytes:
-    """Empacota código máquina numa unidade objeto relocável no Formato Executável e Ligável de 64 bits (ELF64, extensão.o, tipo ET_REL)."""
+    """Empacota código máquina numa unidade objeto relocável no Formato Executável e Ligável de 64 dígitos binários (executável Linux de 64 dígitos binários, extensão.o, tipo ET_REL)."""
     if not resultado.codigo:
         raise ErroEmpacotamento("Não é possível gerar um ficheiro objeto ELF64 sem código máquina.")
     if abi is not None:
@@ -198,9 +198,9 @@ def empacotar_elf64_objeto(
     rela_bytes = bytearray()
     if tem_relocs:
         mapa_rtipo = {
-            "pc_rel_32": 4,   # Chamada/salto relativo de 32 bits em arquitetura de 64 bits (x86-64, R_X86_64_PLT32)
-            "call_26": 283,   # Chamada relativa de 26 bits em arquitetura ARM de 64 bits (ARM64, R_AARCH64_CALL26)
-            "jal_20": 17,     # Salto e ligação de 20 bits em arquitetura RISC-V de 64 bits (RISC-V, R_RISCV_JAL)
+            "pc_rel_32": 4,   # Chamada/salto relativo de 32 dígitos binários em arquitetura de 64 dígitos binários (x86-64, R_X86_64_PLT32)
+            "call_26": 283,   # Chamada relativa de 26 dígitos binários em arquitetura ARM de 64 dígitos binários (ARM64, R_AARCH64_CALL26)
+            "jal_20": 17,     # Salto e ligação de 20 dígitos binários em arquitetura RISC-V de 64 dígitos binários (RISC-V, R_RISCV_JAL)
         }
         for rel in resultado.relocacoes:
             if rel.simbolo not in mapa_sym_idx:
@@ -223,9 +223,9 @@ def empacotar_elf64_objeto(
         header_len = struct.unpack_from(f"{endian}I", debug_line_bytes, 6)[0]
         offset_set_address = 10 + header_len + 3
         mapa_abs64 = {
-            62: 1,     # Endereço absoluto de 64 bits em arquitetura x86 de 64 bits (x86-64, R_X86_64_64)
-            183: 257,  # Endereço absoluto de 64 bits em arquitetura ARM de 64 bits (ARM64, R_AARCH64_ABS64)
-            243: 2,    # Endereço absoluto de 64 bits em arquitetura RISC-V de 64 bits (RISC-V, R_RISCV_64)
+            62: 1,     # Endereço absoluto de 64 dígitos binários em arquitetura x86 de 64 dígitos binários (x86-64, R_X86_64_64)
+            183: 257,  # Endereço absoluto de 64 dígitos binários em arquitetura ARM de 64 dígitos binários (ARM64, R_AARCH64_ABS64)
+            243: 2,    # Endereço absoluto de 64 dígitos binários em arquitetura RISC-V de 64 dígitos binários (RISC-V, R_RISCV_64)
         }
         r_type_abs64 = mapa_abs64.get(maquina)
         if r_type_abs64 is None:
@@ -339,7 +339,7 @@ def gravar_elf64_objeto(
     simbolos_globais: Iterable[str] | None = None,
     abi: str | ConvencaoChamadaABI | None = None,
 ) -> Path:
-    """Grava o ficheiro objeto no Formato Executável e Ligável de 64 bits (ELF64, extensão.o) em disco."""
+    """Grava o ficheiro objeto no Formato Executável e Ligável de 64 dígitos binários (executável Linux de 64 dígitos binários, extensão.o) em disco."""
     caminho_saida.parent.mkdir(parents=True, exist_ok=True)
     caminho_saida.write_bytes(
         empacotar_elf64_objeto(resultado, simbolos_globais=simbolos_globais, abi=abi)

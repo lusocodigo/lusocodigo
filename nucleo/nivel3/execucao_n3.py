@@ -8,7 +8,7 @@ tradutor nos programas Nível 3 para assegurar:
 - conversão de inteiros e decimais para texto e operações matemáticas básicas;
 - entrada e saída na consola específica de cada sistema operativo.
 
-Disposição em memória dos objetos geridos por contagem automática de referências (palavras de 64 bits):
+Disposição em memória dos objetos geridos por contagem automática de referências (palavras de 64 dígitos binários):
 - ``obj[0]``: contagem de referências ativa (libertada ao atingir 0);
 - ``obj[1]``: etiqueta de tipo (``1`` = ``texto``, ``2`` = ``lista``,
   ``3`` = ``dicionário``, ``>= 100`` = ``estrutura`` definida pelo utilizador);
@@ -25,7 +25,7 @@ from __future__ import annotations
 # - __arc_reter / __contagem_referencias: incrementam e consultam obj[0] na
 #   contagem automática de referências.
 # - __ler_ponteiro / __ler_decimal / __ler_byte / __gravar_byte: leituras e escritas
-#   portáteis em memória dinâmica para arquiteturas de 64 bits (x86-64, ARM64 e RISC-V 64).
+#   portáteis em memória dinâmica para arquiteturas de 64 dígitos binários (x86-64, ARM64 e RISC-V 64).
 # - __comprimento, __comprimento_octetos, __caractere_em, __concatenar, __textos_iguais:
 #   operações sobre textos codificados em formato universal.
 # - __lista_*: vetor dinâmico com duplicação automática da capacidade quando esgotada.
@@ -831,7 +831,7 @@ função __ler_linha() -> ponteiro:
     devolver res
 """.strip()
 
-# Entrada e saída para Linux em arquitetura de 64 bits (x86-64) usando
+# Entrada e saída para Linux em arquitetura de 64 dígitos binários (x86-64) usando
 # chamadas ao sistema operativo (syscalls) diretas de escrita (1) e leitura (0).
 _RUNTIME_IO_LINUX_X86_64_N2 = """
 função __escrever_stdout_linux_x64(ponteiro buf, inteiro_64 tam) -> vazio:
@@ -919,7 +919,7 @@ função __ler_linha() -> ponteiro:
     devolver res
 """.strip()
 
-# Entrada e saída para Linux em arquitetura ARM de 64 bits (ARM64) usando
+# Entrada e saída para Linux em arquitetura ARM de 64 dígitos binários (ARM64) usando
 # chamadas ao sistema operativo (syscalls) de escrita (64) e leitura (63).
 _RUNTIME_IO_LINUX_ARM64_N2 = """
 função __escrever_stdout_arm64(ponteiro buf, inteiro_64 tam) -> vazio:
@@ -1008,7 +1008,7 @@ função __ler_linha() -> ponteiro:
 """.strip()
 
 
-# Entrada e saída para Linux em arquitetura RISC-V de 64 bits (RISC-V 64)
+# Entrada e saída para Linux em arquitetura RISC-V de 64 dígitos binários (RISC-V 64)
 # usando chamadas ao sistema operativo (syscalls) de escrita (64) e leitura (63).
 _RUNTIME_IO_LINUX_RISCV64_N2 = """
 função __escrever_stdout_riscv64(ponteiro buf, inteiro_64 tam) -> vazio:
@@ -1099,7 +1099,7 @@ função __ler_linha() -> ponteiro:
 
 # Entrada e saída para macOS no formato executável do macOS,
 # com blocos condicionais de chamadas ao sistema operativo (syscalls) para
-# arquitetura de 64 bits (x86-64) e arquitetura ARM de 64 bits (ARM64).
+# arquitetura de 64 dígitos binários (x86-64) e arquitetura ARM de 64 dígitos binários (ARM64).
 _RUNTIME_IO_MACHO_N2 = """
 função __escrever_stdout_macho(ponteiro buf, inteiro_64 tam) -> vazio:
     montador_início("x86_64"):

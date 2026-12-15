@@ -57,11 +57,6 @@ class PerfilCPUResolvido:
     circuitos_desativados: tuple[str, ...]
     herda_de: str | None = None
 
-    @property
-    def circuitos_ativos(self) -> tuple[str, ...]:
-        """União ordenada de módulos ativos e circuitos extra (já filtrados dos desativados)."""
-        return _unir_ordenado(self.modulos_ativos, self.circuitos_extra)
-
 
 def _unir_ordenado(*sequencias: Iterable[str]) -> tuple[str, ...]:
     """Une múltiplas sequências preservando a ordem da primeira ocorrência sem duplicados."""

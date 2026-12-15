@@ -504,7 +504,7 @@ class MotorBinario:
         permitir_etiqueta_provisoria: bool,
         offset_segmento: int = 0,
     ) -> bytes:
-        """Codifica um único segmento binário (constante, octeto composto, palavra de bits ou inteiro)."""
+        """Codifica um único segmento binário (constante, octeto composto, palavra de dígitos binários ou inteiro)."""
         if isinstance(segmento, SegmentoConstanteBytes):
             return bytes.fromhex("".join(segmento.bytes_hex))
 
@@ -783,7 +783,7 @@ class MotorBinario:
                 )
             if operando.nome not in simbolos:
                 # Se a etiqueta pertencer aos símbolos externos declarados, emitimos 0 provisório
-                # e registamos uma entrada de relocação para o ligador (linker) resolver depois.
+                # e registamos uma entrada de relocação para o ligador resolver depois.
                 if operando.nome in self._simbolos_externos_ativos:
                     if not permitir_etiqueta_provisoria:
                         self._externos_usados.add(operando.nome)

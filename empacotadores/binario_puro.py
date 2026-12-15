@@ -49,7 +49,7 @@ def empacotar_intel_hex(
     while deslocamento < len(codigo):
         endereco_abs = endereco_inicial + deslocamento
         seg_superior = (endereco_abs >> 16) & 0xFFFF
-        # Sempre que muda o segmento de 64 KiB, emite um registo de tipo 04 com os 16 bits superiores.
+        # Sempre que muda o segmento de 64 KiB, emite um registo de tipo 04 com os 16 dígitos binários superiores.
         if precisa_i32 and seg_superior != segmento_atual:
             segmento_atual = seg_superior
             soma_ela = 2 + 0 + 0 + 0x04 + ((seg_superior >> 8) & 0xFF) + (seg_superior & 0xFF)

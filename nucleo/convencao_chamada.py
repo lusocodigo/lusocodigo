@@ -33,9 +33,9 @@ class ConvencaoChamadaABI:
     registo_retorno_secundario: str | None = None
 
 
-# Catálogo das convenções binárias de chamada suportadas pelas arquiteturas de 64 bits.
+# Catálogo das convenções binárias de chamada suportadas pelas arquiteturas de 64 dígitos binários.
 CONVENCOES_ABI: dict[str, ConvencaoChamadaABI] = {
-    # Convenção padrão de sistemas tipo Unix (Linux, macOS e BSD) para arquitetura de 64 bits (x86-64 / System V AMD64).
+    # Convenção padrão de sistemas tipo Unix (Linux, macOS e BSD) para arquitetura de 64 dígitos binários (x86-64 / System V AMD64).
     # Passa até 6 inteiros e 8 vetores em registos; exige pilha alinhada a 16 octetos e reserva 128 octetos de zona vermelha abaixo do ponteiro de pilha.
     "system_v_amd64": ConvencaoChamadaABI(
         identificador="system_v_amd64",
@@ -85,7 +85,7 @@ CONVENCOES_ABI: dict[str, ConvencaoChamadaABI] = {
         zona_vermelha=128,
         registo_retorno_secundario="registo_dados_64",
     ),
-    # Convenção nativa do Windows para arquitetura de 64 bits (x86-64 / Win64).
+    # Convenção nativa do Windows para arquitetura de 64 dígitos binários (x86-64 / Win64).
     # Passa até 4 argumentos em registos, exige alinhamento a 16 octetos e 32 octetos de espaço sombra alocados pelo chamador antes da instrução de chamada.
     "win64": ConvencaoChamadaABI(
         identificador="win64",
@@ -145,7 +145,7 @@ CONVENCOES_ABI: dict[str, ConvencaoChamadaABI] = {
         zona_vermelha=0,
         registo_retorno_secundario=None,
     ),
-    # Convenção padrão da arquitetura ARM de 64 bits (AAPCS64 / AArch64), usada no Linux e no macOS (Apple Silicon).
+    # Convenção padrão da arquitetura ARM de 64 dígitos binários (AAPCS64 / AArch64), usada no Linux e no macOS (Apple Silicon).
     # Passa até 8 argumentos inteiros e 8 decimais/vetoriais em registos, com pilha sempre alinhada a 16 octetos.
     "aapcs64": ConvencaoChamadaABI(
         identificador="aapcs64",
@@ -220,7 +220,7 @@ CONVENCOES_ABI: dict[str, ConvencaoChamadaABI] = {
         zona_vermelha=0,
         registo_retorno_secundario="registo_geral_1_64",
     ),
-    # Convenção padrão da arquitetura RISC-V de 64 bits com vírgula flutuante em precisão dupla (LP64D).
+    # Convenção padrão da arquitetura RISC-V de 64 dígitos binários com vírgula flutuante em precisão dupla (LP64D).
     # Passa até 8 argumentos inteiros e 8 de vírgula flutuante em registos, mantendo alinhamento da pilha a 16 octetos.
     "lp64d": ConvencaoChamadaABI(
         identificador="lp64d",
@@ -377,7 +377,7 @@ def calcular_reserva_pilha(
     if tamanho_locais < 0 or num_argumentos < 0:
         raise ErroEmpacotamento("Os tamanhos de pilha e contagens de argumentos devem ser não negativos.")
     spec = obter_convencao_abi(abi)
-    # Argumentos além da capacidade dos registos são empilhados em ranhuras de 8 octetos (64 bits).
+    # Argumentos além da capacidade dos registos são empilhados em ranhuras de 8 octetos (64 dígitos binários).
     args_em_pilha = max(0, num_argumentos - len(spec.registos_argumentos_inteiros))
     bruto = tamanho_locais + spec.espaco_sombra + (args_em_pilha * 8)
     # Arredonda por excesso até ao próximo múltiplo do alinhamento exigido pela pilha.
@@ -392,7 +392,7 @@ def validar_abi_resultado(
     """Valida a compatibilidade entre a arquitetura do resultado binário e a convenção binária de chamada."""
     spec = obter_convencao_abi(abi)
     arq = resultado.tabela.metadados.identificador
-    # Normaliza os nomes equivalentes da arquitetura ARM de 64 bits antes de comparar.
+    # Normaliza os nomes equivalentes da arquitetura ARM de 64 dígitos binários antes de comparar.
     arq_normalizada = "aarch64" if arq == "arm64" else arq
     spec_normalizada = "aarch64" if spec.arquitetura == "arm64" else spec.arquitetura
     if arq_normalizada != spec_normalizada:

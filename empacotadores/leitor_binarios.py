@@ -1,4 +1,4 @@
-"""Leitor de cabeçalhos e secções para executáveis (ELF, PE, Mach-O) e binários puros.
+"""Leitor de cabeçalhos e secções para executáveis (Linux, Windows e macOS) e binários puros.
 
 Este módulo extrai, sem dependências externas, os metadados essenciais de qualquer
 binário para desmontagem: formato detetado, arquitetura inferida, ponto de entrada,
@@ -46,7 +46,7 @@ def _ler_string_nula(buf: bytes, inicio: int) -> str:
 
 
 def _ler_elf(dados: bytes) -> ImagemBinaria:
-    """Analisa cabeçalhos, secções, segmentos e símbolos de um ficheiro ELF (32 ou 64 bits)."""
+    """Analisa cabeçalhos, secções, segmentos e símbolos de um executável ou objeto Linux (32 ou 64 dígitos binários)."""
     if len(dados) < 52 or dados[:4] != b"\x7fELF":
         raise ErroLusoCodigo("Cabeçalho ELF inválido ou truncado.")
 
@@ -172,7 +172,7 @@ def _ler_elf(dados: bytes) -> ImagemBinaria:
             eh_exec = bool(p_flags & 0x1)  # PF_X
             inicio_fatia = p_offset
             vaddr_fatia = p_vaddr
-            # Se o segmento executável começa no octeto 0 (englobando os cabeçalhos ELF),
+            # Se o segmento executável começa no octeto 0 (englobando os cabeçalhos do executável),
             # salta os cabeçalhos para iniciar exatamente no código máquina.
             if eh_exec and p_offset == 0 and fim_cabecalhos < p_filesz:
                 inicio_fatia = fim_cabecalhos
@@ -201,7 +201,7 @@ def _ler_elf(dados: bytes) -> ImagemBinaria:
 
 
 def _ler_pe(dados: bytes) -> ImagemBinaria:
-    """Analisa cabeçalhos e secções de um executável Windows no formato PE (PE32 / PE32+)."""
+    """Analisa cabeçalhos e secções de um executável Windows no formato executável do Windows."""
     if len(dados) < 0x40 or dados[:2] != b"MZ":
         raise ErroLusoCodigo("Cabeçalho PE inválido.")
     pe_off = struct.unpack_from("<I", dados, 0x3C)[0]
@@ -277,7 +277,7 @@ def _ler_pe(dados: bytes) -> ImagemBinaria:
 
 
 def _ler_macho64(dados: bytes) -> ImagemBinaria:
-    """Analisa cabeçalhos, segmentos, secções e símbolos de um executável ou objeto Mach-O de 64 bits."""
+    """Analisa cabeçalhos, segmentos, secções e símbolos de um executável ou objeto formato macOS de 64 dígitos binários."""
     if len(dados) < 32:
         raise ErroLusoCodigo("Cabeçalho Mach-O truncado.")
     magic_le = struct.unpack_from("<I", dados, 0)[0]
@@ -389,7 +389,7 @@ def ler_imagem_binaria(
     endereco_base_padrao: int = 0,
     formato_forcado: str | None = None,
 ) -> ImagemBinaria:
-    """Deteta automaticamente o formato (ELF, PE, Mach-O ou binário puro) e extrai as suas secções."""
+    """Deteta automaticamente o formato (executável Linux, Windows, macOS ou binário puro) e extrai as suas secções."""
     fmt = (formato_forcado or "").strip().lower()
     if fmt == "bin":
         return ImagemBinaria(

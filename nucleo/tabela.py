@@ -141,7 +141,7 @@ class SegmentoByteComposto:
 
 @dataclass(frozen=True)
 class SegmentoPalavraBits:
-    """Palavra binária de largura fixa (16, 32 ou 64 bits) montada por campos de dígitos binários."""
+    """Palavra binária de largura fixa (16, 32 ou 64 dígitos binários) montada por campos de dígitos binários."""
 
     largura_bits: int
     campos_bits: tuple[CampoBits, ...]
@@ -411,7 +411,7 @@ def _analisar_segmento(
     nomes_operandos: set[str],
     contexto: str,
 ) -> SegmentoCodificacao:
-    """Analisa um segmento de codificação binária da instrução (octetos fixos, campos de bits ou inteiro)."""
+    """Analisa um segmento de codificação binária da instrução (octetos fixos, campos de dígitos binários ou inteiro)."""
     tipo = _exigir_chave(dados, "tipo", contexto)
     if tipo == "constante_bytes":
         bytes_lista = _exigir_chave(dados, "bytes", contexto)
@@ -626,7 +626,7 @@ def carregar_tabela_dados(
             descricao=reg_dados.get("descricao"),
         )
 
-    # Garante a integridade da árvore de sub-registos (por exemplo, registos de 32/16/8 bits dentro de 64 bits).
+    # Garante a integridade da árvore de sub-registos (por exemplo, registos de 32/16/8 dígitos binários dentro de 64 dígitos binários).
     for nome_reg, def_reg in registos_especificos.items():
         if def_reg.registo_pai is not None and def_reg.registo_pai not in registos_especificos:
             raise ErroTabelaArquitetura(
@@ -934,7 +934,7 @@ def carregar_tabela_arquivo(
     caminho: Path,
     extensoes_extras: Sequence[str | Path] | None = None,
 ) -> TabelaArquitetura:
-    """Lê um ficheiro em notação de objetos JavaScript com codificação universal de 8 bits e devolve uma `TabelaArquitetura` validada."""
+    """Lê um ficheiro em notação de objetos JavaScript com codificação universal de 8 dígitos binários e devolve uma `TabelaArquitetura` validada."""
     dados, extensoes_carregadas = _carregar_dados_resolvidos(
         caminho=caminho,
         visitados=set(),

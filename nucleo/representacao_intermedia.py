@@ -133,7 +133,7 @@ ItemPrograma = Union[InstrucaoMontagem, DefinicaoEtiqueta, DiretivaOrigem, Diret
 
 @dataclass(frozen=True)
 class RelocacaoObjeto:
-    """Entrada de relocação para ficheiros objeto relocáveis (formatos de 64 bits de Linux, Windows e macOS)."""
+    """Entrada de relocação para ficheiros objeto relocáveis (formatos de 64 dígitos binários de Linux, Windows e macOS)."""
 
     offset: int
     simbolo: str

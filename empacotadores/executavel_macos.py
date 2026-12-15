@@ -1,4 +1,4 @@
-"""Empacotador de executáveis e objetos no Formato de Objeto Mach de 64 bits (Mach-O 64-bit, para macOS x86-64 e ARM64) orientado pela tabela."""
+"""Empacotador de executáveis e objetos no Formato de Objeto Mach de 64 dígitos binários (formato macOS 64-bit, para macOS x86-64 e ARM64) orientado pela tabela."""
 
 from __future__ import annotations
 
@@ -12,19 +12,19 @@ from empacotadores.comum import alinhar, classificar_simbolos
 from nucleo.erros import ErroEmpacotamento
 from nucleo.representacao_intermedia import ResultadoBinario
 
-# Constantes do cabeçalho principal, tipos de processador e bandeiras de ficheiro do formato de objeto Mach de 64 bits.
-_MH_MAGIC_64 = 0xFEEDFACF                 # Assinatura mágica de 64 bits (MH_MAGIC_64)
+# Constantes do cabeçalho principal, tipos de processador e bandeiras de ficheiro do formato de objeto Mach de 64 dígitos binários.
+_MH_MAGIC_64 = 0xFEEDFACF                 # Assinatura mágica de 64 dígitos binários (MH_MAGIC_64)
 _MH_OBJECT = 1                            # Ficheiro objeto relocável (MH_OBJECT)
 _MH_EXECUTE = 2                           # Ficheiro executável (MH_EXECUTE)
-_CPU_TYPE_X86_64 = 16777223               # Processador de 64 bits (CPU_TYPE_X86_64)
-_CPU_TYPE_ARM64 = 16777228                # Processador ARM de 64 bits (CPU_TYPE_ARM64)
+_CPU_TYPE_X86_64 = 16777223               # Processador de 64 dígitos binários (CPU_TYPE_X86_64)
+_CPU_TYPE_ARM64 = 16777228                # Processador ARM de 64 dígitos binários (CPU_TYPE_ARM64)
 _MH_NOUNDEFS = 0x1                        # Sem referências indefinidas pendentes (MH_NOUNDEFS)
 _MH_DYLDLINK = 0x4                        # Preparado para o ligador dinâmico do macOS (MH_DYLDLINK)
 _MH_TWOLEVEL = 0x80                       # Espaço de nomes a dois níveis (MH_TWOLEVEL)
 _MH_PIE = 0x200000                        # Executável independente de posição (MH_PIE)
 
 # Identificadores dos comandos de carregamento que estruturam segmentos, símbolos e arranque.
-_LC_SEGMENT_64 = 0x19                     # Mapeamento de segmento de 64 bits (LC_SEGMENT_64)
+_LC_SEGMENT_64 = 0x19                     # Mapeamento de segmento de 64 dígitos binários (LC_SEGMENT_64)
 _LC_SYMTAB = 0x02                         # Tabela de símbolos estática (LC_SYMTAB)
 _LC_DYSYMTAB = 0x0B                       # Tabela de símbolos dinâmica (LC_DYSYMTAB)
 _LC_LOAD_DYLIB = 0x0C                     # Dependência de biblioteca dinâmica (LC_LOAD_DYLIB)
@@ -43,15 +43,15 @@ _N_UNDF = 0x00                            # Símbolo indefinido (N_UNDF)
 _N_SECT = 0x0E                            # Símbolo definido numa secção (N_SECT)
 _N_EXT = 0x01                             # Símbolo visível externamente (N_EXT)
 
-# Mapeamento entre (tipo de processador, tipo interno de relocação) e (r_type, r_pcrel, r_length) do formato Mach-O.
+# Mapeamento entre (tipo de processador, tipo interno de relocação) e (r_type, r_pcrel, r_length) do formato formato macOS.
 _MAPA_RELOCACOES_MACHO: dict[tuple[int, str], tuple[int, int, int]] = {
-    (_CPU_TYPE_X86_64, "pc_rel_32"): (2, 1, 2),   # Ramificação relativa de 64 bits (x86-64, X86_64_RELOC_BRANCH)
-    (_CPU_TYPE_X86_64, "abs_64"): (0, 0, 3),      # Endereço absoluto de 64 bits (x86-64, X86_64_RELOC_UNSIGNED)
-    (_CPU_TYPE_ARM64, "call_26"): (2, 1, 2),      # Ramificação de 26 bits (ARM64, ARM64_RELOC_BRANCH26)
-    (_CPU_TYPE_ARM64, "abs_64"): (0, 0, 3),       # Endereço absoluto de 64 bits (ARM64, ARM64_RELOC_UNSIGNED)
+    (_CPU_TYPE_X86_64, "pc_rel_32"): (2, 1, 2),   # Ramificação relativa de 64 dígitos binários (x86-64, X86_64_RELOC_BRANCH)
+    (_CPU_TYPE_X86_64, "abs_64"): (0, 0, 3),      # Endereço absoluto de 64 dígitos binários (x86-64, X86_64_RELOC_UNSIGNED)
+    (_CPU_TYPE_ARM64, "call_26"): (2, 1, 2),      # Ramificação de 26 dígitos binários (ARM64, ARM64_RELOC_BRANCH26)
+    (_CPU_TYPE_ARM64, "abs_64"): (0, 0, 3),       # Endereço absoluto de 64 dígitos binários (ARM64, ARM64_RELOC_UNSIGNED)
 }
 
-# Constantes da assinatura digital local exigida pelo macOS em arquitetura ARM de 64 bits (ARM64 / Apple Silicon).
+# Constantes da assinatura digital local exigida pelo macOS em arquitetura ARM de 64 dígitos binários (ARM64 / Apple Silicon).
 _CSMAGIC_EMBEDDED_SIGNATURE = 0xFADE0CC0
 _CSMAGIC_CODEDIRECTORY = 0xFADE0C02
 _CS_ADHOC = 0x00000002
@@ -99,7 +99,7 @@ def _construir_assinatura_adhoc(
         0,    # Deslocamento da tabela de dispersão, não usada (scatterOffset)
         0,    # Deslocamento do identificador de equipa, não usado (teamOffset)
         0,    # Campo reservado (spare3)
-        0,    # Limite de código em 64 bits, não usado (codeLimit64)
+        0,    # Limite de código em 64 dígitos binários, não usado (codeLimit64)
         0,    # Base do segmento executável (execSegBase)
         exec_seg_limit,
         _CS_EXECSEG_MAIN_BINARY,
@@ -117,7 +117,7 @@ def empacotar_macho64_executavel(
     ponto_entrada_simbolo: str | None = None,
     abi: str | ConvencaoChamadaABI | None = None,
 ) -> bytes:
-    """Empacota código máquina de 64 bits num executável no Formato de Objeto Mach (Mach-O 64-bit) compatível com macOS."""
+    """Empacota código máquina de 64 dígitos binários num executável no Formato de Objeto Mach (formato macOS 64-bit) compatível com macOS."""
     if not resultado.codigo:
         raise ErroEmpacotamento("Não é possível gerar um executável Mach-O sem código máquina.")
     if abi is not None:
@@ -160,7 +160,7 @@ def empacotar_macho64_executavel(
     sizeofcmds = 72 + 152 + 72 + 16 + 16 + 24 + 80 + dylinker_size + dylib_size + 24 + 24 + 16
     offset_codigo = alinhar(32 + sizeofcmds, 16)  # Deslocamento inicial do código alinhado a 16 octetos: 624 (0x270)
     tamanho_codigo = len(resultado.codigo)
-    # No macOS em arquitetura ARM de 64 bits (ARM64) as páginas de memória virtual têm 16 KiB (16384 octetos); em arquitetura x86 de 64 bits (x86-64) têm 4 KiB (4096 octetos).
+    # No macOS em arquitetura ARM de 64 dígitos binários (ARM64) as páginas de memória virtual têm 16 KiB (16384 octetos); em arquitetura x86 de 64 dígitos binários (x86-64) têm 4 KiB (4096 octetos).
     alinhamento_pagina = 16384 if resultado.tabela.metadados.identificador == "arm64" else 4096
     offset_linkedit = alinhar(offset_codigo + tamanho_codigo, alinhamento_pagina)
     vmsize_text = offset_linkedit
@@ -352,7 +352,7 @@ def gravar_macho64_executavel(
     ponto_entrada_simbolo: str | None = None,
     abi: str | ConvencaoChamadaABI | None = None,
 ) -> Path:
-    """Grava o executável no Formato de Objeto Mach de 64 bits (Mach-O 64-bit) num ficheiro em disco."""
+    """Grava o executável no Formato de Objeto Mach de 64 dígitos binários (formato macOS 64-bit) num ficheiro em disco."""
     caminho_saida.parent.mkdir(parents=True, exist_ok=True)
     caminho_saida.write_bytes(
         empacotar_macho64_executavel(
@@ -367,7 +367,7 @@ def empacotar_macho64_objeto(
     simbolos_globais: Iterable[str] | None = None,
     abi: str | ConvencaoChamadaABI | None = None,
 ) -> bytes:
-    """Empacota código máquina numa unidade objeto relocável no Formato de Objeto Mach de 64 bits (Mach-O 64-bit, tipo MH_OBJECT)."""
+    """Empacota código máquina numa unidade objeto relocável no Formato de Objeto Mach de 64 dígitos binários (formato macOS 64-bit, tipo MH_OBJECT)."""
     if not resultado.codigo:
         raise ErroEmpacotamento("Não é possível gerar um ficheiro objeto Mach-O sem código máquina.")
     if abi is not None:
@@ -433,7 +433,7 @@ def empacotar_macho64_objeto(
         strtab.append(0)
 
     # Os ficheiros objeto têm apenas 2 comandos de carregamento: um segmento anónimo (LC_SEGMENT_64 com __text) e a tabela de símbolos (LC_SYMTAB).
-    sizeofcmds = 152 + 24  # Comando de segmento de 64 bits (LC_SEGMENT_64: 72 + 80 octetos) + tabela de símbolos (LC_SYMTAB: 24 octetos)
+    sizeofcmds = 152 + 24  # Comando de segmento de 64 dígitos binários (LC_SEGMENT_64: 72 + 80 octetos) + tabela de símbolos (LC_SYMTAB: 24 octetos)
     offset_codigo = alinhar(32 + sizeofcmds, 16)
     tamanho_codigo = len(resultado.codigo)
     nreloc = len(resultado.relocacoes)
@@ -518,7 +518,7 @@ def gravar_macho64_objeto(
     simbolos_globais: Iterable[str] | None = None,
     abi: str | ConvencaoChamadaABI | None = None,
 ) -> Path:
-    """Grava o ficheiro objeto relocável no Formato de Objeto Mach de 64 bits (Mach-O 64-bit, extensão.o) em disco."""
+    """Grava o ficheiro objeto relocável no Formato de Objeto Mach de 64 dígitos binários (formato macOS 64-bit, extensão.o) em disco."""
     caminho_saida.parent.mkdir(parents=True, exist_ok=True)
     caminho_saida.write_bytes(
         empacotar_macho64_objeto(

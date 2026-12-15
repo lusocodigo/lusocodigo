@@ -8,7 +8,7 @@ pedagógica de conversão direta bidirecional (`1 ↔ 0.4 ↔ 0.3 ↔ 0.2 ↔ 0.
   ordem uniforme com destino no fim (`origem → destino`) sem parênteses,
   separadores por preposição oficial ou vírgula e síntese automática de
   instruções indisponíveis (via `sintese_nivel1.py`), aceitando ainda blocos
-  explícitos `montagem ... fim montagem` ou `nativo ... fim nativo` onde vigora
+  explícitos `montagem ... fim montagem` onde vigora
   temporariamente o rigor estrito de 1-para-1;
 - **Nível 0.4 (Linguagem de Montagem Luso — Ordem Uniforme)**: correspondência
   estrita 1-para-1 com a arquitetura e o modelo escolhidos em `.arquitetura` e
@@ -32,11 +32,9 @@ pedagógica de conversão direta bidirecional (`1 ↔ 0.4 ↔ 0.3 ↔ 0.2 ↔ 0.
 
 from __future__ import annotations
 
-import functools
 import json
 import unicodedata
 from collections.abc import Iterable
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -642,10 +640,10 @@ def analisar_montagem(
                     coluna=tok_atual.coluna,
                 )
 
-        # Os blocos `montagem`/`nativo` forçam temporariamente o modo literal de Nível 0.3
+        # Os blocos `montagem ... fim montagem` forçam temporariamente o rigor literal 1-para-1
         # dentro de um programa de Nível 1, permitindo misturar código portátil e código nativo exato.
         mnemonica = tok_atual.texto
-        if mnemonica in {"montagem", "nativo"}:
+        if mnemonica == "montagem":
             if tokens[pos + 1].tipo not in {TipoToken.NOVA_LINHA, TipoToken.FIM_FICHEIRO}:
                 tok_err = tokens[pos + 1]
                 raise ErroSintatico(
@@ -661,9 +659,9 @@ def analisar_montagem(
 
         if mnemonica == "fim":
             tok_alvo = tokens[pos + 1]
-            if tok_alvo.tipo != TipoToken.IDENTIFICADOR or tok_alvo.texto not in {"montagem", "nativo"}:
+            if tok_alvo.tipo != TipoToken.IDENTIFICADOR or tok_alvo.texto != "montagem":
                 raise ErroSintatico(
-                    f"Esperado 'montagem' ou 'nativo' após 'fim', encontrado '{tok_alvo.texto}'.",
+                    f"Esperado 'montagem' após 'fim', encontrado '{tok_alvo.texto}'.",
                     linha=tok_alvo.linha,
                     coluna=tok_alvo.coluna,
                 )
@@ -694,7 +692,7 @@ def analisar_montagem(
                 pos += 1
             continue
 
-        # Dentro de um bloco `montagem` ou `nativo` vigora sempre o rigor literal 1-para-1
+        # Dentro de um bloco `montagem` vigora sempre o rigor literal 1-para-1
         # (preservando o Nível 0.4 caso o ficheiro já esteja em 0.4, ou impondo 0.3 dentro de Nível 1).
         nivel_corrente = (
             nivel_efetivo
@@ -1006,7 +1004,7 @@ def _montar_nivel_01_ou_02(
 ) -> ResultadoBinario:
     """Converte entrada literal de Nível 0.1 (binário) ou Nível 0.2 (hexadecimal) em octetos.
 
-    Estes dois níveis permitem tanto a escrita direta de bits/hexadecimal como a
+    Estes dois níveis permitem tanto a escrita direta de dígitos binários/hexadecimal como a
     posterior verificação contra o Nível 0.3 (`verificar_contra_nivel03` ou
     `lusocodigo verificar <f> contra <f03>`) e a conversão bidirecional para
     `0.1`, `0.2`, `0.3` ou `1` (`converter_para_nivel`).
@@ -1105,7 +1103,7 @@ def montar_ficheiro(
     diretorio_perfis: Path | None = None,
     diretorio_tabelas: Path | None = None,
 ) -> ResultadoBinario:
-    """Lê um ficheiro `.luso` em codificação universal de 8 bits e compila-o para octetos."""
+    """Lê um ficheiro `.luso` em codificação universal de 8 dígitos binários e compila-o para octetos."""
     if caminho.suffix.lower() != ".luso":
         raise ErroLusoCodigo(
             f"Extensão de ficheiro inválida '{caminho.suffix}'. "

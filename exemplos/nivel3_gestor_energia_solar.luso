@@ -44,10 +44,10 @@ função escrever_decimal_2(decimal valor) -> vazio:
 
 ; Consulta a largura da palavra de máquina (64 dígitos binários) usando montagem embutida.
 ; Parâmetros: nenhum.
-; Devolve: inteiro_64 com o valor 64 gravado diretamente na variável local `bits`.
+; Devolve: inteiro_64 com o valor 64 gravado diretamente na variável local `largura_palavra`.
 ; Conceito: blocos `montador_início` específicos por arquitetura que escrevem na pilha.
 função largura_cpu_hardware() -> inteiro_64:
-    inteiro_64 bits = 0
+    inteiro_64 largura_palavra = 0
     montador_início("x86_64"):
         mover_valor 64 para acumulador
         guardar_memória acumulador em [ponteiro_base - 8]
@@ -56,7 +56,7 @@ função largura_cpu_hardware() -> inteiro_64:
         mover_valor 64 para acumulador
         guardar_memória acumulador em [ponteiro_base - 8]
     montador_fim
-    devolver bits
+    devolver largura_palavra
 
 ; Calcula a eficiência energética percentual face à capacidade teórica máxima.
 ; Parâmetros:
@@ -129,7 +129,7 @@ função principal() -> inteiro_64:
     escrever("Horas pico: ")
     escrever_inteiro(horas_pico)
     escrever_linha("")
-    escrever("CPU (bits): ")
+    escrever("Processador (dígitos binários): ")
     escrever_inteiro(largura_cpu_hardware())
     escrever_linha("")
 

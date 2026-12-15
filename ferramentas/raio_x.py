@@ -6,9 +6,9 @@ incluindo tradução bidirecional com linguagem de montagem clássica em inglês
 - **Inspeção descendente** (`inspecionar_descendente`): parte de código-fonte (Nível 3, 2,
   1, 0.4, 0.3, 0.2 ou 0.1), mostra as representações intermédias geradas, compila para código
   máquina e apresenta cada instrução alinhada com o seu equivalente literal (Nível 0.3),
-  hexadecimal (Nível 0.2), binário com mapa de bits (Nível 0.1) e, opcionalmente, a vista
+  hexadecimal (Nível 0.2), binário com mapa de dígitos binários (Nível 0.1) e, opcionalmente, a vista
   binária visual gráfica em texto (`formatar_binario_visual`, com `█` para `1` e `░` para `0`).
-- **Inspeção ascendente** (`inspecionar_ascendente`): parte de octetos ou bits em bruto
+- **Inspeção ascendente** (`inspecionar_ascendente`): parte de octetos ou dígitos binários em bruto
   (Nível 0.1), descodifica-os em hexadecimal (Nível 0.2) e mnemónicas nativas (Nível 0.3),
   e reconstrói uma aproximação portátil em Nível 1 com registos universais.
 - **Conversão direta livre** (`converter_para_nivel`): converte código `.luso` para o nível
@@ -166,7 +166,7 @@ def formatar_binario_visual(dados: bytes | bytearray) -> str:
 
 
 def _normalizar_entrada_binaria(entrada_binaria: bytes | bytearray | str) -> bytes:
-    """Converte uma sequência de octetos (`bytes`/`bytearray`) ou uma cadeia de bits (`'0'`/`'1'`) para octetos puros."""
+    """Converte uma sequência de octetos (sequência imutável ou mutável de octetos) ou uma cadeia de dígitos binários (`'0'`/`'1'`) para octetos puros."""
     if isinstance(entrada_binaria, (bytes, bytearray)):
         return bytes(entrada_binaria)
     if isinstance(entrada_binaria, str):
@@ -312,7 +312,7 @@ def gerar_relatorio_raio_x(
         )
         linhas_ir_n1 = _filtrar_ir_utilizador_n1(itens_n1, nomes_usr, nomes_rt, tabela=resultado.tabela)
 
-    # 3. Desmontar o binário gerado para obter mnemónicas literais, hexadecimal e campos de bits.
+    # 3. Desmontar o binário gerado para obter mnemónicas literais, hexadecimal e campos de dígitos binários.
     tabela_efetiva = resultado.tabela
     desmontador = DesmontadorBinario(tabela_efetiva)
     instrucoes = desmontador.desmontar(
@@ -461,14 +461,14 @@ def converter_para_nivel(
     elif nivel_origem_str == "1":
         perfil_ativo = resolver_perfil_cpu(modelo_efetivo) if modelo_efetivo else None
         _, corpo_limpo = extrair_diretivas_cabecalho(codigo_res)
-        codigo_n1 = f'.nível "1"\n.arquitetura "{arq_id}"\n{corpo_limpo}'
+        codigo_n1 = f".nível 1\n.arquitetura {arq_id}\n{corpo_limpo}"
         resultado = montar_codigo_fonte(codigo_n1, tabela, perfil=perfil_ativo)
     else:
         perfil_ativo = resolver_perfil_cpu(modelo_efetivo) if modelo_efetivo else None
         _, corpo_limpo = extrair_diretivas_cabecalho(codigo_res)
-        codigo_baixo = f'.nível "{nivel_origem_str}"\n.arquitetura "{arq_id}"\n'
+        codigo_baixo = f".nível {nivel_origem_str}\n.arquitetura {arq_id}\n"
         if modelo_efetivo:
-            codigo_baixo += f'.modelo "{modelo_efetivo}"\n'
+            codigo_baixo += f".modelo {modelo_efetivo}\n"
         codigo_baixo += corpo_limpo
         resultado = montar_codigo_fonte(codigo_baixo, tabela, perfil=perfil_ativo)
 
@@ -607,9 +607,9 @@ def _compilar_qualquer_nivel(
         resultado, _, _, _ = _compilar_n2_com_ir(codigo_res, tabela, so_efetivo, diretorio_base=diretorio_base)
         return resultado
 
-    cab_recomp = f'.nível "{nivel_str}"\n.arquitetura "{arq_id}"\n'
+    cab_recomp = f".nível {nivel_str}\n.arquitetura {arq_id}\n"
     if modelo_efetivo:
-        cab_recomp += f'.modelo "{modelo_efetivo}"\n'
+        cab_recomp += f".modelo {modelo_efetivo}\n"
     return montar_codigo_fonte(cab_recomp + corpo_limpo, tabela, perfil=perfil_ativo)
 
 
@@ -701,8 +701,8 @@ def inspecionar_ascendente(
     simbolos: dict[str, int] | None = None,
     incluir_mapa_bits: bool = True,
 ) -> str:
-    """Executa a inspeção ascendente: Nível 0.1 (bits/octetos) -> Nível 0.2 (hexadecimal) -> Nível 0.3 e Nível 1."""
-    # 1. Normalizar a entrada (bits em texto ou octetos) e desmontar instrução a instrução.
+    """Executa a inspeção ascendente: Nível 0.1 (dígitos binários/octetos) -> Nível 0.2 (hexadecimal) -> Nível 0.3 e Nível 1."""
+    # 1. Normalizar a entrada (dígitos binários em texto ou octetos) e desmontar instrução a instrução.
     dados = _normalizar_entrada_binaria(entrada_binaria)
     desmontador = DesmontadorBinario(tabela)
     instrucoes = desmontador.desmontar(dados, endereco_base=endereco_base, simbolos=simbolos)

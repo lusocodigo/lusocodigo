@@ -141,7 +141,7 @@ Uma **variável** é uma caixa com nome e tipo fixo onde guardas um valor. No Lu
 |------|--------------|---------|
 | `inteiro_64` | Números inteiros grandes com sinal (padrão recomendado) | `inteiro_64 idade = 21` |
 | `inteiro_32`, `inteiro_16`, `inteiro_8` | Inteiros mais pequenos (úteis perto do hardware) | `inteiro_8 temperatura = -5` |
-| `decimal` | Números com casas decimais (64 dígitos binários IEEE-754) | `decimal preço = 12.50` |
+| `decimal` | Números com casas decimais (vírgula flutuante de 64 dígitos binários) | `decimal preço = 12.50` |
 | `booleano` | Verdade ou mentira (`verdadeiro` ou `falso`) | `booleano ativo = verdadeiro` |
 | `caractere` | Um único caractere entre aspas simples | `caractere letra = 'A'` |
 | `texto` | Cadeia de caracteres em codificação universal entre aspas duplas | `texto cidade = "Coimbra"` |

@@ -1,1 +1,1 @@
-"""Empacotadores de formatos binários e executáveis (binário puro, ELF, PE, Mach-O)."""
+"""Empacotadores de formatos binários e executáveis (binário puro, formato Linux, formato Windows, formato macOS)."""

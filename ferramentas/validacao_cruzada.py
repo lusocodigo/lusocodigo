@@ -19,7 +19,7 @@ from nucleo.tabela import TabelaArquitetura, carregar_tabela_arquivo
 
 
 def _caminho_para_wsl(caminho: Path) -> str:
-    """Converte um caminho Windows (C:\\...) para o formato do Subsistema Windows para Linux (WSL)."""
+    """Converte um caminho Windows (C:\\...) para o formato do Subsistema Windows para Linux."""
     resolvido = caminho.resolve()
     drive = resolvido.drive.rstrip(":").lower()
     if drive:
@@ -71,7 +71,7 @@ def objdump_disponivel() -> tuple[bool, tuple[str, ...]]:
 
 
 def _executar_objdump(args: list[str], caminho_ficheiro: Path) -> str:
-    """Executa o desmontador binário sobre um ficheiro, adaptando o caminho se usar WSL."""
+    """Executa o desmontador binário sobre um ficheiro, adaptando o caminho se usar o Subsistema Windows para Linux."""
     disponivel, prefixo = objdump_disponivel()
     if not disponivel:
         raise RuntimeError("GNU objdump não está disponível neste ambiente.")
@@ -101,7 +101,7 @@ def desmontar_binario_x86_64(codigo: bytes, pasta_temp: Path) -> str:
 
 
 def desmontar_elf(caminho_elf: Path) -> str:
-    """Inspeciona cabeçalhos e desmonta um ficheiro em formato executável e ligável de 64 bits."""
+    """Inspeciona cabeçalhos e desmonta um ficheiro em formato executável e ligável de 64 dígitos binários."""
     return _executar_objdump(["-f", "-d", "-M", "intel"], caminho_elf)
 
 
@@ -142,7 +142,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if tok.startswith("-"):
             print(
                 f"Erro: opção '{tok}' inválida; use palavras-chave em português sem '-' ou '--' "
-                "(ex.: 'lusocodigo-validacao-cruzada programa.luso formato executavel_linux tabela tabelas_arquitetura/x86_64.json').",
+                "(por exemplo: 'lusocodigo-validacao-cruzada programa.luso formato executavel_linux tabela tabelas_arquitetura/x86_64.json').",
                 file=sys.stderr,
             )
             return 1
@@ -157,10 +157,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         chave = tok.casefold()
         if chave == "formato":
             if i + 1 >= len(tokens):
-                print("Erro: a palavra-chave 'formato' exige um valor (ex.: 'executavel_linux').", file=sys.stderr)
+                print("Erro: a palavra-chave 'formato' exige um valor (por exemplo: 'executavel_linux').", file=sys.stderr)
                 return 1
             fmt = tokens[i + 1].casefold()
-            como_elf = fmt in {"executavel_linux", "objeto_linux", "elf", "obj"}
+            como_elf = fmt in {"executavel_linux", "objeto_linux"}
             i += 2
         elif chave == "tabela":
             if i + 1 >= len(tokens):

@@ -162,3 +162,6 @@ def test_cli_rejeita_flags_hifen_e_executa_ajuda_comandos(capsys: pytest.Capture
         assert executar_cli(["compilar", "prog.luso", flag]) == 1
         err = capsys.readouterr().err
         assert "sem '-' ou '--'" in err or "sem '-' nem '--'" in err or "com '-' ou '--'" in err
+
+    assert executar_cli(["compilar", "prog.luso", "formato", "elf"]) == 1
+    assert "executavel_linux" in capsys.readouterr().err

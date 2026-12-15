@@ -15,12 +15,10 @@ Para compreender o seu funcionamento de forma simples:
 
 from __future__ import annotations
 
-import json
 import re
 import sys
 from pathlib import Path
 from typing import Any, BinaryIO
-from urllib.parse import unquote, urlparse
 
 from ferramentas.dicionario_ortografico import (
     DiagnosticoLuso,
@@ -44,22 +42,19 @@ from nucleo.recursos import obter_diretorio_perfis, obter_versao_pacote
 from nucleo.tabela import DefinicaoInstrucao, TabelaArquitetura
 
 from ferramentas.protocolo_editor import (
-    _CARACTERES_ID as _CARACTERES_ID,
-    _DIRETIVAS_MONTAGEM_LSP as _DIRETIVAS_MONTAGEM_LSP,
-    _MAPA_COMPLETION_KIND as _MAPA_COMPLETION_KIND,
-    _PADRAO_ESTRUTURA_LSP as _PADRAO_ESTRUTURA_LSP,
-    _PADRAO_ETIQUETA_LSP as _PADRAO_ETIQUETA_LSP,
-    _PADRAO_FUNCAO_LSP as _PADRAO_FUNCAO_LSP,
-    _PADRAO_MNEMONICA_LSP as _PADRAO_MNEMONICA_LSP,
-    _PALAVRAS_CABECALHO as _PALAVRAS_CABECALHO,
-    _PALAVRAS_SECCAO_DADOS as _PALAVRAS_SECCAO_DADOS,
-    _col_py_para_utf16 as _col_py_para_utf16,
-    _col_utf16_para_py as _col_utf16_para_py,
-    _diagnostico_para_lsp as _diagnostico_para_lsp,
-    _diretorio_de_uri as _diretorio_de_uri,
-    _extrair_palavra_em_posicao as _extrair_palavra_em_posicao,
-    _extrair_simbolos_documento as _extrair_simbolos_documento,
-    _intervalos_sobrepoem as _intervalos_sobrepoem,
+    _CARACTERES_ID,
+    _DIRETIVAS_MONTAGEM_LSP,
+    _MAPA_COMPLETION_KIND,
+    _PADRAO_ETIQUETA_LSP,
+    _PADRAO_MNEMONICA_LSP,
+    _PALAVRAS_SECCAO_DADOS,
+    _col_py_para_utf16,
+    _col_utf16_para_py,
+    _diagnostico_para_lsp,
+    _diretorio_de_uri,
+    _extrair_palavra_em_posicao,
+    _extrair_simbolos_documento,
+    _intervalos_sobrepoem,
     escrever_mensagem_lsp as escrever_mensagem_lsp,
     ler_mensagem_lsp as ler_mensagem_lsp,
 )
@@ -67,7 +62,7 @@ from ferramentas.protocolo_editor import (
 _DIR_PERFIS_PROCESSADOR = obter_diretorio_perfis()
 _PALAVRAS_CHAVE_N2_NORM = {
     remover_diacriticos(p).casefold() for p in PALAVRAS_CHAVE_N2
-} | {"montagem", "nativo", "fim", "montador_inicio", "montador_fim"}
+} | {"montagem", "fim", "montador_inicio", "montador_fim"}
 _PALAVRAS_SECCAO_DADOS_NORM = {
     remover_diacriticos(p).casefold() for p in _PALAVRAS_SECCAO_DADOS
 }

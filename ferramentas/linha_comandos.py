@@ -401,15 +401,6 @@ _FORMATOS_CANONICOS: dict[str, str] = {
     "objeto_macos": "macho-obj",
     "binario_puro": "bin",
     "hexadecimal_intel": "hex",
-    # Equivalentes internos aceites sem exposição na ajuda pública.
-    "elf": "elf",
-    "pe": "pe",
-    "macho": "macho",
-    "obj": "obj",
-    "coff": "coff",
-    "macho-obj": "macho-obj",
-    "bin": "bin",
-    "hex": "hex",
 }
 
 _NOMES_PUBLICOS_FORMATOS: dict[str, str] = {
@@ -664,7 +655,9 @@ def analisar_argumentos_cli(argv: Sequence[str]) -> ComandoCLI:
                 )
         elif kw == "com":
             if i + 1 >= len(tokens):
-                raise ErroLusoCodigo("A palavra-chave 'com' exige um complemento (ex.: 'com visual', 'com rastreio').")
+                raise ErroLusoCodigo(
+                    "A palavra-chave 'com' exige um complemento (por exemplo: 'com visual', 'com rastreio')."
+                )
             comp = _norm_kw(tokens[i + 1])
             if comp == "biblioteca" and verbo == "compilar":
                 cmd.biblioteca = True

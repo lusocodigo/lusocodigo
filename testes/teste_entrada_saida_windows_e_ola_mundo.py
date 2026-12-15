@@ -75,7 +75,7 @@ def test_nivel3_gestor_energia_solar_nativo(
             "Eficiência (%): 56.11\n"
             "Receita (EUR): 1.82\n"
             "Horas pico: 3\n"
-            "CPU (bits): 64\n"
+            "Processador (dígitos binários): 64\n"
             "Estado: Meta atingida!\n"
         )
         assert proc.stdout.decode("utf-8") == esperado

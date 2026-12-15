@@ -457,7 +457,7 @@ class _AnalisadorSintaticoN3:
         return expr
 
     def _analisar_deslocamento(self) -> Expressao:
-        """Analisa deslocamentos de bits para a esquerda ou direita (``<<``, ``>>``)."""
+        """Analisa deslocamentos de dígitos binários para a esquerda ou direita (``<<``, ``>>``)."""
         expr = self._analisar_soma()
         while self._atual().tipo == TipoTokenN3.OPERADOR and self._atual().texto in {"<<", ">>"}:
             op = self._avancar()

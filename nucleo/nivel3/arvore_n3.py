@@ -14,7 +14,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Union
 
-# Tipos inteiros e afins armazenados diretamente por valor (64 bits ou menores).
+# Tipos inteiros e afins armazenados diretamente por valor (64 dígitos binários ou menores).
 TIPOS_INTEIROS_N3: frozenset[str] = frozenset(
     {"inteiro_8", "inteiro_16", "inteiro_32", "inteiro_64", "caractere", "booleano"}
 )

@@ -1,4 +1,4 @@
-"""Empacotador de executáveis nativos do Windows no Formato Executável Portátil de 64 bits (PE32+, extensão.exe) orientado pela tabela."""
+"""Empacotador de executáveis nativos do Windows no Formato Executável Portátil de 64 dígitos binários (PE32+, extensão.exe) orientado pela tabela."""
 
 from __future__ import annotations
 
@@ -82,7 +82,7 @@ def empacotar_pe_executavel(
     com_importacoes_console: bool | None = None,
     abi: str | ConvencaoChamadaABI | None = None,
 ) -> bytes:
-    """Empacota código máquina de 64 bits num executável válido no Formato Executável Portátil de 64 bits (PE32+, extensão.exe)."""
+    """Empacota código máquina de 64 dígitos binários num executável válido no Formato Executável Portátil de 64 dígitos binários (PE32+, extensão.exe)."""
     if not resultado.codigo:
         raise ErroEmpacotamento("Não é possível gerar um executável PE sem código máquina.")
     if abi is not None:
@@ -123,13 +123,13 @@ def empacotar_pe_executavel(
                 f"Deslocamento inválido ({offset_entrada}) para '{ponto_entrada_simbolo}'."
             )
 
-    # Deslocamento no ficheiro onde começa a assinatura PE ("PE\x00\x00"), logo após o cabeçalho legado de 128 octetos.
+    # Deslocamento no ficheiro onde começa a assinatura do executável Windows ("PE\x00\x00"), logo após o cabeçalho legado de 128 octetos.
     e_lfanew = 0x80
     tamanho_codigo = len(resultado.codigo)
     tamanho_raw_text = alinhar(tamanho_codigo, alinhamento_ficheiro)
 
     # Quando existem importações, a secção de importações (.idata) ocupa o primeiro bloco virtual (0x1000) e a secção de código (.text) o seguinte (0x2000).
-    # Procura carregamentos imediatos de 64 bits (0x48 0xB8 = mov rax, imm64) que apontem para endereços da tabela de importação (VA_IAT_*) para gerar relocações de base.
+    # Procura carregamentos imediatos de 64 dígitos binários (0x48 0xB8 = mov rax, imm64) que apontem para endereços da tabela de importação (VA_IAT_*) para gerar relocações de base.
     rvas_reloc_dir64: list[int] = []
     if com_importacoes_console:
         rva_idata = alinhamento_secao
@@ -155,7 +155,7 @@ def empacotar_pe_executavel(
         rva_text = alinhamento_secao
 
     # Constrói os blocos da secção de relocações (.reloc) agrupados por página de 4 KiB (tipo 10 = IMAGE_REL_BASED_DIR64).
-    # Cada bloco termina com número par de entradas de 16 bits para manter alinhamento a 32 bits.
+    # Cada bloco termina com número par de entradas de 16 dígitos binários para manter alinhamento a 32 dígitos binários.
     bytes_reloc = bytearray()
     if rvas_reloc_dir64:
         por_pagina: dict[int, list[tuple[int, int]]] = {}
@@ -206,7 +206,7 @@ def empacotar_pe_executavel(
     # 2. Assinatura de 4 octetos que identifica o formato executável portátil do Windows.
     assinatura_pe = b"PE\x00\x00"
 
-    # 3. Cabeçalho comum de ficheiro objeto (COFF, 20 octetos): máquina, contagem de secções, tamanho do cabeçalho opcional (240) e características (0x0022).
+    # 3. Cabeçalho comum de ficheiro objeto (cabeçalho comum de objeto Windows, 20 octetos): máquina, contagem de secções, tamanho do cabeçalho opcional (240) e características (0x0022).
     cabecalho_coff = struct.pack(
         "<HHIIIHH",
         maquina,
@@ -230,7 +230,7 @@ def empacotar_pe_executavel(
     # ativando aleatorização da disposição de endereços (ASLR) e prevenção de execução de dados (DEP) quando o código é independente de posição (PIC) ou inclui secção de relocações (.reloc).
     dll_chars = 0x0160 if (tem_reloc or not com_importacoes_console) else 0x0100
 
-    # 5. Cabeçalho opcional de 64 bits (PE32+, código mágico 0x020B, 112 octetos fixos + 128 octetos de diretórios = 240 octetos).
+    # 5. Cabeçalho opcional de 64 dígitos binários (PE32+, código mágico 0x020B, 112 octetos fixos + 128 octetos de diretórios = 240 octetos).
     cabecalho_opcional = (
         struct.pack(
             "<HBBIIIIIQIIHHHHHHIIIIHHQQQQII",
@@ -344,7 +344,7 @@ def gravar_pe_executavel(
     com_importacoes_console: bool | None = None,
     abi: str | ConvencaoChamadaABI | None = None,
 ) -> Path:
-    """Grava o executável no Formato Executável Portátil de 64 bits (PE32+, extensão.exe) num ficheiro em disco."""
+    """Grava o executável no Formato Executável Portátil de 64 dígitos binários (PE32+, extensão.exe) num ficheiro em disco."""
     caminho_saida.parent.mkdir(parents=True, exist_ok=True)
     caminho_saida.write_bytes(
         empacotar_pe_executavel(

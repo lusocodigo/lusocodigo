@@ -114,10 +114,10 @@ função escrever_rotulo_texto(texto rotulo, texto valor) -> vazio:
 
 ; Devolve a largura da palavra de máquina (64 dígitos binários) conforme a arquitetura compilada.
 ; Parâmetros: nenhum.
-; Devolve: 64 após escrita direta na variável local `bits` através da pilha.
+; Devolve: 64 após escrita direta na variável local `largura_palavra` através da pilha.
 ; Conceito: blocos `montador_início` condicionais por arquitetura (`x86_64`, `arm64`, `riscv64`).
 função largura_palavra_maquina() -> inteiro_64:
-    inteiro_64 bits = 0
+    inteiro_64 largura_palavra = 0
     montador_início("x86_64"):
         mover_valor 64 para acumulador
         guardar_memória acumulador em [ponteiro_base - 8]
@@ -130,7 +130,7 @@ função largura_palavra_maquina() -> inteiro_64:
         mover_valor 64 para acumulador
         guardar_memória acumulador em [ponteiro_base - 8]
     montador_fim
-    devolver bits
+    devolver largura_palavra
 
 ; --------------------------------------------------------------------------
 ; Regras de negócio e métricas
@@ -253,13 +253,13 @@ função classificar_severidade(inteiro_64 pontuacao) -> texto:
 ;   bits_cpu - largura da palavra de máquina detetada.
 ; Devolve: vazio.
 ; Conceito: composição visual de secções de relatório na consola.
-função imprimir_cabecalho_sistema(texto cidade, inteiro_64 bits_cpu) -> vazio:
+função imprimir_cabecalho_sistema(texto cidade, inteiro_64 largura_processador) -> vazio:
     linha_separadora(52)
     escrever_linha("=== CENTRO DE OPERACOES — MOBILIDADE ELETRICA ===")
     escrever_rotulo_texto("Cidade operativa : ", cidade)
-    escrever("Arquitetura CPU  : ")
-    fmt.escrever_inteiro(bits_cpu)
-    escrever_linha("-bit")
+    escrever("Largura do processador: ")
+    fmt.escrever_inteiro(largura_processador)
+    escrever_linha(" dígitos binários")
     linha_separadora(52)
 
 ; Imprime uma linha formatada com o estado, pontuação e consumo de uma viatura.
@@ -451,8 +451,8 @@ função analisar_frota() -> inteiro_64:
         a5 = Alerta("CRITICO", "Disponibilidade abaixo da meta operacional.", 301)
 
     ; ---- Saída do relatório ----
-    inteiro_64 bits = largura_palavra_maquina()
-    imprimir_cabecalho_sistema(cidade, bits)
+    inteiro_64 largura_palavra = largura_palavra_maquina()
+    imprimir_cabecalho_sistema(cidade, largura_palavra)
 
     escrever_linha("--- ESTADO DOS VEICULOS ---")
     imprimir_veiculo(v1, p1, autonomias[0])
@@ -488,7 +488,7 @@ função analisar_frota() -> inteiro_64:
 
     ; ---- Inspeção da contagem automática de referências ----
     linha_separadora(52)
-    escrever_linha("--- INSPECAO ARC (contagem de referencias) ---")
+    escrever_linha("--- INSPEÇÃO DE CONTAGEM DE REFERÊNCIAS ---")
     escrever("  Veiculo v1 refs : ")
     fmt.escrever_inteiro_linha(contagem_referências(v1))
     escrever("  Estacao e2 refs : ")

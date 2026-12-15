@@ -1,4 +1,4 @@
-"""Empacotador de executáveis no Formato Executável e Ligável de 64 bits orientado pelos metadados da tabela."""
+"""Empacotador de executáveis no Formato Executável e Ligável de 64 dígitos binários orientado pelos metadados da tabela."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ def empacotar_elf64_executavel(
     ponto_entrada_simbolo: str | None = None,
     abi: str | ConvencaoChamadaABI | None = None,
 ) -> bytes:
-    """Empacota código máquina de 64 bits num executável no Formato Executável e Ligável de 64 bits (ELF64, tipo ET_EXEC)."""
+    """Empacota código máquina de 64 dígitos binários num executável no Formato Executável e Ligável de 64 dígitos binários (executável Linux de 64 dígitos binários, tipo ET_EXEC)."""
     if not resultado.codigo:
         raise ErroEmpacotamento("Não é possível gerar um executável ELF64 sem código máquina.")
     if abi is not None:
@@ -70,7 +70,7 @@ def empacotar_elf64_executavel(
             ord("E"),
             ord("L"),
             ord("F"),
-            2,        # Classe de 64 bits (ELFCLASS64)
+            2,        # Classe de 64 dígitos binários (ELFCLASS64)
             ei_data,  # Ordem de octetos: pequeno-endian (ELFDATA2LSB) ou grande-endian (ELFDATA2MSB)
             1,        # Versão atual da especificação (EV_CURRENT)
             0,        # Convenção genérica do sistema operativo (ELFOSABI_NONE)
@@ -131,7 +131,7 @@ def gravar_elf64_executavel(
     ponto_entrada_simbolo: str | None = None,
     abi: str | ConvencaoChamadaABI | None = None,
 ) -> Path:
-    """Grava o executável no Formato Executável e Ligável de 64 bits num ficheiro em disco."""
+    """Grava o executável no Formato Executável e Ligável de 64 dígitos binários num ficheiro em disco."""
     caminho_saida.parent.mkdir(parents=True, exist_ok=True)
     caminho_saida.write_bytes(
         empacotar_elf64_executavel(

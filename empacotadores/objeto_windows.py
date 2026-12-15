@@ -1,4 +1,4 @@
-"""Empacotador de ficheiros objeto relocáveis no Formato Comum de Ficheiros Objeto de 64 bits (COFF x86-64, extensão.obj) para Windows."""
+"""Empacotador de ficheiros objeto relocáveis no Formato Comum de Ficheiros Objeto de 64 dígitos binários (extensão .obj) para Windows."""
 
 from __future__ import annotations
 
@@ -12,13 +12,13 @@ from nucleo.erros import ErroEmpacotamento
 from nucleo.representacao_intermedia import ResultadoBinario
 
 # Constantes de cabeçalho, secção, relocações e tabela de símbolos do formato objeto do Windows.
-_IMAGE_FILE_MACHINE_AMD64 = 0x8664       # Arquitetura de 64 bits (IMAGE_FILE_MACHINE_AMD64)
+_IMAGE_FILE_MACHINE_AMD64 = 0x8664       # Arquitetura de 64 dígitos binários (IMAGE_FILE_MACHINE_AMD64)
 _IMAGE_SCN_CNT_CODE = 0x00000020         # A secção contém código executável (IMAGE_SCN_CNT_CODE)
 _IMAGE_SCN_ALIGN_16BYTES = 0x00500000    # Alinhamento da secção a 16 octetos (IMAGE_SCN_ALIGN_16BYTES)
 _IMAGE_SCN_MEM_EXECUTE = 0x20000000      # Memória executável (IMAGE_SCN_MEM_EXECUTE)
 _IMAGE_SCN_MEM_READ = 0x40000000         # Memória legível (IMAGE_SCN_MEM_READ)
-_IMAGE_REL_AMD64_ADDR64 = 1              # Relocação absoluta de 64 bits (IMAGE_REL_AMD64_ADDR64)
-_IMAGE_REL_AMD64_REL32 = 4               # Relocação relativa de 32 bits ao ponteiro de instrução (IMAGE_REL_AMD64_REL32)
+_IMAGE_REL_AMD64_ADDR64 = 1              # Relocação absoluta de 64 dígitos binários (IMAGE_REL_AMD64_ADDR64)
+_IMAGE_REL_AMD64_REL32 = 4               # Relocação relativa de 32 dígitos binários ao ponteiro de instrução (IMAGE_REL_AMD64_REL32)
 _MAPA_RELOCACOES_COFF: dict[str, int] = {
     "pc_rel_32": _IMAGE_REL_AMD64_REL32,
     "abs_64": _IMAGE_REL_AMD64_ADDR64,
@@ -32,7 +32,7 @@ def empacotar_coff64_objeto(
     simbolos_globais: Iterable[str] | None = None,
     abi: str | ConvencaoChamadaABI | None = None,
 ) -> bytes:
-    """Empacota código máquina de 64 bits (x86-64) numa unidade objeto no Formato Comum de Ficheiros Objeto (COFF, extensão.obj) compatível com os ligadores do Windows (link.exe e lld-link)."""
+    """Empacota código máquina de 64 dígitos binários (x86-64) numa unidade objeto no Formato Comum de Ficheiros Objeto (extensão .obj) compatível com os ligadores do Windows (link.exe e lld-link)."""
     if not resultado.codigo:
         raise ErroEmpacotamento("Não é possível gerar um ficheiro objeto COFF sem código máquina.")
     if resultado.tabela.metadados.identificador != "x86_64":
@@ -139,7 +139,7 @@ def gravar_coff64_objeto(
     simbolos_globais: Iterable[str] | None = None,
     abi: str | ConvencaoChamadaABI | None = None,
 ) -> Path:
-    """Grava o ficheiro objeto no Formato Comum de Ficheiros Objeto de 64 bits (COFF x86-64, extensão.obj) em disco."""
+    """Grava o ficheiro objeto no Formato Comum de Ficheiros Objeto de 64 dígitos binários (extensão .obj) em disco."""
     caminho_saida.parent.mkdir(parents=True, exist_ok=True)
     caminho_saida.write_bytes(
         empacotar_coff64_objeto(resultado, simbolos_globais=simbolos_globais, abi=abi)

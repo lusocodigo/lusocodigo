@@ -111,7 +111,7 @@ def _eh_inteiro(tipo: str) -> bool:
     return tipo in TIPOS_INTEIROS_N3
 
 
-# Intervalos numéricos permitidos para literais inteiros consoante a largura em bits.
+# Intervalos numéricos permitidos para literais inteiros consoante a largura em dígitos binários.
 _LIMITES_INTEIRO_N3: dict[str, tuple[int, int]] = {
     "inteiro_8": (-128, 127),
     "inteiro_16": (-32768, 32767),
