@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from nucleo.erros import ErroCodificacao, ErroTabelaArquitetura
-from nucleo.tabela import TabelaArquitetura, carregar_tabela_dados
+from lusocodigo.nucleo.erros import ErroCodificacao, ErroTabelaArquitetura
+from lusocodigo.nucleo.tabela import TabelaArquitetura, carregar_tabela_dados
 
 
 @pytest.mark.esquema

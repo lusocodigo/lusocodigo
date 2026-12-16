@@ -6,16 +6,16 @@ from pathlib import Path
 
 import pytest
 
-from empacotadores.executavel_linux import gravar_elf64_executavel
-from ferramentas.validacao_cruzada import (
+from lusocodigo.empacotadores.executavel_linux import gravar_elf64_executavel
+from lusocodigo.ferramentas.validacao_cruzada import (
     desmontar_binario_x86_64,
     desmontar_elf,
     objdump_disponivel,
     validar_lote_x86_64,
 )
-from nucleo.montador import montar_codigo_fonte
-from nucleo.nivel2 import compilar_ficheiro_nivel2
-from nucleo.tabela import TabelaArquitetura
+from lusocodigo.nucleo.montador import montar_codigo_fonte
+from lusocodigo.nucleo.nivel2 import compilar_ficheiro_nivel2
+from lusocodigo.nucleo.tabela import TabelaArquitetura
 
 _TEM_OBJDUMP, _ = objdump_disponivel()
 

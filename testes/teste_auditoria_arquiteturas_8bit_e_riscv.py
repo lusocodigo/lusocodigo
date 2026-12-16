@@ -4,18 +4,19 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from empacotadores.binario_puro import gravar_binario_puro, gravar_intel_hex
-from nucleo.desmontador import DesmontadorBinario
-from nucleo.montador import montar_codigo_fonte
-from nucleo.tabela import carregar_tabela_arquivo
+from lusocodigo.empacotadores.binario_puro import gravar_binario_puro, gravar_intel_hex
+from lusocodigo.nucleo.desmontador import DesmontadorBinario
+from lusocodigo.nucleo.montador import montar_codigo_fonte
+from lusocodigo.nucleo.tabela import carregar_tabela_arquivo
+from lusocodigo.nucleo.recursos import obter_diretorio_tabelas
 
 
 def _tabela(nome: str) -> object:
-    return carregar_tabela_arquivo(Path(f"tabelas_arquitetura/{nome}.json"))
+    return carregar_tabela_arquivo((obter_diretorio_tabelas() / f"{nome}.json"))
 
 
 def test_z80_instrucoes_hardware_e_ponta_a_ponta(tmp_path: Path) -> None:
-    tab = carregar_tabela_arquivo(Path("tabelas_arquitetura/z80.json"))
+    tab = carregar_tabela_arquivo((obter_diretorio_tabelas() / "z80.json"))
     codigo = """
     .arquitetura "z80"
     .nível "1"
@@ -47,7 +48,7 @@ def test_z80_instrucoes_hardware_e_ponta_a_ponta(tmp_path: Path) -> None:
 
 
 def test_mos6502_instrucoes_e_empacotamento(tmp_path: Path) -> None:
-    tab = carregar_tabela_arquivo(Path("tabelas_arquitetura/mos6502.json"))
+    tab = carregar_tabela_arquivo((obter_diretorio_tabelas() / "mos6502.json"))
     codigo = """
     .arquitetura "mos6502"
     .nível "1"
@@ -78,7 +79,7 @@ def test_mos6502_instrucoes_e_empacotamento(tmp_path: Path) -> None:
 
 
 def test_avr_pilha_subrotina_e_desmontagem(tmp_path: Path) -> None:
-    tab = carregar_tabela_arquivo(Path("tabelas_arquitetura/avr.json"))
+    tab = carregar_tabela_arquivo((obter_diretorio_tabelas() / "avr.json"))
     codigo = """
     .arquitetura "avr"
     .nível "1"
@@ -109,7 +110,7 @@ def test_avr_pilha_subrotina_e_desmontagem(tmp_path: Path) -> None:
 
 
 def test_riscv64_extensao_m_e_deslocamentos() -> None:
-    tab = carregar_tabela_arquivo(Path("tabelas_arquitetura/riscv64.json"))
+    tab = carregar_tabela_arquivo((obter_diretorio_tabelas() / "riscv64.json"))
     codigo = """
     .arquitetura "riscv64"
     .nível "1"

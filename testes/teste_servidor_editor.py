@@ -5,14 +5,14 @@ from __future__ import annotations
 import io
 import textwrap
 
-from ferramentas.dicionario_ortografico import VocabularioLusoCodigo
-from ferramentas.servidor_editor import (
+from lusocodigo.ferramentas.dicionario_ortografico import VocabularioLusoCodigo
+from lusocodigo.ferramentas.servidor_editor import (
     ServidorLSP,
     escrever_mensagem_lsp,
     executar_servidor_stdio,
     ler_mensagem_lsp,
 )
-from nucleo.recursos import obter_versao_pacote
+from lusocodigo.nucleo.recursos import obter_versao_pacote
 
 
 def test_vocabulario_corrige_palavras_todos_os_niveis_preservando_strings_e_comentarios() -> None:

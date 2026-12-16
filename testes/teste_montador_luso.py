@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from nucleo.erros import ErroCodificacao, ErroLexico, ErroLusoCodigo, ErroSintatico
-from nucleo.lexico import TipoToken, analisar_lexico
-from nucleo.montador import montar_codigo_fonte, montar_ficheiro
-from nucleo.tabela import TabelaArquitetura
+from lusocodigo.nucleo.erros import ErroCodificacao, ErroLexico, ErroLusoCodigo, ErroSintatico
+from lusocodigo.nucleo.lexico import TipoToken, analisar_lexico
+from lusocodigo.nucleo.montador import montar_codigo_fonte, montar_ficheiro
+from lusocodigo.nucleo.tabela import TabelaArquitetura
 
 
 def test_lexico_suporta_comentarios_e_literais_variados() -> None:

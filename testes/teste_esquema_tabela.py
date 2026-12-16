@@ -7,6 +7,8 @@ from typing import Any
 
 import pytest
 
+from lusocodigo.nucleo.recursos import obter_diretorio_tabelas
+
 pytestmark = pytest.mark.esquema
 
 
@@ -28,10 +30,12 @@ def _recolher_refs(no: Any) -> list[str]:
 def test_estrutura_diretorios_obrigatoria(diretorio_raiz: Path) -> None:
     """Garante que todas as pastas principais da arquitetura existem."""
     pastas_esperadas = [
-        "nucleo",
-        "tabelas_arquitetura",
-        "empacotadores",
-        "ferramentas",
+        "src/lusocodigo/nucleo",
+        "src/lusocodigo/tabelas_arquitetura",
+        "src/lusocodigo/empacotadores",
+        "src/lusocodigo/ferramentas",
+        "src/lusocodigo/perfis_processador",
+        "src/lusocodigo/biblioteca",
         "testes",
     ]
     for pasta in pastas_esperadas:
@@ -225,7 +229,7 @@ def test_extensoes_vetoriais_x86_64_validas(
     mnemonicas_esperadas: set[str],
 ) -> None:
     """Valida estrutura, blocos nativo/portatil e ortografia de vetores_128.json e vetores_256.json."""
-    caminho = diretorio_raiz / "tabelas_arquitetura" / "x86_64" / nome_ficheiro
+    caminho = obter_diretorio_tabelas() / "x86_64" / nome_ficheiro
     assert caminho.is_file(), f"Extensão em falta: {caminho}"
 
     with caminho.open("r", encoding="utf-8") as ficheiro:
@@ -293,7 +297,7 @@ def test_novos_modulos_extensao_validos(
     modulo: str,
 ) -> None:
     """Valida esquema, blocos nativo/portatil e ortografia de multimedia_64, cifra_bloco e vetores_128."""
-    caminho = diretorio_raiz / "tabelas_arquitetura" / arquitetura / nome_ficheiro
+    caminho = obter_diretorio_tabelas() / arquitetura / nome_ficheiro
     assert caminho.is_file(), f"Módulo de extensão em falta: {caminho}"
 
     with caminho.open("r", encoding="utf-8") as ficheiro:

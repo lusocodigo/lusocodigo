@@ -11,7 +11,7 @@ Esta extensão integra o servidor de linguagem oficial `lusocodigo-editor` diret
 
 ## Pré-requisito
 
-O pacote Python **LusoCódigo** deve estar instalado no sistema (`pip install -e .` na raiz do repositório, fornecendo o comando `lusocodigo-editor` ou `py -m ferramentas.servidor_editor`).
+O pacote Python **LusoCódigo** deve estar instalado no sistema (`pip install -e .` na raiz do repositório, fornecendo o comando `lusocodigo-editor` ou `py -m lusocodigo.ferramentas.servidor_editor`).
 
 ## Empacotar e instalar localmente
 

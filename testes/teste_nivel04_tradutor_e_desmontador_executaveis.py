@@ -6,23 +6,24 @@ from pathlib import Path
 
 import pytest
 
-from empacotadores.executavel_linux import empacotar_elf64_executavel
-from empacotadores.executavel_macos import empacotar_macho64_executavel
-from empacotadores.executavel_windows import empacotar_pe_executavel
-from empacotadores.leitor_binarios import ler_imagem_binaria
-from ferramentas.linha_comandos import executar_cli
-from nucleo.erros import ErroCodificacao, ErroSintatico
-from nucleo.montador import montar_codigo_fonte, montar_ficheiro
-from nucleo.perfis import carregar_tabela_para_perfil, resolver_perfil_cpu
-from nucleo.tabela import carregar_tabela_arquivo
-from nucleo.tradutor_classico import (
+from lusocodigo.empacotadores.executavel_linux import empacotar_elf64_executavel
+from lusocodigo.empacotadores.executavel_macos import empacotar_macho64_executavel
+from lusocodigo.empacotadores.executavel_windows import empacotar_pe_executavel
+from lusocodigo.empacotadores.leitor_binarios import ler_imagem_binaria
+from lusocodigo.ferramentas.linha_comandos import executar_cli
+from lusocodigo.nucleo.erros import ErroCodificacao, ErroSintatico
+from lusocodigo.nucleo.montador import montar_codigo_fonte, montar_ficheiro
+from lusocodigo.nucleo.perfis import carregar_tabela_para_perfil, resolver_perfil_cpu
+from lusocodigo.nucleo.recursos import obter_diretorio_tabelas
+from lusocodigo.nucleo.tabela import carregar_tabela_arquivo
+from lusocodigo.nucleo.tradutor_classico import (
     exportar_assembly_classico,
     formatar_imagem_desmontada,
     importar_assembly_classico,
 )
 
 _RAIZ = Path(__file__).resolve().parent.parent
-_DIR_TABELAS = _RAIZ / "tabelas_arquitetura"
+_DIR_TABELAS = obter_diretorio_tabelas()
 
 
 def test_nivel_03_apenas_virgulas_e_ordem_nativa_arm64_riscv() -> None:
@@ -277,8 +278,8 @@ def test_leitor_executaveis_elf_pe_macho_e_desmontagem_multi_nivel(
 def test_blindagem_rigor_e_consistencia_niveis_01_a_3(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from ferramentas.servidor_editor import ServidorLSP
-    from nucleo.simulador import simular_codigo_nivel1
+    from lusocodigo.ferramentas.servidor_editor import ServidorLSP
+    from lusocodigo.nucleo.simulador import simular_codigo_nivel1
 
     tab_x64 = carregar_tabela_arquivo(_DIR_TABELAS / "x86_64.json")
 

@@ -9,15 +9,16 @@ from pathlib import Path
 
 import pytest
 
-from empacotadores.executavel_linux import empacotar_elf64_executavel
-from empacotadores.executavel_windows import gravar_pe_executavel
-from ferramentas.linha_comandos import executar_cli
-from ferramentas.dicionario_ortografico import VocabularioLusoCodigo, detetar_nivel_codigo
-from nucleo.erros import ErroCodificacao, ErroLexico, ErroTabelaArquitetura
-from nucleo.montador import montar_codigo_fonte
-from nucleo.nivel2 import compilar_nivel2
-from nucleo.nivel3 import traduzir_nivel3_para_nivel2
-from nucleo.tabela import TabelaArquitetura, carregar_tabela_arquivo
+from lusocodigo.empacotadores.executavel_linux import empacotar_elf64_executavel
+from lusocodigo.empacotadores.executavel_windows import gravar_pe_executavel
+from lusocodigo.ferramentas.linha_comandos import executar_cli
+from lusocodigo.ferramentas.dicionario_ortografico import VocabularioLusoCodigo, detetar_nivel_codigo
+from lusocodigo.nucleo.erros import ErroCodificacao, ErroLexico, ErroTabelaArquitetura
+from lusocodigo.nucleo.montador import montar_codigo_fonte
+from lusocodigo.nucleo.nivel2 import compilar_nivel2
+from lusocodigo.nucleo.nivel3 import traduzir_nivel3_para_nivel2
+from lusocodigo.nucleo.tabela import TabelaArquitetura, carregar_tabela_arquivo
+from lusocodigo.nucleo.recursos import obter_diretorio_tabelas
 
 
 @pytest.mark.esquema
@@ -132,7 +133,7 @@ def test_tabelas_modulares_erros_ciclo_alvo_e_duplicado(tmp_path: Path) -> None:
         json.dumps({"extensao": {"identificador": "x", "arquitetura_alvo": "arm64"}}),
         encoding="utf-8",
     )
-    raiz = Path(__file__).resolve().parent.parent / "tabelas_arquitetura" / "x86_64.json"
+    raiz = obter_diretorio_tabelas() / "x86_64.json"
     with pytest.raises(ErroTabelaArquitetura, match="incompatível"):
         carregar_tabela_arquivo(raiz, extensoes_extras=[ext_errada])
 
@@ -258,7 +259,7 @@ def test_nivel3_preserva_montador_inicio_condicional_e_ortografia() -> None:
     with pytest.raises(ErroLexico, match="montador_início"):
         compilar_nivel2(
             'função principal devolve inteiro_64:\n    montador_inicio("x86_64"):\n    montador_fim\n    devolver 0\n',
-            carregar_tabela_arquivo(Path(__file__).resolve().parent.parent / "tabelas_arquitetura" / "x86_64.json"),
+            carregar_tabela_arquivo(obter_diretorio_tabelas() / "x86_64.json"),
         )
 
 

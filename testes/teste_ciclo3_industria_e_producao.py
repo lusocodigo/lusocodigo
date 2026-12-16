@@ -10,29 +10,30 @@ from pathlib import Path
 
 import pytest
 
-from empacotadores.objeto_windows import empacotar_coff64_objeto
-from empacotadores.executavel_windows import empacotar_pe_executavel, gravar_pe_executavel
-from ferramentas.linha_comandos import executar_cli
-from ferramentas.servidor_editor import ServidorLSP
-from nucleo.desmontador import DesmontadorBinario
-from nucleo.erros import ErroTipo
-from nucleo.modulos import resolver_importacoes_com_origem
-from nucleo.montador import montar_codigo_fonte
-from nucleo.nivel2 import compilar_ficheiro_nivel2, compilar_nivel2
-from nucleo.nivel2.otimizador_n2 import (
+from lusocodigo.empacotadores.objeto_windows import empacotar_coff64_objeto
+from lusocodigo.empacotadores.executavel_windows import empacotar_pe_executavel, gravar_pe_executavel
+from lusocodigo.ferramentas.linha_comandos import executar_cli
+from lusocodigo.ferramentas.servidor_editor import ServidorLSP
+from lusocodigo.nucleo.desmontador import DesmontadorBinario
+from lusocodigo.nucleo.erros import ErroTipo
+from lusocodigo.nucleo.modulos import resolver_importacoes_com_origem
+from lusocodigo.nucleo.montador import montar_codigo_fonte
+from lusocodigo.nucleo.nivel2 import compilar_ficheiro_nivel2, compilar_nivel2
+from lusocodigo.nucleo.nivel2.otimizador_n2 import (
     alocar_registos_linear_scan,
     construir_ir_tres_enderecos,
     otimizar_programa_n2,
 )
-from nucleo.nivel2.sintatico_n2 import analisar_nivel2
-from nucleo.nivel3 import compilar_ficheiro_nivel3, compilar_nivel3
-from nucleo.nivel3.sintatico_n3 import analisar_nivel3
-from nucleo.nivel3.verificador_n3 import verificar_tipos_nivel3
-from nucleo.representacao_intermedia import ResultadoBinario
-from nucleo.tabela import TabelaArquitetura, carregar_tabela_arquivo
+from lusocodigo.nucleo.nivel2.sintatico_n2 import analisar_nivel2
+from lusocodigo.nucleo.nivel3 import compilar_ficheiro_nivel3, compilar_nivel3
+from lusocodigo.nucleo.nivel3.sintatico_n3 import analisar_nivel3
+from lusocodigo.nucleo.nivel3.verificador_n3 import verificar_tipos_nivel3
+from lusocodigo.nucleo.representacao_intermedia import ResultadoBinario
+from lusocodigo.nucleo.tabela import TabelaArquitetura, carregar_tabela_arquivo
+from lusocodigo.nucleo.recursos import obter_diretorio_tabelas
 
 _RAIZ = Path(__file__).resolve().parents[1]
-_DIR_TABELAS = _RAIZ / "tabelas_arquitetura"
+_DIR_TABELAS = obter_diretorio_tabelas()
 
 
 def _wsl_disponivel() -> bool:
@@ -388,7 +389,7 @@ função principal devolve inteiro_64:
 
 
 def test_desmontador_roundtrip_seis_arquiteturas() -> None:
-    from nucleo.tradutor_classico import formatar_instrucao_luso_nivel
+    from lusocodigo.nucleo.tradutor_classico import formatar_instrucao_luso_nivel
 
     casos = [
         ("x86_64.json", "mover_valor 42, acumulador\nsomar 8, acumulador\nretornar\n"),

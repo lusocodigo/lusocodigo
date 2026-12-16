@@ -9,22 +9,23 @@ from pathlib import Path
 
 import pytest
 
-from empacotadores.binario_puro import empacotar_intel_hex
-from empacotadores.executavel_windows import gravar_pe_executavel
-from ferramentas.linha_comandos import executar_cli
-from ferramentas.dicionario_ortografico import VocabularioLusoCodigo, detetar_nivel_codigo
-from ferramentas.raio_x import gerar_relatorio_raio_x
-from ferramentas.validacao_cruzada import _caminho_para_wsl
-from nucleo.desmontador import DesmontadorBinario
-from nucleo.erros import ErroCodificacao
-from nucleo.representacao_intermedia import InstrucaoMontagem, ResultadoBinario
-from nucleo.montador import montar_codigo_fonte
-from nucleo.motor_binario import MotorBinario
-from nucleo.nivel3 import compilar_nivel3
-from nucleo.simulador import simular_codigo_nivel1, simular_codigo_nivel2, simular_codigo_nivel3
-from nucleo.tabela import TabelaArquitetura, carregar_tabela_arquivo
+from lusocodigo.empacotadores.binario_puro import empacotar_intel_hex
+from lusocodigo.empacotadores.executavel_windows import gravar_pe_executavel
+from lusocodigo.ferramentas.linha_comandos import executar_cli
+from lusocodigo.ferramentas.dicionario_ortografico import VocabularioLusoCodigo, detetar_nivel_codigo
+from lusocodigo.ferramentas.raio_x import gerar_relatorio_raio_x
+from lusocodigo.ferramentas.validacao_cruzada import _caminho_para_wsl
+from lusocodigo.nucleo.desmontador import DesmontadorBinario
+from lusocodigo.nucleo.erros import ErroCodificacao
+from lusocodigo.nucleo.representacao_intermedia import InstrucaoMontagem, ResultadoBinario
+from lusocodigo.nucleo.montador import montar_codigo_fonte
+from lusocodigo.nucleo.motor_binario import MotorBinario
+from lusocodigo.nucleo.nivel3 import compilar_nivel3
+from lusocodigo.nucleo.simulador import simular_codigo_nivel1, simular_codigo_nivel2, simular_codigo_nivel3
+from lusocodigo.nucleo.tabela import TabelaArquitetura, carregar_tabela_arquivo
+from lusocodigo.nucleo.recursos import obter_diretorio_tabelas
 
-_DIR_TABELAS = Path(__file__).resolve().parent.parent / "tabelas_arquitetura"
+_DIR_TABELAS = obter_diretorio_tabelas()
 
 
 def _executar_pe(

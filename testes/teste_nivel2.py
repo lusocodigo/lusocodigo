@@ -10,11 +10,11 @@ from pathlib import Path
 
 import pytest
 
-from empacotadores.executavel_linux import empacotar_elf64_executavel
-from empacotadores.executavel_windows import gravar_pe_executavel
-from nucleo.erros import ErroLexico, ErroSintatico, ErroTipo
-from nucleo.nivel2 import compilar_ficheiro_nivel2, compilar_nivel2
-from nucleo.tabela import TabelaArquitetura
+from lusocodigo.empacotadores.executavel_linux import empacotar_elf64_executavel
+from lusocodigo.empacotadores.executavel_windows import gravar_pe_executavel
+from lusocodigo.nucleo.erros import ErroLexico, ErroSintatico, ErroTipo
+from lusocodigo.nucleo.nivel2 import compilar_ficheiro_nivel2, compilar_nivel2
+from lusocodigo.nucleo.tabela import TabelaArquitetura
 
 
 @pytest.mark.parametrize(
@@ -181,7 +181,7 @@ def test_nivel2_assembly_embutido_sem_parenteses(
 
 
 def test_nivel2_e_3_rejeitam_simbolos_antigos(tabela_x86_64: TabelaArquitetura) -> None:
-    from nucleo.nivel3 import compilar_nivel3
+    from lusocodigo.nucleo.nivel3 import compilar_nivel3
 
     casos_lexicos = [
         "função principal -> inteiro_64:\n    devolver 0\n",

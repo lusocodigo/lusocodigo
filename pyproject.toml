@@ -20,25 +20,27 @@ dev = [
 ]
 
 [project.scripts]
-lusocodigo = "ferramentas.linha_comandos:main"
-lusocodigo-editor = "ferramentas.servidor_editor:main"
+lusocodigo = "lusocodigo.ferramentas.linha_comandos:main"
+lusocodigo-editor = "lusocodigo.ferramentas.servidor_editor:main"
 
 [tool.setuptools]
+package-dir = {"" = "src"}
 packages = [
-    "nucleo",
-    "nucleo.nivel2",
-    "nucleo.nivel3",
-    "empacotadores",
-    "ferramentas",
-    "tabelas_arquitetura",
-    "perfis_processador",
-    "biblioteca",
+    "lusocodigo",
+    "lusocodigo.nucleo",
+    "lusocodigo.nucleo.nivel2",
+    "lusocodigo.nucleo.nivel3",
+    "lusocodigo.empacotadores",
+    "lusocodigo.ferramentas",
 ]
 
 [tool.setuptools.package-data]
-tabelas_arquitetura = ["*.json", "*/*.json"]
-perfis_processador = ["*.json"]
-biblioteca = ["*.luso"]
+lusocodigo = [
+    "tabelas_arquitetura/*.json",
+    "tabelas_arquitetura/*/*.json",
+    "perfis_processador/*.json",
+    "biblioteca/*.luso",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["testes"]
@@ -54,3 +56,5 @@ markers = [
 [tool.mypy]
 python_version = "3.15"
 strict = true
+mypy_path = "src"
+explicit_package_bases = true

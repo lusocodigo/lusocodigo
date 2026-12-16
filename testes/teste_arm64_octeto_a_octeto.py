@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from nucleo.representacao_intermedia import (
+from lusocodigo.nucleo.representacao_intermedia import (
     DefinicaoEtiqueta,
     InstrucaoMontagem,
     ItemPrograma,
@@ -14,8 +14,8 @@ from nucleo.representacao_intermedia import (
     OperandoMemoriaIndireta,
     OperandoRegisto,
 )
-from nucleo.motor_binario import MotorBinario
-from nucleo.tabela import TabelaArquitetura
+from lusocodigo.nucleo.motor_binario import MotorBinario
+from lusocodigo.nucleo.tabela import TabelaArquitetura
 
 
 @pytest.mark.esquema

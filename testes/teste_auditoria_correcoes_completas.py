@@ -11,34 +11,35 @@ from typing import Any
 
 import pytest
 
-from nucleo.convencao_chamada import inferir_abi_para_formato, validar_abi_resultado
-from empacotadores.binario_puro import empacotar_intel_hex
-from empacotadores.executavel_linux import empacotar_elf64_executavel
-from empacotadores.executavel_macos import empacotar_macho64_objeto
-from empacotadores.objeto_windows import empacotar_coff64_objeto
-from empacotadores.objeto_linux import empacotar_elf64_objeto
-from ferramentas import linha_comandos
-from ferramentas.servidor_editor import ServidorLSP
-from ferramentas.raio_x import inspecionar_ascendente, inspecionar_descendente
-from nucleo.desmontador import DesmontadorBinario
-from nucleo.erros import (
+from lusocodigo.nucleo.convencao_chamada import inferir_abi_para_formato, validar_abi_resultado
+from lusocodigo.empacotadores.binario_puro import empacotar_intel_hex
+from lusocodigo.empacotadores.executavel_linux import empacotar_elf64_executavel
+from lusocodigo.empacotadores.executavel_macos import empacotar_macho64_objeto
+from lusocodigo.empacotadores.objeto_windows import empacotar_coff64_objeto
+from lusocodigo.empacotadores.objeto_linux import empacotar_elf64_objeto
+from lusocodigo.ferramentas import linha_comandos
+from lusocodigo.ferramentas.servidor_editor import ServidorLSP
+from lusocodigo.ferramentas.raio_x import inspecionar_ascendente, inspecionar_descendente
+from lusocodigo.nucleo.desmontador import DesmontadorBinario
+from lusocodigo.nucleo.erros import (
     ErroCodificacao,
     ErroEmpacotamento,
     ErroLexico,
     ErroTipo,
 )
-from nucleo.representacao_intermedia import RelocacaoObjeto, ResultadoBinario
-from nucleo.montador import montar_codigo_fonte, resolver_perfil_cpu
-from nucleo.nivel2 import arvore_n2, compilar_nivel2
-from nucleo.nivel2.sintatico_n2 import analisar_nivel2
-from nucleo.nivel3 import arvore_n3, compilar_nivel3, traduzir_nivel3_para_nivel2
-from nucleo.nivel3.sintatico_n3 import analisar_nivel3
-from nucleo.simulador import simular_codigo_nivel2, simular_codigo_nivel3
-from nucleo.tabela import TabelaArquitetura, carregar_tabela_arquivo
+from lusocodigo.nucleo.representacao_intermedia import RelocacaoObjeto, ResultadoBinario
+from lusocodigo.nucleo.montador import montar_codigo_fonte, resolver_perfil_cpu
+from lusocodigo.nucleo.nivel2 import arvore_n2, compilar_nivel2
+from lusocodigo.nucleo.nivel2.sintatico_n2 import analisar_nivel2
+from lusocodigo.nucleo.nivel3 import arvore_n3, compilar_nivel3, traduzir_nivel3_para_nivel2
+from lusocodigo.nucleo.nivel3.sintatico_n3 import analisar_nivel3
+from lusocodigo.nucleo.simulador import simular_codigo_nivel2, simular_codigo_nivel3
+from lusocodigo.nucleo.tabela import TabelaArquitetura, carregar_tabela_arquivo
+from lusocodigo.nucleo.recursos import obter_diretorio_tabelas, obter_diretorio_perfis
 
 _RAIZ = Path(__file__).resolve().parent.parent
-_DIR_TABELAS = _RAIZ / "tabelas_arquitetura"
-_DIR_PERFIS = _RAIZ / "perfis_processador"
+_DIR_TABELAS = obter_diretorio_tabelas()
+_DIR_PERFIS = obter_diretorio_perfis()
 
 _TABELAS_BASE: tuple[str, ...] = ("x86_64", "arm64", "avr", "riscv64", "mos6502", "z80")
 _TODOS_PERFIS: tuple[str, ...] = (
@@ -639,7 +640,7 @@ def test_abi_e_empacotadores_arm64_coff_macho_elf_e_intel_hex(
     assert b".rela.debug_line" in elf_obj
 
     # origem 0x0000 em mos6502 (cuja origem padrão é 0x8000) com usar_origem_padrao=False
-    tabela_6502 = carregar_tabela_arquivo(diretorio_raiz / "tabelas_arquitetura" / "mos6502.json")
+    tabela_6502 = carregar_tabela_arquivo(obter_diretorio_tabelas() / "mos6502.json")
     res_6502 = montar_codigo_fonte("origem 0x0000\nmover_valor 0x42, registo_acumulador_8\n", tabela_6502)
     ihex = empacotar_intel_hex(res_6502, usar_origem_padrao=False)
     assert ihex.splitlines()[0].startswith(":02000000")
@@ -763,7 +764,7 @@ def test_regressao_onda_a_cli_macho_e_origem_explicita_mos6502(
     assert linha_comandos._resolver_alvo_so(tabela_arm64, "macho") == "macho"
     assert linha_comandos._resolver_alvo_so(tabela_arm64, "macho-obj") == "macho"
 
-    tabela_6502 = carregar_tabela_arquivo(diretorio_raiz / "tabelas_arquitetura" / "mos6502.json")
+    tabela_6502 = carregar_tabela_arquivo(obter_diretorio_tabelas() / "mos6502.json")
     res_6502 = montar_codigo_fonte("origem 0x0000\nmover_valor 0x42, registo_acumulador_8\n", tabela_6502)
     assert res_6502.origem_explicita is True
     ihex = empacotar_intel_hex(res_6502)
@@ -820,7 +821,7 @@ def test_regressao_onda_a_atribuicao_encadeada_n3_simulada(
 def test_regressao_onda_a_riscv64_n2_n3_simulacao_e_elf64(
     diretorio_raiz: Path,
 ) -> None:
-    tabela_rv = carregar_tabela_arquivo(diretorio_raiz / "tabelas_arquitetura" / "riscv64.json")
+    tabela_rv = carregar_tabela_arquivo(obter_diretorio_tabelas() / "riscv64.json")
 
     src_n2 = (
         "função fatorial(inteiro_64 n) devolve inteiro_64:\n"

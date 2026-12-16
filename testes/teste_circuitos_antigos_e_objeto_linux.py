@@ -5,13 +5,14 @@ from __future__ import annotations
 import struct
 from pathlib import Path
 
-from empacotadores.binario_puro import empacotar_intel_hex
-from empacotadores.objeto_linux import empacotar_elf64_objeto, gravar_elf64_objeto
-from ferramentas.validacao_cruzada import _executar_objdump, objdump_disponivel
-from nucleo.montador import montar_codigo_fonte
-from nucleo.tabela import TabelaArquitetura, carregar_tabela_arquivo
+from lusocodigo.empacotadores.binario_puro import empacotar_intel_hex
+from lusocodigo.empacotadores.objeto_linux import empacotar_elf64_objeto, gravar_elf64_objeto
+from lusocodigo.ferramentas.validacao_cruzada import _executar_objdump, objdump_disponivel
+from lusocodigo.nucleo.montador import montar_codigo_fonte
+from lusocodigo.nucleo.tabela import TabelaArquitetura, carregar_tabela_arquivo
+from lusocodigo.nucleo.recursos import obter_diretorio_tabelas
 
-_DIR_TABELAS = Path(__file__).resolve().parent.parent / "tabelas_arquitetura"
+_DIR_TABELAS = obter_diretorio_tabelas()
 
 
 def test_bare_metal_origem_bytes_palavras_e_i32hex() -> None:

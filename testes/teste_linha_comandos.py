@@ -13,8 +13,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from ferramentas.linha_comandos import executar_cli
-from ferramentas.terminal_utf8 import configurar_terminal_utf8
+from lusocodigo.ferramentas.linha_comandos import executar_cli
+from lusocodigo.ferramentas.terminal_utf8 import configurar_terminal_utf8
 
 
 def test_cli_compilar_nivel1_nivel2_nivel3_e_arm64(tmp_path: Path) -> None:

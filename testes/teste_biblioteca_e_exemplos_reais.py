@@ -4,14 +4,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from nucleo.erros import ErroLexico, formatar_erro_com_contexto
-from nucleo.nivel3 import compilar_ficheiro_nivel3
-from nucleo.simulador import simular_codigo_nivel3
-from nucleo.tabela import carregar_tabela_arquivo
+from lusocodigo.nucleo.erros import ErroLexico, formatar_erro_com_contexto
+from lusocodigo.nucleo.nivel3 import compilar_ficheiro_nivel3
+from lusocodigo.nucleo.simulador import simular_codigo_nivel3
+from lusocodigo.nucleo.tabela import carregar_tabela_arquivo
+from lusocodigo.nucleo.recursos import obter_diretorio_tabelas
 
 
 def test_stdlib_matematica_e_colecoes_em_simulador() -> None:
-    tabela = carregar_tabela_arquivo(Path("tabelas_arquitetura/x86_64.json"))
+    tabela = carregar_tabela_arquivo((obter_diretorio_tabelas() / "x86_64.json"))
     codigo = """
 importar "padrão/matematica.luso" como mat
 importar "padrão/colecoes.luso" como col
@@ -42,7 +43,7 @@ função principal devolve inteiro_64:
 
 
 def test_stdlib_texto_em_simulador() -> None:
-    tabela = carregar_tabela_arquivo(Path("tabelas_arquitetura/x86_64.json"))
+    tabela = carregar_tabela_arquivo((obter_diretorio_tabelas() / "x86_64.json"))
     codigo = """
 importar "padrão/texto.luso" como txt
 
@@ -66,7 +67,7 @@ def test_exemplo_gestor_inventario_compila_multi_arquitetura() -> None:
     caminho = Path("exemplos/nivel3_gestor_inventario.luso")
     for arq, ext in [("x86_64", "decimal_64"), ("arm64", "decimal_64")]:
         tab = carregar_tabela_arquivo(
-            Path(f"tabelas_arquitetura/{arq}.json"),
+            (obter_diretorio_tabelas() / f"{arq}.json"),
             extensoes_extras=[ext],
         )
         res = compilar_ficheiro_nivel3(caminho, tab)

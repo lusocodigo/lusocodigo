@@ -9,13 +9,13 @@ from pathlib import Path
 
 import pytest
 
-from empacotadores.executavel_linux import empacotar_elf64_executavel
-from empacotadores.executavel_windows import gravar_pe_executavel
-from nucleo.erros import ErroTipo
-from nucleo.montador import montar_codigo_fonte
-from nucleo.nivel2 import compilar_nivel2
-from nucleo.nivel3 import compilar_nivel3
-from nucleo.tabela import TabelaArquitetura
+from lusocodigo.empacotadores.executavel_linux import empacotar_elf64_executavel
+from lusocodigo.empacotadores.executavel_windows import gravar_pe_executavel
+from lusocodigo.nucleo.erros import ErroTipo
+from lusocodigo.nucleo.montador import montar_codigo_fonte
+from lusocodigo.nucleo.nivel2 import compilar_nivel2
+from lusocodigo.nucleo.nivel3 import compilar_nivel3
+from lusocodigo.nucleo.tabela import TabelaArquitetura
 
 
 @pytest.mark.binario

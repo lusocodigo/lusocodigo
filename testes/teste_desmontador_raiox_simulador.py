@@ -6,16 +6,17 @@ from pathlib import Path
 
 import pytest
 
-from ferramentas.linha_comandos import executar_cli
-from ferramentas.raio_x import gerar_relatorio_raio_x
-from nucleo.desmontador import DesmontadorBinario
-from nucleo.representacao_intermedia import InstrucaoMontagem
-from nucleo.montador import montar_codigo_fonte
-from nucleo.motor_binario import MotorBinario
-from nucleo.simulador import simular_codigo_nivel1, simular_codigo_nivel2
-from nucleo.tabela import carregar_tabela_arquivo
+from lusocodigo.ferramentas.linha_comandos import executar_cli
+from lusocodigo.ferramentas.raio_x import gerar_relatorio_raio_x
+from lusocodigo.nucleo.desmontador import DesmontadorBinario
+from lusocodigo.nucleo.representacao_intermedia import InstrucaoMontagem
+from lusocodigo.nucleo.montador import montar_codigo_fonte
+from lusocodigo.nucleo.motor_binario import MotorBinario
+from lusocodigo.nucleo.simulador import simular_codigo_nivel1, simular_codigo_nivel2
+from lusocodigo.nucleo.tabela import carregar_tabela_arquivo
+from lusocodigo.nucleo.recursos import obter_diretorio_tabelas
 
-_DIR_TABELAS = Path(__file__).resolve().parent.parent / "tabelas_arquitetura"
+_DIR_TABELAS = obter_diretorio_tabelas()
 
 
 @pytest.mark.parametrize(

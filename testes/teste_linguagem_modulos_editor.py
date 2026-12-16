@@ -8,17 +8,17 @@ from pathlib import Path
 
 import pytest
 
-from empacotadores.executavel_windows import gravar_pe_executavel
-from ferramentas.dicionario_ortografico import VocabularioLusoCodigo
-from ferramentas.servidor_editor import ServidorLSP
-from nucleo.erros import ErroLusoCodigo, ErroTipo
-from nucleo.modulos import resolver_importacoes
-from nucleo.montador import montar_codigo_fonte
-from nucleo.nivel2 import compilar_ficheiro_nivel2, compilar_nivel2
-from nucleo.nivel3 import compilar_ficheiro_nivel3, compilar_nivel3
-from nucleo.perfis import extrair_diretivas_cabecalho
-from nucleo.representacao_intermedia import ResultadoBinario
-from nucleo.tabela import TabelaArquitetura
+from lusocodigo.empacotadores.executavel_windows import gravar_pe_executavel
+from lusocodigo.ferramentas.dicionario_ortografico import VocabularioLusoCodigo
+from lusocodigo.ferramentas.servidor_editor import ServidorLSP
+from lusocodigo.nucleo.erros import ErroLusoCodigo, ErroTipo
+from lusocodigo.nucleo.modulos import resolver_importacoes
+from lusocodigo.nucleo.montador import montar_codigo_fonte
+from lusocodigo.nucleo.nivel2 import compilar_ficheiro_nivel2, compilar_nivel2
+from lusocodigo.nucleo.nivel3 import compilar_ficheiro_nivel3, compilar_nivel3
+from lusocodigo.nucleo.perfis import extrair_diretivas_cabecalho
+from lusocodigo.nucleo.representacao_intermedia import ResultadoBinario
+from lusocodigo.nucleo.tabela import TabelaArquitetura
 
 
 def _executar_pe(

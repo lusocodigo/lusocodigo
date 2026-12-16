@@ -4,12 +4,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from nucleo.simulador import simular_codigo_nivel3
-from nucleo.tabela import TabelaArquitetura, carregar_tabela_arquivo
+from lusocodigo.nucleo.simulador import simular_codigo_nivel3
+from lusocodigo.nucleo.tabela import TabelaArquitetura, carregar_tabela_arquivo
+from lusocodigo.nucleo.recursos import obter_diretorio_tabelas
 
 
 def _tabela_x86() -> TabelaArquitetura:
-    return carregar_tabela_arquivo(Path("tabelas_arquitetura/x86_64.json"))
+    return carregar_tabela_arquivo((obter_diretorio_tabelas() / "x86_64.json"))
 
 
 def _executar_n3(codigo: str) -> int:

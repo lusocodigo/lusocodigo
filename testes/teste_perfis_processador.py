@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from lusocodigo.nucleo.recursos import obter_diretorio_perfis
 
 pytestmark = pytest.mark.esquema
 
@@ -25,7 +26,7 @@ def _carregar_json(caminho: Path) -> dict[str, Any]:
 
 def test_esquema_perfil_valido_e_draft_2020_12(diretorio_raiz: Path) -> None:
     """Verifica a conformidade do contrato perfis_processador/esquema_perfil.json."""
-    caminho = diretorio_raiz / "perfis_processador" / "esquema_perfil.json"
+    caminho = obter_diretorio_perfis() / "esquema_perfil.json"
     assert caminho.is_file(), f"Esquema de perfil em falta: {caminho}"
 
     esquema = _carregar_json(caminho)
@@ -49,7 +50,7 @@ def test_esquema_perfil_valido_e_draft_2020_12(diretorio_raiz: Path) -> None:
 @pytest.mark.parametrize("nome_perfil", PERFIS_ESPERADOS)
 def test_perfil_cpu_conforme_com_esquema(diretorio_raiz: Path, nome_perfil: str) -> None:
     """Valida cada perfil de processador face às regras de perfis_processador/esquema_perfil.json."""
-    pasta_perfis = diretorio_raiz / "perfis_processador"
+    pasta_perfis = obter_diretorio_perfis()
     esquema = _carregar_json(pasta_perfis / "esquema_perfil.json")
     perfil = _carregar_json(pasta_perfis / f"{nome_perfil}.json")
 
@@ -74,7 +75,7 @@ def test_perfil_cpu_conforme_com_esquema(diretorio_raiz: Path, nome_perfil: str)
 
 def test_heranca_e_modulos_perfis_cpu(diretorio_raiz: Path) -> None:
     """Valida a árvore de herança sem ciclos e os módulos/circuitos vetoriais."""
-    pasta_perfis = diretorio_raiz / "perfis_processador"
+    pasta_perfis = obter_diretorio_perfis()
     perfis = {nome: _carregar_json(pasta_perfis / f"{nome}.json") for nome in PERFIS_ESPERADOS}
 
     assert perfis["x86_64_generico"]["herda_de"] is None

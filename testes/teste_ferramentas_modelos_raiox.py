@@ -6,12 +6,13 @@ from pathlib import Path
 
 import pytest
 
-from ferramentas.linha_comandos import executar_cli
-from ferramentas.servidor_editor import ServidorLSP
-from ferramentas.raio_x import inspecionar_ascendente, inspecionar_descendente
-from nucleo.tabela import carregar_tabela_arquivo
+from lusocodigo.ferramentas.linha_comandos import executar_cli
+from lusocodigo.ferramentas.servidor_editor import ServidorLSP
+from lusocodigo.ferramentas.raio_x import inspecionar_ascendente, inspecionar_descendente
+from lusocodigo.nucleo.tabela import carregar_tabela_arquivo
+from lusocodigo.nucleo.recursos import obter_diretorio_tabelas
 
-_DIR_TABELAS = Path(__file__).resolve().parent.parent / "tabelas_arquitetura"
+_DIR_TABELAS = obter_diretorio_tabelas()
 
 
 def test_cli_ajuda_modelos_listagem_e_comparacao(capsys: pytest.CaptureFixture[str]) -> None:
@@ -316,12 +317,12 @@ def test_lsp_hover_filtrado_por_modelo_e_sem_falso_positivo_mover_vetor_256() ->
 def test_conversao_direta_pedagogica_e_binario_visual_em_texto(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from ferramentas.raio_x import converter_para_nivel, formatar_binario_visual
-    from nucleo.montador import montar_codigo_fonte, montar_ficheiro
-    from nucleo.tabela import carregar_tabela_arquivo
+    from lusocodigo.ferramentas.raio_x import converter_para_nivel, formatar_binario_visual
+    from lusocodigo.nucleo.montador import montar_codigo_fonte, montar_ficheiro
+    from lusocodigo.nucleo.tabela import carregar_tabela_arquivo
 
     raiz = Path(__file__).resolve().parent.parent
-    tabela_x64 = carregar_tabela_arquivo(raiz / "tabelas_arquitetura" / "x86_64.json")
+    tabela_x64 = carregar_tabela_arquivo(obter_diretorio_tabelas() / "x86_64.json")
 
     # 1. Representação gráfica em texto dos bits
     assert formatar_binario_visual(b"\xC3\x0A") == "██░░░░██ ░░░░█░█░"
@@ -368,13 +369,13 @@ def test_conversao_direta_pedagogica_e_binario_visual_em_texto(
 def test_conversao_livre_bidirecional_e_verificacao_01_02_contra_03(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from ferramentas.raio_x import converter_para_nivel, verificar_contra_nivel03
-    from nucleo.erros import ErroCodificacao
-    from nucleo.tabela import carregar_tabela_arquivo
+    from lusocodigo.ferramentas.raio_x import converter_para_nivel, verificar_contra_nivel03
+    from lusocodigo.nucleo.erros import ErroCodificacao
+    from lusocodigo.nucleo.tabela import carregar_tabela_arquivo
 
     raiz = Path(__file__).resolve().parent.parent
-    tabela_x64 = carregar_tabela_arquivo(raiz / "tabelas_arquitetura" / "x86_64.json")
-    tabela_arm = carregar_tabela_arquivo(raiz / "tabelas_arquitetura" / "arm64.json")
+    tabela_x64 = carregar_tabela_arquivo(obter_diretorio_tabelas() / "x86_64.json")
+    tabela_arm = carregar_tabela_arquivo(obter_diretorio_tabelas() / "arm64.json")
 
     f_01 = raiz / "exemplos" / "nivel01_soma_binario.luso"
     f_02 = raiz / "exemplos" / "nivel02_soma_hexadecimal.luso"

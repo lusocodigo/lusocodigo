@@ -41,7 +41,7 @@ function resolverComandoServidor(configuracao, pastaTrabalho) {
     if (ehInterpretadorPython) {
       return {
         command: caminhoConfigurado,
-        args: ["-m", "ferramentas.servidor_editor"],
+        args: ["-m", "lusocodigo.ferramentas.servidor_editor"],
         options: opcoesExecucao,
       };
     }
@@ -66,10 +66,10 @@ function resolverComandoServidor(configuracao, pastaTrabalho) {
     : ["python3", "python"];
 
   for (const interpretador of candidatosPython) {
-    if (comandoDisponivel(interpretador, ["-c", "import ferramentas.servidor_editor"], pastaTrabalho)) {
+    if (comandoDisponivel(interpretador, ["-c", "import lusocodigo.ferramentas.servidor_editor"], pastaTrabalho)) {
       return {
         command: interpretador,
-        args: ["-m", "ferramentas.servidor_editor"],
+        args: ["-m", "lusocodigo.ferramentas.servidor_editor"],
         options: opcoesExecucao,
       };
     }

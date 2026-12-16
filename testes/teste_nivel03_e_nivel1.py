@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from empacotadores.objeto_linux import empacotar_elf64_objeto
+from lusocodigo.empacotadores.objeto_linux import empacotar_elf64_objeto
 
-from nucleo.erros import ErroCodificacao, ErroLusoCodigo, ErroSintatico
-from nucleo.montador import (
+from lusocodigo.nucleo.erros import ErroCodificacao, ErroLusoCodigo, ErroSintatico
+from lusocodigo.nucleo.montador import (
     extrair_diretivas_cabecalho,
     montar_codigo_fonte,
     resolver_perfil_cpu,

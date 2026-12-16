@@ -6,19 +6,19 @@ import struct
 
 import pytest
 
-from nucleo.convencao_chamada import (
+from lusocodigo.nucleo.convencao_chamada import (
     CONVENCOES_ABI,
     calcular_reserva_pilha,
     inferir_abi_para_formato,
     validar_alinhamento_pilha,
     validar_quadro_chamada,
 )
-from empacotadores.objeto_windows import empacotar_coff64_objeto
-from empacotadores.objeto_linux import empacotar_elf64_objeto, extrair_simbolos_globais
-from ferramentas.dicionario_ortografico import VocabularioLusoCodigo
-from nucleo.erros import ErroEmpacotamento
-from nucleo.montador import montar_codigo_fonte
-from nucleo.tabela import TabelaArquitetura
+from lusocodigo.empacotadores.objeto_windows import empacotar_coff64_objeto
+from lusocodigo.empacotadores.objeto_linux import empacotar_elf64_objeto, extrair_simbolos_globais
+from lusocodigo.ferramentas.dicionario_ortografico import VocabularioLusoCodigo
+from lusocodigo.nucleo.erros import ErroEmpacotamento
+from lusocodigo.nucleo.montador import montar_codigo_fonte
+from lusocodigo.nucleo.tabela import TabelaArquitetura
 
 
 def _ler_simbolos_elf64(elf_bytes: bytes) -> tuple[int, dict[str, tuple[int, int, int, int]]]:
@@ -234,23 +234,24 @@ def test_fronteiras_arquiteturais_e_compatibilidade_modulos() -> None:
     import ast
     from pathlib import Path
 
-    import empacotadores.leitor_binarios as compat_leitor
-    import nucleo.representacao_intermedia as nucleo_ri
+    import lusocodigo.empacotadores.leitor_binarios as compat_leitor
+    import lusocodigo.nucleo.representacao_intermedia as nucleo_ri
 
     assert compat_leitor.ImagemBinaria is nucleo_ri.ImagemBinaria
     assert compat_leitor.RegiaoBinaria is nucleo_ri.RegiaoBinaria
 
     raiz = Path(__file__).resolve().parent.parent
+    pacote_dir = raiz / "src" / "lusocodigo"
     violacoes: list[str] = []
 
-    for ficheiro in sorted((raiz / "nucleo").rglob("*.py")):
+    for ficheiro in sorted((pacote_dir / "nucleo").rglob("*.py")):
         arvore = ast.parse(ficheiro.read_text(encoding="utf-8"))
         for no in ast.walk(arvore):
             if isinstance(no, ast.Import):
                 for alias in no.names:
-                    if alias.name.startswith("empacotadores"):
+                    if alias.name.startswith(("lusocodigo.empacotadores", "empacotadores")):
                         violacoes.append(f"{ficheiro.relative_to(raiz)}: import {alias.name}")
-            elif isinstance(no, ast.ImportFrom) and no.module and no.module.startswith("empacotadores"):
+            elif isinstance(no, ast.ImportFrom) and no.module and no.module.startswith(("lusocodigo.empacotadores", "empacotadores")):
                 violacoes.append(f"{ficheiro.relative_to(raiz)}: from {no.module}")
             if ficheiro.name == "desmontador.py":
                 if isinstance(no, ast.ImportFrom) and no.module and "tradutor_classico" in no.module:
@@ -261,7 +262,7 @@ def test_fronteiras_arquiteturais_e_compatibilidade_modulos() -> None:
                             violacoes.append(f"{ficheiro.relative_to(raiz)}: import {alias.name}")
 
     for rel in ("empacotadores/executavel_macos.py", "empacotadores/objeto_windows.py"):
-        arvore = ast.parse((raiz / rel).read_text(encoding="utf-8"))
+        arvore = ast.parse((pacote_dir / rel).read_text(encoding="utf-8"))
         for no in ast.walk(arvore):
             if isinstance(no, ast.ImportFrom) and no.module and "objeto_linux" in no.module:
                 violacoes.append(f"{rel}: from {no.module}")

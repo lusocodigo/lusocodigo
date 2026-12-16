@@ -11,21 +11,22 @@ from pathlib import Path
 
 import pytest
 
-from empacotadores.executavel_linux import empacotar_elf64_executavel
-from empacotadores.executavel_macos import empacotar_macho64_executavel
-from empacotadores.executavel_windows import gravar_pe_executavel
-from ferramentas.linha_comandos import executar_cli
-from ferramentas.dicionario_ortografico import detetar_nivel_codigo
-from nucleo.desmontador import DesmontadorBinario
-from nucleo.montador import montar_codigo_fonte
-from nucleo.nivel2 import compilar_nivel2
-from nucleo.nivel3 import compilar_nivel3
-from nucleo.representacao_intermedia import ResultadoBinario
-from nucleo.simulador import simular_codigo_nivel1, simular_codigo_nivel3
-from nucleo.tabela import TabelaArquitetura, carregar_tabela_arquivo
+from lusocodigo.empacotadores.executavel_linux import empacotar_elf64_executavel
+from lusocodigo.empacotadores.executavel_macos import empacotar_macho64_executavel
+from lusocodigo.empacotadores.executavel_windows import gravar_pe_executavel
+from lusocodigo.ferramentas.linha_comandos import executar_cli
+from lusocodigo.ferramentas.dicionario_ortografico import detetar_nivel_codigo
+from lusocodigo.nucleo.desmontador import DesmontadorBinario
+from lusocodigo.nucleo.montador import montar_codigo_fonte
+from lusocodigo.nucleo.nivel2 import compilar_nivel2
+from lusocodigo.nucleo.nivel3 import compilar_nivel3
+from lusocodigo.nucleo.representacao_intermedia import ResultadoBinario
+from lusocodigo.nucleo.simulador import simular_codigo_nivel1, simular_codigo_nivel3
+from lusocodigo.nucleo.tabela import TabelaArquitetura, carregar_tabela_arquivo
+from lusocodigo.nucleo.recursos import obter_diretorio_tabelas
 
 _RAIZ = Path(__file__).resolve().parents[1]
-_DIR_TABELAS = _RAIZ / "tabelas_arquitetura"
+_DIR_TABELAS = obter_diretorio_tabelas()
 
 
 def _wsl_disponivel() -> bool:

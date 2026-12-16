@@ -10,15 +10,15 @@ from pathlib import Path
 
 import pytest
 
-from empacotadores.executavel_linux import empacotar_elf64_executavel
-from empacotadores.executavel_windows import gravar_pe_executavel
-from nucleo.erros import ErroLexico, ErroTipo
-from nucleo.nivel3 import (
+from lusocodigo.empacotadores.executavel_linux import empacotar_elf64_executavel
+from lusocodigo.empacotadores.executavel_windows import gravar_pe_executavel
+from lusocodigo.nucleo.erros import ErroLexico, ErroTipo
+from lusocodigo.nucleo.nivel3 import (
     compilar_ficheiro_nivel3,
     compilar_nivel3,
     traduzir_nivel3_para_nivel2,
 )
-from nucleo.tabela import TabelaArquitetura
+from lusocodigo.nucleo.tabela import TabelaArquitetura
 
 
 @pytest.mark.parametrize(

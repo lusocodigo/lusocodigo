@@ -10,21 +10,21 @@ from pathlib import Path
 
 import pytest
 
-from empacotadores.objeto_linux import empacotar_elf64_objeto
-from empacotadores.executavel_windows import VA_IAT_VIRTUAL_ALLOC, empacotar_pe_executavel, gravar_pe_executavel
-from ferramentas.servidor_editor import ServidorLSP
-from nucleo.representacao_intermedia import ResultadoBinario
-from nucleo.modulos import _aplicar_namespace_modulo
-from nucleo.nivel2 import compilar_nivel2
-from nucleo.nivel2.otimizador_n2 import (
+from lusocodigo.empacotadores.objeto_linux import empacotar_elf64_objeto
+from lusocodigo.empacotadores.executavel_windows import VA_IAT_VIRTUAL_ALLOC, empacotar_pe_executavel, gravar_pe_executavel
+from lusocodigo.ferramentas.servidor_editor import ServidorLSP
+from lusocodigo.nucleo.representacao_intermedia import ResultadoBinario
+from lusocodigo.nucleo.modulos import _aplicar_namespace_modulo
+from lusocodigo.nucleo.nivel2 import compilar_nivel2
+from lusocodigo.nucleo.nivel2.otimizador_n2 import (
     FuncaoIR,
     InstrucaoIR,
     alocar_registos_linear_scan,
     otimizar_programa_n2,
 )
-from nucleo.nivel2.sintatico_n2 import analisar_nivel2
-from nucleo.nivel3 import compilar_nivel3
-from nucleo.tabela import TabelaArquitetura
+from lusocodigo.nucleo.nivel2.sintatico_n2 import analisar_nivel2
+from lusocodigo.nucleo.nivel3 import compilar_nivel3
+from lusocodigo.nucleo.tabela import TabelaArquitetura
 
 
 def _wsl_disponivel() -> bool:

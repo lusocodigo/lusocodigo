@@ -9,10 +9,10 @@ from pathlib import Path
 
 import pytest
 
-from empacotadores.executavel_linux import empacotar_elf64_executavel
-from empacotadores.executavel_windows import empacotar_pe_executavel, gravar_pe_executavel
-from nucleo.nivel3 import compilar_ficheiro_nivel3
-from nucleo.tabela import TabelaArquitetura
+from lusocodigo.empacotadores.executavel_linux import empacotar_elf64_executavel
+from lusocodigo.empacotadores.executavel_windows import empacotar_pe_executavel, gravar_pe_executavel
+from lusocodigo.nucleo.nivel3 import compilar_ficheiro_nivel3
+from lusocodigo.nucleo.tabela import TabelaArquitetura
 
 
 @pytest.mark.binario
