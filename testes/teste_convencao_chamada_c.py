@@ -241,7 +241,7 @@ def test_fronteiras_arquiteturais_e_compatibilidade_modulos() -> None:
     assert compat_leitor.RegiaoBinaria is nucleo_ri.RegiaoBinaria
 
     raiz = Path(__file__).resolve().parent.parent
-    pacote_dir = raiz / "src" / "lusocodigo"
+    pacote_dir = raiz / "fonte" / "lusocodigo"
     violacoes: list[str] = []
 
     for ficheiro in sorted((pacote_dir / "nucleo").rglob("*.py")):

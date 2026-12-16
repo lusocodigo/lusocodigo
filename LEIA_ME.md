@@ -21,7 +21,7 @@ O LusoCódigo separa rigorosamente a linguagem da máquina: o núcleo binário n
   - **Nível 0.1 (Binário Direto e Visual):** conversão direta do Nível 0.2 ou 0.3 para binário puro (`0` e `1` em octetos de oito dígitos binários), com opção de representação visual gráfica em texto (`█`/`░`) para inspeção pedagógica.
 - **Multi-arquitetura orientada a dados:** `x86_64`, `arm64`, `riscv64`, `avr`, `z80`, `mos6502` — com extensões modulares (`bits`, `sem_sinal`, `enderecamento_indexado`, `sub_larguras`, `multimedia_64`, `vetores_128`, `vetores_256`, `cifra_bloco`, `decimal_64`, `circuito_completo`) e perfis de processador com herança (`perfis_processador/`).
 - **Empacotadores nativos integrados:** `executavel_windows`, `executavel_linux`, `objeto_linux`, `objeto_windows`, `executavel_macos`, `objeto_macos`, `binario_puro` e `hexadecimal_intel`.
-- **Ferramentas de primeira classe:** interface de linha de comandos (`linha_comandos.py`) com configuração universal automática da consola (`terminal_utf8.py`), simulador passo-a-passo, desmontador (`DesmontadorBinario`), Raio-X Pedagógico (`raio_x.py`), servidor de editor (`servidor_editor.py` / `lusocodigo-editor`), e validação cruzada contra desmontador externo (`objdump`). Tudo organizado sob o pacote `src/lusocodigo/`.
+- **Ferramentas de primeira classe:** interface de linha de comandos (`linha_comandos.py`) com configuração universal automática da consola (`terminal_utf8.py`), simulador passo-a-passo, desmontador (`DesmontadorBinario`), Raio-X Pedagógico (`raio_x.py`), servidor de editor (`servidor_editor.py` / `lusocodigo-editor`), e validação cruzada contra desmontador externo (`objdump`). Tudo organizado sob o pacote `fonte/lusocodigo/`.
 
 ---
 
@@ -65,10 +65,10 @@ pip install -e ".[dev]"
 ```
 
 Comandos instalados:
-- `lusocodigo` — interface de linha de comandos principal (`src/lusocodigo/ferramentas/linha_comandos.py`)
-- `lusocodigo-editor` — servidor de protocolo de editor (`src/lusocodigo/ferramentas/servidor_editor.py`, entrada e saída padrão)
+- `lusocodigo` — interface de linha de comandos principal (`fonte/lusocodigo/ferramentas/linha_comandos.py`)
+- `lusocodigo-editor` — servidor de protocolo de editor (`fonte/lusocodigo/ferramentas/servidor_editor.py`, entrada e saída padrão)
 
-> No Windows, `lusocodigo` configura automaticamente o terminal para codificação universal de texto (página de código `65001`) através de `src/lusocodigo/ferramentas/terminal_utf8.py` para exibir acentos e cedilhas corretamente.
+> No Windows, `lusocodigo` configura automaticamente o terminal para codificação universal de texto (página de código `65001`) através de `fonte/lusocodigo/ferramentas/terminal_utf8.py` para exibir acentos e cedilhas corretamente.
 
 ---
 
@@ -164,7 +164,7 @@ antigravity-ide --install-extension lusocodigo-editor-0.1.0.vsix --force
 
 ## Arquiteturas, Perfis e Formatos Suportados
 
-### Arquiteturas em `src/lusocodigo/tabelas_arquitetura/`
+### Arquiteturas em `fonte/lusocodigo/tabelas_arquitetura/`
 
 | Arquitetura | Largura | Extensões modulares disponíveis |
 |-------------|---------|---------------------------------|
@@ -175,11 +175,11 @@ antigravity-ide --install-extension lusocodigo-editor-0.1.0.vsix --force
 | `z80` | 8 dígitos binários | Base (inclui portas de entrada e saída e `copiar_bloco`) |
 | `mos6502` | 8 dígitos binários | Base (acumulador, transporte, deslocamentos e interrupções) |
 
-### Perfis de Processador em `src/lusocodigo/perfis_processador/`
+### Perfis de Processador em `fonte/lusocodigo/perfis_processador/`
 
 `x86_64_generico`, `x86_64_moderno`, `x86_64_classico`, `arm64_generico`, `arm64_vetorial`, `riscv64_generico`, `avr_generico`, `z80_generico`, `mos6502_generico`.
 
-### Biblioteca Padrão (`src/lusocodigo/biblioteca/`)
+### Biblioteca Padrão (`fonte/lusocodigo/biblioteca/`)
 
 Importável via `importar "padrão/<modulo>.luso" [como pseudonimo]`:
 - `padrão/matematica.luso` — `potência`, `fatorial`, `máximo_divisor_comum`, `mínimo_múltiplo_comum`, `é_par`, `limitar_intervalo`, `média_lista`
@@ -193,7 +193,7 @@ Importável via `importar "padrão/<modulo>.luso" [como pseudonimo]`:
 
 ```bash
 # Verificação de tipos estrita
-mypy src/lusocodigo
+mypy fonte/lusocodigo
 
 # Suíte completa de testes
 pytest -q

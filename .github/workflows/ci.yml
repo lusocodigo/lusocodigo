@@ -32,7 +32,7 @@ jobs:
 
       - name: Verificação estrita de tipos (mypy)
         shell: bash
-        run: mypy src/lusocodigo
+        run: mypy fonte/lusocodigo
 
       - name: Suíte de testes (pytest)
         shell: bash

@@ -59,7 +59,7 @@ Depois de instalar, ficas com dois comandos disponíveis no terminal:
 
 Como o LusoCódigo usa acentos e cedilhas (`ç`, `ã`, `é`, `í`, `ó`, `ú`), todos os ficheiros `.luso` devem ser guardados em **codificação universal de texto de oito dígitos binários**.
 
-No Windows, o comando `lusocodigo` configura **automaticamente** a consola para esta codificação através do módulo `src/lusocodigo/ferramentas/terminal_utf8.py` (que ativa a página de código `65001` no Windows e reconfigura os fluxos de entrada e saída).
+No Windows, o comando `lusocodigo` configura **automaticamente** a consola para esta codificação através do módulo `fonte/lusocodigo/ferramentas/terminal_utf8.py` (que ativa a página de código `65001` no Windows e reconfigura os fluxos de entrada e saída).
 
 Ainda assim, se executares programas compilados (`.exe`) diretamente ou usares terminais mais antigos (`cmd.exe` ou PowerShell 5.1) e vires símbolos estranhos como `OlÃ¡` ou `funÃ§Ã£o`, faz o seguinte:
 

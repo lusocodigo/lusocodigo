@@ -30,12 +30,12 @@ def _recolher_refs(no: Any) -> list[str]:
 def test_estrutura_diretorios_obrigatoria(diretorio_raiz: Path) -> None:
     """Garante que todas as pastas principais da arquitetura existem."""
     pastas_esperadas = [
-        "src/lusocodigo/nucleo",
-        "src/lusocodigo/tabelas_arquitetura",
-        "src/lusocodigo/empacotadores",
-        "src/lusocodigo/ferramentas",
-        "src/lusocodigo/perfis_processador",
-        "src/lusocodigo/biblioteca",
+        "fonte/lusocodigo/nucleo",
+        "fonte/lusocodigo/tabelas_arquitetura",
+        "fonte/lusocodigo/empacotadores",
+        "fonte/lusocodigo/ferramentas",
+        "fonte/lusocodigo/perfis_processador",
+        "fonte/lusocodigo/biblioteca",
         "testes",
     ]
     for pasta in pastas_esperadas:

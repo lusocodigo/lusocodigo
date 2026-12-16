@@ -1,6 +1,6 @@
 """Resolução centralizada de diretórios de recursos e metadados do pacote LusoCódigo.
 
-Tanto na árvore-fonte (`src/lusocodigo/`) como após instalação através de um
+Tanto na árvore-fonte (`fonte/lusocodigo/`) como após instalação através de um
 pacote de distribuição, os diretórios ``tabelas_arquitetura/``,
 ``perfis_processador/`` e ``biblioteca/`` residem diretamente dentro do pacote
 ``lusocodigo`` e são localizados de forma uniforme através de

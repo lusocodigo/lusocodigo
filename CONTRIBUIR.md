@@ -6,12 +6,12 @@ Obrigado pelo interesse em contribuir para o **LusoCódigo**! Este documento des
 
 ## 1. Princípios Inegociáveis
 
-1. **Nenhum código de operação fixo no motor:** toda a codificação binária de instruções deve ser descrita em `src/lusocodigo/tabelas_arquitetura/*.json` e validada contra `src/lusocodigo/tabelas_arquitetura/esquema_tabela.json`. O `MotorBinario` e o `DesmontadorBinario` são genéricos e orientados a dados.
+1. **Nenhum código de operação fixo no motor:** toda a codificação binária de instruções deve ser descrita em `fonte/lusocodigo/tabelas_arquitetura/*.json` e validada contra `fonte/lusocodigo/tabelas_arquitetura/esquema_tabela.json`. O `MotorBinario` e o `DesmontadorBinario` são genéricos e orientados a dados.
 2. **Zero dependências externas em tempo de execução:** os pacotes `lusocodigo.nucleo`, `lusocodigo.empacotadores` e `lusocodigo.ferramentas` devem usar apenas a biblioteca padrão do Python (>= 3.15). Dependências externas (`pytest`, `jsonschema`, `mypy`) são apenas para desenvolvimento e testes.
-3. **Tipagem estrita (`mypy --strict`):** todo o código Python deve passar `mypy src/lusocodigo` sem erros.
+3. **Tipagem estrita (`mypy --strict`):** todo o código Python deve passar `mypy fonte/lusocodigo` sem erros.
 4. **Rigor em Português Clássico (100% minúsculas na sintaxe `.luso` e sem siglas em inglês):** palavras-chave, diretivas (`.nível`, `.global`, `origem`, `octetos`), mnemónicas (`mover_valor`, `cifrar_bloco_128`), registos (`acumulador`, `registo_acumulador_64`), mensagens de diagnóstico, pastas e ficheiros do projeto e módulos da biblioteca padrão seguem exclusivamente minúsculas na linguagem `.luso` e a ortografia rigorosa uniformizada do Português Clássico.
 5. **Comentários pedagógicos 100% em Português claro, sem siglas nem abreviaturas:** todo o comentário ou texto de documentação interna deve ser claro e educativo para iniciantes, escrito em Português completo sem siglas, sem abreviaturas e sem termos em inglês.
-6. **Terminal em codificação universal automático no Windows:** qualquer novo ponto de entrada na interface de linha de comandos deve chamar `configurar_terminal_utf8()` (`src/lusocodigo/ferramentas/terminal_utf8.py`) logo no arranque.
+6. **Terminal em codificação universal automático no Windows:** qualquer novo ponto de entrada na interface de linha de comandos deve chamar `configurar_terminal_utf8()` (`fonte/lusocodigo/ferramentas/terminal_utf8.py`) logo no arranque.
 7. **Fronteiras arquiteturais em sentido único:** o pacote `lusocodigo.empacotadores` pode importar de `lusocodigo.nucleo`, nunca o inverso; `lusocodigo.nucleo.tradutor_classico` pode importar `lusocodigo.nucleo.desmontador`, nunca o inverso; e utilitários partilhados entre empacotadores devem residir em `lusocodigo.empacotadores.comum`.
 
 ---
@@ -25,7 +25,7 @@ Luso_Código/
 ├── documentacao/            # Especificação formal (ESPECIFICACAO.md) e manual (MANUAL_INICIANTE.md)
 ├── exemplos/                # Programas de demonstração nos Níveis 0.1, 0.2, 0.3, 0.4, 1, 2 e 3
 ├── extensao_editor/         # Extensão oficial para Visual Studio Code e Antigravity IDE (gramática .luso e cliente do servidor de editor)
-├── src/
+├── fonte/
 │   └── lusocodigo/          # Pacote principal instalável (`import lusocodigo`)
 │       ├── biblioteca/      # Biblioteca padrão em .luso (matematica, colecoes, texto, formatacao)
 │       ├── empacotadores/   # executavel_linux.py, executavel_windows.py, executavel_macos.py,
@@ -51,12 +51,12 @@ Luso_Código/
 ## 3. Fluxo para Adicionar Instruções, Extensões ou Arquiteturas
 
 ### 3.1 Nova instrução ou extensão modular
-1. Adicione ou atualize o ficheiro de tabela em `src/lusocodigo/tabelas_arquitetura/<arquitetura>/<extensao>.json` (ou na tabela base se fizer parte do núcleo da arquitetura), usando nomes de mnemónicas e registos em minúsculas acentuadas (por exemplo, `mover_valor`, `somar`, `acumulador`).
+1. Adicione ou atualize o ficheiro de tabela em `fonte/lusocodigo/tabelas_arquitetura/<arquitetura>/<extensao>.json` (ou na tabela base se fizer parte do núcleo da arquitetura), usando nomes de mnemónicas e registos em minúsculas acentuadas (por exemplo, `mover_valor`, `somar`, `acumulador`).
 2. Se a instrução tiver equivalente portátil quando o circuito estiver desativado, inclua o bloco `"portatil": {"sequencia_equivalente": [...]}`.
-3. Se fizer parte de um perfil de processador específico, referencie o módulo em `src/lusocodigo/perfis_processador/<perfil>.json`.
+3. Se fizer parte de um perfil de processador específico, referencie o módulo em `fonte/lusocodigo/perfis_processador/<perfil>.json`.
 4. Adicione testes de contrato de esquema e testes octeto-a-octeto em `testes/`.
 
-### 3.2 Nova função na Biblioteca Padrão (`src/lusocodigo/biblioteca/`)
+### 3.2 Nova função na Biblioteca Padrão (`fonte/lusocodigo/biblioteca/`)
 1. Escreva a função em `.luso` puro Nível 3 no módulo adequado de `biblioteca/` (usando apenas sintaxe em minúsculas, como `função`, `inteiro_64`, `devolver`).
 2. Garanta rigor ortográfico nos nomes e parâmetros (execute `lusocodigo verificar <ficheiro.luso>`).
 3. Adicione testes de simulação e compilação em `testes/teste_biblioteca_e_exemplos_reais.py`.
@@ -67,7 +67,7 @@ Luso_Código/
 
 ```bash
 # 1. Verificação estática de tipos
-mypy src/lusocodigo
+mypy fonte/lusocodigo
 
 # 2. Suíte completa de testes
 pytest -q

@@ -8,7 +8,7 @@ Este documento define as regras léxicas, sintáticas, de tipagem, de gestão de
 
 ## 1. Princípios Arquiteturais e Rigor Linguístico
 
-1. **Codificação universal e consola Windows:** todos os ficheiros `.luso` devem estar em codificação universal de texto de oito dígitos binários. As ferramentas da linha de comandos ativam automaticamente esta codificação (página de código `65001`) no Windows através de `src/lusocodigo/ferramentas/terminal_utf8.py` para garantir a apresentação correta de acentos e cedilhas.
+1. **Codificação universal e consola Windows:** todos os ficheiros `.luso` devem estar em codificação universal de texto de oito dígitos binários. As ferramentas da linha de comandos ativam automaticamente esta codificação (página de código `65001`) no Windows através de `fonte/lusocodigo/ferramentas/terminal_utf8.py` para garantir a apresentação correta de acentos e cedilhas.
 2. **100% Português Clássico e sintaxe 100% em minúsculas:** todas as palavras-chave, tipos base, mnemónicas, diretivas (`.nível`, `.arquitetura`, `.modelo`, `.global`, `origem`, `octetos`, `palavras`), blocos (`montagem`, `montador_início`, `montador_fim`), registos (`acumulador`, `registo_acumulador_64`), funções embutidas (`comprimento_octetos`, `contagem_referências`, `remover_último`) e funções da biblioteca padrão (`padrão/*.luso`) são escritos exclusivamente em **minúsculas** com léxico uniformizado e acentuação rigorosa em Português Clássico para falantes nativos de Português.
    - Exemplos: `função`, `se_não`, `se_não_se`, `não`, `dicionário`, `alocar_memória`, `libertar_memória`, `montador_início`, `montador_fim`, `ponteiro_base`, `índice_origem`, `.nível`, `máximo`, `mínimo`, `contém_chave`, `contagem_referências`, `remover_último`, `comprimento_octetos`.
    - Escritas sem diacríticos, em maiúsculas antigas ou com termos legados em inglês (por exemplo, `funcao`, `FUNÇÃO`, `MOVER_VALOR`, `ORIGEM`, `BYTES`, `std/`, `.globl`) produzem `ErroLexico` ou `ErroCodificacao` com sugestão da grafia correta (corrigível automaticamente com `lusocodigo corrigir`).
@@ -33,12 +33,12 @@ Este documento define as regras léxicas, sintáticas, de tipagem, de gestão de
 
 ```luso
 .nível 1                   ; Valores válidos: 0.1, 0.2, 0.3, 0.4, 1, 2, 3
-.arquitetura x86_64        ; Identificador de arquitetura em src/lusocodigo/tabelas_arquitetura/
-.modelo x86_64_moderno     ; Perfil de processador em src/lusocodigo/perfis_processador/
+.arquitetura x86_64        ; Identificador de arquitetura em fonte/lusocodigo/tabelas_arquitetura/
+.modelo x86_64_moderno     ; Perfil de processador em fonte/lusocodigo/perfis_processador/
 .global simbolo1, simbolo2 ; Exportação de símbolos para ficheiros objeto
 ```
 
-### 2.2 Importação de Módulos (`src/lusocodigo/nucleo/modulos.py`)
+### 2.2 Importação de Módulos (`fonte/lusocodigo/nucleo/modulos.py`)
 
 ```luso
 importar "caminho/modulo.luso"
@@ -138,8 +138,8 @@ Literais inteiros fora do intervalo do tipo de destino geram `ErroTipo` em tempo
 
 ## 5. Gestão de Memória (Blocos no Nível 2 e Contagem Automática no Nível 3)
 
-- **Nível 2:** `alocar_memória(octetos)` e `libertar_memória(ptr)` utilizam um gestor de arena por blocos fixos de 4080 octetos (`src/lusocodigo/nucleo/nivel2/execucao_n2.py`) com chamadas de sistema nativas por sistema operativo (`mmap` e `munmap` em Linux e macOS, `VirtualAlloc` e `VirtualFree` em Windows).
-- **Nível 3 (Contagem Automática de Referências):** objetos `texto`, `lista`, `dicionário` e `estrutura` possuem cabeçalho gerido por contagem de referências (`__arc_reter` em `src/lusocodigo/nucleo/nivel3/execucao_n3.py`, com `__arc_libertar` e destrutores específicos por estrutura gerados por `src/lusocodigo/nucleo/nivel3/tradutor_n3.py`).
+- **Nível 2:** `alocar_memória(octetos)` e `libertar_memória(ptr)` utilizam um gestor de arena por blocos fixos de 4080 octetos (`fonte/lusocodigo/nucleo/nivel2/execucao_n2.py`) com chamadas de sistema nativas por sistema operativo (`mmap` e `munmap` em Linux e macOS, `VirtualAlloc` e `VirtualFree` em Windows).
+- **Nível 3 (Contagem Automática de Referências):** objetos `texto`, `lista`, `dicionário` e `estrutura` possuem cabeçalho gerido por contagem de referências (`__arc_reter` em `fonte/lusocodigo/nucleo/nivel3/execucao_n3.py`, com `__arc_libertar` e destrutores específicos por estrutura gerados por `fonte/lusocodigo/nucleo/nivel3/tradutor_n3.py`).
   - Atribuições e passagens incrementam e decrementam referências automaticamente.
   - Campos marcados com `fraco` numa `estrutura` não incrementam a contagem de referências, evitando ciclos de retenção.
   - A função embutida `contagem_referências(obj)` devolve o contador atual para inspeção e testes.
@@ -148,21 +148,21 @@ Literais inteiros fora do intervalo do tipo de destino geram `ErroTipo` em tempo
 
 ## 6. Contrato das Tabelas de Arquitetura e Perfis de Processador
 
-- **Esquema de arquiteturas:** [esquema_tabela.json](../src/lusocodigo/tabelas_arquitetura/esquema_tabela.json)
+- **Esquema de arquiteturas:** [esquema_tabela.json](../fonte/lusocodigo/tabelas_arquitetura/esquema_tabela.json)
   - `metadados`: `identificador`, `nome_completo`, `familia`, `largura_palavra_bits`, `largura_endereco_bits`, entre outros.
   - `ordem_bytes`: `dados` e `instrucoes` (`little_endian` ou `big_endian`).
   - `registos`: mapeamento de `universais` (por exemplo, `acumulador`) e `especificos` (por exemplo, `registo_acumulador_64` com `codigo_hardware`, `largura_bits`, `classe`).
   - `instrucoes`: variantes com lista de `operandos` e `segmentos` declarativos (`constante_bytes`, `byte_composto`, `palavra_bits`, `inteiro`), compostos por `campos_bits` e `transformacao`.
   - Blocos opcionais `nativo` (`suportado`, `requer_modulo`) e `portatil` (`sequencia_equivalente`) para síntese no Nível 1.
-- **Esquema de perfis de processador:** [esquema_perfil.json](../src/lusocodigo/perfis_processador/esquema_perfil.json)
+- **Esquema de perfis de processador:** [esquema_perfil.json](../fonte/lusocodigo/perfis_processador/esquema_perfil.json)
   - Suporta `herda_de`, `modulos_ativos`, `circuitos_extra` e `circuitos_desativados`.
 
 ---
 
-## 7. Biblioteca Padrão (`src/lusocodigo/biblioteca/`)
+## 7. Biblioteca Padrão (`fonte/lusocodigo/biblioteca/`)
 
 - `padrão/matematica.luso`: `potência`, `fatorial`, `máximo_divisor_comum`, `mínimo_múltiplo_comum`, `é_par`, `limitar_intervalo`, `média_lista`.
 - `padrão/colecoes.luso`: `máximo_lista`, `mínimo_lista`, `contém_inteiro`, `contar_ocorrências`, `índice_de`, `inverter_lista`, `filtrar_maiores_que`.
 - `padrão/texto.luso`: `texto_vazio`, `começa_com`, `termina_com`, `contar_caractere`, `repetir_texto`.
 - `padrão/formatacao.luso`: `escrever_inteiro`, `escrever_inteiro_linha`, `escrever_decimal_2`, `escrever_decimal_linha`, `escrever_separador`.
-- Embutidas no Nível 3 (`FUNCOES_PADRAO_N3` em `src/lusocodigo/nucleo/nivel3/verificador_n3.py`): `comprimento`, `comprimento_octetos`, `adicionar`, `remover_último`, `somar_lista`, `contém_chave`, `caractere_em`, `concatenar`, `textos_iguais`, `contagem_referências`, `máximo`, `mínimo`, `valor_absoluto`, `escrever`, `escrever_linha`, `ler_linha`, `inteiro_para_texto`, `decimal_para_texto`, `para_decimal`, `para_inteiro`.
+- Embutidas no Nível 3 (`FUNCOES_PADRAO_N3` em `fonte/lusocodigo/nucleo/nivel3/verificador_n3.py`): `comprimento`, `comprimento_octetos`, `adicionar`, `remover_último`, `somar_lista`, `contém_chave`, `caractere_em`, `concatenar`, `textos_iguais`, `contagem_referências`, `máximo`, `mínimo`, `valor_absoluto`, `escrever`, `escrever_linha`, `ler_linha`, `inteiro_para_texto`, `decimal_para_texto`, `para_decimal`, `para_inteiro`.
