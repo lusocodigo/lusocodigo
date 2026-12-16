@@ -48,7 +48,7 @@ jobs:
 
       - name: Verificação estrita de tipos (mypy)
         shell: bash
-        run: mypy nucleo empacotadores ferramentas
+        run: mypy src/lusocodigo
 
       - name: Suíte de testes (pytest)
         shell: bash
