@@ -57,7 +57,7 @@ O LusoCódigo separa rigorosamente a linguagem da máquina: o núcleo binário n
 
 ## Instalação
 
-Requer **Python >= 3.12**. O compilador em si tem **zero dependências externas em tempo de execução**.
+Requer **Python >= 3.15**. O compilador em si tem **zero dependências externas em tempo de execução**.
 
 ```bash
 # Instalação em modo editável com ferramentas de desenvolvimento e testes

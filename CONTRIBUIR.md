@@ -7,7 +7,7 @@ Obrigado pelo interesse em contribuir para o **LusoCódigo**! Este documento des
 ## 1. Princípios Inegociáveis
 
 1. **Nenhum código de operação fixo no motor:** toda a codificação binária de instruções deve ser descrita em `tabelas_arquitetura/*.json` e validada contra `tabelas_arquitetura/esquema_tabela.json`. O `MotorBinario` e o `DesmontadorBinario` são genéricos e orientados a dados.
-2. **Zero dependências externas em tempo de execução:** os pacotes `nucleo`, `empacotadores` e `ferramentas` devem usar apenas a biblioteca padrão do Python (>= 3.12). Dependências externas (`pytest`, `jsonschema`, `mypy`) são apenas para desenvolvimento e testes.
+2. **Zero dependências externas em tempo de execução:** os pacotes `nucleo`, `empacotadores` e `ferramentas` devem usar apenas a biblioteca padrão do Python (>= 3.15). Dependências externas (`pytest`, `jsonschema`, `mypy`) são apenas para desenvolvimento e testes.
 3. **Tipagem estrita (`mypy --strict`):** todo o código Python deve passar `mypy nucleo empacotadores ferramentas` sem erros.
 4. **Rigor em Português Clássico (100% minúsculas na sintaxe `.luso` e sem siglas em inglês):** palavras-chave, diretivas (`.nível`, `.global`, `origem`, `octetos`), mnemónicas (`mover_valor`, `cifrar_bloco_128`), registos (`acumulador`, `registo_acumulador_64`), mensagens de diagnóstico, pastas e ficheiros do projeto e módulos da biblioteca padrão seguem exclusivamente minúsculas na linguagem `.luso` e a ortografia rigorosa uniformizada do Português Clássico.
 5. **Comentários pedagógicos 100% em Português claro, sem siglas nem abreviaturas:** todo o comentário ou texto de documentação interna deve ser claro e educativo para iniciantes, escrito em Português completo sem siglas, sem abreviaturas e sem termos em inglês.

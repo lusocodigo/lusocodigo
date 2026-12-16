@@ -45,7 +45,7 @@ Os **níveis de abstração** funcionam como uma escada de conversão direta ped
 
 ### 2.1 Instalar o LusoCódigo
 
-Precisas de **Python 3.12** ou superior instalado no teu computador. Na pasta raiz do repositório (`Luso_Código`), executa:
+Precisas de **Python 3.15** ou superior instalado no teu computador. Na pasta raiz do repositório (`Luso_Código`), executa:
 
 ```powershell
 pip install -e ".[dev]"
