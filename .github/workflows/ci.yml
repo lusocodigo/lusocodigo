@@ -32,7 +32,7 @@ jobs:
 
       - name: Verificação estrita de tipos (mypy)
         shell: bash
-        run: mypy nucleo empacotadores ferramentas
+        run: mypy src/lusocodigo
 
       - name: Suíte de testes (pytest)
         shell: bash
@@ -72,6 +72,7 @@ jobs:
                   cli_venv = venv_dir / "bin" / "lusocodigo"
 
               subprocess.run([str(py_venv), "-m", "pip", "install", str(wheels[0])], check=True)
+              subprocess.run([str(py_venv), "-c", "import lusocodigo"], cwd=work_dir, check=True)              
 
               ajuda = subprocess.run(
                   [str(cli_venv), "ajuda"],
