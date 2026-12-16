@@ -4,6 +4,7 @@
   "description": "Suporte completo à linguagem LusoCódigo (.luso): coloração de sintaxe, diagnósticos em tempo real, autocompletar e correção ortográfica e sintática automática.",
   "version": "0.2.0",
   "publisher": "lusocodigo",
+  "icon": "icone.png",
   "license": "MIT",
   "repository": {
     "type": "git",

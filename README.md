@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="documentacao/marca/logotipo_lusocodigo.png" alt="Logótipo LusoCódigo" width="140" />
+</p>
+
 # LusoCódigo (`.luso`)
 
 [![Integração Contínua](https://github.com/lusocodigo/lusocodigo/actions/workflows/ci.yml/badge.svg)](https://github.com/lusocodigo/lusocodigo/actions/workflows/ci.yml)
