@@ -155,9 +155,9 @@ A pasta `extensao_editor/` contém a extensão oficial para **Visual Studio Code
 cd extensao_editor
 npm install
 npm run empacotar
-code --install-extension lusocodigo-editor-0.1.0.vsix --force
+code --install-extension lusocodigo-editor-0.2.0.vsix --force
 # Ou no Antigravity IDE:
-antigravity-ide --install-extension lusocodigo-editor-0.1.0.vsix --force
+antigravity-ide --install-extension lusocodigo-editor-0.2.0.vsix --force
 ```
 
 ---

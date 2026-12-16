@@ -1,6 +1,6 @@
 # Especificação Formal — LusoCódigo (`.luso`)
 
-Versão de referência: **0.1.0**
+Versão de referência: **0.2.0**
 
 Este documento define as regras léxicas, sintáticas, de tipagem, de gestão de memória e o contrato das tabelas externas de arquitetura do compilador LusoCódigo.
 

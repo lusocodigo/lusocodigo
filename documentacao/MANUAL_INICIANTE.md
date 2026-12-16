@@ -96,9 +96,9 @@ Podes ter coloração de sintaxe `.luso`, sublinhado de erros em tempo real, aut
 cd extensao_editor
 npm install
 npm run empacotar
-code --install-extension lusocodigo-editor-0.1.0.vsix --force
+code --install-extension lusocodigo-editor-0.2.0.vsix --force
 # Ou no Antigravity IDE:
-antigravity-ide --install-extension lusocodigo-editor-0.1.0.vsix --force
+antigravity-ide --install-extension lusocodigo-editor-0.2.0.vsix --force
 ```
 
 Depois de instalada, ao abrir qualquer ficheiro `.luso`, a extensão arranca o servidor `lusocodigo-editor` automaticamente, corrige palavras sem acentos ou termos antigos ao guardar (ou com `Ctrl+.`) e destaca toda a sintaxe.

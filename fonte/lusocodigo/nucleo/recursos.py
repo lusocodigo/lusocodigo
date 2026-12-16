@@ -12,7 +12,7 @@ from __future__ import annotations
 from importlib import metadata, resources
 from pathlib import Path
 
-VERSAO_PADRAO = "0.1.0"
+VERSAO_PADRAO = "0.2.0"
 _RAIZ_PACOTE = Path(__file__).resolve().parent.parent
 
 
