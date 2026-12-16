@@ -1,0 +1,99 @@
+{
+  "name": "lusocodigo-editor",
+  "displayName": "LusoCódigo (.luso)",
+  "description": "Suporte completo à linguagem LusoCódigo (.luso): coloração de sintaxe, diagnósticos em tempo real, autocompletar e correção ortográfica e sintática automática.",
+  "version": "0.1.0",
+  "publisher": "lusocodigo",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JPRArantes/luso-codigo.git"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters",
+    "Formatters"
+  ],
+  "activationEvents": [
+    "onLanguage:lusocodigo"
+  ],
+  "main": "./extensao.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "lusocodigo",
+        "aliases": [
+          "LusoCódigo",
+          "lusocodigo"
+        ],
+        "extensions": [
+          ".luso"
+        ],
+        "configuration": "./configuracao_linguagem.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "lusocodigo",
+        "scopeName": "source.lusocodigo",
+        "path": "./gramaticas/lusocodigo.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "title": "LusoCódigo",
+      "properties": {
+        "lusocodigo.caminhoServidor": {
+          "type": "string",
+          "default": "",
+          "description": "Caminho opcional para o executável `lusocodigo-editor` ou para o interpretador Python com o LusoCódigo instalado."
+        },
+        "lusocodigo.arquiteturaPadrao": {
+          "type": "string",
+          "enum": [
+            "x86_64",
+            "arm64",
+            "riscv64",
+            "avr",
+            "z80"
+          ],
+          "default": "x86_64",
+          "description": "Arquitetura usada por omissão quando o ficheiro .luso não declarar `.arquitetura`."
+        }
+      }
+    },
+    "configurationDefaults": {
+      "[lusocodigo]": {
+        "editor.formatOnSave": true,
+        "editor.tabSize": 4,
+        "editor.insertSpaces": true,
+        "editor.quickSuggestions": {
+          "other": true,
+          "comments": false,
+          "strings": false
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "lusocodigo.reiniciarServidor",
+        "title": "LusoCódigo: Reiniciar servidor de linguagem"
+      },
+      {
+        "command": "lusocodigo.corrigirDocumento",
+        "title": "LusoCódigo: Corrigir ortografia e sintaxe do ficheiro atual"
+      }
+    ]
+  },
+  "scripts": {
+    "empacotar": "vsce package --no-git-tag-version"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^3.2.0"
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "LusoCódigo",
+  "scopeName": "source.lusocodigo",
+  "patterns": [
+    { "include": "#comentarios" },
+    { "include": "#diretivas" },
+    { "include": "#blocos_montagem" },
+    { "include": "#cadeias_texto" },
+    { "include": "#caracteres" },
+    { "include": "#numeros" },
+    { "include": "#declaracoes_funcao" },
+    { "include": "#etiquetas" },
+    { "include": "#palavras_chave" },
+    { "include": "#operadores_naturais" },
+    { "include": "#tipos" },
+    { "include": "#constantes" },
+    { "include": "#funcoes_padrao" },
+    { "include": "#registos" },
+    { "include": "#preposicoes" }
+  ],
+  "repository": {
+    "comentarios": {
+      "patterns": [
+        {
+          "name": "comment.line.semicolon.lusocodigo",
+          "match": ";.*$"
+        }
+      ]
+    },
+    "diretivas": {
+      "patterns": [
+        {
+          "name": "keyword.control.directive.lusocodigo",
+          "match": "^\\s*\\.(?:nível|arquitetura|modelo|global)(?![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])"
+        }
+      ]
+    },
+    "blocos_montagem": {
+      "patterns": [
+        {
+          "name": "keyword.control.assembly.lusocodigo",
+          "match": "(?<![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])(?:origem|octetos|palavras|montagem|fim|montador_início|montador_fim)(?![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])"
+        }
+      ]
+    },
+    "cadeias_texto": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.lusocodigo",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.lusocodigo",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "caracteres": {
+      "patterns": [
+        {
+          "name": "string.quoted.single.lusocodigo",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.lusocodigo",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numeros": {
+      "patterns": [
+        {
+          "name": "constant.numeric.hex.lusocodigo",
+          "match": "(?<![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])0[xX][0-9A-Fa-f_]+(?![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])"
+        },
+        {
+          "name": "constant.numeric.binary.lusocodigo",
+          "match": "(?<![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])0[bB][01_]+(?![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])"
+        },
+        {
+          "name": "constant.numeric.float.lusocodigo",
+          "match": "(?<![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])[0-9][0-9_]*\\.[0-9][0-9_]*(?![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])"
+        },
+        {
+          "name": "constant.numeric.integer.lusocodigo",
+          "match": "(?<![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])[0-9][0-9_]*(?![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])"
+        }
+      ]
+    },
+    "declaracoes_funcao": {
+      "patterns": [
+        {
+          "match": "(?<![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])(função)\\s+([A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç_][A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_]*)",
+          "captures": {
+            "1": { "name": "keyword.declaration.function.lusocodigo" },
+            "2": { "name": "entity.name.function.lusocodigo" }
+          }
+        }
+      ]
+    },
+    "etiquetas": {
+      "patterns": [
+        {
+          "name": "entity.name.label.lusocodigo",
+          "match": "^\\s*[A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç_][A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_]*:"
+        }
+      ]
+    },
+    "palavras_chave": {
+      "patterns": [
+        {
+          "name": "keyword.control.lusocodigo",
+          "match": "(?<![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])(?:função|externo|estrutura|fraco|devolver|devolve|se|se_não_se|se_não|enquanto|para_cada|de|até|em|quebrar|continuar|importar|como)(?![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])"
+        }
+      ]
+    },
+    "operadores_naturais": {
+      "patterns": [
+        {
+          "name": "keyword.operator.word.lusocodigo",
+          "match": "(?<![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])(?:e|ou|não|igual|diferente|menor_que|maior_que|menor_ou_igual|maior_ou_igual|resto|e_bit|ou_bit|ou_exclusivo_bit|inverter_bits|deslocar_esquerda|deslocar_direita)(?![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])"
+        }
+      ]
+    },
+    "tipos": {
+      "patterns": [
+        {
+          "name": "storage.type.lusocodigo",
+          "match": "(?<![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])(?:inteiro_8|inteiro_16|inteiro_32|inteiro_64|decimal|ponteiro|caractere|booleano|vazio|texto|lista|dicionário)(?![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])"
+        }
+      ]
+    },
+    "constantes": {
+      "patterns": [
+        {
+          "name": "constant.language.boolean.lusocodigo",
+          "match": "(?<![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])(?:verdadeiro|falso)(?![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])"
+        }
+      ]
+    },
+    "funcoes_padrao": {
+      "patterns": [
+        {
+          "name": "support.function.builtin.lusocodigo",
+          "match": "(?<![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])(?:alocar_memória|libertar_memória|comprimento|comprimento_octetos|adicionar|remover_último|somar_lista|contém_chave|caractere_em|concatenar|textos_iguais|contagem_referências|máximo|mínimo|valor_absoluto|escrever|escrever_linha|ler_linha|inteiro_para_texto|decimal_para_texto|para_decimal|para_inteiro|é_par)(?![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])"
+        }
+      ]
+    },
+    "registos": {
+      "patterns": [
+        {
+          "name": "variable.language.register.lusocodigo",
+          "match": "(?<![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])(?:acumulador|contador|base|dados|índice_origem|índice_destino|ponteiro_pilha|ponteiro_base|registo_[a-z0-9_]+)(?![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])"
+        }
+      ]
+    },
+    "preposicoes": {
+      "patterns": [
+        {
+          "name": "keyword.other.preposition.lusocodigo",
+          "match": "(?<![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])(?:para|no|na|do|da|ao|com|por|sobre)(?![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])"
+        }
+      ]
+    }
+  }
+}

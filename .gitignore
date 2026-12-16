@@ -24,3 +24,7 @@ build/
 *.o
 *.obj
 *.macho
+
+# Extensão de editor (dependências Node.js e pacotes gerados)
+extensao_editor/node_modules/
+extensao_editor/*.vsix

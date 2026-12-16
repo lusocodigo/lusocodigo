@@ -147,6 +147,19 @@ Veja também [nivel3_ola_mundo.luso](file:///c:/Users/JPara/Desktop/Luso_Código
 | `comparar` | Compara dois modelos de processador | `lusocodigo comparar modelos x86_64_classico x86_64_moderno` |
 | `servidor-editor` | Inicia o servidor de editor via entrada e saída padrão | `lusocodigo servidor-editor` |
 
+### Extensão para VS Code e Antigravity IDE (`extensao_editor/`)
+
+A pasta `extensao_editor/` contém a extensão oficial para **Visual Studio Code** e **Antigravity IDE** com coloração de sintaxe `.luso`, diagnósticos em tempo real, autocompletar, ações rápidas (`Ctrl+.`) e correção automática ao guardar (*Format on Save* ligado ao servidor `lusocodigo-editor`).
+
+```powershell
+cd extensao_editor
+npm install
+npm run empacotar
+code --install-extension lusocodigo-editor-0.1.0.vsix --force
+# Ou no Antigravity IDE:
+antigravity-ide --install-extension lusocodigo-editor-0.1.0.vsix --force
+```
+
 ---
 
 ## Arquiteturas, Perfis e Formatos Suportados

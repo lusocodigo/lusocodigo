@@ -88,6 +88,21 @@ Se tiveres um teclado sem acentos fáceis ou te esqueceres de acentuar uma palav
   lusocodigo corrigir meu_programa.luso aplicar
   ```
 
+### 2.4 Usar no VS Code ou Antigravity IDE com correção automática
+
+Podes ter coloração de sintaxe `.luso`, sublinhado de erros em tempo real, autocompletar e **correção automática ao guardar** diretamente no **Visual Studio Code** e no **Antigravity IDE** usando a extensão em `extensao_editor/`:
+
+```powershell
+cd extensao_editor
+npm install
+npm run empacotar
+code --install-extension lusocodigo-editor-0.1.0.vsix --force
+# Ou no Antigravity IDE:
+antigravity-ide --install-extension lusocodigo-editor-0.1.0.vsix --force
+```
+
+Depois de instalada, ao abrir qualquer ficheiro `.luso`, a extensão arranca o servidor `lusocodigo-editor` automaticamente, corrige palavras sem acentos ou termos antigos ao guardar (ou com `Ctrl+.`) e destaca toda a sintaxe.
+
 ---
 
 ## 3. O Teu Primeiro Programa: "Olá, Mundo!"
