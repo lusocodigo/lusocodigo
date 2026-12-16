@@ -7,7 +7,7 @@ Obrigado pelo interesse em contribuir para o **LusoCódigo**! Este documento des
 ## 1. Princípios Inegociáveis
 
 1. **Nenhum código de operação fixo no motor:** toda a codificação binária de instruções deve ser descrita em `fonte/lusocodigo/tabelas_arquitetura/*.json` e validada contra `fonte/lusocodigo/tabelas_arquitetura/esquema_tabela.json`. O `MotorBinario` e o `DesmontadorBinario` são genéricos e orientados a dados.
-2. **Zero dependências externas em tempo de execução:** os pacotes `lusocodigo.nucleo`, `lusocodigo.empacotadores` e `lusocodigo.ferramentas` devem usar apenas a biblioteca padrão do Python (>= 3.15). Dependências externas (`pytest`, `jsonschema`, `mypy`) são apenas para desenvolvimento e testes.
+2. **Zero dependências externas em tempo de execução:** os pacotes `lusocodigo.nucleo`, `lusocodigo.empacotadores` e `lusocodigo.ferramentas` devem usar apenas a biblioteca padrão do Python (>= 3.12). Dependências externas (`pytest`, `jsonschema`, `mypy`) são apenas para desenvolvimento e testes.
 3. **Tipagem estrita (`mypy --strict`):** todo o código Python deve passar `mypy fonte/lusocodigo` sem erros.
 4. **Rigor em Português Clássico (100% minúsculas na sintaxe `.luso` e sem siglas em inglês):** palavras-chave, diretivas (`.nível`, `.global`, `origem`, `octetos`), mnemónicas (`mover_valor`, `cifrar_bloco_128`), registos (`acumulador`, `registo_acumulador_64`), mensagens de diagnóstico, pastas e ficheiros do projeto e módulos da biblioteca padrão seguem exclusivamente minúsculas na linguagem `.luso` e a ortografia rigorosa uniformizada do Português Clássico.
 5. **Comentários pedagógicos 100% em Português claro, sem siglas nem abreviaturas:** todo o comentário ou texto de documentação interna deve ser claro e educativo para iniciantes, escrito em Português completo sem siglas, sem abreviaturas e sem termos em inglês.
@@ -20,8 +20,13 @@ Obrigado pelo interesse em contribuir para o **LusoCódigo**! Este documento des
 
 ```
 Luso_Código/
-├── .github/workflows/       # Integração contínua (ci.yml em Linux, Windows e macOS) e publicação (publicar.yml)
-├── LICENCA                  # Licença MIT
+├── .github/                 # Fluxos de trabalho (ci.yml, publicar.yml), modelos de relato/proposta e Dependabot
+├── CHANGELOG.md             # Registo de alterações por versão
+├── CODE_OF_CONDUCT.md       # Código de conduta da comunidade
+├── CONTRIBUTING.md          # Guia de contribuição comunitária e arquitetura
+├── LICENSE                  # Licença MIT
+├── README.md                # Apresentação principal do projeto (Português Clássico)
+├── SECURITY.md              # Política de comunicação de vulnerabilidades
 ├── documentacao/            # Especificação formal (ESPECIFICACAO.md) e manual (MANUAL_INICIANTE.md)
 ├── exemplos/                # Programas de demonstração nos Níveis 0.1, 0.2, 0.3, 0.4, 1, 2 e 3
 ├── extensao_editor/         # Extensão oficial para Visual Studio Code e Antigravity IDE (gramática .luso e cliente do servidor de editor)
@@ -74,3 +79,12 @@ pytest -q
 ```
 
 Todos os testes (incluindo esquema de tabelas, codificação octeto a octeto, desmontagem, simulador, contagem automática de referências, servidor de editor `lusocodigo-editor` e linha de comandos) devem passar sem regressões.
+
+---
+
+## 5. Fluxo de Contribuição Comunitária
+
+1. **Bifurcação e ramo dedicado:** faz uma bifurcação (*fork*) do repositório e cria um ramo descritivo a partir de `main` (por exemplo, `correcao/tabela-arm64` ou `melhoria/exemplo-nivel2`).
+2. **Mensagens de registo (*commits*) em Português Clássico:** usa mensagens curtas, claras e no infinitivo ou imperativo em Português correto (por exemplo: `Adicionar exemplo de ordenação no Nível 2`).
+3. **Relato de erros e propostas de melhoria:** utiliza os modelos oficiais em `.github/ISSUE_TEMPLATE/` ao abrir um novo registo no GitHub.
+4. **Pedido de integração:** garante que `mypy fonte/lusocodigo` e `pytest -q` passam na íntegra antes de submeter, e segue as normas do [Código de Conduta](CODE_OF_CONDUCT.md).

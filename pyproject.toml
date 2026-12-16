@@ -6,10 +6,10 @@ build-backend = "setuptools.build_meta"
 name = "lusocodigo"
 version = "0.2.0"
 description = "LusoCódigo (.luso): compilador multinível em Português Clássico e rigoroso com tabelas externas de arquiteturas."
-readme = "LEIA_ME.md"
+readme = "README.md"
 license = "MIT"
-license-files = ["LICENCA"]
-requires-python = ">=3.15"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
 dependencies = []
 
 [project.urls]
@@ -58,7 +58,7 @@ markers = [
 ]
 
 [tool.mypy]
-python_version = "3.15"
+python_version = "3.12"
 strict = true
 mypy_path = "fonte"
 explicit_package_bases = true

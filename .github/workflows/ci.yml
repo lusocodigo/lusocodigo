@@ -13,7 +13,10 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        python-version: ["3.15"]
+        python-version: ["3.12", "3.15"]
+        exclude:
+          - os: macos-latest
+            python-version: "3.12"
 
     steps:
       - name: Obter código-fonte
@@ -72,7 +75,9 @@ jobs:
                   cli_venv = venv_dir / "bin" / "lusocodigo"
 
               subprocess.run([str(py_venv), "-m", "pip", "install", str(wheels[0])], check=True)
-              subprocess.run([str(py_venv), "-c", "import lusocodigo"], cwd=work_dir, check=True)              
+              subprocess.run([str(py_venv), "-c", "import lusocodigo"], cwd=work_dir, check=True)
+              res_bad = subprocess.run([str(py_venv), "-c", "import nucleo"], cwd=work_dir)
+              assert res_bad.returncode != 0, "Pacote genérico 'nucleo' não deve existir no ambiente instalado."
 
               ajuda = subprocess.run(
                   [str(cli_venv), "ajuda"],

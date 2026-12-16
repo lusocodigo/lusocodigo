@@ -28,3 +28,11 @@ build/
 # Extensão de editor (dependências Node.js e pacotes gerados)
 extensao_editor/node_modules/
 extensao_editor/*.vsix
+
+# Ferramentas locais, registos e sistema operativo
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+htmlcov/
+.tox/

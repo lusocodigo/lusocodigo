@@ -1,8 +1,15 @@
 # LusoCódigo (`.luso`)
 
+[![Integração Contínua](https://github.com/lusocodigo/lusocodigo/actions/workflows/ci.yml/badge.svg)](https://github.com/lusocodigo/lusocodigo/actions/workflows/ci.yml)
+[![Versão](https://img.shields.io/badge/versão-0.2.0-blue)](CHANGELOG.md)
+[![Python](https://img.shields.io/badge/python-%3E%3D3.12-blue)](pyproject.toml)
+[![Licença MIT](https://img.shields.io/badge/licença-MIT-green)](LICENSE)
+
 **Compilador multinível em Português Clássico e rigoroso para falantes nativos de Português, com tabelas externas de arquiteturas e zero dependências externas em tempo de execução.**
 
 O LusoCódigo separa rigorosamente a linguagem da máquina: o núcleo binário não contém códigos de operação nem registos fixos no código — toda a semântica de codificação, largura de dígitos binários, extensões modulares e perfis de processador reside em ficheiros de configuração em texto estruturado validados por esquema.
+
+> **Estado do Projeto (`0.2.0` — pré-lançamento experimental):** a arquitetura central, a extensão de editor e os seis alvos de processador estão funcionais e validados em Integração Contínua (Ubuntu, Windows e macOS). Até à versão `1.0.0`, a sintaxe e os módulos internos podem evoluir sem compromisso de retrocompatibilidade. Consulta o [Registo de Alterações](CHANGELOG.md).
 
 ---
 
@@ -57,7 +64,7 @@ O LusoCódigo separa rigorosamente a linguagem da máquina: o núcleo binário n
 
 ## Instalação
 
-Requer **Python >= 3.15**. O compilador em si tem **zero dependências externas em tempo de execução**.
+Requer **Python >= 3.12** (validado continuamente em Python `3.12` e `3.15`). O compilador em si tem **zero dependências externas em tempo de execução**.
 
 ```bash
 # Instalação em modo editável com ferramentas de desenvolvimento e testes
@@ -128,7 +135,7 @@ estrutura Produto:
     decimal preco_unitario
 ```
 
-Veja também [nivel3_ola_mundo.luso](exemplos/nivel3_ola_mundo.luso), [nivel3_gestor_energia_solar.luso](exemplos/nivel3_gestor_energia_solar.luso) e [nivel3_frota_mobilidade_eletrica.luso](exemplos/nivel3_frota_mobilidade_eletrica.luso).
+Veja também [nivel2_fibonacci.luso](exemplos/nivel2_fibonacci.luso), [nivel2_estatisticas_memoria.luso](exemplos/nivel2_estatisticas_memoria.luso), [nivel3_ola_mundo.luso](exemplos/nivel3_ola_mundo.luso), [nivel3_gestor_energia_solar.luso](exemplos/nivel3_gestor_energia_solar.luso) e [nivel3_frota_mobilidade_eletrica.luso](exemplos/nivel3_frota_mobilidade_eletrica.luso).
 
 ---
 
@@ -203,12 +210,15 @@ pytest -q
 
 ## Documentação Adicional
 
-- [MANUAL_INICIANTE.md](documentacao/MANUAL_INICIANTE.md) — Manual passo a passo para iniciantes (com configuração de terminal Windows, biblioteca padrão, Raio-X e exercícios resolvidos).
-- [ESPECIFICACAO.md](documentacao/ESPECIFICACAO.md) — Especificação formal da linguagem, gramática, tipos, contagem automática de referências e contrato das tabelas estruturadas.
-- [CONTRIBUIR.md](CONTRIBUIR.md) — Guia de contribuição, arquitetura de módulos e como adicionar arquiteturas ou instruções.
+- [Manual do Iniciante (`MANUAL_INICIANTE.md`)](documentacao/MANUAL_INICIANTE.md) — Guia passo a passo para iniciantes (com configuração de terminal Windows, biblioteca padrão, Raio-X e exercícios resolvidos).
+- [Especificação Formal (`ESPECIFICACAO.md`)](documentacao/ESPECIFICACAO.md) — Gramática formal, tipos, contagem automática de referências e contrato das tabelas estruturadas.
+- [Guia de Contribuição (`CONTRIBUTING.md`)](CONTRIBUTING.md) — Princípios de engenharia, fluxo de contribuição e como adicionar arquiteturas ou instruções.
+- [Registo de Alterações (`CHANGELOG.md`)](CHANGELOG.md) — Histórico de versões do projeto.
+- [Política de Segurança (`SECURITY.md`)](SECURITY.md) — Como comunicar vulnerabilidades de segurança.
+- [Código de Conduta (`CODE_OF_CONDUCT.md`)](CODE_OF_CONDUCT.md) — Normas de convivência da comunidade.
 
 ---
 
 ## Licença
 
-Distribuído sob a **Licença MIT** ([LICENCA](LICENCA)).
+Distribuído sob a **Licença MIT** ([LICENSE](LICENSE)).

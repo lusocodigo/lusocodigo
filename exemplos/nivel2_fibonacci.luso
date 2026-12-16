@@ -1,0 +1,25 @@
+; ============================================================================
+; Exemplo Nível 2 — Sequência de Fibonacci iterativa em LusoCódigo Estruturado
+; Conceito: ciclos `para_cada ... de ... até ...`, funções tipadas e variáveis locais.
+; ============================================================================
+
+; Calcula o n-ésimo termo da sequência de Fibonacci de forma iterativa.
+; Parâmetros:
+;   n - posição pretendida na sequência (a partir de zero).
+; Devolve: o valor de Fibonacci correspondente à posição `n`.
+função fibonacci(inteiro_64 n) devolve inteiro_64:
+    se n menor_ou_igual 1:
+        devolver n
+
+    inteiro_64 anterior = 0
+    inteiro_64 atual = 1
+    para_cada inteiro_64 passo de 2 até n:
+        inteiro_64 proximo = anterior + atual
+        anterior = atual
+        atual = proximo
+    devolver atual
+
+; Ponto de entrada do programa em Nível 2.
+; Devolve: o 10.º termo da sequência de Fibonacci (55).
+função principal devolve inteiro_64:
+    devolver fibonacci(10)

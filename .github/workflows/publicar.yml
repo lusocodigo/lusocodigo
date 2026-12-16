@@ -36,6 +36,7 @@ jobs:
           python - <<'EOF'
           import json
           import os
+          import re
           import tomllib
           from pathlib import Path
 
@@ -45,6 +46,11 @@ jobs:
           versao_ext = pkg_ext["version"]
           assert versao_ext == versao_proj, (
               f"Versão da extensão '{versao_ext}' não coincide com '{versao_proj}' em pyproject.toml."
+          )
+          recursos_txt = Path("fonte/lusocodigo/nucleo/recursos.py").read_text(encoding="utf-8")
+          m_rec = re.search(r'^VERSAO_PADRAO\s*=\s*"([^"]+)"', recursos_txt, flags=re.MULTILINE)
+          assert m_rec and m_rec.group(1) == versao_proj, (
+              f"VERSAO_PADRAO em recursos.py não coincide com '{versao_proj}'."
           )
           etiqueta = os.environ["GITHUB_REF_NAME"]
           esperado = f"v{versao_proj}"
