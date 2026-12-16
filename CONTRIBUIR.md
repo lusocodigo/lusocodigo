@@ -57,7 +57,7 @@ Luso_Código/
 4. Adicione testes de contrato de esquema e testes octeto-a-octeto em `testes/`.
 
 ### 3.2 Nova função na Biblioteca Padrão (`fonte/lusocodigo/biblioteca/`)
-1. Escreva a função em `.luso` puro Nível 3 no módulo adequado de `biblioteca/` (usando apenas sintaxe em minúsculas, como `função`, `inteiro_64`, `devolver`).
+1. Escreva a função em `.luso` puro Nível 3 no módulo adequado de `fonte/lusocodigo/biblioteca/` (usando apenas sintaxe em minúsculas, como `função`, `inteiro_64`, `devolver`).
 2. Garanta rigor ortográfico nos nomes e parâmetros (execute `lusocodigo verificar <ficheiro.luso>`).
 3. Adicione testes de simulação e compilação em `testes/teste_biblioteca_e_exemplos_reais.py`.
 

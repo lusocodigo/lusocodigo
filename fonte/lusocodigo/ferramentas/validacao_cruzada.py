@@ -142,7 +142,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if tok.startswith("-"):
             print(
                 f"Erro: opção '{tok}' inválida; use palavras-chave em português sem '-' ou '--' "
-                "(por exemplo: 'lusocodigo-validacao-cruzada programa.luso formato executavel_linux tabela tabelas_arquitetura/x86_64.json').",
+                "(por exemplo: 'lusocodigo-validacao-cruzada programa.luso formato executavel_linux tabela fonte/lusocodigo/tabelas_arquitetura/x86_64.json').",
                 file=sys.stderr,
             )
             return 1

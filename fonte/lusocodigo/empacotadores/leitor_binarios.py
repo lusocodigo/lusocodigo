@@ -4,7 +4,7 @@ Este módulo extrai, sem dependências externas, os metadados essenciais de qual
 binário para desmontagem: formato detetado, arquitetura inferida, ponto de entrada,
 secções executáveis separadas de secções de dados e símbolos quando presentes.
 As estruturas ``RegiaoBinaria`` e ``ImagemBinaria`` têm definição canónica em
-``nucleo/representacao_intermedia.py`` e são re-exportadas aqui por compatibilidade.
+``fonte/lusocodigo/nucleo/representacao_intermedia.py`` e são re-exportadas aqui por compatibilidade.
 """
 
 from __future__ import annotations

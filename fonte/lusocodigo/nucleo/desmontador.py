@@ -15,7 +15,7 @@ não contém descodificadores escritos manualmente por processador:
 
 Nota arquitetural: ``DesmontadorBinario`` devolve instruções estruturadas
 (``InstrucaoDesmontada``); a emissão textual multi-nível de imagens desmontadas
-cabe a ``nucleo/tradutor_classico.py`` (``formatar_imagem_desmontada``), evitando
+cabe a ``fonte/lusocodigo/nucleo/tradutor_classico.py`` (``formatar_imagem_desmontada``), evitando
 dependências circulares entre módulos.
 """
 

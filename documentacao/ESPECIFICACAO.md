@@ -47,8 +47,8 @@ importar "padrão/matematica.luso" como mat
 
 Ordem de resolução:
 1. Caminhos absolutos são resolvidos diretamente.
-2. Prefixos `padrão/` ou `biblioteca/` são resolvidos contra `<raiz>/biblioteca/` (com recurso alternativo para o diretório do ficheiro atual).
-3. Outros caminhos relativos são procurados primeiro no diretório do ficheiro atual e, caso não existam, em `<raiz>/biblioteca/`.
+2. Prefixos `padrão/` ou `biblioteca/` são resolvidos contra `fonte/lusocodigo/biblioteca/` (com recurso alternativo para o diretório do ficheiro atual).
+3. Outros caminhos relativos são procurados primeiro no diretório do ficheiro atual e, caso não existam, em `fonte/lusocodigo/biblioteca/`.
 4. Ciclos de importação geram `ErroSintatico`. Quando `como pseudonimo` é usado, as declarações `função` e `estrutura` do módulo importado (exceto `principal`) são isoladas sob `pseudonimo__nome` e referências `pseudonimo.simbolo` são reescritas automaticamente.
 
 ---

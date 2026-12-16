@@ -3,8 +3,8 @@
 Em vez de o codificador binário, o simulador ou os empacotadores analisarem texto
 diretamente, o analisador sintático converte o código-fonte nesta representação
 intermédia tipada. Inclui também as estruturas imutáveis ``RegiaoBinaria`` e
-``ImagemBinaria`` partilhadas entre ``empacotadores/leitor_binarios.py`` e
-``nucleo/desmontador.py``. Esta separação clássica de compiladores permite que
+``ImagemBinaria`` partilhadas entre ``fonte/lusocodigo/empacotadores/leitor_binarios.py`` e
+``fonte/lusocodigo/nucleo/desmontador.py``. Esta separação clássica de compiladores permite que
 diferentes níveis da linguagem (montador de Nível 1 e gerador de Nível 2) produzam
 os mesmos objetos estruturados, consumidos uniformemente pelo motor binário e pelo
 simulador.

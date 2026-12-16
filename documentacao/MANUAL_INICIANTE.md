@@ -335,7 +335,7 @@ função principal devolve inteiro_64:
 
 ## 7. Usar a Biblioteca Padrão
 
-O LusoCódigo inclui 4 módulos oficiais na pasta `biblioteca/`, que importas com o prefixo `"padrão/..."`:
+O LusoCódigo inclui 4 módulos oficiais na pasta `fonte/lusocodigo/biblioteca/`, que importas com o prefixo `"padrão/..."`:
 
 - `importar "padrão/matematica.luso" como mat`
   - `mat.potência(base, exp)`, `mat.fatorial(n)`, `mat.máximo_divisor_comum(a, b)`, `mat.mínimo_múltiplo_comum(a, b)`, `mat.é_par(n)`, `mat.limitar_intervalo(valor, min, max)`, `mat.média_lista(valores)`
