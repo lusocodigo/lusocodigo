@@ -165,7 +165,7 @@
       "patterns": [
         {
           "name": "keyword.other.preposition.lusocodigo",
-          "match": "(?<![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])(?:para|no|na|do|da|ao|com|por|sobre)(?![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])"
+          "match": "(?<![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])(?:para|a|no|na|do|da|ao|com|por|sobre)(?![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])"
         }
       ]
     }

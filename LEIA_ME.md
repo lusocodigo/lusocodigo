@@ -77,11 +77,11 @@ Comandos instalados:
 ### Nível 1 → 0.4 → 0.3 → 0.2 → 0.1 — O mesmo programa em 5 camadas pedagógicas
 
 O exemplo de soma (`1 + 2 + ... + 10 = 55`) existe em cinco ficheiros equivalentes octeto a octeto:
-- **Nível 1 (Linguagem de Montagem Multi-Arquitetura):** [nivel1_soma_portatil.luso](file:///c:/Users/JPara/Desktop/Luso_Código/exemplos/nivel1_soma_portatil.luso)
-- **Nível 0.4 (Linguagem de Montagem Luso — ordem fixa e preposições):** [nivel04_soma_luso_x86_64.luso](file:///c:/Users/JPara/Desktop/Luso_Código/exemplos/nivel04_soma_luso_x86_64.luso)
-- **Nível 0.3 (Linguagem de Montagem Direta `x86_64_generico`):** [nivel03_soma_nativa_x86_64.luso](file:///c:/Users/JPara/Desktop/Luso_Código/exemplos/nivel03_soma_nativa_x86_64.luso)
-- **Nível 0.2 (Hexadecimal Direto):** [nivel02_soma_hexadecimal.luso](file:///c:/Users/JPara/Desktop/Luso_Código/exemplos/nivel02_soma_hexadecimal.luso)
-- **Nível 0.1 (Binário Direto e Visual `█`/`░`):** [nivel01_soma_binario.luso](file:///c:/Users/JPara/Desktop/Luso_Código/exemplos/nivel01_soma_binario.luso)
+- **Nível 1 (Linguagem de Montagem Multi-Arquitetura):** [nivel1_soma_portatil.luso](exemplos/nivel1_soma_portatil.luso)
+- **Nível 0.4 (Linguagem de Montagem Luso — ordem fixa e preposições):** [nivel04_soma_luso_x86_64.luso](exemplos/nivel04_soma_luso_x86_64.luso)
+- **Nível 0.3 (Linguagem de Montagem Direta `x86_64_generico`):** [nivel03_soma_nativa_x86_64.luso](exemplos/nivel03_soma_nativa_x86_64.luso)
+- **Nível 0.2 (Hexadecimal Direto):** [nivel02_soma_hexadecimal.luso](exemplos/nivel02_soma_hexadecimal.luso)
+- **Nível 0.1 (Binário Direto e Visual `█`/`░`):** [nivel01_soma_binario.luso](exemplos/nivel01_soma_binario.luso)
 
 ```luso
 ; Nível 1 (portátil) — exemplos/nivel1_soma_portatil.luso
@@ -128,7 +128,7 @@ estrutura Produto:
     decimal preco_unitario
 ```
 
-Veja também [nivel3_ola_mundo.luso](file:///c:/Users/JPara/Desktop/Luso_Código/exemplos/nivel3_ola_mundo.luso), [nivel3_gestor_energia_solar.luso](file:///c:/Users/JPara/Desktop/Luso_Código/exemplos/nivel3_gestor_energia_solar.luso) e [nivel3_frota_mobilidade_eletrica.luso](file:///c:/Users/JPara/Desktop/Luso_Código/exemplos/nivel3_frota_mobilidade_eletrica.luso).
+Veja também [nivel3_ola_mundo.luso](exemplos/nivel3_ola_mundo.luso), [nivel3_gestor_energia_solar.luso](exemplos/nivel3_gestor_energia_solar.luso) e [nivel3_frota_mobilidade_eletrica.luso](exemplos/nivel3_frota_mobilidade_eletrica.luso).
 
 ---
 
@@ -149,7 +149,7 @@ Veja também [nivel3_ola_mundo.luso](file:///c:/Users/JPara/Desktop/Luso_Código
 
 ### Extensão para VS Code e Antigravity IDE (`extensao_editor/`)
 
-A pasta `extensao_editor/` contém a extensão oficial para **Visual Studio Code** e **Antigravity IDE** com coloração de sintaxe `.luso`, diagnósticos em tempo real, autocompletar, ações rápidas (`Ctrl+.`) e correção automática ao guardar (*Format on Save* ligado ao servidor `lusocodigo-editor`).
+A pasta `extensao_editor/` contém a extensão oficial para **Visual Studio Code** e **Antigravity IDE** com coloração de sintaxe `.luso`, diagnósticos em tempo real, autocompletar, ações rápidas (`Ctrl+.`) e correção automática ao guardar (formatação automática ao guardar ligada ao servidor `lusocodigo-editor`).
 
 ```powershell
 cd extensao_editor
@@ -203,12 +203,12 @@ pytest -q
 
 ## Documentação Adicional
 
-- [MANUAL_INICIANTE.md](file:///c:/Users/JPara/Desktop/Luso_Código/documentacao/MANUAL_INICIANTE.md) — Manual passo a passo para iniciantes (com configuração de terminal Windows, biblioteca padrão, Raio-X e exercícios resolvidos).
-- [ESPECIFICACAO.md](file:///c:/Users/JPara/Desktop/Luso_Código/documentacao/ESPECIFICACAO.md) — Especificação formal da linguagem, gramática, tipos, contagem automática de referências e contrato das tabelas estruturadas.
-- [CONTRIBUIR.md](file:///c:/Users/JPara/Desktop/Luso_Código/CONTRIBUIR.md) — Guia de contribuição, arquitetura de módulos e como adicionar arquiteturas ou instruções.
+- [MANUAL_INICIANTE.md](documentacao/MANUAL_INICIANTE.md) — Manual passo a passo para iniciantes (com configuração de terminal Windows, biblioteca padrão, Raio-X e exercícios resolvidos).
+- [ESPECIFICACAO.md](documentacao/ESPECIFICACAO.md) — Especificação formal da linguagem, gramática, tipos, contagem automática de referências e contrato das tabelas estruturadas.
+- [CONTRIBUIR.md](CONTRIBUIR.md) — Guia de contribuição, arquitetura de módulos e como adicionar arquiteturas ou instruções.
 
 ---
 
 ## Licença
 
-Distribuído sob a **Licença MIT** ([LICENCA](file:///c:/Users/JPara/Desktop/Luso_Código/LICENCA)).
+Distribuído sob a **Licença MIT** ([LICENCA](LICENCA)).

@@ -753,4 +753,4 @@ lusocodigo inspecionar ex5_soma_n1.luso
 ## Próximos Passos
 
 - Explora os programas reais na pasta `exemplos/` (como `exemplos/nivel3_gestor_inventario.luso` e `exemplos/nivel3_gestor_energia_solar.luso`).
-- Consulta a [ESPECIFICACAO.md](file:///c:/Users/JPara/Desktop/Luso_Código/documentacao/ESPECIFICACAO.md) sempre que quiseres ver a gramática formal completa ou todos os tipos e funções embutidas.
+- Consulta a [ESPECIFICACAO.md](ESPECIFICACAO.md) sempre que quiseres ver a gramática formal completa ou todos os tipos e funções embutidas.

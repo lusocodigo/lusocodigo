@@ -6,7 +6,7 @@ Esta extensão integra o servidor de linguagem oficial `lusocodigo-editor` diret
 
 - **Coloração de sintaxe** completa para todos os níveis do LusoCódigo (`0.1` a `3`), incluindo comentários `;`, diretivas `.nível`/`.arquitetura`/`.modelo`, operadores naturais (`devolve`, `igual`, `menor_que`, `resto`, `e_bit`) e blocos de montagem (`montagem`, `montador_início`).
 - **Diagnósticos em tempo real** de ortografia, termos proibidos, sintaxe e tipos.
-- **Correção automática ao guardar** (*Format on Save* ativo por omissão para ficheiros `.luso`) e ações rápidas (`Ctrl+.`).
+- **Correção automática ao guardar** (formatação automática ativa por omissão para ficheiros `.luso`) e ações rápidas (`Ctrl+.`).
 - **Autocompletar**, documentação ao pairar o cursor e salto para a definição.
 
 ## Pré-requisito
@@ -22,7 +22,7 @@ npm run empacotar
 code --install-extension lusocodigo-editor-0.1.0.vsix --force
 ```
 
-Para o **Antigravity IDE**, usa o mesmo ficheiro `.vsix` através do menu **Extensions → `...` → Install from VSIX...** ou pela linha de comandos:
+Para o **Antigravity IDE**, usa o mesmo ficheiro `.vsix` através do menu **Extensões → `...` → Instalar a partir de ficheiro de extensão (`.vsix`)** ou pela linha de comandos:
 
 ```powershell
 antigravity-ide --install-extension extensao_editor\lusocodigo-editor-0.1.0.vsix --force
@@ -30,5 +30,5 @@ antigravity-ide --install-extension extensao_editor\lusocodigo-editor-0.1.0.vsix
 
 ## Definições disponíveis
 
-- `lusocodigo.caminhoServidor`: caminho opcional para o executável `lusocodigo-editor` ou para o interpretador Python caso não esteja no `PATH`.
-- `lusocodigo.arquiteturaPadrao`: arquitetura por omissão (`x86_64`, `arm64`, `riscv64`, `avr` ou `z80`) quando o ficheiro `.luso` não declarar `.arquitetura`.
+- `lusocodigo.caminhoServidor`: caminho opcional para o executável `lusocodigo-editor` ou para o interpretador Python caso não esteja na variável de ambiente de caminho do sistema.
+- `lusocodigo.arquiteturaPadrao`: arquitetura por omissão (`x86_64`, `arm64`, `riscv64`, `avr`, `z80` ou `mos6502`) quando o ficheiro `.luso` não declarar `.arquitetura`.

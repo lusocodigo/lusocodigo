@@ -148,13 +148,13 @@ Literais inteiros fora do intervalo do tipo de destino geram `ErroTipo` em tempo
 
 ## 6. Contrato das Tabelas de Arquitetura e Perfis de Processador
 
-- **Esquema de arquiteturas:** [esquema_tabela.json](file:///c:/Users/JPara/Desktop/Luso_Código/tabelas_arquitetura/esquema_tabela.json)
+- **Esquema de arquiteturas:** [esquema_tabela.json](../tabelas_arquitetura/esquema_tabela.json)
   - `metadados`: `identificador`, `nome_completo`, `familia`, `largura_palavra_bits`, `largura_endereco_bits`, entre outros.
   - `ordem_bytes`: `dados` e `instrucoes` (`little_endian` ou `big_endian`).
   - `registos`: mapeamento de `universais` (por exemplo, `acumulador`) e `especificos` (por exemplo, `registo_acumulador_64` com `codigo_hardware`, `largura_bits`, `classe`).
   - `instrucoes`: variantes com lista de `operandos` e `segmentos` declarativos (`constante_bytes`, `byte_composto`, `palavra_bits`, `inteiro`), compostos por `campos_bits` e `transformacao`.
   - Blocos opcionais `nativo` (`suportado`, `requer_modulo`) e `portatil` (`sequencia_equivalente`) para síntese no Nível 1.
-- **Esquema de perfis de processador:** [esquema_perfil.json](file:///c:/Users/JPara/Desktop/Luso_Código/perfis_processador/esquema_perfil.json)
+- **Esquema de perfis de processador:** [esquema_perfil.json](../perfis_processador/esquema_perfil.json)
   - Suporta `herda_de`, `modulos_ativos`, `circuitos_extra` e `circuitos_desativados`.
 
 ---

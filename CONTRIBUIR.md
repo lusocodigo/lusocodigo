@@ -28,6 +28,7 @@ Luso_Código/
 │                            # objeto_linux.py, objeto_windows.py, binario_puro.py,
 │                            # leitor_binarios.py, comum.py
 ├── exemplos/                # Programas de demonstração nos Níveis 0.1, 0.2, 0.3, 0.4, 1, 2 e 3
+├── extensao_editor/         # Extensão oficial para Visual Studio Code e Antigravity IDE (gramática .luso e cliente do servidor de editor)
 ├── ferramentas/             # linha_comandos.py, servidor_editor.py, protocolo_editor.py,
 │                            # dicionario_ortografico.py, raio_x.py, terminal_utf8.py, validacao_cruzada.py
 ├── nucleo/                  # motor_binario.py, montador.py, perfis.py, sintese_nivel1.py,

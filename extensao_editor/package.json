@@ -57,7 +57,8 @@
             "arm64",
             "riscv64",
             "avr",
-            "z80"
+            "z80",
+            "mos6502"
           ],
           "default": "x86_64",
           "description": "Arquitetura usada por omissão quando o ficheiro .luso não declarar `.arquitetura`."
