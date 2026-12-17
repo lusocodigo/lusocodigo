@@ -15,6 +15,7 @@ A comunidade do **LusoCódigo** compromete-se a manter um ambiente acolhedor, re
 - Insultos, assédio, ataques pessoais, discriminação ou linguagem hostil em qualquer canal do projeto.
 - Publicação de informações privadas de terceiros sem autorização explícita.
 - Perturbação deliberada de discussões técnicas ou comunitárias.
+- Envio de correio não solicitado (*spam*), relatos fabricados ou submissão automatizada de contribuições por Inteligência Artificial sem revisão humana, em violação das regras definidas em [`CONTRIBUTING.md`](CONTRIBUTING.md) e [`AGENTS.md`](AGENTS.md).
 
 ## Aplicação
 

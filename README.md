@@ -219,6 +219,7 @@ pytest -q
 - [Manual do Iniciante (`MANUAL_INICIANTE.md`)](documentacao/MANUAL_INICIANTE.md) — Guia passo a passo para iniciantes (com configuração de terminal Windows, biblioteca padrão, Raio-X e exercícios resolvidos).
 - [Especificação Formal (`ESPECIFICACAO.md`)](documentacao/ESPECIFICACAO.md) — Gramática formal, tipos, contagem automática de referências e contrato das tabelas estruturadas.
 - [Guia de Contribuição (`CONTRIBUTING.md`)](CONTRIBUTING.md) — Princípios de engenharia, fluxo de contribuição e como adicionar arquiteturas ou instruções.
+- [Regras para Agentes de Inteligência Artificial (`AGENTS.md`)](AGENTS.md) — Regras obrigatórias de comportamento, arquitetura, verificação e Pedidos de Integração para IAs.
 - [Registo de Alterações (`CHANGELOG.md`)](CHANGELOG.md) — Histórico de versões do projeto.
 - [Política de Segurança (`SECURITY.md`)](SECURITY.md) — Como comunicar vulnerabilidades de segurança.
 - [Código de Conduta (`CODE_OF_CONDUCT.md`)](CODE_OF_CONDUCT.md) — Normas de convivência da comunidade.

@@ -21,6 +21,7 @@ Obrigado pelo interesse em contribuir para o **LusoCódigo**! Este documento des
 ```
 Luso_Código/
 ├── .github/                 # Fluxos de trabalho (ci.yml, publicar.yml), modelos de relato/proposta e Dependabot
+├── AGENTS.md                # Regras obrigatórias para agentes de Inteligência Artificial
 ├── CHANGELOG.md             # Registo de alterações por versão
 ├── CODE_OF_CONDUCT.md       # Código de conduta da comunidade
 ├── CONTRIBUTING.md          # Guia de contribuição comunitária e arquitetura
@@ -89,3 +90,15 @@ Todos os testes (incluindo esquema de tabelas, codificação octeto a octeto, de
 2. **Mensagens de registo (*commits*) em Português Clássico:** usa mensagens curtas, claras e no infinitivo ou imperativo em Português correto (por exemplo: `Adicionar exemplo de ordenação no Nível 2`).
 3. **Relato de erros e propostas de melhoria:** utiliza os modelos oficiais em `.github/ISSUE_TEMPLATE/` ao abrir um novo registo no GitHub.
 4. **Pedido de integração:** garante que `mypy fonte/lusocodigo` e `pytest -q` passam na íntegra antes de submeter, e segue as normas do [Código de Conduta](CODE_OF_CONDUCT.md).
+
+---
+
+## 6. Política de Uso de Inteligência Artificial
+
+O uso de ferramentas de Inteligência Artificial como apoio ao desenvolvimento é permitido, desde que cumpra integralmente estas regras:
+
+1. **Transparência obrigatória:** qualquer Pedido de Integração (*Pull Request*) ou proposta assistida por Inteligência Artificial deve declarar explicitamente a ferramenta utilizada e as partes em que interveio no modelo oficial (`.github/PULL_REQUEST_TEMPLATE.md`).
+2. **Responsabilidade humana integral:** quem submete a contribuição é totalmente responsável por cada linha enviada. Deve rever manualmente todo o código, executar os testes localmente (`mypy fonte/lusocodigo` e `pytest -q`) e ser capaz de explicar o funcionamento técnico da alteração durante a revisão.
+3. **Conformidade com `AGENTS.md`:** qualquer agente de Inteligência Artificial que opere sobre este repositório deve seguir as regras definidas em [`AGENTS.md`](AGENTS.md), mantendo a arquitetura orientada a dados, o rigor em Português Clássico e as fronteiras entre módulos.
+4. **Proibição de contribuições automatizadas sem revisão:** Pedidos de Integração, comentários ou relatos gerados automaticamente em massa (*spam* ou código sem validação humana) serão encerrados e recusados de imediato.
+5. **Licença e propriedade intelectual:** é proibido introduzir código gerado que reproduza material protegido por licenças incompatíveis com a [Licença MIT](LICENSE) ou que exponha dados privados e credenciais.
