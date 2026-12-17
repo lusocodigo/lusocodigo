@@ -28,7 +28,7 @@ Luso_Código/
 ├── LICENSE                  # Licença MIT
 ├── README.md                # Apresentação principal do projeto (Português Clássico)
 ├── SECURITY.md              # Política de comunicação de vulnerabilidades
-├── documentacao/            # Especificação formal (ESPECIFICACAO.md) e manual (MANUAL_INICIANTE.md)
+├── documentacao/            # Especificação formal (ESPECIFICACAO.md), manual (MANUAL_INICIANTE.md) e visão institucional (VISAO_INSTITUCIONAL.md)
 ├── exemplos/                # Programas de demonstração nos Níveis 0.1, 0.2, 0.3, 0.4, 1, 2 e 3
 ├── extensao_editor/         # Extensão oficial para VS Code, Antigravity IDE e compatíveis (gramática .luso e cliente do servidor de editor)
 ├── integracoes_editores/    # Configurações oficiais para Neovim, JetBrains (LSP4IJ), Helix, Zed e Sublime Text
