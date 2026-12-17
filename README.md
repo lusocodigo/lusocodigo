@@ -158,9 +158,9 @@ Veja também [nivel2_fibonacci.luso](exemplos/nivel2_fibonacci.luso), [nivel2_es
 | `comparar` | Compara dois modelos de processador | `lusocodigo comparar modelos x86_64_classico x86_64_moderno` |
 | `servidor-editor` | Inicia o servidor de editor via entrada e saída padrão | `lusocodigo servidor-editor` |
 
-### Extensão para VS Code e Antigravity IDE (`extensao_editor/`)
+### Extensão para VS Code e Antigravity IDE (`extensao_editor/`) e Outros Editores (`integracoes_editores/`)
 
-A pasta `extensao_editor/` contém a extensão oficial para **Visual Studio Code** e **Antigravity IDE** com coloração de sintaxe `.luso`, diagnósticos em tempo real, autocompletar, ações rápidas (`Ctrl+.`) e correção automática ao guardar (formatação automática ao guardar ligada ao servidor `lusocodigo-editor`).
+A pasta `extensao_editor/` contém a extensão oficial para **Visual Studio Code**, **Antigravity IDE**, **Cursor**, **Windsurf** e **VSCodium** com coloração de sintaxe `.luso`, destaque visual em itálico suave para as preposições dos Níveis `0.4` e `1`, diagnósticos em tempo real, autocompletar, ações rápidas (`Ctrl+.`) e correção automática ao guardar (ligada ao servidor `lusocodigo-editor`).
 
 ```powershell
 cd extensao_editor
@@ -170,6 +170,8 @@ code --install-extension lusocodigo-editor-0.2.0.vsix --force
 # Ou no Antigravity IDE:
 antigravity-ide --install-extension lusocodigo-editor-0.2.0.vsix --force
 ```
+
+Para **Neovim**, **JetBrains** (PyCharm, IntelliJ IDEA, CLion), **Helix**, **Zed** e **Sublime Text**, consulta as integrações prontas em [integracoes_editores/](integracoes_editores/README.md).
 
 ---
 

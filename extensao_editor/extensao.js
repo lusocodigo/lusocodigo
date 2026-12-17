@@ -8,6 +8,114 @@ const { LanguageClient, TransportKind } = require("vscode-languageclient/node");
 /** @type {LanguageClient | undefined} */
 let clienteServidor;
 
+/** @type {vscode.TextEditorDecorationType | undefined} */
+let decoracaoPreposicoes;
+
+const REGEX_PREPOSICOES =
+  /(?<![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])(?:para|em|de|com|por|a|sobre|no|na|do|da|ao)(?![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])/g;
+
+/**
+ * Remove o comentário de linha (`;`) e substitui literais de texto por espaços
+ * mantendo exatamente os índices de coluna para decorar apenas código real.
+ * @param {string} linha
+ * @returns {string}
+ */
+function mascararComentariosETextos(linha) {
+  let resultado = "";
+  let delimitador = "";
+  for (let i = 0; i < linha.length; i += 1) {
+    const ch = linha[i];
+    if (delimitador) {
+      resultado += " ";
+      if (ch === "\\" && i + 1 < linha.length) {
+        resultado += " ";
+        i += 1;
+      } else if (ch === delimitador) {
+        delimitador = "";
+      }
+      continue;
+    }
+    if (ch === ";") {
+      break;
+    }
+    if (ch === '"' || ch === "'") {
+      delimitador = ch;
+      resultado += " ";
+      continue;
+    }
+    resultado += ch;
+  }
+  return resultado;
+}
+
+/**
+ * Destaca visualmente as preposições ligadoras nos Níveis 0.4 e 1 e em blocos
+ * `montador_início ... montador_fim` / `montagem ... fim montagem`.
+ * @param {vscode.TextEditor | undefined} editor
+ */
+function atualizarDecoracaoPreposicoes(editor) {
+  if (!editor || !decoracaoPreposicoes || editor.document.languageId !== "lusocodigo") {
+    return;
+  }
+  const configuracao = vscode.workspace.getConfiguration("lusocodigo");
+  if (!configuracao.get("destacarPreposicoes", true)) {
+    editor.setDecorations(decoracaoPreposicoes, []);
+    return;
+  }
+
+  const documento = editor.document;
+  const textoCompleto = documento.getText();
+  const ehMontagem04Ou1 = /^\s*\.n[íi]vel\s+(?:0\.4|1)\b/m.test(textoCompleto);
+  const intervaloDecorado = [];
+  let dentroBlocoMontador = false;
+
+  for (let numLinha = 0; numLinha < documento.lineCount; numLinha += 1) {
+    const linhaBruta = documento.lineAt(numLinha).text;
+    const linhaMascarada = mascararComentariosETextos(linhaBruta);
+    const recortada = linhaMascarada.trim();
+    if (!recortada) {
+      continue;
+    }
+
+    if (/^(?:montador_in[íi]cio|montagem)\b/.test(recortada)) {
+      dentroBlocoMontador = true;
+      continue;
+    }
+    if (/^(?:montador_fim|fim\s+montagem)\b/.test(recortada)) {
+      dentroBlocoMontador = false;
+      continue;
+    }
+
+    if (!ehMontagem04Ou1 && !dentroBlocoMontador) {
+      continue;
+    }
+    if (recortada.startsWith(".") || /^[A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç_][A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_]*:\s*$/.test(recortada)) {
+      continue;
+    }
+
+    // Ignora a primeira palavra (mnemónica da instrução) antes de procurar preposições.
+    const inicioOperandos = linhaMascarada.search(/\S+/);
+    if (inicioOperandos < 0) {
+      continue;
+    }
+    const aposInstrucao = linhaMascarada.slice(inicioOperandos).search(/\s/);
+    if (aposInstrucao < 0) {
+      continue;
+    }
+    const deslocamentoMinimo = inicioOperandos + aposInstrucao;
+
+    REGEX_PREPOSICOES.lastIndex = deslocamentoMinimo;
+    let correspondencia;
+    while ((correspondencia = REGEX_PREPOSICOES.exec(linhaMascarada)) !== null) {
+      const ini = new vscode.Position(numLinha, correspondencia.index);
+      const fim = new vscode.Position(numLinha, correspondencia.index + correspondencia[0].length);
+      intervaloDecorado.push(new vscode.Range(ini, fim));
+    }
+  }
+
+  editor.setDecorations(decoracaoPreposicoes, intervaloDecorado);
+}
+
 /**
  * Verifica se um executável ou comando responde com sucesso.
  * @param {string} comando
@@ -138,6 +246,35 @@ async function iniciarCliente(contexto) {
  * @param {vscode.ExtensionContext} contexto
  */
 async function activate(contexto) {
+  decoracaoPreposicoes = vscode.window.createTextEditorDecorationType({
+    fontStyle: "italic",
+    opacity: "0.85",
+    dark: { color: "#E5B94E" },
+    light: { color: "#8A5A00" },
+  });
+  contexto.subscriptions.push(decoracaoPreposicoes);
+
+  contexto.subscriptions.push(
+    vscode.window.onDidChangeActiveTextEditor((editor) => {
+      atualizarDecoracaoPreposicoes(editor);
+    })
+  );
+  contexto.subscriptions.push(
+    vscode.workspace.onDidChangeTextDocument((evento) => {
+      const editorAtivo = vscode.window.activeTextEditor;
+      if (editorAtivo && editorAtivo.document === evento.document) {
+        atualizarDecoracaoPreposicoes(editorAtivo);
+      }
+    })
+  );
+  contexto.subscriptions.push(
+    vscode.workspace.onDidChangeConfiguration((evento) => {
+      if (evento.affectsConfiguration("lusocodigo.destacarPreposicoes")) {
+        atualizarDecoracaoPreposicoes(vscode.window.activeTextEditor);
+      }
+    })
+  );
+
   contexto.subscriptions.push(
     vscode.commands.registerCommand("lusocodigo.reiniciarServidor", async () => {
       if (clienteServidor) {
@@ -160,6 +297,7 @@ async function activate(contexto) {
     })
   );
 
+  atualizarDecoracaoPreposicoes(vscode.window.activeTextEditor);
   await iniciarCliente(contexto);
 }
 
@@ -167,6 +305,10 @@ async function activate(contexto) {
  * Encerra o servidor de linguagem ao desativar a extensão.
  */
 async function deactivate() {
+  if (decoracaoPreposicoes) {
+    decoracaoPreposicoes.dispose();
+    decoracaoPreposicoes = undefined;
+  }
   if (clienteServidor) {
     const atual = clienteServidor;
     clienteServidor = undefined;

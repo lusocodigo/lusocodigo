@@ -1,0 +1,7 @@
+name = "LusoCódigo"
+path_suffixes = ["luso"]
+line_comments = ["; "]
+tab_size = 4
+hard_tabs = false
+language_servers = ["lusocodigo-editor"]
+format_on_save = "on"

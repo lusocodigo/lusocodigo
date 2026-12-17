@@ -1,0 +1,11 @@
+[language-server.lusocodigo-editor]
+command = "lusocodigo-editor"
+
+[[language]]
+name = "lusocodigo"
+scope = "source.lusocodigo"
+file-types = ["luso"]
+comment-token = ";"
+indent = { tab-width = 4, unit = "    " }
+language-servers = ["lusocodigo-editor"]
+auto-format = true

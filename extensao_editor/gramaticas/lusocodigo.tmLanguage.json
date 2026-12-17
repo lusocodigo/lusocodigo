@@ -11,12 +11,14 @@
     { "include": "#numeros" },
     { "include": "#declaracoes_funcao" },
     { "include": "#etiquetas" },
+    { "include": "#ciclo_para_cada" },
     { "include": "#palavras_chave" },
     { "include": "#operadores_naturais" },
     { "include": "#tipos" },
     { "include": "#constantes" },
     { "include": "#funcoes_padrao" },
     { "include": "#registos" },
+    { "include": "#instrucoes_montagem" },
     { "include": "#preposicoes" }
   ],
   "repository": {
@@ -113,11 +115,23 @@
         }
       ]
     },
+    "ciclo_para_cada": {
+      "patterns": [
+        {
+          "match": "(?<![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])(para_cada)\\b([^:\\n;]*?)\\b(de|em)\\b([^:\\n;]*?)\\b(até)?\\b",
+          "captures": {
+            "1": { "name": "keyword.control.lusocodigo" },
+            "3": { "name": "keyword.control.lusocodigo" },
+            "5": { "name": "keyword.control.lusocodigo" }
+          }
+        }
+      ]
+    },
     "palavras_chave": {
       "patterns": [
         {
           "name": "keyword.control.lusocodigo",
-          "match": "(?<![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])(?:função|externo|estrutura|fraco|devolver|devolve|se|se_não_se|se_não|enquanto|para_cada|de|até|em|quebrar|continuar|importar|como)(?![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])"
+          "match": "(?<![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])(?:função|externo|estrutura|fraco|devolver|devolve|se|se_não_se|se_não|enquanto|para_cada|até|quebrar|continuar|importar|como)(?![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])"
         }
       ]
     },
@@ -161,11 +175,19 @@
         }
       ]
     },
+    "instrucoes_montagem": {
+      "patterns": [
+        {
+          "name": "entity.name.function.instruction.lusocodigo",
+          "match": "^\\s*(?!(?:função|externo|estrutura|fraco|devolver|devolve|se|se_não_se|se_não|enquanto|para_cada|até|quebrar|continuar|importar|como|origem|octetos|palavras|montagem|fim|montador_início|montador_fim|inteiro_8|inteiro_16|inteiro_32|inteiro_64|decimal|ponteiro|caractere|booleano|vazio|texto|lista|dicionário)\\b)([a-záàâãéêíóôõúç][a-záàâãéêíóôõúç0-9_]*)(?=(?:\\s+(?!=))|\\s*(?:;.*)?$)"
+        }
+      ]
+    },
     "preposicoes": {
       "patterns": [
         {
-          "name": "keyword.other.preposition.lusocodigo",
-          "match": "(?<![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])(?:para|a|no|na|do|da|ao|com|por|sobre)(?![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])"
+          "name": "markup.italic.preposition.lusocodigo",
+          "match": "(?<![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])(?:para|em|de|com|por|a|sobre|no|na|do|da|ao)(?![A-Za-zÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç0-9_])"
         }
       ]
     }

@@ -101,7 +101,7 @@ code --install-extension lusocodigo-editor-0.2.0.vsix --force
 antigravity-ide --install-extension lusocodigo-editor-0.2.0.vsix --force
 ```
 
-Depois de instalada, ao abrir qualquer ficheiro `.luso`, a extensão arranca o servidor `lusocodigo-editor` automaticamente, corrige palavras sem acentos ou termos antigos ao guardar (ou com `Ctrl+.`) e destaca toda a sintaxe.
+Depois de instalada, ao abrir qualquer ficheiro `.luso`, a extensão arranca o servidor `lusocodigo-editor` automaticamente, corrige palavras sem acentos ou termos antigos ao guardar (ou com `Ctrl+.`) e destaca toda a sintaxe (incluindo as preposições dos Níveis `0.4` e `1` em itálico suave). Se usares **Neovim**, **PyCharm / IntelliJ**, **Helix**, **Zed** ou **Sublime Text**, consulta a pasta [integracoes_editores/](../integracoes_editores/README.md).
 
 ---
 

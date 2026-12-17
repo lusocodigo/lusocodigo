@@ -29,7 +29,8 @@ Luso_Código/
 ├── SECURITY.md              # Política de comunicação de vulnerabilidades
 ├── documentacao/            # Especificação formal (ESPECIFICACAO.md) e manual (MANUAL_INICIANTE.md)
 ├── exemplos/                # Programas de demonstração nos Níveis 0.1, 0.2, 0.3, 0.4, 1, 2 e 3
-├── extensao_editor/         # Extensão oficial para Visual Studio Code e Antigravity IDE (gramática .luso e cliente do servidor de editor)
+├── extensao_editor/         # Extensão oficial para VS Code, Antigravity IDE e compatíveis (gramática .luso e cliente do servidor de editor)
+├── integracoes_editores/    # Configurações oficiais para Neovim, JetBrains (LSP4IJ), Helix, Zed e Sublime Text
 ├── fonte/
 │   └── lusocodigo/          # Pacote principal instalável (`import lusocodigo`)
 │       ├── biblioteca/      # Biblioteca padrão em .luso (matematica, colecoes, texto, formatacao)

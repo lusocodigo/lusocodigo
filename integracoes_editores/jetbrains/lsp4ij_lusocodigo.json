@@ -1,0 +1,7 @@
+{
+  "nome": "LusoCódigo (lusocodigo-editor)",
+  "comando": "lusocodigo-editor",
+  "comandoAlternativoPython": "py -m lusocodigo.ferramentas.servidor_editor",
+  "extensoes": ["luso"],
+  "idLinguagem": "lusocodigo"
+}

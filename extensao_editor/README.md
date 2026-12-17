@@ -1,10 +1,11 @@
-# Extensão LusoCódigo (`.luso`) para VS Code e Antigravity IDE
+# Extensão LusoCódigo (`.luso`) para VS Code, Antigravity IDE e Compatíveis
 
-Esta extensão integra o servidor de linguagem oficial `lusocodigo-editor` diretamente no **Visual Studio Code** e no **Antigravity IDE**.
+Esta extensão integra o servidor de linguagem oficial `lusocodigo-editor` diretamente no **Visual Studio Code** (`>= 1.91`), **Antigravity IDE**, **Cursor**, **Windsurf** e **VSCodium**.
 
 ## Funcionalidades incluídas
 
 - **Coloração de sintaxe** completa para todos os níveis do LusoCódigo (`0.1` a `3`), incluindo comentários `;`, diretivas `.nível`/`.arquitetura`/`.modelo`, operadores naturais (`devolve`, `igual`, `menor_que`, `resto`, `e_bit`) e blocos de montagem (`montagem`, `montador_início`).
+- **Destaque visual das preposições ligadoras** (`para`, `em`, `de`, `com`, `por`, `a`, `sobre`, `no`, `na`, `do`, `da`, `ao`) em itálico suave nos Níveis `0.4` e `1`, separando claramente o papel da instrução, dos operandos e da ligação entre eles.
 - **Diagnósticos em tempo real** de ortografia, termos proibidos, sintaxe e tipos.
 - **Correção automática ao guardar** (formatação automática ativa por omissão para ficheiros `.luso`) e ações rápidas (`Ctrl+.`).
 - **Autocompletar**, documentação ao pairar o cursor e salto para a definição.
@@ -32,3 +33,4 @@ antigravity-ide --install-extension extensao_editor\lusocodigo-editor-0.2.0.vsix
 
 - `lusocodigo.caminhoServidor`: caminho opcional para o executável `lusocodigo-editor` ou para o interpretador Python caso não esteja na variável de ambiente de caminho do sistema.
 - `lusocodigo.arquiteturaPadrao`: arquitetura por omissão (`x86_64`, `arm64`, `riscv64`, `avr`, `z80` ou `mos6502`) quando o ficheiro `.luso` não declarar `.arquitetura`.
+- `lusocodigo.destacarPreposicoes`: ativa (`true`, por omissão) ou desativa o destaque visual em itálico suave das preposições nos Níveis `0.4` e `1`.

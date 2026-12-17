@@ -1,0 +1,9 @@
+{
+  "clients": {
+    "lusocodigo-editor": {
+      "enabled": true,
+      "command": ["lusocodigo-editor"],
+      "selector": "source.lusocodigo"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+id = "lusocodigo"
+name = "LusoCódigo"
+version = "0.2.0"
+schema_version = 1
+authors = ["Comunidade LusoCódigo"]
+description = "Suporte oficial à linguagem LusoCódigo (.luso) com coloração e servidor de linguagem."
+repository = "https://github.com/lusocodigo/lusocodigo"
+
+[language_servers.lusocodigo-editor]
+name = "Servidor LusoCódigo"
+languages = ["LusoCódigo"]

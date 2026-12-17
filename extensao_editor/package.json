@@ -11,7 +11,7 @@
     "url": "https://github.com/lusocodigo/lusocodigo.git"
   },
   "engines": {
-    "vscode": "^1.85.0"
+    "vscode": "^1.91.0"
   },
   "categories": [
     "Programming Languages",
@@ -63,6 +63,11 @@
           ],
           "default": "x86_64",
           "description": "Arquitetura usada por omissão quando o ficheiro .luso não declarar `.arquitetura`."
+        },
+        "lusocodigo.destacarPreposicoes": {
+          "type": "boolean",
+          "default": true,
+          "description": "Destaca visualmente em itálico suave as preposições ligadoras (`para`, `em`, `de`, `com`, `por`, `a`, `sobre`, `no`, `na`, `do`, `da`, `ao`) nos Níveis 0.4 e 1."
         }
       }
     },
@@ -93,7 +98,7 @@
     "empacotar": "vsce package --no-git-tag-version"
   },
   "dependencies": {
-    "vscode-languageclient": "^9.0.1"
+    "vscode-languageclient": "^12.0.0"
   },
   "devDependencies": {
     "@vscode/vsce": "^4.1.1"
