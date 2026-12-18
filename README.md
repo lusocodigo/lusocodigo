@@ -1,11 +1,12 @@
 <p align="center">
-  <img src="documentacao/marca/logotipo_lusocodigo.png" alt="Logótipo LusoCódigo" width="140" />
+  <img src="https://lusocodigo.org/assets/logotipo_lusocodigo.png" alt="Logótipo LusoCódigo" width="140" />
 </p>
 
 # LusoCódigo (`.luso`)
 
 [![Integração Contínua](https://github.com/lusocodigo/lusocodigo/actions/workflows/ci.yml/badge.svg)](https://github.com/lusocodigo/lusocodigo/actions/workflows/ci.yml)
 [![Página Oficial](https://img.shields.io/badge/página-lusocodigo.org-0d9488)](https://lusocodigo.org)
+[![PyPI](https://img.shields.io/pypi/v/lusocodigo?label=PyPI&color=0d9488)](https://pypi.org/project/lusocodigo/)
 [![Versão](https://img.shields.io/badge/versão-0.2.0-blue)](CHANGELOG.md)
 [![Python](https://img.shields.io/badge/python-%3E%3D3.12-blue)](pyproject.toml)
 [![Licença MIT](https://img.shields.io/badge/licença-MIT-green)](LICENSE)
