@@ -484,7 +484,11 @@ class DesmontadorBinario:
         simbolos_verif = dict(simbolos or {})
         for op in operandos:
             if isinstance(op, OperandoEtiqueta) and op.nome not in simbolos_verif:
-                if op.nome.startswith("etq_0x"):
+                if op.nome.startswith("etq_neg_0x"):
+                    simbolos_verif[op.nome] = -int(op.nome[8:], 16)
+                elif op.nome.startswith("etq_0x-"):
+                    simbolos_verif[op.nome] = -int(op.nome[7:], 16)
+                elif op.nome.startswith("etq_0x"):
                     simbolos_verif[op.nome] = int(op.nome[4:], 16)
                 elif op.nome.startswith("0x"):
                     simbolos_verif[op.nome] = int(op.nome, 16)
@@ -673,7 +677,8 @@ class DesmontadorBinario:
                         val = _estender_sinal(val, larg)
                     pc_ref = inicio_instrucao if base_pc == "inicio_instrucao" else fim_instrucao
                     alvo_abs = pc_ref + val * mult
-                etq = mapa_simbolos.get(alvo_abs, f"etq_0x{alvo_abs:X}")
+                etq_padrao = f"etq_neg_0x{-alvo_abs:X}" if alvo_abs < 0 else f"etq_0x{alvo_abs:X}"
+                etq = mapa_simbolos.get(alvo_abs, etq_padrao)
                 operandos.append(OperandoEtiqueta(etq))
 
             elif def_op.tipo == "memoria_indireta":

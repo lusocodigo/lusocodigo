@@ -7,12 +7,16 @@ import random
 import pytest
 
 from lusocodigo.ferramentas.servidor_editor import ServidorLSP
+from lusocodigo.nucleo.desmontador import DesmontadorBinario
 from lusocodigo.nucleo.erros import ErroLusoCodigo
 from lusocodigo.nucleo.modulos import resolver_importacoes
 from lusocodigo.nucleo.montador import montar_codigo_fonte
+from lusocodigo.nucleo.nivel2 import compilar_nivel2
 from lusocodigo.nucleo.nivel2.sintatico_n2 import analisar_nivel2
+from lusocodigo.nucleo.nivel3 import compilar_nivel3, traduzir_nivel3_para_nivel2
 from lusocodigo.nucleo.nivel3.sintatico_n3 import analisar_nivel3
-from lusocodigo.nucleo.tabela import TabelaArquitetura
+from lusocodigo.nucleo.recursos import obter_diretorio_tabelas
+from lusocodigo.nucleo.tabela import TabelaArquitetura, carregar_tabela_arquivo
 
 
 def _gerar_entradas_aleatorias(semente: int = 2026, quantidade: int = 40) -> list[str]:
@@ -99,3 +103,48 @@ def test_robustez_servidor_editor_entradas_corrompidas() -> None:
             }
         )
         assert res and res[0]["id"] == idx + 1
+
+
+def test_robustez_compilacao_n2_e_n3_entradas_mutadas(
+    tabela_x86_64: TabelaArquitetura,
+) -> None:
+    rng = random.Random(202612)
+    modelos_n3 = [
+        "função principal devolve inteiro_64:\n    lista[texto] xs = []\n    devolver 0\n",
+        "estrutura A:\n    fraco A p\nfunção principal devolve inteiro_64:\n    devolver 0\n",
+    ]
+    for trecho in _gerar_entradas_aleatorias(semente=777, quantidade=25) + modelos_n3:
+        mutado = trecho
+        if trecho:
+            pos = rng.randrange(len(trecho))
+            mutado = trecho[:pos] + rng.choice(["[", "]", ":", "\n    ", "0", ""]) + trecho[pos + 1 :]
+        for candidato in (trecho, mutado):
+            try:
+                traduzir_nivel3_para_nivel2(candidato)
+            except ErroLusoCodigo:
+                pass
+            try:
+                compilar_nivel2(candidato, tabela_x86_64)
+            except ErroLusoCodigo:
+                pass
+            try:
+                compilar_nivel3(candidato, tabela_x86_64)
+            except ErroLusoCodigo:
+                pass
+
+
+@pytest.mark.parametrize(
+    "arquitetura",
+    ["x86_64", "arm64", "riscv64", "avr", "z80", "mos6502"],
+)
+def test_robustez_desmontador_octetos_aleatorios_seis_arquiteturas(arquitetura: str) -> None:
+    tabela = carregar_tabela_arquivo(obter_diretorio_tabelas() / f"{arquitetura}.json")
+    desmontador = DesmontadorBinario(tabela)
+    rng = random.Random(hash(arquitetura) & 0xFFFFFFFF)
+    for tamanho in (0, 1, 2, 3, 4, 8, 16, 32, 64):
+        dados = bytes(rng.randrange(256) for _ in range(tamanho))
+        try:
+            insts = desmontador.desmontar(dados)
+            assert isinstance(insts, list)
+        except ErroLusoCodigo:
+            pass

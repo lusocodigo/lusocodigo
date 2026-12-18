@@ -288,6 +288,11 @@ class _VerificadorTiposN3:
                 return escopo[nome]
         raise ErroTipo(f"Variável '{nome}' utilizada antes da declaração.", linha=linha)
 
+    def _especializar_lista_vazia(self, expr: Expressao, tipo_alvo: str) -> None:
+        """Associa o tipo explícito ``lista[T]`` a um literal ``[]`` vazio quando o contexto o exige."""
+        if eh_tipo_lista(tipo_alvo) and isinstance(expr, LiteralLista) and not expr.elementos:
+            self.tipos_expressoes[id(expr)] = tipo_alvo
+
     def _verificar_bloco(
         self,
         instrucoes: tuple[Instrucao, ...],
@@ -317,8 +322,7 @@ class _VerificadorTiposN3:
                     linha=inst.linha,
                 )
             _validar_literal_no_tipo_n3(inst.valor, inst.tipo, inst.linha)
-            if eh_tipo_lista(inst.tipo) and isinstance(inst.valor, LiteralLista) and not inst.valor.elementos:
-                self.tipos_expressoes[id(inst.valor)] = inst.tipo
+            self._especializar_lista_vazia(inst.valor, inst.tipo)
             escopos[-1][inst.nome] = inst.tipo
             return
 
@@ -331,8 +335,7 @@ class _VerificadorTiposN3:
                     linha=inst.linha,
                 )
             _validar_literal_no_tipo_n3(inst.valor, t_var, inst.linha)
-            if eh_tipo_lista(t_var) and isinstance(inst.valor, LiteralLista) and not inst.valor.elementos:
-                self.tipos_expressoes[id(inst.valor)] = t_var
+            self._especializar_lista_vazia(inst.valor, t_var)
             return
 
         if isinstance(inst, AtribuicaoIndice):
@@ -352,6 +355,7 @@ class _VerificadorTiposN3:
                         f"Valor atribuído à lista ({t_elem}) incompatível com {t_val}.",
                         linha=inst.linha,
                     )
+                self._especializar_lista_vazia(inst.valor, t_elem)
                 return
             if t_alvo == "ponteiro":
                 if not _eh_inteiro(t_idx):
@@ -388,6 +392,7 @@ class _VerificadorTiposN3:
                     linha=inst.linha,
                 )
             _validar_literal_no_tipo_n3(inst.valor, campo_def.tipo, inst.linha)
+            self._especializar_lista_vazia(inst.valor, campo_def.tipo)
             return
 
         if isinstance(inst, InstrucaoSe):
@@ -436,10 +441,18 @@ class _VerificadorTiposN3:
             return
 
         if isinstance(inst, InstrucaoParaCadaColecao):
-            if not _eh_inteiro(inst.tipo_variavel):
-                raise ErroTipo("Variável de iteração sobre lista/texto deve ser inteira/caractere.", linha=inst.linha)
             t_col = self._inferir_expressao(inst.colecao, escopos)
-            if t_col not in {"lista", "texto"}:
+            if eh_tipo_lista(t_col):
+                t_elem = tipo_elemento_lista(t_col)
+                if not self._tipo_existe(inst.tipo_variavel) or not _compativel(inst.tipo_variavel, t_elem, inst.colecao):
+                    raise ErroTipo(
+                        f"Variável '{inst.nome_variavel}' ({inst.tipo_variavel}) incompatível com elementos de '{t_col}' ({t_elem}).",
+                        linha=inst.linha,
+                    )
+            elif t_col == "texto":
+                if not _eh_inteiro(inst.tipo_variavel):
+                    raise ErroTipo("Variável de iteração sobre 'texto' deve ser inteira/caractere.", linha=inst.linha)
+            else:
                 raise ErroTipo(
                     f"'para_cada' sobre coleção requer lista ou texto, encontrado {t_col}.",
                     linha=inst.linha,
@@ -474,6 +487,7 @@ class _VerificadorTiposN3:
             if not _compativel(tipo_retorno, t_val, inst.valor):
                 raise ErroTipo(f"Tipo de retorno inválido: esperado {tipo_retorno}, encontrado {t_val}.", linha=inst.linha)
             _validar_literal_no_tipo_n3(inst.valor, tipo_retorno, inst.linha)
+            self._especializar_lista_vazia(inst.valor, tipo_retorno)
             return
 
         if isinstance(inst, InstrucaoLibertarMemoria):
@@ -631,6 +645,7 @@ class _VerificadorTiposN3:
                             linha=expr.linha,
                         )
                     _validar_literal_no_tipo_n3(arg, campo.tipo, expr.linha)
+                    self._especializar_lista_vazia(arg, campo.tipo)
                 return self._registar_tipo(expr, est.nome)
             if expr.nome not in self.funcoes:
                 raise ErroTipo(f"Função não declarada '{expr.nome}'.", linha=expr.linha)
@@ -648,6 +663,7 @@ class _VerificadorTiposN3:
                         linha=expr.linha,
                     )
                 _validar_literal_no_tipo_n3(arg, param.tipo, expr.linha)
+                self._especializar_lista_vazia(arg, param.tipo)
             return self._registar_tipo(expr, alvo.tipo_retorno)
 
         raise ErroTipo("Expressão desconhecida na verificação de tipos Nível 3.")
@@ -673,6 +689,7 @@ class _VerificadorTiposN3:
             t_elem = tipo_elemento_lista(args_t[0])
             if not _compativel(t_elem, args_t[1], expr.argumentos[1]):
                 raise ErroTipo(f"adicionar() espera elemento compatível com {t_elem}, recebeu {args_t[1]}.", linha=expr.linha)
+            self._especializar_lista_vazia(expr.argumentos[1], t_elem)
             return "vazio"
 
         if nome == "remover_último":
@@ -706,7 +723,7 @@ class _VerificadorTiposN3:
             return "inteiro_64"
 
         if nome == "contagem_referências":
-            if len(args_t) != 1 or not (args_t[0] in TIPOS_DINAMICOS_N3 or args_t[0] in self.estruturas):
+            if len(args_t) != 1 or not (args_t[0] in TIPOS_DINAMICOS_N3 or args_t[0] in self.estruturas or eh_tipo_lista(args_t[0])):
                 raise ErroTipo("contagem_referências() espera um objeto gerido por ARC.", linha=expr.linha)
             return "inteiro_64"
 

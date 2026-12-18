@@ -499,24 +499,31 @@ class _TradutorNivel3:
             idx_campo = next(i for i, c in enumerate(est.campos) if c.nome == inst.campo)
             campo_def = est.campos[idx_campo]
             if self.info.eh_tipo_arc(campo_def.tipo) and not campo_def.fraco:
-                # Campos fortes transferem posse e libertam o valor anterior.
+                # Campos fortes transferem posse e libertam o valor anterior; protege contra alvo nulo.
                 val_str = self._traduzir_expr_com_posse(inst.valor, linhas, indent, temps_arc)
                 novo_tmp = self._novo_id("campo")
                 linhas.append(f"{pref}ponteiro {novo_tmp} = {val_str}")
                 self._emitir_libertacoes(temps_arc, linhas, indent)
-                linhas.append(f"{pref}__arc_libertar(__ler_ponteiro({alvo_nome}, {2 + idx_campo}))")
-                linhas.append(f"{pref}{alvo_nome}[{2 + idx_campo}] = {novo_tmp}")
+                linhas.append(f"{pref}se {alvo_nome} diferente 0:")
+                linhas.append(f"{pref}    __arc_libertar(__ler_ponteiro({alvo_nome}, {2 + idx_campo}))")
+                linhas.append(f"{pref}    {alvo_nome}[{2 + idx_campo}] = {novo_tmp}")
+                linhas.append(f"{pref}se_não:")
+                linhas.append(f"{pref}    __arc_libertar({novo_tmp})")
             elif self.info.eh_tipo_arc(campo_def.tipo) and campo_def.fraco:
                 # Campos 'fraco' incrementam a contagem fraca do novo alvo e libertam a fraca anterior.
                 val_str = self._traduzir_expr(inst.valor, linhas, indent, temps_arc)
                 novo_tmp = self._novo_id("campo_fraco")
                 linhas.append(f"{pref}ponteiro {novo_tmp} = __arc_reter_fraco({val_str})")
                 self._emitir_libertacoes(temps_arc, linhas, indent)
-                linhas.append(f"{pref}__arc_libertar_fraco(__ler_ponteiro({alvo_nome}, {2 + idx_campo}))")
-                linhas.append(f"{pref}{alvo_nome}[{2 + idx_campo}] = {novo_tmp}")
+                linhas.append(f"{pref}se {alvo_nome} diferente 0:")
+                linhas.append(f"{pref}    __arc_libertar_fraco(__ler_ponteiro({alvo_nome}, {2 + idx_campo}))")
+                linhas.append(f"{pref}    {alvo_nome}[{2 + idx_campo}] = {novo_tmp}")
+                linhas.append(f"{pref}se_não:")
+                linhas.append(f"{pref}    __arc_libertar_fraco({novo_tmp})")
             else:
                 val_str = self._traduzir_expr(inst.valor, linhas, indent, temps_arc)
-                linhas.append(f"{pref}{alvo_nome}[{2 + idx_campo}] = {val_str}")
+                linhas.append(f"{pref}se {alvo_nome} diferente 0:")
+                linhas.append(f"{pref}    {alvo_nome}[{2 + idx_campo}] = {val_str}")
                 self._emitir_libertacoes(temps_arc, linhas, indent)
             self._emitir_libertacoes(temps_alvo_c, linhas, indent)
             return False
@@ -615,9 +622,23 @@ class _TradutorNivel3:
             linhas.append(f"{pref}inteiro_64 {comp_var} = __comprimento({col_tmp})")
             escopos_arc.append(list(temps_arc))
             linhas.append(f"{pref}enquanto {idx_var} menor_que {comp_var}:")
-            fn_obter = "__lista_obter" if t_col == "lista" else "__caractere_em"
-            linhas.append(f"{'    ' * (indent + 1)}{inst.tipo_variavel} {inst.nome_variavel} = {fn_obter}({col_tmp}, {idx_var})")
-            escopos_arc.append([])
+            if self._eh_lista_arc(t_col):
+                fn_obter = "__lista_arc_obter"
+            elif eh_tipo_lista(t_col):
+                fn_obter = "__lista_obter"
+            else:
+                fn_obter = "__caractere_em"
+            tipo_var_n2 = _mapear_tipo_n2(inst.tipo_variavel, self.info)
+            if self.info.eh_tipo_arc(inst.tipo_variavel):
+                linhas.append(
+                    f"{'    ' * (indent + 1)}{tipo_var_n2} {inst.nome_variavel} = __arc_reter({fn_obter}({col_tmp}, {idx_var}))"
+                )
+                escopos_arc.append([inst.nome_variavel])
+            else:
+                linhas.append(
+                    f"{'    ' * (indent + 1)}{tipo_var_n2} {inst.nome_variavel} = {fn_obter}({col_tmp}, {idx_var})"
+                )
+                escopos_arc.append([])
             escopos_tipos.append({inst.nome_variavel: inst.tipo_variavel})
             self._pilha_ciclos_n3.append((len(escopos_arc) - 1, "para_colecao", idx_var))
             try:
