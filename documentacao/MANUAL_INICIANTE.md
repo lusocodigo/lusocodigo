@@ -45,11 +45,13 @@ Os **níveis de abstração** funcionam como uma escada de conversão direta ped
 
 ### 2.1 Instalar o LusoCódigo
 
-Precisas de **Python 3.12** ou superior instalado no teu computador. Na pasta raiz do repositório (`Luso_Código`), executa:
+Precisas de **Python 3.12** ou superior instalado no teu computador. Para começar rapidamente em qualquer pasta, abre a consola e executa:
 
 ```powershell
-pip install -e ".[dev]"
+python -m pip install lusocodigo
 ```
+
+*(Se fores contribuir para o código-fonte do compilador, na pasta raiz do repositório `Luso_Código` podes instalar em modo editável com `pip install -e ".[dev]"`.)*
 
 Depois de instalar, ficas com dois comandos disponíveis no terminal:
 - `lusocodigo` — o compilador, verificador, corretor, simulador e inspetor;

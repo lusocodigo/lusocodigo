@@ -11,9 +11,9 @@
 [![Python](https://img.shields.io/badge/python-%3E%3D3.12-blue)](pyproject.toml)
 [![Licença MIT](https://img.shields.io/badge/licença-MIT-green)](LICENSE)
 
-**Compilador multinível em Português Clássico e rigoroso para falantes nativos de Português, com tabelas externas de arquiteturas e zero dependências externas em tempo de execução.**
+**Aprende a programar em Português — do teu primeiro código ao coração do computador.**
 
-O LusoCódigo separa rigorosamente a linguagem da máquina: o núcleo binário não contém códigos de operação nem registos fixos no código — toda a semântica de codificação, largura de dígitos binários, extensões modulares e perfis de processador reside em ficheiros de configuração em texto estruturado validados por esquema.
+O **LusoCódigo** foi criado para remover a barreira do inglês para quem está a dar os primeiros passos na programação e, ao mesmo tempo, oferecer um compilador multinível completo para estudantes, docentes e engenheiros: podes começar a escrever programas simples e legíveis em Português Clássico (Nível 3) e, quando quiseres, explorar exatamente como o processador funciona por dentro (até ao binário literal no Nível 0.1) — com tabelas externas de arquiteturas e **zero dependências externas em tempo de execução**.
 
 > **Estado do Projeto (`0.2.0` — pré-lançamento experimental):** a arquitetura central, a extensão de editor e os seis alvos de processador estão funcionais e validados em Integração Contínua (Ubuntu, Windows e macOS). Até à versão `1.0.0`, a sintaxe e os módulos internos podem evoluir sem compromisso de retrocompatibilidade. Consulta o [Registo de Alterações](CHANGELOG.md).
 
@@ -23,7 +23,7 @@ O LusoCódigo separa rigorosamente a linguagem da máquina: o núcleo binário n
 
 - **100% Português Clássico com rigor ortográfico obrigatório e léxico uniformizado:** palavras-chave, diretivas, mnemónicas, registos, funções padrão, nomes de módulos e ficheiros do projeto seguem integralmente um léxico uniformizado em Português Clássico com acentos e cedilhas (sem siglas em inglês na linguagem). Escritas sem diacríticos ou termos legados são detetadas e corrigidas com `lusocodigo corrigir`.
 - **100% Minúsculas uniformes em toda a linguagem `.luso`:** diretivas (`.nível`, `.arquitetura`, `.modelo`, `.global`), dados (`origem`, `octetos`, `palavras`), blocos (`montagem`, `montador_início`, `montador_fim`), palavras-chave (`função`, `inteiro_64`, `se_não`), instruções (`mover_valor`, `cifrar_bloco_128`), registos (`acumulador`, `registo_acumulador_64`) e biblioteca padrão (`importar "padrão/..."`, `é_par`, `potência`, `máximo_lista`) usam exclusivamente minúsculas.
-- **Consola Windows em codificação universal automática e comentários pedagógicos:** `fonte/lusocodigo/ferramentas/terminal_utf8.py` ativa a página de código universal (`65001`) no arranque para exibir acentos sem corrupção. Nos comentários do código-fonte, documentação e exemplos, usa-se exclusivamente Português completo e claro para autoaprendizagem, sem siglas nem abreviaturas.
+- **Consola Windows em codificação universal automática e comentários pedagógicos:** `fonte/lusocodigo/ferramentas/terminal_utf8.py` ativa a página de código universal (`65001`) no arranque para exibir acentos sem corrupção. Nos comentários do código-fonte, documentação e exemplos, usa-se Português Clássico completo como termo principal, admitindo termos técnicos internacionais apenas entre parênteses como apoio secundário à aprendizagem de iniciantes (por exemplo, `código de operação (*opcode*)`).
 - **Compilador multinível real (`0.1` a `3`) com conversão direta pedagógica:**
   - **Nível 3 (Alto Nível):** `estrutura`, `lista`, `dicionário`, `texto`, `decimal`, referências `fraco`, gestão automática de memória por contagem automática de referências, biblioteca padrão (`fonte/lusocodigo/biblioteca/`) e interoperabilidade com linguagem C (`externo`).
   - **Nível 2 (Estruturado):** tipagem estática (`inteiro_8`, `inteiro_16`, `inteiro_32`, `inteiro_64`, `decimal`, `ponteiro`, `caractere`, `booleano`), funções, `se`/`se_não_se`/`se_não`, `enquanto`, `para_cada`, alocação por blocos, otimizador de representação intermédia (varrimento linear) e blocos `montador_início` ... `montador_fim` embutidos.
@@ -73,7 +73,10 @@ O LusoCódigo separa rigorosamente a linguagem da máquina: o núcleo binário n
 Requer **Python >= 3.12** (validado continuamente em Python `3.12` e `3.15`). O compilador em si tem **zero dependências externas em tempo de execução**.
 
 ```bash
-# Instalação em modo editável com ferramentas de desenvolvimento e testes
+# Instalação rápida (utilizadores e iniciantes — PyPI)
+python -m pip install lusocodigo
+
+# Instalação em modo editável com ferramentas de desenvolvimento e testes (contribuidores)
 pip install -e ".[dev]"
 ```
 

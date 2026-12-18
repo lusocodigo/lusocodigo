@@ -12,7 +12,7 @@ Este documento define as regras léxicas, sintáticas, de tipagem, de gestão de
 2. **100% Português Clássico e sintaxe 100% em minúsculas:** todas as palavras-chave, tipos base, mnemónicas, diretivas (`.nível`, `.arquitetura`, `.modelo`, `.global`, `origem`, `octetos`, `palavras`), blocos (`montagem`, `montador_início`, `montador_fim`), registos (`acumulador`, `registo_acumulador_64`), funções embutidas (`comprimento_octetos`, `contagem_referências`, `remover_último`) e funções da biblioteca padrão (`padrão/*.luso`) são escritos exclusivamente em **minúsculas** com léxico uniformizado e acentuação rigorosa em Português Clássico para falantes nativos de Português.
    - Exemplos: `função`, `se_não`, `se_não_se`, `não`, `dicionário`, `alocar_memória`, `libertar_memória`, `montador_início`, `montador_fim`, `ponteiro_base`, `índice_origem`, `.nível`, `máximo`, `mínimo`, `contém_chave`, `contagem_referências`, `remover_último`, `comprimento_octetos`.
    - Escritas sem diacríticos, em maiúsculas antigas ou com termos legados em inglês (por exemplo, `funcao`, `FUNÇÃO`, `MOVER_VALOR`, `ORIGEM`, `BYTES`, `std/`, `.globl`) produzem `ErroLexico` ou `ErroCodificacao` com sugestão da grafia correta (corrigível automaticamente com `lusocodigo corrigir`).
-3. **Política de comentários sem siglas nem abreviaturas:** o código-fonte do compilador, documentação, biblioteca padrão e exemplos usam comentários didáticos 100% em Português completo e claro, sem siglas, abreviaturas nem termos em inglês, para facilitar a autoaprendizagem por iniciantes.
+3. **Política de comentários e apoio pedagógico:** o código-fonte do compilador, documentação, biblioteca padrão e exemplos usam Português Clássico completo e claro como termo principal; termos ou siglas técnicas internacionais importantes podem aparecer entre parênteses apenas como apoio secundário à aprendizagem de iniciantes (por exemplo, `código de operação (*opcode*)`), nunca substituindo o termo em Português.
 4. **Comentários em `.luso`:**
    - Linha: `; ...` até ao fim da linha (marcador único em todos os níveis).
 5. **Indentação significativa (Níveis 2 e 3):**
@@ -45,10 +45,10 @@ importar "caminho/modulo.luso"
 importar "padrão/matematica.luso" como mat
 ```
 
-Ordem de resolução:
-1. Caminhos absolutos são resolvidos diretamente.
-2. Prefixos `padrão/` ou `biblioteca/` são resolvidos contra `fonte/lusocodigo/biblioteca/` (com recurso alternativo para o diretório do ficheiro atual).
-3. Outros caminhos relativos são procurados primeiro no diretório do ficheiro atual e, caso não existam, em `fonte/lusocodigo/biblioteca/`.
+Ordem de resolução e segurança:
+1. Caminhos absolutos (ou com unidade de disco) e travessias relativas (`..`) que escapem ao diretório do projeto ou à biblioteca padrão são rejeitados com `ErroSintatico`.
+2. Prefixos `padrão/` ou `biblioteca/` são resolvidos contra `fonte/lusocodigo/biblioteca/` (com recurso alternativo apenas dentro da raiz do projeto).
+3. Outros caminhos relativos são procurados primeiro dentro da raiz do projeto e, caso não existam, em `fonte/lusocodigo/biblioteca/`.
 4. Ciclos de importação geram `ErroSintatico`. Quando `como pseudonimo` é usado, as declarações `função` e `estrutura` do módulo importado (exceto `principal`) são isoladas sob `pseudonimo__nome` e referências `pseudonimo.simbolo` são reescritas automaticamente.
 
 ---
