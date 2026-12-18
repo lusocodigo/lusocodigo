@@ -112,7 +112,6 @@ jobs:
 
   verificar_macos:
     name: macos-15 (Python 3.15)
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: macos-15
     steps:
       - name: Obter código-fonte

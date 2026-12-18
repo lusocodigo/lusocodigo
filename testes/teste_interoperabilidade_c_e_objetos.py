@@ -172,6 +172,65 @@ função principal devolve inteiro_64:
     assert "No" in info.estruturas
 
 
+def test_fraco_alvo_destruido_e_reatribuicao_em_execucao(
+    tmp_path: Path,
+    tabela_x86_64: TabelaArquitetura,
+) -> None:
+    codigo = """
+estrutura Alvo:
+    inteiro_64 valor
+
+estrutura Recipiente:
+    fraco Alvo destino
+
+função principal devolve inteiro_64:
+    Alvo a = Alvo(42)
+    Recipiente r = Recipiente(a)
+    inteiro_64 vivo = r.destino.valor
+    inteiro_64 dentro = 0
+    se 1:
+        Alvo temporario = Alvo(99)
+        r.destino = temporario
+        dentro = r.destino.valor
+    inteiro_64 depois = r.destino.valor
+    Alvo b = Alvo(77)
+    r.destino = b
+    inteiro_64 novo = r.destino.valor
+    r.destino = 0
+    inteiro_64 nulo = r.destino.valor
+    devolver vivo + dentro + depois + novo + nulo
+"""
+    res = compilar_nivel3(codigo, tabela_x86_64)
+    proc = _executar_pe(tmp_path, "fraco_seguro.exe", res)
+    if proc is not None:
+        # 42 + 99 + 0 (expirado) + 77 + 0 (nulo explícito) = 218
+        assert proc.returncode == 218
+
+
+def test_fraco_autoreferencia_em_ciclo_sem_libertacao_dupla(
+    tmp_path: Path,
+    tabela_x86_64: TabelaArquitetura,
+) -> None:
+    codigo = """
+estrutura No:
+    inteiro_64 v
+    fraco No prox
+
+função principal devolve inteiro_64:
+    inteiro_64 soma = 0
+    para_cada inteiro_64 i de 1 até 10:
+        No n = No(i, 0)
+        n.prox = n
+        soma = soma + n.prox.v
+    devolver soma
+"""
+    res = compilar_nivel3(codigo, tabela_x86_64)
+    proc = _executar_pe(tmp_path, "fraco_ciclo.exe", res)
+    if proc is not None:
+        # 1 + 2 + ... + 10 = 55
+        assert proc.returncode == 55
+
+
 def test_pe_aslr_reloc_e_coff_obj(
     tmp_path: Path,
     tabela_x86_64: TabelaArquitetura,

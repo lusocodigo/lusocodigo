@@ -231,16 +231,19 @@ class _TradutorNivel3:
     def _gerar_arc_libertar(self) -> str:
         """Gera a rotina central ``__arc_libertar`` que decrementa referências e destrói objetos a zero.
 
-        Quando ``obj[0]`` atinge zero, inspeciona a etiqueta de tipo em ``obj[1]``:
-        ``2`` liberta o vetor interno da lista, ``3`` liberta as entradas do
-        dicionário e etiquetas ``>= 100`` invocam o destrutor da estrutura respetiva.
+        Quando ``obj[0]`` atinge zero, incrementa temporariamente a contagem fraca para evitar
+        libertação dupla em auto-referências, destrói os campos fortes/fracos conforme a etiqueta
+        em ``obj[1] & 0xFFFFFFFF`` e liberta o bloco apenas quando não restarem referências fracas.
         """
         linhas = [
             "função __arc_libertar(ponteiro obj) devolve vazio:",
             "    se obj diferente 0:",
             "        obj[0] = obj[0] - 1",
-            "        se obj[0] menor_ou_igual 0:",
-            "            inteiro_64 tipo_obj = obj[1]",
+            "        se obj[0] igual 0:",
+            "            inteiro_64 passo = 1 deslocar_esquerda 32",
+            "            inteiro_64 mascara_tipo = passo - 1",
+            "            inteiro_64 tipo_obj = obj[1] e_bit mascara_tipo",
+            "            obj[1] = obj[1] + passo",
             "            se tipo_obj igual 2:",
             "                libertar_memória(__ler_ponteiro(obj, 4))",
             "            se tipo_obj igual 3:",
@@ -249,17 +252,20 @@ class _TradutorNivel3:
         for idx_est, est in enumerate(self.programa.estruturas):
             linhas.append(f"            se tipo_obj igual {100 + idx_est}:")
             linhas.append(f"                __destruir_{est.nome}(obj)")
-        linhas.append("            libertar_memória(obj)")
+        linhas.append("            __arc_libertar_fraco(obj)")
         return "\n".join(linhas)
 
     def _gerar_destrutor_estrutura(self, est: DeclaracaoEstrutura, idx_est: int) -> str:
-        """Gera o destrutor da estrutura, libertando apenas campos fortes (ignora ``fraco``)."""
+        """Gera o destrutor da estrutura, libertando campos fortes e decrementando referências ``fraco``."""
         linhas = [f"função __destruir_{est.nome}(ponteiro obj) devolve vazio:"]
         tem_arc = False
         for idx, campo in enumerate(est.campos):
-            if self.info.eh_tipo_arc(campo.tipo) and not campo.fraco:
+            if self.info.eh_tipo_arc(campo.tipo):
                 tem_arc = True
-                linhas.append(f"    __arc_libertar(__ler_ponteiro(obj, {2 + idx}))")
+                if campo.fraco:
+                    linhas.append(f"    __arc_libertar_fraco(__ler_ponteiro(obj, {2 + idx}))")
+                else:
+                    linhas.append(f"    __arc_libertar(__ler_ponteiro(obj, {2 + idx}))")
         if not tem_arc:
             linhas.append("    devolver")
         return "\n".join(linhas)
@@ -267,9 +273,9 @@ class _TradutorNivel3:
     def _gerar_construtor_estrutura(self, est: DeclaracaoEstrutura, idx_est: int) -> str:
         """Gera a função construtora da estrutura com cabeçalho de contagem automática de referências.
 
-        Aloca ``(2 + número de campos) * 8`` octetos: posição 0 guarda contagem 1,
+        Aloca ``(2 + número de campos) * 8`` octetos: posição 0 guarda contagem forte 1,
         posição 1 guarda a etiqueta ``100 + idx_est`` e as seguintes os campos
-        (retendo campos fortes e copiando diretamente campos ``fraco`` ou primitivos).
+        (retendo campos fortes, registando referências ``fraco`` e copiando primitivos).
         """
         params = ", ".join(
             f"{_mapear_tipo_n2(c.tipo, self.info)} {c.nome}" for c in est.campos
@@ -283,8 +289,11 @@ class _TradutorNivel3:
         linhas.append("    __obj[0] = 1")
         linhas.append(f"    __obj[1] = {100 + idx_est}")
         for idx, campo in enumerate(est.campos):
-            if self.info.eh_tipo_arc(campo.tipo) and not campo.fraco:
-                linhas.append(f"    __obj[{2 + idx}] = __arc_reter({campo.nome})")
+            if self.info.eh_tipo_arc(campo.tipo):
+                if campo.fraco:
+                    linhas.append(f"    __obj[{2 + idx}] = __arc_reter_fraco({campo.nome})")
+                else:
+                    linhas.append(f"    __obj[{2 + idx}] = __arc_reter({campo.nome})")
             else:
                 linhas.append(f"    __obj[{2 + idx}] = {campo.nome}")
         linhas.append("    devolver __obj")
@@ -473,12 +482,20 @@ class _TradutorNivel3:
             idx_campo = next(i for i, c in enumerate(est.campos) if c.nome == inst.campo)
             campo_def = est.campos[idx_campo]
             if self.info.eh_tipo_arc(campo_def.tipo) and not campo_def.fraco:
-                # Campos fortes transferem posse e libertam o valor anterior; campos 'fraco' apenas copiam o ponteiro.
+                # Campos fortes transferem posse e libertam o valor anterior.
                 val_str = self._traduzir_expr_com_posse(inst.valor, linhas, indent, temps_arc)
                 novo_tmp = self._novo_id("campo")
                 linhas.append(f"{pref}ponteiro {novo_tmp} = {val_str}")
                 self._emitir_libertacoes(temps_arc, linhas, indent)
                 linhas.append(f"{pref}__arc_libertar(__ler_ponteiro({alvo_nome}, {2 + idx_campo}))")
+                linhas.append(f"{pref}{alvo_nome}[{2 + idx_campo}] = {novo_tmp}")
+            elif self.info.eh_tipo_arc(campo_def.tipo) and campo_def.fraco:
+                # Campos 'fraco' incrementam a contagem fraca do novo alvo e libertam a fraca anterior.
+                val_str = self._traduzir_expr(inst.valor, linhas, indent, temps_arc)
+                novo_tmp = self._novo_id("campo_fraco")
+                linhas.append(f"{pref}ponteiro {novo_tmp} = __arc_reter_fraco({val_str})")
+                self._emitir_libertacoes(temps_arc, linhas, indent)
+                linhas.append(f"{pref}__arc_libertar_fraco(__ler_ponteiro({alvo_nome}, {2 + idx_campo}))")
                 linhas.append(f"{pref}{alvo_nome}[{2 + idx_campo}] = {novo_tmp}")
             else:
                 val_str = self._traduzir_expr(inst.valor, linhas, indent, temps_arc)
@@ -780,15 +797,27 @@ class _TradutorNivel3:
             idx_campo = next(i for i, c in enumerate(est.campos) if c.nome == expr.campo)
             campo_def = est.campos[idx_campo]
             alvo_str = self._traduzir_expr(expr.alvo, linhas, indent, temps_arc)
-            if self.info.eh_tipo_arc(campo_def.tipo) or campo_def.tipo == "ponteiro":
-                return f"__ler_ponteiro({alvo_str}, {2 + idx_campo})"
-            if campo_def.tipo == "decimal":
-                return f"__ler_decimal({alvo_str}, {2 + idx_campo})"
+            tmp_base = alvo_str if alvo_str.isidentifier() else self._novo_id("tmp")
             if not alvo_str.isidentifier():
-                tmp_base = self._novo_id("tmp")
                 linhas.append(f"{pref}ponteiro {tmp_base} = {alvo_str}")
-                alvo_str = tmp_base
-            return f"{alvo_str}[{2 + idx_campo}]"
+            if self.info.eh_tipo_arc(campo_def.tipo) or campo_def.tipo == "ponteiro":
+                leitura = f"__ler_ponteiro({tmp_base}, {2 + idx_campo})"
+                if campo_def.fraco:
+                    leitura = f"__arc_ler_fraco({leitura})"
+            elif campo_def.tipo == "decimal":
+                leitura = f"__ler_decimal({tmp_base}, {2 + idx_campo})"
+            else:
+                leitura = f"{tmp_base}[{2 + idx_campo}]"
+
+            if isinstance(expr.alvo, AcessoCampo):
+                res_tmp = self._novo_id("campo_val")
+                tipo_n2 = _mapear_tipo_n2(campo_def.tipo, self.info)
+                valor_nulo = "0.0" if campo_def.tipo == "decimal" else "0"
+                linhas.append(f"{pref}{tipo_n2} {res_tmp} = {valor_nulo}")
+                linhas.append(f"{pref}se {tmp_base} diferente 0:")
+                linhas.append(f"{pref}    {res_tmp} = {leitura}")
+                return res_tmp
+            return leitura
 
         if isinstance(expr, ExpressaoUnaria):
             op_str = self._traduzir_expr(expr.operando, linhas, indent, temps_arc)
@@ -948,8 +977,11 @@ class _TradutorNivel3:
             linhas.append(f"{pref}    {tmp_obj}[0] = 1")
             linhas.append(f"{pref}    {tmp_obj}[1] = {100 + idx_est}")
             for idx_c, (campo, arg_s) in enumerate(zip(est.campos, args_s_lista)):
-                if self.info.eh_tipo_arc(campo.tipo) and not campo.fraco:
-                    linhas.append(f"{pref}    {tmp_obj}[{2 + idx_c}] = __arc_reter({arg_s})")
+                if self.info.eh_tipo_arc(campo.tipo):
+                    if campo.fraco:
+                        linhas.append(f"{pref}    {tmp_obj}[{2 + idx_c}] = __arc_reter_fraco({arg_s})")
+                    else:
+                        linhas.append(f"{pref}    {tmp_obj}[{2 + idx_c}] = __arc_reter({arg_s})")
                 else:
                     linhas.append(f"{pref}    {tmp_obj}[{2 + idx_c}] = {arg_s}")
             return tmp_obj

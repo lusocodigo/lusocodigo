@@ -9,9 +9,10 @@ tradutor nos programas Nível 3 para assegurar:
 - entrada e saída na consola específica de cada sistema operativo.
 
 Disposição em memória dos objetos geridos por contagem automática de referências (palavras de 64 dígitos binários):
-- ``obj[0]``: contagem de referências ativa (libertada ao atingir 0);
-- ``obj[1]``: etiqueta de tipo (``1`` = ``texto``, ``2`` = ``lista``,
-  ``3`` = ``dicionário``, ``>= 100`` = ``estrutura`` definida pelo utilizador);
+- ``obj[0]``: contagem de referências fortes ativa (destrói o conteúdo ao atingir 0);
+- ``obj[1]``: nos 32 dígitos binários inferiores, a etiqueta de tipo (``1`` = ``texto``, ``2`` = ``lista``,
+  ``3`` = ``dicionário``, ``>= 100`` = ``estrutura`` definida pelo utilizador); nos 32 dígitos binários superiores,
+  a contagem de referências ``fraco`` (a memória do bloco só é libertada quando fortes e fracas chegam a 0);
 - ``obj[2]``: comprimento (em octetos no ``texto``; número de elementos nas coleções);
 - ``obj[3]``: capacidade reservada (em ``lista`` e ``dicionário``) ou início dos
   octetos de texto a partir do deslocamento 24;
@@ -38,6 +39,28 @@ função __arc_reter(ponteiro obj) devolve ponteiro:
     se obj diferente 0:
         obj[0] = obj[0] + 1
     devolver obj
+
+função __arc_reter_fraco(ponteiro obj) devolve ponteiro:
+    se obj diferente 0:
+        inteiro_64 passo = 1 deslocar_esquerda 32
+        obj[1] = obj[1] + passo
+    devolver obj
+
+função __arc_libertar_fraco(ponteiro obj) devolve vazio:
+    se obj diferente 0:
+        inteiro_64 passo = 1 deslocar_esquerda 32
+        inteiro_64 fracas = obj[1] deslocar_direita 32
+        se fracas maior_que 0:
+            obj[1] = obj[1] - passo
+            fracas = fracas - 1
+        se obj[0] menor_ou_igual 0 e fracas igual 0:
+            libertar_memória(obj)
+
+função __arc_ler_fraco(ponteiro obj) devolve ponteiro:
+    se obj diferente 0:
+        se obj[0] maior_que 0:
+            devolver obj
+    devolver 0
 
 função __ler_ponteiro(ponteiro obj, inteiro_64 idx) devolve ponteiro:
     ponteiro res = 0
@@ -152,7 +175,10 @@ função __contagem_referencias(ponteiro obj) devolve inteiro_64:
 função __comprimento(ponteiro obj) devolve inteiro_64:
     se obj igual 0:
         devolver 0
-    se obj[1] igual 1:
+    inteiro_64 passo = 1 deslocar_esquerda 32
+    inteiro_64 mascara_tipo = passo - 1
+    inteiro_64 tipo_obj = obj[1] e_bit mascara_tipo
+    se tipo_obj igual 1:
         inteiro_64 nbytes = obj[2]
         inteiro_64 chars = 0
         inteiro_64 i = 0
