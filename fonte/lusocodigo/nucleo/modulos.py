@@ -106,9 +106,12 @@ def _resolver_com_origem_rec(
     caminho_atual: Path | None,
     visitados_chaves: set[tuple[Path, str | None]],
     pilha: list[Path],
+    raiz_permitida: Path | None = None,
 ) -> tuple[str, list[tuple[Path | None, int]], int]:
     """Expande `importar` recursivamente, detetando ciclos e construindo o mapa de origem."""
     base = (diretorio_base or Path.cwd()).resolve()
+    raiz = raiz_permitida if raiz_permitida is not None else base
+    dir_biblioteca = _DIR_BIBLIOTECA_PADRAO.resolve()
     blocos_importados: list[str] = []
     mapa_importados: list[tuple[Path | None, int]] = []
     linhas_proprias: list[str] = []
@@ -143,24 +146,49 @@ def _resolver_com_origem_rec(
             caminho_mod = Path(relativo)
             if not caminho_mod.suffix:
                 caminho_mod = caminho_mod.with_suffix(".luso")
-            if caminho_mod.is_absolute():
-                caminho_res = caminho_mod.resolve()
-            else:
-                partes_rel = caminho_mod.parts
-                # Os prefixos "padrão/" e "biblioteca/" apontam diretamente para a biblioteca padrão;
-                # caso contrário, tenta primeiro o ficheiro relativo ao diretório atual e só depois
-                # recorre à biblioteca padrão.
-                if partes_rel and partes_rel[0] in {"padrão", "biblioteca"}:
-                    caminho_std = (_DIR_BIBLIOTECA_PADRAO / Path(*partes_rel[1:])).resolve()
-                    caminho_local = (base / caminho_mod).resolve()
-                    caminho_res = caminho_std if caminho_std.is_file() else caminho_local
+            if caminho_mod.is_absolute() or bool(caminho_mod.drive):
+                raise ErroSintatico(
+                    f"Caminho absoluto não permitido em importar: '{relativo}'. "
+                    "Use caminhos relativos ao projeto ou à biblioteca padrão.",
+                    linha=num_linha,
+                )
+            partes_rel = caminho_mod.parts
+            # Os prefixos "padrão/" e "biblioteca/" apontam diretamente para a biblioteca padrão;
+            # caso contrário, tenta primeiro o ficheiro relativo ao diretório atual e só depois
+            # recorre à biblioteca padrão, mantendo sempre os caminhos dentro das raízes permitidas.
+            if partes_rel and partes_rel[0] in {"padrão", "biblioteca"}:
+                caminho_std = (dir_biblioteca / Path(*partes_rel[1:])).resolve()
+                if not caminho_std.is_relative_to(dir_biblioteca):
+                    raise ErroSintatico(
+                        f"Caminho fora do diretório do projeto ou da biblioteca padrão não permitido em importar: '{relativo}'.",
+                        linha=num_linha,
+                    )
+                caminho_local = (base / caminho_mod).resolve()
+                if caminho_std.is_file():
+                    caminho_res = caminho_std
+                elif caminho_local.is_relative_to(raiz):
+                    caminho_res = caminho_local
                 else:
-                    caminho_local = (base / caminho_mod).resolve()
-                    if caminho_local.is_file():
-                        caminho_res = caminho_local
-                    else:
-                        caminho_std = (_DIR_BIBLIOTECA_PADRAO / caminho_mod).resolve()
-                        caminho_res = caminho_std if caminho_std.is_file() else caminho_local
+                    raise ErroSintatico(
+                        f"Caminho fora do diretório do projeto ou da biblioteca padrão não permitido em importar: '{relativo}'.",
+                        linha=num_linha,
+                    )
+            else:
+                caminho_local = (base / caminho_mod).resolve()
+                if not caminho_local.is_relative_to(raiz):
+                    raise ErroSintatico(
+                        f"Caminho fora do diretório do projeto ou da biblioteca padrão não permitido em importar: '{relativo}'.",
+                        linha=num_linha,
+                    )
+                if caminho_local.is_file():
+                    caminho_res = caminho_local
+                else:
+                    caminho_std = (dir_biblioteca / caminho_mod).resolve()
+                    caminho_res = (
+                        caminho_std
+                        if caminho_std.is_relative_to(dir_biblioteca) and caminho_std.is_file()
+                        else caminho_local
+                    )
 
             # A pilha de importações ativas permite detetar ciclos diretos ou indiretos (A -> B -> A).
             if caminho_res in pilha:
@@ -188,6 +216,7 @@ def _resolver_com_origem_rec(
                         caminho_atual=caminho_res,
                         visitados_chaves=visitados_chaves,
                         pilha=pilha,
+                        raiz_permitida=dir_biblioteca if caminho_res.is_relative_to(dir_biblioteca) else raiz,
                     )
                 finally:
                     pilha.pop()

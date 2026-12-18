@@ -26,6 +26,7 @@ from lusocodigo.ferramentas.dicionario_ortografico import (
     detetar_nivel_codigo,
     remover_diacriticos,
 )
+from lusocodigo.ferramentas.terminal_utf8 import configurar_terminal_utf8
 from lusocodigo.nucleo.erros import ErroLusoCodigo
 from lusocodigo.nucleo.montador import (
     _DIR_TABELAS_PADRAO,
@@ -955,6 +956,7 @@ def executar_servidor_stdio(
 
 def main() -> int:
     """Ponto de entrada do executável do servidor de editor (`lusocodigo-editor`)."""
+    configurar_terminal_utf8()
     return executar_servidor_stdio()
 
 

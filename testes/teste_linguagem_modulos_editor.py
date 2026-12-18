@@ -328,3 +328,22 @@ def test_rejeicao_e_sugestao_maiusculas_e_ingles_dicionario_e_compilador(
             montar_codigo_fonte(trecho, tabela_x86_64)
         if trecho.startswith("MOVER_VALOR"):
             assert "mover_valor" in str(info_comp.value)
+
+
+def test_importar_bloqueia_caminhos_absolutos_e_travessia_diretorios(tmp_path: Path) -> None:
+    pasta_fora = tmp_path / "fora"
+    pasta_fora.mkdir()
+    alvo_fora = pasta_fora / "segredo.luso"
+    alvo_fora.write_text("função segredo devolve inteiro_64:\n    devolver 99\n", encoding="utf-8")
+
+    pasta_proj = tmp_path / "projeto"
+    pasta_proj.mkdir()
+
+    with pytest.raises(ErroLusoCodigo, match="Caminho absoluto não permitido"):
+        resolver_importacoes(f'importar "{alvo_fora.as_posix()}"\n', diretorio_base=pasta_proj)
+
+    with pytest.raises(ErroLusoCodigo, match="fora do diretório do projeto"):
+        resolver_importacoes('importar "../fora/segredo.luso"\n', diretorio_base=pasta_proj)
+
+    with pytest.raises(ErroLusoCodigo, match="fora do diretório do projeto"):
+        resolver_importacoes('importar "padrão/../../fora/segredo.luso"\n', diretorio_base=pasta_proj)
