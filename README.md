@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://lusocodigo.org/assets/logotipo_lusocodigo.png" alt="Logótipo LusoCódigo" width="140" />
+  <img src="https://lusocodigo.org/assets/logotipo_lusocodigo.png" alt="Logótipo LusoCódigo" width="220" />
 </p>
 
 # LusoCódigo (`.luso`)
