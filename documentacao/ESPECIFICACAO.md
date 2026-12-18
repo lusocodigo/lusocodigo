@@ -1,6 +1,6 @@
 # Especificação Formal — LusoCódigo (`.luso`)
 
-Versão de referência: **0.2.0**
+Versão de referência: **0.3.0**
 
 Este documento define as regras léxicas, sintáticas, de tipagem, de gestão de memória e o contrato das tabelas externas de arquitetura do compilador LusoCódigo.
 
@@ -110,7 +110,7 @@ Operadores dos Níveis 2 e 3:
 
 Estende o Nível 2 com:
 - `estrutura Nome:` seguida de campos `tipo nome` ou `fraco tipo nome`.
-- Tipos dinâmicos: `texto`, `lista`, `dicionário` e tipos de `estrutura` definidos pelo utilizador.
+- Tipos dinâmicos: `texto`, `lista`, `lista[Tipo]` (incluindo listas aninhadas `lista[lista[Tipo]]`), `dicionário` e tipos de `estrutura` definidos pelo utilizador.
 - Literais compostos: `[e1, e2, ...]`, `{k1: v1, ...}`, `NomeEstrutura(arg1, ...)`.
 - `para_cada tipo var em colecao:` além de intervalos `de inicio até fim`.
 - Acesso e atribuição de campos: `obj.campo`, `obj.campo = valor`.
@@ -130,7 +130,7 @@ Estende o Nível 2 com:
 | `decimal` | Vírgula flutuante de 64 dígitos binários | Ponto flutuante de precisão dupla |
 | `ponteiro` | 64 dígitos binários | Endereço de memória (`0` aceite como nulo) |
 | `vazio` | — | Apenas tipo de retorno de função |
-| `texto`, `lista`, `dicionário`, `<Estrutura>` | Ponteiro gerido por contagem automática de referências | Cabeçalho com contador de referências |
+| `texto`, `lista`, `lista[Tipo]`, `dicionário`, `<Estrutura>` | Ponteiro gerido por contagem automática de referências | Cabeçalho com contador de referências |
 
 Literais inteiros fora do intervalo do tipo de destino geram `ErroTipo` em tempo de compilação.
 
@@ -139,10 +139,10 @@ Literais inteiros fora do intervalo do tipo de destino geram `ErroTipo` em tempo
 ## 5. Gestão de Memória (Blocos no Nível 2 e Contagem Automática no Nível 3)
 
 - **Nível 2:** `alocar_memória(octetos)` e `libertar_memória(ptr)` utilizam um gestor de arena por blocos fixos de 4080 octetos (`fonte/lusocodigo/nucleo/nivel2/execucao_n2.py`) com chamadas de sistema nativas por sistema operativo (`mmap` e `munmap` em Linux e macOS, `VirtualAlloc` e `VirtualFree` em Windows).
-- **Nível 3 (Contagem Automática de Referências):** objetos `texto`, `lista`, `dicionário` e `estrutura` possuem cabeçalho gerido por contagem de referências (`__arc_reter` em `fonte/lusocodigo/nucleo/nivel3/execucao_n3.py`, com `__arc_libertar` e destrutores específicos por estrutura gerados por `fonte/lusocodigo/nucleo/nivel3/tradutor_n3.py`).
-  - Atribuições e passagens incrementam e decrementam referências automaticamente.
-  - Campos marcados com `fraco` numa `estrutura` não incrementam a contagem de referências, evitando ciclos de retenção.
-  - A função embutida `contagem_referências(obj)` devolve o contador atual para inspeção e testes.
+- **Nível 3 (Contagem Automática de Referências):** objetos `texto`, `lista`, `lista[Tipo]`, `dicionário` e `estrutura` possuem cabeçalho gerido por contagem de referências (`__arc_reter` em `fonte/lusocodigo/nucleo/nivel3/execucao_n3.py`, com `__arc_libertar`, `__lista_arc_*` e destrutores específicos por estrutura gerados por `fonte/lusocodigo/nucleo/nivel3/tradutor_n3.py`).
+  - Atribuições, listas genéricas tipadas (`lista[Tipo]`) e iterações `para_cada` incrementam e decrementam referências automaticamente.
+  - Campos marcados com `fraco` numa `estrutura` utilizam uma contagem fraca dedicada nos 32 dígitos binários superiores de `obj[1]`: não mantêm o conteúdo vivo em ciclos, mantêm o cabeçalho reservado até todas as referências fracas desaparecerem e devolvem `0` com segurança em leitura (`__arc_ler_fraco`) após a destruição do alvo.
+  - A função embutida `contagem_referências(obj)` devolve o contador forte atual para inspeção e testes.
 
 ---
 

@@ -98,9 +98,9 @@ Podes ter coloração de sintaxe `.luso`, sublinhado de erros em tempo real, aut
 cd extensao_editor
 npm install
 npm run empacotar
-code --install-extension lusocodigo-editor-0.2.0.vsix --force
+code --install-extension lusocodigo-editor-0.3.0.vsix --force
 # Ou no Antigravity IDE:
-antigravity-ide --install-extension lusocodigo-editor-0.2.0.vsix --force
+antigravity-ide --install-extension lusocodigo-editor-0.3.0.vsix --force
 ```
 
 Depois de instalada, ao abrir qualquer ficheiro `.luso`, a extensão arranca o servidor `lusocodigo-editor` automaticamente, corrige palavras sem acentos ou termos antigos ao guardar (ou com `Ctrl+.`) e destaca toda a sintaxe (incluindo as preposições dos Níveis `0.4` e `1` em itálico suave). Se usares **Neovim**, **PyCharm / IntelliJ**, **Helix**, **Zed** ou **Sublime Text**, consulta a pasta [integracoes_editores/](../integracoes_editores/README.md).
@@ -279,20 +279,24 @@ função principal devolve inteiro_64:
     devolver 0
 ```
 
-### 6.2 Listas (`lista`)
+### 6.2 Listas (`lista` e `lista[Tipo]`)
 
-Na sintaxe atual do LusoCódigo, o tipo `lista` representa uma lista dinâmica de inteiros (`inteiro_64`) gerida automaticamente por contagem de referências:
+No LusoCódigo, `lista` representa uma lista dinâmica de inteiros (`inteiro_64`) e `lista[Tipo]` (como `lista[texto]`, `lista[Estrutura]` ou até `lista[lista[texto]]`) representa uma lista dinâmica tipada, ambas geridas automaticamente por contagem de referências:
 
-- `adicionar(minha_lista, valor)` — acrescenta um inteiro no fim;
+- `adicionar(minha_lista, valor)` — acrescenta um elemento no fim;
 - `remover_último(minha_lista)` — remove e devolve o último elemento;
 - `comprimento(minha_lista)` — devolve quantos elementos existem;
-- `somar_lista(minha_lista)` — soma todos os elementos.
+- `somar_lista(minha_lista)` — soma todos os elementos (em listas de inteiros).
 
 ```luso
 função principal devolve inteiro_64:
     lista pontuações = [10, 20, 30]
     adicionar(pontuações, 40)
     inteiro_64 último = remover_último(pontuações)
+
+    lista[texto] linguagens = ["Luso", "Código"]
+    para_cada texto nome em linguagens:
+        escrever_linha(nome)
 
     escrever_linha("Removido: " + inteiro_para_texto(último))
     escrever_linha("Tamanho atual: " + inteiro_para_texto(comprimento(pontuações)))

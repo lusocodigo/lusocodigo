@@ -7,7 +7,7 @@
 [![Integração Contínua](https://github.com/lusocodigo/lusocodigo/actions/workflows/ci.yml/badge.svg)](https://github.com/lusocodigo/lusocodigo/actions/workflows/ci.yml)
 [![Página Oficial](https://img.shields.io/badge/página-lusocodigo.org-0d9488)](https://lusocodigo.org)
 [![PyPI](https://img.shields.io/pypi/v/lusocodigo?label=PyPI&color=0d9488)](https://pypi.org/project/lusocodigo/)
-[![Versão](https://img.shields.io/badge/versão-0.2.0-blue)](CHANGELOG.md)
+[![Versão](https://img.shields.io/badge/versão-0.3.0-blue)](CHANGELOG.md)
 [![Python](https://img.shields.io/badge/python-%3E%3D3.12-blue)](pyproject.toml)
 [![Licença MIT](https://img.shields.io/badge/licença-MIT-green)](LICENSE)
 
@@ -15,7 +15,7 @@
 
 O **LusoCódigo** foi criado para remover a barreira do inglês para quem está a dar os primeiros passos na programação e, ao mesmo tempo, oferecer um compilador multinível completo para estudantes, docentes e engenheiros: podes começar a escrever programas simples e legíveis em Português Clássico (Nível 3) e, quando quiseres, explorar exatamente como o processador funciona por dentro (até ao binário literal no Nível 0.1) — com tabelas externas de arquiteturas e **zero dependências externas em tempo de execução**.
 
-> **Estado do Projeto (`0.2.0` — pré-lançamento experimental):** a arquitetura central, a extensão de editor e os seis alvos de processador estão funcionais e validados em Integração Contínua (Ubuntu, Windows e macOS). Até à versão `1.0.0`, a sintaxe e os módulos internos podem evoluir sem compromisso de retrocompatibilidade. Consulta o [Registo de Alterações](CHANGELOG.md).
+> **Estado do Projeto (`0.3.0` — pré-lançamento experimental):** a arquitetura central, a extensão de editor e os seis alvos de processador estão funcionais e validados em Integração Contínua (Ubuntu, Windows e macOS). Até à versão `1.0.0`, a sintaxe e os módulos internos podem evoluir sem compromisso de retrocompatibilidade. Consulta o [Registo de Alterações](CHANGELOG.md).
 
 ---
 
@@ -25,7 +25,7 @@ O **LusoCódigo** foi criado para remover a barreira do inglês para quem está 
 - **100% Minúsculas uniformes em toda a linguagem `.luso`:** diretivas (`.nível`, `.arquitetura`, `.modelo`, `.global`), dados (`origem`, `octetos`, `palavras`), blocos (`montagem`, `montador_início`, `montador_fim`), palavras-chave (`função`, `inteiro_64`, `se_não`), instruções (`mover_valor`, `cifrar_bloco_128`), registos (`acumulador`, `registo_acumulador_64`) e biblioteca padrão (`importar "padrão/..."`, `é_par`, `potência`, `máximo_lista`) usam exclusivamente minúsculas.
 - **Consola Windows em codificação universal automática e comentários pedagógicos:** `fonte/lusocodigo/ferramentas/terminal_utf8.py` ativa a página de código universal (`65001`) no arranque para exibir acentos sem corrupção. Nos comentários do código-fonte, documentação e exemplos, usa-se Português Clássico completo como termo principal, admitindo termos técnicos internacionais apenas entre parênteses como apoio secundário à aprendizagem de iniciantes (por exemplo, `código de operação (*opcode*)`).
 - **Compilador multinível real (`0.1` a `3`) com conversão direta pedagógica:**
-  - **Nível 3 (Alto Nível):** `estrutura`, `lista`, `dicionário`, `texto`, `decimal`, referências `fraco`, gestão automática de memória por contagem automática de referências, biblioteca padrão (`fonte/lusocodigo/biblioteca/`) e interoperabilidade com linguagem C (`externo`).
+  - **Nível 3 (Alto Nível):** `estrutura`, `lista` e listas tipadas (`lista[texto]`, `lista[Estrutura]`, `lista[lista[Tipo]]`), `dicionário`, `texto`, `decimal`, referências `fraco` seguras, gestão automática de memória por contagem automática de referências, biblioteca padrão (`fonte/lusocodigo/biblioteca/`) e interoperabilidade com linguagem C (`externo`).
   - **Nível 2 (Estruturado):** tipagem estática (`inteiro_8`, `inteiro_16`, `inteiro_32`, `inteiro_64`, `decimal`, `ponteiro`, `caractere`, `booleano`), funções, `se`/`se_não_se`/`se_não`, `enquanto`, `para_cada`, alocação por blocos, otimizador de representação intermédia (varrimento linear) e blocos `montador_início` ... `montador_fim` embutidos.
   - **Nível 1 (Linguagem de Montagem Multi-Arquitetura / Portátil):** linguagem de montagem portátil com registos universais (`acumulador`, `contador`, `dados`, `base`, `ponteiro_pilha`, entre outros), síntese automática entre arquiteturas (`x86_64`, `arm64`, `riscv64`, `avr`, `z80`, `mos6502`), ordem uniforme `origem → destino` sem parênteses e separadores por preposições oficiais em minúsculas ou vírgulas (como no Nível 0.4).
   - **Nível 0.4 (Linguagem de Montagem Luso — Ordem Uniforme):** rigor literal 1-para-1 com uma arquitetura e um modelo específico de processador (`.arquitetura` e `.modelo`, sem síntese nem registos universais), mas com ordem fixa uniforme de operandos (destino sempre no fim: `origem → destino` e `esquerda, direita → destino`) e aceitando livremente vírgulas ou preposições em Português (`para`, `em`, `de`, `com`, entre outras).
@@ -171,9 +171,9 @@ A pasta `extensao_editor/` contém a extensão oficial para **Visual Studio Code
 cd extensao_editor
 npm install
 npm run empacotar
-code --install-extension lusocodigo-editor-0.2.0.vsix --force
+code --install-extension lusocodigo-editor-0.3.0.vsix --force
 # Ou no Antigravity IDE:
-antigravity-ide --install-extension lusocodigo-editor-0.2.0.vsix --force
+antigravity-ide --install-extension lusocodigo-editor-0.3.0.vsix --force
 ```
 
 Para **Neovim**, **JetBrains** (PyCharm, IntelliJ IDEA, CLion), **Helix**, **Zed** e **Sublime Text**, consulta as integrações prontas em [integracoes_editores/](integracoes_editores/README.md).

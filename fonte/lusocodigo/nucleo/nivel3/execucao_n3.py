@@ -11,7 +11,8 @@ tradutor nos programas Nível 3 para assegurar:
 Disposição em memória dos objetos geridos por contagem automática de referências (palavras de 64 dígitos binários):
 - ``obj[0]``: contagem de referências fortes ativa (destrói o conteúdo ao atingir 0);
 - ``obj[1]``: nos 32 dígitos binários inferiores, a etiqueta de tipo (``1`` = ``texto``, ``2`` = ``lista``,
-  ``3`` = ``dicionário``, ``>= 100`` = ``estrutura`` definida pelo utilizador); nos 32 dígitos binários superiores,
+  ``3`` = ``dicionário``, ``4`` = ``lista[Tipo]`` com elementos geridos por contagem automática de referências,
+  ``>= 100`` = ``estrutura`` definida pelo utilizador); nos 32 dígitos binários superiores,
   a contagem de referências ``fraco`` (a memória do bloco só é libertada quando fortes e fracas chegam a 0);
 - ``obj[2]``: comprimento (em octetos no ``texto``; número de elementos nas coleções);
 - ``obj[3]``: capacidade reservada (em ``lista`` e ``dicionário``) ou início dos
