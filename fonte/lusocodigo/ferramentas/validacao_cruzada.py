@@ -12,9 +12,11 @@ import uuid
 from collections.abc import Sequence
 from pathlib import Path
 
+from lusocodigo.empacotadores.objeto_linux import empacotar_elf64_objeto
 from lusocodigo.ferramentas.terminal_utf8 import configurar_terminal_utf8
 from lusocodigo.nucleo.montador import montar_codigo_fonte
 from lusocodigo.nucleo.recursos import obter_diretorio_tabelas
+from lusocodigo.nucleo.representacao_intermedia import ResultadoBinario
 from lusocodigo.nucleo.tabela import TabelaArquitetura, carregar_tabela_arquivo
 
 
@@ -123,7 +125,11 @@ def objdump_arquitetura_disponivel(arquitetura: str) -> tuple[bool, tuple[str, .
             continue
         try:
             if "llvm-objdump" in nome_bin:
-                return True, (nativo,)
+                info = subprocess.run([nativo, "--version"], capture_output=True, text=True, timeout=10, check=False)
+                alvo_llvm = "aarch64" if arquitetura == "arm64" else ("riscv64" if arquitetura == "riscv64" else arquitetura)
+                if info.returncode == 0 and alvo_llvm in info.stdout.lower():
+                    return True, (nativo,)
+                continue
             info = subprocess.run([nativo, "-i"], capture_output=True, text=True, timeout=10, check=False)
             if info.returncode == 0 and (alvo_bfd.split(":")[0] in info.stdout.lower() or nome_bin != "objdump"):
                 return True, (nativo,)
@@ -140,14 +146,25 @@ def desmontar_binario_arquitetura(codigo: bytes, arquitetura: str, pasta_temp: P
     if not disponivel:
         raise RuntimeError(f"Desmontador externo não disponível para '{arquitetura}'.")
     _, alvo_bfd = _ARQUITETURAS_OBJDUMP[arquitetura]
-    caminho = pasta_temp / f"codigo_{arquitetura}_{uuid.uuid4().hex}.bin"
-    caminho.write_bytes(codigo)
+    eh_llvm = "llvm-objdump" in Path(prefixo[0]).name.lower()
+    if eh_llvm:
+        tabela = carregar_tabela_arquivo(obter_diretorio_tabelas() / f"{arquitetura}.json")
+        res = ResultadoBinario(
+            codigo=codigo,
+            tabela=tabela,
+            simbolos={"inicio": 0},
+            endereco_base=0,
+            relocacoes=(),
+            mapa_linhas=(),
+        )
+        caminho = pasta_temp / f"codigo_{arquitetura}_{uuid.uuid4().hex}.o"
+        caminho.write_bytes(empacotar_elf64_objeto(res))
+        args = ["-d", str(caminho)]
+    else:
+        caminho = pasta_temp / f"codigo_{arquitetura}_{uuid.uuid4().hex}.bin"
+        caminho.write_bytes(codigo)
+        args = ["-D", "-b", "binary", "-m", alvo_bfd, str(caminho)]
     try:
-        if "llvm-objdump" in Path(prefixo[0]).name:
-            triple = "aarch64" if arquitetura == "arm64" else ("riscv64" if arquitetura == "riscv64" else arquitetura)
-            args = ["-D", "-b", "binary", f"--triple={triple}", str(caminho)]
-        else:
-            args = ["-D", "-b", "binary", "-m", alvo_bfd, str(caminho)]
         proc = subprocess.run(
             [*prefixo, *args],
             capture_output=True,

@@ -369,7 +369,6 @@ função __lista_arc_nova(inteiro_64 cap) devolve ponteiro:
 função __lista_arc_adicionar(ponteiro lst, ponteiro val) devolve vazio:
     se lst igual 0:
         devolver
-    ponteiro retido = __arc_reter(val)
     inteiro_64 comp = lst[2]
     inteiro_64 cap = lst[3]
     ponteiro dados = __ler_ponteiro(lst, 4)
@@ -386,6 +385,7 @@ função __lista_arc_adicionar(ponteiro lst, ponteiro val) devolve vazio:
         lst[3] = nova_cap
         lst[4] = novos
         dados = novos
+    ponteiro retido = __arc_reter(val)
     dados[comp] = retido
     lst[2] = comp + 1
 

@@ -162,7 +162,7 @@ def test_macho64_execucao_nativa_macos(
     maquina = platform.machine().lower()
     tabela = tabela_arm64 if maquina in {"arm64", "aarch64"} else tabela_x86_64
     res = compilar_nivel2("função principal devolve inteiro_64:\n    devolver 42\n", tabela)
-    exe = gravar_macho64_executavel(res, tmp_path / "programa_macos")
+    exe = gravar_macho64_executavel(res, tmp_path / "programa_macos", ponto_entrada_simbolo="principal")
     os.chmod(exe, 0o755)
     subprocess.run(["codesign", "--force", "-s", "-", str(exe)], check=True)
     proc = subprocess.run([str(exe)], check=False)

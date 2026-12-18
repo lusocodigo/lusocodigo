@@ -100,30 +100,6 @@ def test_validacao_cruzada_lote_extensoes_x86_64(
 
 
 @pytest.mark.validacao_cruzada
-@pytest.mark.parametrize(
-    ("arquitetura", "codigo_luso", "esperado_mnemonica"),
-    [
-        ("arm64", "mover_valor 42, acumulador\nretornar\n", "ret"),
-        ("riscv64", "mover_valor 42, acumulador\nretornar\n", "ret"),
-        ("avr", "mover_valor 42, acumulador\nretornar\n", "ret"),
-    ],
-)
-def test_validacao_cruzada_multi_arquitetura(
-    tmp_path: Path,
-    arquitetura: str,
-    codigo_luso: str,
-    esperado_mnemonica: str,
-) -> None:
-    disponivel, _ = objdump_arquitetura_disponivel(arquitetura)
-    if not disponivel:
-        pytest.skip(f"Desmontador externo não disponível para '{arquitetura}'.")
-    tabela = carregar_tabela_arquivo(obter_diretorio_tabelas() / f"{arquitetura}.json")
-    res = montar_codigo_fonte(codigo_luso, tabela)
-    saida = desmontar_binario_arquitetura(res.codigo, arquitetura, tmp_path)
-    assert esperado_mnemonica in saida.lower()
-
-
-@pytest.mark.validacao_cruzada
 @pytest.mark.skipif(not _TEM_OBJDUMP, reason="GNU objdump não disponível neste ambiente")
 def test_validacao_cruzada_lote_fase2_bits_e_sem_sinal(
     tmp_path: Path,

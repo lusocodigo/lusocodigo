@@ -500,3 +500,38 @@ def test_desmontador_roundtrip_seis_arquiteturas() -> None:
         re_asm = "\n".join(formatar_instrucao_luso_nivel(i, tabela, nivel="1") for i in insts)
         res2 = montar_codigo_fonte(re_asm, tabela)
         assert res2.codigo == res.codigo, f"Bytes divergentes em round-trip de {arq}"
+
+
+def test_lista_arc_adicionar_nao_retem_antes_de_realocar() -> None:
+    from lusocodigo.nucleo.nivel3.execucao_n3 import _RUNTIME_ARC_E_STDLIB_N2
+
+    inicio = _RUNTIME_ARC_E_STDLIB_N2.index("função __lista_arc_adicionar(")
+    fim = _RUNTIME_ARC_E_STDLIB_N2.index("função __lista_arc_obter(", inicio)
+    corpo = _RUNTIME_ARC_E_STDLIB_N2[inicio:fim]
+    pos_falha = corpo.index("se novos igual 0:")
+    pos_reter = corpo.index("__arc_reter(val)")
+    assert pos_reter > pos_falha
+
+
+def test_lista_arc_crescimento_repetido_e_substituicao_em_execucao(
+    tmp_path: Path,
+    tabela_x86_64: TabelaArquitetura,
+) -> None:
+    codigo = """
+estrutura Item:
+    inteiro_64 valor
+    texto etiqueta
+
+função principal devolve inteiro_64:
+    lista[Item] itens = []
+    para_cada inteiro_64 i de 1 até 20:
+        adicionar(itens, Item(i, "x"))
+    itens[0] = Item(50, "novo")
+    Item ultimo = remover_último(itens)
+    devolver comprimento(itens) + itens[0].valor + ultimo.valor
+"""
+    res = compilar_nivel3(codigo, tabela_x86_64)
+    proc = _executar_pe(tmp_path, "lista_crescimento.exe", res)
+    if proc is not None:
+        # comprimento(itens)=19 + itens[0].valor=50 + ultimo.valor=20 = 89
+        assert proc.returncode == 89
