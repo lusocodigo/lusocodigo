@@ -59,7 +59,12 @@ from lusocodigo.nucleo.nivel3.arvore_n3 import (
     ReferenciaVariavel,
 )
 from lusocodigo.nucleo.nivel3.sintatico_n3 import analisar_nivel3
-from lusocodigo.nucleo.nivel3.verificador_n3 import InfoTiposN3, verificar_tipos_nivel3
+from lusocodigo.nucleo.nivel3.verificador_n3 import (
+    InfoTiposN3,
+    eh_tipo_lista,
+    tipo_elemento_lista,
+    verificar_tipos_nivel3,
+)
 from lusocodigo.nucleo.tabela import TabelaArquitetura
 
 from lusocodigo.nucleo.nivel3.execucao_n3 import (
@@ -228,6 +233,9 @@ class _TradutorNivel3:
         partes.extend(self.linhas_funcoes)
         return "\n\n".join(partes) + "\n"
 
+    def _eh_lista_arc(self, tipo: str) -> bool:
+        return eh_tipo_lista(tipo) and self.info.eh_tipo_arc(tipo_elemento_lista(tipo))
+
     def _gerar_arc_libertar(self) -> str:
         """Gera a rotina central ``__arc_libertar`` que decrementa referências e destrói objetos a zero.
 
@@ -248,6 +256,14 @@ class _TradutorNivel3:
             "                libertar_memória(__ler_ponteiro(obj, 4))",
             "            se tipo_obj igual 3:",
             "                __dic_destruir_entradas(obj)",
+            "            se tipo_obj igual 4:",
+            "                inteiro_64 comp_lst = obj[2]",
+            "                ponteiro dados_lst = __ler_ponteiro(obj, 4)",
+            "                inteiro_64 i_lst = 0",
+            "                enquanto i_lst menor_que comp_lst:",
+            "                    __arc_libertar(__ler_ponteiro(dados_lst, i_lst))",
+            "                    i_lst = i_lst + 1",
+            "                libertar_memória(dados_lst)",
         ]
         for idx_est, est in enumerate(self.programa.estruturas):
             linhas.append(f"            se tipo_obj igual {100 + idx_est}:")
@@ -453,9 +469,10 @@ class _TradutorNivel3:
                 alvo_nome = self._novo_id("alvo")
                 linhas.append(f"{pref}ponteiro {alvo_nome} = {alvo_str}")
             val_str = self._traduzir_expr(inst.valor, linhas, indent, temps_arc)
-            if tipo_alvo == "lista":
+            if eh_tipo_lista(tipo_alvo):
                 idx_str = self._traduzir_expr(inst.indice, linhas, indent, temps_arc)
-                linhas.append(f"{pref}__lista_definir({alvo_nome}, {idx_str}, {val_str})")
+                fn_def = "__lista_arc_definir" if self._eh_lista_arc(tipo_alvo) else "__lista_definir"
+                linhas.append(f"{pref}{fn_def}({alvo_nome}, {idx_str}, {val_str})")
             elif tipo_alvo == "dicionário":
                 t_chave = self._tipo_expr(inst.indice)
                 chave_str = self._traduzir_expr(inst.indice, linhas, indent, temps_arc)
@@ -742,10 +759,14 @@ class _TradutorNivel3:
         if isinstance(expr, LiteralLista):
             cap = max(8, len(expr.elementos) * 2)
             tmp_lst = self._novo_id("lst")
-            linhas.append(f"{pref}ponteiro {tmp_lst} = __lista_nova({cap})")
+            t_lista = self._tipo_expr(expr)
+            eh_arc = self._eh_lista_arc(t_lista)
+            fn_nova = "__lista_arc_nova" if eh_arc else "__lista_nova"
+            fn_add = "__lista_arc_adicionar" if eh_arc else "__lista_adicionar"
+            linhas.append(f"{pref}ponteiro {tmp_lst} = {fn_nova}({cap})")
             for elem in expr.elementos:
                 el_str = self._traduzir_expr(elem, linhas, indent, temps_arc)
-                linhas.append(f"{pref}__lista_adicionar({tmp_lst}, {el_str})")
+                linhas.append(f"{pref}{fn_add}({tmp_lst}, {el_str})")
             if suprimir_temp_posse:
                 return tmp_lst
             temps_arc.append(tmp_lst)
@@ -773,9 +794,10 @@ class _TradutorNivel3:
         if isinstance(expr, AcessoIndice):
             t_alvo = self._tipo_expr(expr.alvo)
             alvo_str = self._traduzir_expr(expr.alvo, linhas, indent, temps_arc)
-            if t_alvo == "lista":
+            if eh_tipo_lista(t_alvo):
                 idx_str = self._traduzir_expr(expr.indice, linhas, indent, temps_arc)
-                return f"__lista_obter({alvo_str}, {idx_str})"
+                fn_obt = "__lista_arc_obter" if self._eh_lista_arc(t_alvo) else "__lista_obter"
+                return f"{fn_obt}({alvo_str}, {idx_str})"
             if t_alvo == "texto":
                 idx_str = self._traduzir_expr(expr.indice, linhas, indent, temps_arc)
                 return f"__caractere_em({alvo_str}, {idx_str})"
@@ -901,12 +923,16 @@ class _TradutorNivel3:
             arg_s = self._traduzir_expr(expr.argumentos[0], linhas, indent, temps_arc)
             return f"__comprimento_octetos({arg_s})"
         if nome == "adicionar":
+            t_lst = self._tipo_expr(expr.argumentos[0])
             a0 = self._traduzir_expr(expr.argumentos[0], linhas, indent, temps_arc)
             a1 = self._traduzir_expr(expr.argumentos[1], linhas, indent, temps_arc)
-            return f"__lista_adicionar({a0}, {a1})"
+            fn_add = "__lista_arc_adicionar" if self._eh_lista_arc(t_lst) else "__lista_adicionar"
+            return f"{fn_add}({a0}, {a1})"
         if nome == "remover_último":
+            t_lst = self._tipo_expr(expr.argumentos[0])
             a0 = self._traduzir_expr(expr.argumentos[0], linhas, indent, temps_arc)
-            return f"__lista_remover_ultimo({a0})"
+            fn_rem = "__lista_arc_remover_ultimo" if self._eh_lista_arc(t_lst) else "__lista_remover_ultimo"
+            return f"{fn_rem}({a0})"
         if nome == "somar_lista":
             a0 = self._traduzir_expr(expr.argumentos[0], linhas, indent, temps_arc)
             return f"__lista_somar({a0})"

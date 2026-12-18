@@ -8,14 +8,17 @@ import pytest
 
 from lusocodigo.empacotadores.executavel_linux import gravar_elf64_executavel
 from lusocodigo.ferramentas.validacao_cruzada import (
+    desmontar_binario_arquitetura,
     desmontar_binario_x86_64,
     desmontar_elf,
+    objdump_arquitetura_disponivel,
     objdump_disponivel,
     validar_lote_x86_64,
 )
 from lusocodigo.nucleo.montador import montar_codigo_fonte
 from lusocodigo.nucleo.nivel2 import compilar_ficheiro_nivel2
-from lusocodigo.nucleo.tabela import TabelaArquitetura
+from lusocodigo.nucleo.recursos import obter_diretorio_tabelas
+from lusocodigo.nucleo.tabela import TabelaArquitetura, carregar_tabela_arquivo
 
 _TEM_OBJDUMP, _ = objdump_disponivel()
 
@@ -97,6 +100,30 @@ def test_validacao_cruzada_lote_extensoes_x86_64(
 
 
 @pytest.mark.validacao_cruzada
+@pytest.mark.parametrize(
+    ("arquitetura", "codigo_luso", "esperado_mnemonica"),
+    [
+        ("arm64", "mover_valor 42, acumulador\nretornar\n", "ret"),
+        ("riscv64", "mover_valor 42, acumulador\nretornar\n", "ret"),
+        ("avr", "mover_valor 42, acumulador\nretornar\n", "ret"),
+    ],
+)
+def test_validacao_cruzada_multi_arquitetura(
+    tmp_path: Path,
+    arquitetura: str,
+    codigo_luso: str,
+    esperado_mnemonica: str,
+) -> None:
+    disponivel, _ = objdump_arquitetura_disponivel(arquitetura)
+    if not disponivel:
+        pytest.skip(f"Desmontador externo não disponível para '{arquitetura}'.")
+    tabela = carregar_tabela_arquivo(obter_diretorio_tabelas() / f"{arquitetura}.json")
+    res = montar_codigo_fonte(codigo_luso, tabela)
+    saida = desmontar_binario_arquitetura(res.codigo, arquitetura, tmp_path)
+    assert esperado_mnemonica in saida.lower()
+
+
+@pytest.mark.validacao_cruzada
 @pytest.mark.skipif(not _TEM_OBJDUMP, reason="GNU objdump não disponível neste ambiente")
 def test_validacao_cruzada_lote_fase2_bits_e_sem_sinal(
     tmp_path: Path,
@@ -124,3 +151,27 @@ def test_validacao_cruzada_lote_fase2_bits_e_sem_sinal(
     ]
     saidas = validar_lote_x86_64(casos, tabela_x86_64, tmp_path)
     assert len(saidas) == len(casos)
+
+
+@pytest.mark.validacao_cruzada
+@pytest.mark.parametrize(
+    ("arquitetura", "codigo_luso", "esperado_mnemonica"),
+    [
+        ("arm64", "mover_valor 42, acumulador\nretornar\n", "ret"),
+        ("riscv64", "mover_valor 42, acumulador\nretornar\n", "ret"),
+        ("avr", "mover_valor 42, acumulador\nretornar\n", "ret"),
+    ],
+)
+def test_validacao_cruzada_multi_arquitetura(
+    tmp_path: Path,
+    arquitetura: str,
+    codigo_luso: str,
+    esperado_mnemonica: str,
+) -> None:
+    disponivel, _ = objdump_arquitetura_disponivel(arquitetura)
+    if not disponivel:
+        pytest.skip(f"Desmontador externo não disponível para '{arquitetura}'.")
+    tabela = carregar_tabela_arquivo(obter_diretorio_tabelas() / f"{arquitetura}.json")
+    res = montar_codigo_fonte(codigo_luso, tabela)
+    saida = desmontar_binario_arquitetura(res.codigo, arquitetura, tmp_path)
+    assert esperado_mnemonica in saida.lower()

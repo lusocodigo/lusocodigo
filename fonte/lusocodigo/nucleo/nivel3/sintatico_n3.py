@@ -110,12 +110,17 @@ class _AnalisadorSintaticoN3:
         return ProgramaN3(estruturas=tuple(estruturas), funcoes=tuple(funcoes))
 
     def _analisar_tipo(self) -> str:
-        """Analisa um nome de tipo primitivo, dinâmico ou de estrutura definida pelo utilizador."""
+        """Analisa um nome de tipo primitivo, dinâmico (incluindo ``lista[Tipo]``) ou estrutura."""
         tok = self._atual()
         if (tok.tipo == TipoTokenN3.PALAVRA_CHAVE and tok.texto in TIPOS_BASE_N3) or (
             tok.tipo == TipoTokenN3.IDENTIFICADOR
         ):
             self._avancar()
+            if tok.texto == "lista" and self._atual().tipo == TipoTokenN3.ABRE_COLCHETE:
+                self._avancar()
+                tipo_elem = self._analisar_tipo()
+                self._consumir(TipoTokenN3.FECHA_COLCHETE, msg="Esperado ']' após tipo dos elementos da lista.")
+                return f"lista[{tipo_elem}]"
             return tok.texto
         raise ErroSintatico(
             f"Esperado tipo válido, encontrado '{tok.texto}'.",
@@ -243,7 +248,7 @@ class _AnalisadorSintaticoN3:
 
         if tok.tipo == TipoTokenN3.PALAVRA_CHAVE:
             if tok.texto in TIPOS_BASE_N3 and tok.texto != "vazio":
-                tipo = self._avancar().texto
+                tipo = self._analisar_tipo()
                 tok_nome = self._consumir(TipoTokenN3.IDENTIFICADOR, msg="Esperado nome da variável.")
                 self._consumir(TipoTokenN3.OPERADOR, "=", "Esperado '=' na declaração de variável.")
                 valor = self._analisar_expressao()

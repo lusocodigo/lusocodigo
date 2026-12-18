@@ -103,7 +103,21 @@ class InfoTiposN3:
 
     def eh_tipo_arc(self, tipo: str) -> bool:
         """Indica se o tipo é gerido na memória dinâmica por contagem automática de referências."""
-        return tipo in TIPOS_DINAMICOS_N3 or tipo in self.estruturas
+        return tipo in TIPOS_DINAMICOS_N3 or tipo in self.estruturas or eh_tipo_lista(tipo)
+
+
+def eh_tipo_lista(tipo: str) -> bool:
+    """Indica se ``tipo`` representa ``lista`` ou ``lista[Elemento]``."""
+    return tipo == "lista" or (tipo.startswith("lista[") and tipo.endswith("]"))
+
+
+def tipo_elemento_lista(tipo: str) -> str:
+    """Devolve o tipo dos elementos de uma lista (``inteiro_64`` por omissão para ``lista``)."""
+    if tipo == "lista":
+        return "inteiro_64"
+    if tipo.startswith("lista[") and tipo.endswith("]"):
+        return tipo[6:-1]
+    return "inteiro_64"
 
 
 def _eh_inteiro(tipo: str) -> bool:
@@ -140,6 +154,8 @@ def _compativel(destino: str, origem: str, expr_origem: Expressao | None = None)
     conversões implícitas entre tipos da família inteira.
     """
     if destino == origem:
+        return True
+    if eh_tipo_lista(destino) and isinstance(expr_origem, LiteralLista) and len(expr_origem.elementos) == 0:
         return True
     if destino == "ponteiro" and isinstance(expr_origem, LiteralInteiro) and expr_origem.valor == 0:
         return True
@@ -188,7 +204,12 @@ class _VerificadorTiposN3:
         return tipo
 
     def _tipo_existe(self, tipo: str) -> bool:
-        """Verifica se o nome corresponde a um tipo primitivo, dinâmico ou a uma estrutura declarada."""
+        """Verifica se o nome corresponde a um tipo primitivo, dinâmico, ``lista[Tipo]`` ou estrutura."""
+        if eh_tipo_lista(tipo):
+            if tipo == "lista":
+                return True
+            tipo_elem = tipo_elemento_lista(tipo)
+            return tipo_elem != "vazio" and self._tipo_existe(tipo_elem)
         return tipo in TIPOS_PRIMITIVOS_N3 or tipo in TIPOS_DINAMICOS_N3 or tipo in self.estruturas
 
     def verificar(self) -> InfoTiposN3:
@@ -296,6 +317,8 @@ class _VerificadorTiposN3:
                     linha=inst.linha,
                 )
             _validar_literal_no_tipo_n3(inst.valor, inst.tipo, inst.linha)
+            if eh_tipo_lista(inst.tipo) and isinstance(inst.valor, LiteralLista) and not inst.valor.elementos:
+                self.tipos_expressoes[id(inst.valor)] = inst.tipo
             escopos[-1][inst.nome] = inst.tipo
             return
 
@@ -308,6 +331,8 @@ class _VerificadorTiposN3:
                     linha=inst.linha,
                 )
             _validar_literal_no_tipo_n3(inst.valor, t_var, inst.linha)
+            if eh_tipo_lista(t_var) and isinstance(inst.valor, LiteralLista) and not inst.valor.elementos:
+                self.tipos_expressoes[id(inst.valor)] = t_var
             return
 
         if isinstance(inst, AtribuicaoIndice):
@@ -318,7 +343,17 @@ class _VerificadorTiposN3:
             )
             t_idx = self._inferir_expressao(inst.indice, escopos)
             t_val = self._inferir_expressao(inst.valor, escopos)
-            if t_alvo in {"ponteiro", "lista"}:
+            if eh_tipo_lista(t_alvo):
+                if not _eh_inteiro(t_idx):
+                    raise ErroTipo("Índice de lista deve ser inteiro.", linha=inst.linha)
+                t_elem = tipo_elemento_lista(t_alvo)
+                if not _compativel(t_elem, t_val, inst.valor):
+                    raise ErroTipo(
+                        f"Valor atribuído à lista ({t_elem}) incompatível com {t_val}.",
+                        linha=inst.linha,
+                    )
+                return
+            if t_alvo == "ponteiro":
                 if not _eh_inteiro(t_idx):
                     raise ErroTipo("Índice de lista/ponteiro deve ser inteiro.", linha=inst.linha)
                 if not _eh_inteiro(t_val):
@@ -472,10 +507,19 @@ class _VerificadorTiposN3:
         if isinstance(expr, LiteralTexto):
             return self._registar_tipo(expr, "texto")
         if isinstance(expr, LiteralLista):
-            for elem in expr.elementos:
-                if not _eh_inteiro(self._inferir_expressao(elem, escopos)):
-                    raise ErroTipo("Elementos de literal 'lista' devem ser inteiros.", linha=expr.linha)
-            return self._registar_tipo(expr, "lista")
+            if not expr.elementos:
+                return self._registar_tipo(expr, "lista")
+            t_primeiro = self._inferir_expressao(expr.elementos[0], escopos)
+            for elem in expr.elementos[1:]:
+                t_el = self._inferir_expressao(elem, escopos)
+                if not _compativel(t_primeiro, t_el, elem):
+                    raise ErroTipo(
+                        f"Elementos incompatíveis em literal 'lista': esperado {t_primeiro}, encontrado {t_el}.",
+                        linha=expr.linha,
+                    )
+            if _eh_inteiro(t_primeiro):
+                return self._registar_tipo(expr, "lista")
+            return self._registar_tipo(expr, f"lista[{t_primeiro}]")
         if isinstance(expr, LiteralDicionario):
             for chave, valor in expr.pares:
                 tc = self._inferir_expressao(chave, escopos)
@@ -496,7 +540,11 @@ class _VerificadorTiposN3:
         if isinstance(expr, AcessoIndice):
             t_alvo = self._inferir_expressao(expr.alvo, escopos)
             t_idx = self._inferir_expressao(expr.indice, escopos)
-            if t_alvo in {"ponteiro", "lista"}:
+            if eh_tipo_lista(t_alvo):
+                if not _eh_inteiro(t_idx):
+                    raise ErroTipo("Índice de lista deve ser inteiro.", linha=expr.linha)
+                return self._registar_tipo(expr, tipo_elemento_lista(t_alvo))
+            if t_alvo == "ponteiro":
                 if not _eh_inteiro(t_idx):
                     raise ErroTipo("Índice de lista/ponteiro deve ser inteiro.", linha=expr.linha)
                 return self._registar_tipo(expr, "inteiro_64")
@@ -610,7 +658,7 @@ class _VerificadorTiposN3:
         nome = expr.nome
 
         if nome == "comprimento":
-            if len(args_t) != 1 or args_t[0] not in TIPOS_DINAMICOS_N3:
+            if len(args_t) != 1 or not (args_t[0] in TIPOS_DINAMICOS_N3 or eh_tipo_lista(args_t[0])):
                 raise ErroTipo("comprimento() espera 1 argumento (texto, lista ou dicionário).", linha=expr.linha)
             return "inteiro_64"
 
@@ -620,18 +668,21 @@ class _VerificadorTiposN3:
             return "inteiro_64"
 
         if nome == "adicionar":
-            if len(args_t) != 2 or args_t[0] != "lista" or not _eh_inteiro(args_t[1]):
-                raise ErroTipo("adicionar() espera (lista, inteiro).", linha=expr.linha)
+            if len(args_t) != 2 or not eh_tipo_lista(args_t[0]):
+                raise ErroTipo("adicionar() espera (lista, elemento).", linha=expr.linha)
+            t_elem = tipo_elemento_lista(args_t[0])
+            if not _compativel(t_elem, args_t[1], expr.argumentos[1]):
+                raise ErroTipo(f"adicionar() espera elemento compatível com {t_elem}, recebeu {args_t[1]}.", linha=expr.linha)
             return "vazio"
 
         if nome == "remover_último":
-            if len(args_t) != 1 or args_t[0] != "lista":
+            if len(args_t) != 1 or not eh_tipo_lista(args_t[0]):
                 raise ErroTipo("remover_último() espera (lista).", linha=expr.linha)
-            return "inteiro_64"
+            return tipo_elemento_lista(args_t[0])
 
         if nome == "somar_lista":
-            if len(args_t) != 1 or args_t[0] != "lista":
-                raise ErroTipo("somar_lista() espera (lista).", linha=expr.linha)
+            if len(args_t) != 1 or not (eh_tipo_lista(args_t[0]) and _eh_inteiro(tipo_elemento_lista(args_t[0]))):
+                raise ErroTipo("somar_lista() espera (lista de inteiros).", linha=expr.linha)
             return "inteiro_64"
 
         if nome == "contém_chave":

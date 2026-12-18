@@ -100,6 +100,68 @@ def desmontar_binario_x86_64(codigo: bytes, pasta_temp: Path) -> str:
         caminho.unlink(missing_ok=True)
 
 
+_ARQUITETURAS_OBJDUMP: dict[str, tuple[tuple[str, ...], str]] = {
+    "x86_64": (("gobjdump", "objdump"), "i386:x86-64"),
+    "arm64": (("aarch64-linux-gnu-objdump", "llvm-objdump", "gobjdump", "objdump"), "aarch64"),
+    "riscv64": (("riscv64-linux-gnu-objdump", "llvm-objdump", "gobjdump", "objdump"), "riscv:rv64"),
+    "avr": (("avr-objdump", "gobjdump", "objdump"), "avr:5"),
+}
+
+
+@functools.lru_cache(maxsize=8)
+def objdump_arquitetura_disponivel(arquitetura: str) -> tuple[bool, tuple[str, ...]]:
+    """Deteta um desmontador externo compatível com a arquitetura pedida (nativo ou WSL)."""
+    if arquitetura == "x86_64":
+        return objdump_disponivel()
+    cfg = _ARQUITETURAS_OBJDUMP.get(arquitetura)
+    if cfg is None:
+        return False, ()
+    candidatos_bin, alvo_bfd = cfg
+    for nome_bin in candidatos_bin:
+        nativo = shutil.which(nome_bin)
+        if not nativo:
+            continue
+        try:
+            if "llvm-objdump" in nome_bin:
+                return True, (nativo,)
+            info = subprocess.run([nativo, "-i"], capture_output=True, text=True, timeout=10, check=False)
+            if info.returncode == 0 and (alvo_bfd.split(":")[0] in info.stdout.lower() or nome_bin != "objdump"):
+                return True, (nativo,)
+        except (OSError, subprocess.SubprocessError):
+            continue
+    return False, ()
+
+
+def desmontar_binario_arquitetura(codigo: bytes, arquitetura: str, pasta_temp: Path) -> str:
+    """Desmonta octetos crus da arquitetura indicada usando desmontador externo compatível."""
+    if arquitetura == "x86_64":
+        return desmontar_binario_x86_64(codigo, pasta_temp)
+    disponivel, prefixo = objdump_arquitetura_disponivel(arquitetura)
+    if not disponivel:
+        raise RuntimeError(f"Desmontador externo não disponível para '{arquitetura}'.")
+    _, alvo_bfd = _ARQUITETURAS_OBJDUMP[arquitetura]
+    caminho = pasta_temp / f"codigo_{arquitetura}_{uuid.uuid4().hex}.bin"
+    caminho.write_bytes(codigo)
+    try:
+        if "llvm-objdump" in Path(prefixo[0]).name:
+            triple = "aarch64" if arquitetura == "arm64" else ("riscv64" if arquitetura == "riscv64" else arquitetura)
+            args = ["-D", "-b", "binary", f"--triple={triple}", str(caminho)]
+        else:
+            args = ["-D", "-b", "binary", "-m", alvo_bfd, str(caminho)]
+        proc = subprocess.run(
+            [*prefixo, *args],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=15,
+            check=True,
+        )
+        return proc.stdout
+    finally:
+        caminho.unlink(missing_ok=True)
+
+
 def desmontar_elf(caminho_elf: Path) -> str:
     """Inspeciona cabeçalhos e desmonta um ficheiro em formato executável e ligável de 64 dígitos binários."""
     return _executar_objdump(["-f", "-d", "-M", "intel"], caminho_elf)

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+import platform
 import struct
 import subprocess
 import sys
@@ -11,9 +13,13 @@ import pytest
 
 from lusocodigo.empacotadores.binario_puro import empacotar_intel_hex
 from lusocodigo.empacotadores.executavel_linux import empacotar_elf64_executavel
-from lusocodigo.empacotadores.executavel_macos import empacotar_macho64_executavel
+from lusocodigo.empacotadores.executavel_macos import (
+    empacotar_macho64_executavel,
+    gravar_macho64_executavel,
+)
 from lusocodigo.empacotadores.executavel_windows import gravar_pe_executavel
 from lusocodigo.ferramentas.linha_comandos import executar_cli
+from lusocodigo.nucleo.nivel2 import compilar_nivel2
 from lusocodigo.nucleo.representacao_intermedia import (
     DefinicaoEtiqueta,
     InstrucaoMontagem,
@@ -145,3 +151,19 @@ def test_prova_tri_arquitetura_mesmo_exemplo_luso(
     hex_avr = empacotar_intel_hex(res_avr)
     assert hex_avr.startswith(":0E000000")
     assert ":00000001FF" in hex_avr
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="Execução nativa Mach-O requer macOS")
+def test_macho64_execucao_nativa_macos(
+    tmp_path: Path,
+    tabela_x86_64: TabelaArquitetura,
+    tabela_arm64: TabelaArquitetura,
+) -> None:
+    maquina = platform.machine().lower()
+    tabela = tabela_arm64 if maquina in {"arm64", "aarch64"} else tabela_x86_64
+    res = compilar_nivel2("função principal devolve inteiro_64:\n    devolver 42\n", tabela)
+    exe = gravar_macho64_executavel(res, tmp_path / "programa_macos")
+    os.chmod(exe, 0o755)
+    subprocess.run(["codesign", "--force", "-s", "-", str(exe)], check=True)
+    proc = subprocess.run([str(exe)], check=False)
+    assert proc.returncode == 42

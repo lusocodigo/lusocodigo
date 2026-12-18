@@ -231,6 +231,40 @@ função principal devolve inteiro_64:
         assert proc.returncode == 55
 
 
+def test_lista_generica_texto_e_estrutura_com_arc_em_execucao(
+    tmp_path: Path,
+    tabela_x86_64: TabelaArquitetura,
+) -> None:
+    codigo = """
+estrutura Item:
+    inteiro_64 codigo
+    texto nome
+
+função principal devolve inteiro_64:
+    lista[texto] palavras = ["Luso", "Código"]
+    adicionar(palavras, "2026")
+    palavras[1] = "Portugal"
+    inteiro_64 comp_pal = comprimento(palavras)
+    inteiro_64 comp_txt = comprimento(palavras[1])
+
+    lista[Item] itens = []
+    Item a = Item(10, "Alfa")
+    Item b = Item(25, "Beta")
+    adicionar(itens, a)
+    adicionar(itens, b)
+    itens[0] = Item(30, "Gama")
+    inteiro_64 v0 = itens[0].codigo
+    Item ult = remover_último(itens)
+    inteiro_64 v1 = ult.codigo
+    devolver comp_pal + comp_txt + v0 + v1
+"""
+    res = compilar_nivel3(codigo, tabela_x86_64)
+    proc = _executar_pe(tmp_path, "lista_generica.exe", res)
+    if proc is not None:
+        # comp_pal (3) + comp_txt ("Portugal"=8) + v0 (30) + v1 (25) = 66
+        assert proc.returncode == 66
+
+
 def test_pe_aslr_reloc_e_coff_obj(
     tmp_path: Path,
     tabela_x86_64: TabelaArquitetura,

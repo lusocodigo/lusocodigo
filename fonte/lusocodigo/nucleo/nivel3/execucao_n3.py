@@ -349,6 +349,75 @@ função __lista_somar(ponteiro lst) devolve inteiro_64:
         i = i + 1
     devolver s
 
+função __lista_arc_nova(inteiro_64 cap) devolve ponteiro:
+    se cap menor_que 8:
+        cap = 8
+    ponteiro lst = alocar_memória(40)
+    se lst igual 0:
+        devolver 0
+    ponteiro dados = alocar_memória(cap * 8)
+    se dados igual 0:
+        libertar_memória(lst)
+        devolver 0
+    lst[0] = 1
+    lst[1] = 4
+    lst[2] = 0
+    lst[3] = cap
+    lst[4] = dados
+    devolver lst
+
+função __lista_arc_adicionar(ponteiro lst, ponteiro val) devolve vazio:
+    se lst igual 0:
+        devolver
+    ponteiro retido = __arc_reter(val)
+    inteiro_64 comp = lst[2]
+    inteiro_64 cap = lst[3]
+    ponteiro dados = __ler_ponteiro(lst, 4)
+    se comp maior_ou_igual cap:
+        inteiro_64 nova_cap = cap * 2
+        ponteiro novos = alocar_memória(nova_cap * 8)
+        se novos igual 0:
+            devolver
+        inteiro_64 i = 0
+        enquanto i menor_que comp:
+            novos[i] = dados[i]
+            i = i + 1
+        libertar_memória(dados)
+        lst[3] = nova_cap
+        lst[4] = novos
+        dados = novos
+    dados[comp] = retido
+    lst[2] = comp + 1
+
+função __lista_arc_obter(ponteiro lst, inteiro_64 i) devolve ponteiro:
+    se lst igual 0:
+        devolver 0
+    se i menor_que 0 ou i maior_ou_igual lst[2]:
+        devolver 0
+    ponteiro dados = __ler_ponteiro(lst, 4)
+    devolver __ler_ponteiro(dados, i)
+
+função __lista_arc_definir(ponteiro lst, inteiro_64 i, ponteiro val) devolve vazio:
+    se lst igual 0:
+        devolver
+    se i menor_que 0 ou i maior_ou_igual lst[2]:
+        devolver
+    ponteiro retido = __arc_reter(val)
+    ponteiro dados = __ler_ponteiro(lst, 4)
+    __arc_libertar(__ler_ponteiro(dados, i))
+    dados[i] = retido
+
+função __lista_arc_remover_ultimo(ponteiro lst) devolve ponteiro:
+    se lst igual 0:
+        devolver 0
+    inteiro_64 comp = lst[2]
+    se comp menor_ou_igual 0:
+        devolver 0
+    comp = comp - 1
+    lst[2] = comp
+    ponteiro dados = __ler_ponteiro(lst, 4)
+    devolver __ler_ponteiro(dados, comp)
+
 função __dic_novo(inteiro_64 cap) devolve ponteiro:
     se cap menor_que 8:
         cap = 8
