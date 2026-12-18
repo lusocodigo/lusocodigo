@@ -166,3 +166,14 @@ Literais inteiros fora do intervalo do tipo de destino geram `ErroTipo` em tempo
 - `padrão/texto.luso`: `texto_vazio`, `começa_com`, `termina_com`, `contar_caractere`, `repetir_texto`.
 - `padrão/formatacao.luso`: `escrever_inteiro`, `escrever_inteiro_linha`, `escrever_decimal_2`, `escrever_decimal_linha`, `escrever_separador`.
 - Embutidas no Nível 3 (`FUNCOES_PADRAO_N3` em `fonte/lusocodigo/nucleo/nivel3/verificador_n3.py`): `comprimento`, `comprimento_octetos`, `adicionar`, `remover_último`, `somar_lista`, `contém_chave`, `caractere_em`, `concatenar`, `textos_iguais`, `contagem_referências`, `máximo`, `mínimo`, `valor_absoluto`, `escrever`, `escrever_linha`, `ler_linha`, `inteiro_para_texto`, `decimal_para_texto`, `para_decimal`, `para_inteiro`.
+
+---
+
+## 8. Limitações Conhecidas (Pré-lançamento `0.3.0`)
+
+O **LusoCódigo** encontra-se em fase experimental (`0.x`). As seguintes limitações aplicam-se à versão `0.3.0` e estão planeadas para evolução antes da versão `1.0.0`:
+
+- **Dicionários ainda não genéricos nos valores:** o tipo `dicionário` aceita chaves inteiras ou `texto`, mas os valores armazenados continuam limitados a inteiros de 64 dígitos binários (`inteiro_64`). O suporte a `dicionário[Chave, Valor]` com objetos geridos por contagem automática de referências encontra-se em desenvolvimento.
+- **Cobertura desigual por arquitetura entre níveis:** as seis arquiteturas (`x86_64`, `arm64`, `riscv64`, `avr`, `z80`, `mos6502`) são suportadas nos níveis de montagem (`0.1` a `1`), enquanto o código de execução dos Níveis 2 e 3 visa as arquiteturas de 64 dígitos binários (`x86_64`, `arm64`, `riscv64`).
+- **Estabilidade de pré-lançamento:** até à versão `1.0.0`, a sintaxe, os nomes internos de módulos e os formatos auxiliares podem evoluir sem compromisso de retrocompatibilidade.
+- **Validação cruzada externa opcional:** os testes de desmontagem com `objdump` ou `llvm-objdump` para `arm64`, `riscv64` e `avr` dependem da disponibilidade das ferramentas externas no sistema anfitrião.

@@ -222,7 +222,8 @@ pytest -q
 ## Documentação Adicional
 
 - [Manual do Iniciante (`MANUAL_INICIANTE.md`)](documentacao/MANUAL_INICIANTE.md) — Guia passo a passo para iniciantes (com configuração de terminal Windows, biblioteca padrão, Raio-X e exercícios resolvidos).
-- [Especificação Formal (`ESPECIFICACAO.md`)](documentacao/ESPECIFICACAO.md) — Gramática formal, tipos, contagem automática de referências e contrato das tabelas estruturadas.
+- [Especificação Formal (`ESPECIFICACAO.md`)](documentacao/ESPECIFICACAO.md) — Gramática formal, tipos, contagem automática de referências, contrato das tabelas estruturadas e [limitações conhecidas (`0.3.0`)](documentacao/ESPECIFICACAO.md#8-limitações-conhecidas-pré-lançamento-030).
+- [Exemplo de Referência Nível 3 (`nivel3_gestor_tarefas.luso`)](exemplos/nivel3_gestor_tarefas.luso) — Gestor de tarefas completo com `estrutura`, `lista[Tarefa]`, `fraco`, `para_cada` e relatório formatado.
 - [Visão Institucional e Sustentabilidade (`VISAO_INSTITUCIONAL.md`)](documentacao/VISAO_INSTITUCIONAL.md) — Missão lusófona, transparência sobre a origem com IA e plano de sustentabilidade.
 - [Guia de Contribuição (`CONTRIBUTING.md`)](CONTRIBUTING.md) — Princípios de engenharia, fluxo de contribuição e como adicionar arquiteturas ou instruções.
 - [Regras para Agentes de Inteligência Artificial (`AGENTS.md`)](AGENTS.md) — Regras obrigatórias de comportamento, arquitetura, verificação e Pedidos de Integração para IAs.

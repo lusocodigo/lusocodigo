@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import subprocess
+import sys
 from pathlib import Path
 
+from lusocodigo.empacotadores.executavel_windows import gravar_pe_executavel
 from lusocodigo.nucleo.erros import ErroLexico, formatar_erro_com_contexto
 from lusocodigo.nucleo.nivel3 import compilar_ficheiro_nivel3
 from lusocodigo.nucleo.simulador import simular_codigo_nivel3
-from lusocodigo.nucleo.tabela import carregar_tabela_arquivo
+from lusocodigo.nucleo.tabela import TabelaArquitetura, carregar_tabela_arquivo
 from lusocodigo.nucleo.recursos import obter_diretorio_tabelas
 
 
@@ -82,3 +85,25 @@ def test_formatar_erro_com_contexto() -> None:
     assert "teste.luso:1:" in texto
     assert "1 | funcao principal() -> inteiro_64:" in texto
     assert "^" in texto
+
+
+def test_exemplo_referencia_gestor_tarefas_nivel3(
+    diretorio_raiz: Path,
+    tmp_path: Path,
+    tabela_x86_64: TabelaArquitetura,
+) -> None:
+    exemplo = diretorio_raiz / "exemplos" / "nivel3_gestor_tarefas.luso"
+    assert exemplo.is_file()
+    res = compilar_ficheiro_nivel3(exemplo, tabela_x86_64)
+    assert "principal" in res.simbolos
+
+    exe = tmp_path / "gestor_tarefas.exe"
+    gravar_pe_executavel(res, exe, ponto_entrada_simbolo="__inicio_lusocodigo")
+    assert exe.read_bytes()[:2] == b"MZ"
+    if sys.platform == "win32":
+        proc = subprocess.run([str(exe)], capture_output=True, text=True, timeout=15)
+        assert proc.returncode == 0
+        assert "Quadro: LusoCodigo v0.3.0" in proc.stdout
+        assert "Pendentes: 3" in proc.stdout
+        assert "Peso total pendente: 14" in proc.stdout
+        assert "Tarefas urgentes (prioridade >= 4): 3" in proc.stdout
