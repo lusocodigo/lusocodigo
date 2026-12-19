@@ -101,9 +101,9 @@ def test_exemplo_referencia_gestor_tarefas_nivel3(
     gravar_pe_executavel(res, exe, ponto_entrada_simbolo="__inicio_lusocodigo")
     assert exe.read_bytes()[:2] == b"MZ"
     if sys.platform == "win32":
-        proc = subprocess.run([str(exe)], capture_output=True, text=True, timeout=15)
+        proc = subprocess.run([str(exe)], capture_output=True, text=True, encoding="utf-8", timeout=15)
         assert proc.returncode == 0
-        assert "Quadro: LusoCodigo v0.3.0" in proc.stdout
+        assert "Quadro: LusoCódigo v0.3.0" in proc.stdout
         assert "Pendentes: 3" in proc.stdout
         assert "Peso total pendente: 14" in proc.stdout
         assert "Tarefas urgentes (prioridade >= 4): 3" in proc.stdout

@@ -3,10 +3,10 @@
 ; referências fracas seguras (fraco Quadro), iteração para_cada e formatação.
 
 estrutura Tarefa:
-    inteiro_64 codigo
-    texto titulo
+    inteiro_64 código
+    texto título
     inteiro_64 prioridade
-    inteiro_64 concluida
+    inteiro_64 concluída
     fraco Quadro quadro
 
 estrutura Quadro:
@@ -17,63 +17,63 @@ função criar_quadro(texto nome) devolve Quadro:
     lista[Tarefa] lista_inicial = []
     devolver Quadro(nome, lista_inicial)
 
-função registar_tarefa(Quadro q, inteiro_64 codigo, texto titulo, inteiro_64 prioridade) devolve Tarefa:
-    Tarefa t = Tarefa(codigo, titulo, prioridade, 0, q)
+função registar_tarefa(Quadro q, inteiro_64 código, texto título, inteiro_64 prioridade) devolve Tarefa:
+    Tarefa t = Tarefa(código, título, prioridade, 0, q)
     adicionar(q.tarefas, t)
     devolver t
 
-função concluir_tarefa(Quadro q, inteiro_64 codigo) devolve inteiro_64:
+função concluir_tarefa(Quadro q, inteiro_64 código) devolve inteiro_64:
     para_cada Tarefa t em q.tarefas:
-        se t.codigo igual codigo:
-            t.concluida = 1
+        se t.código igual código:
+            t.concluída = 1
             devolver 1
     devolver 0
 
 função contar_pendentes(Quadro q) devolve inteiro_64:
     inteiro_64 total = 0
     para_cada Tarefa t em q.tarefas:
-        se t.concluida igual 0:
+        se t.concluída igual 0:
             total = total + 1
     devolver total
 
-função contar_concluidas(Quadro q) devolve inteiro_64:
+função contar_concluídas(Quadro q) devolve inteiro_64:
     inteiro_64 total = 0
     para_cada Tarefa t em q.tarefas:
-        se t.concluida igual 1:
+        se t.concluída igual 1:
             total = total + 1
     devolver total
 
 função somar_prioridades_pendentes(Quadro q) devolve inteiro_64:
     inteiro_64 soma = 0
     para_cada Tarefa t em q.tarefas:
-        se t.concluida igual 0:
+        se t.concluída igual 0:
             soma = soma + t.prioridade
     devolver soma
 
-função filtrar_por_prioridade_minima(Quadro q, inteiro_64 minima) devolve lista[Tarefa]:
+função filtrar_por_prioridade_minima(Quadro q, inteiro_64 mínima) devolve lista[Tarefa]:
     lista[Tarefa] resultado = []
     para_cada Tarefa t em q.tarefas:
-        se t.concluida igual 0 e t.prioridade maior_ou_igual minima:
+        se t.concluída igual 0 e t.prioridade maior_ou_igual mínima:
             adicionar(resultado, t)
     devolver resultado
 
 função texto_estado(Tarefa t) devolve texto:
-    se t.concluida igual 1:
-        devolver "[CONCLUIDA]"
+    se t.concluída igual 1:
+        devolver "[CONCLUÍDA]"
     devolver "[PENDENTE]"
 
 função imprimir_tarefa(Tarefa t) devolve vazio:
-    texto linha = "  #" + inteiro_para_texto(t.codigo) + " "
+    texto linha = "  #" + inteiro_para_texto(t.código) + " "
     linha = linha + texto_estado(t) + " "
     linha = linha + "(P" + inteiro_para_texto(t.prioridade) + ") "
-    linha = linha + t.titulo
+    linha = linha + t.título
     escrever_linha(linha)
 
 função imprimir_relatorio(Quadro q) devolve vazio:
     escrever_linha("==========================================")
     escrever_linha("Quadro: " + q.nome)
     escrever_linha("Total de tarefas: " + inteiro_para_texto(comprimento(q.tarefas)))
-    escrever_linha("Concluidas: " + inteiro_para_texto(contar_concluidas(q)))
+    escrever_linha("Concluídas: " + inteiro_para_texto(contar_concluídas(q)))
     escrever_linha("Pendentes: " + inteiro_para_texto(contar_pendentes(q)))
     escrever_linha("Peso total pendente: " + inteiro_para_texto(somar_prioridades_pendentes(q)))
     escrever_linha("------------------------------------------")
@@ -81,19 +81,19 @@ função imprimir_relatorio(Quadro q) devolve vazio:
         imprimir_tarefa(t)
     escrever_linha("==========================================")
 
-função imprimir_urgentes(Quadro q, inteiro_64 minima) devolve vazio:
-    lista[Tarefa] urgentes = filtrar_por_prioridade_minima(q, minima)
-    escrever_linha("Tarefas urgentes (prioridade >= " + inteiro_para_texto(minima) + "): " + inteiro_para_texto(comprimento(urgentes)))
+função imprimir_urgentes(Quadro q, inteiro_64 mínima) devolve vazio:
+    lista[Tarefa] urgentes = filtrar_por_prioridade_minima(q, mínima)
+    escrever_linha("Tarefas urgentes (prioridade >= " + inteiro_para_texto(mínima) + "): " + inteiro_para_texto(comprimento(urgentes)))
     para_cada Tarefa u em urgentes:
         imprimir_tarefa(u)
 
 função principal devolve inteiro_64:
-    Quadro projeto = criar_quadro("LusoCodigo v0.3.0")
+    Quadro projeto = criar_quadro("LusoCódigo v0.3.0")
 
-    Tarefa t1 = registar_tarefa(projeto, 1, "Rever especificacao da linguagem", 3)
-    registar_tarefa(projeto, 2, "Preparar exercicios para alunos", 5)
-    registar_tarefa(projeto, 3, "Validar compilacao em Linux ARM64", 4)
-    registar_tarefa(projeto, 4, "Escrever notas de lancamento", 2)
+    Tarefa t1 = registar_tarefa(projeto, 1, "Rever especificação da linguagem", 3)
+    registar_tarefa(projeto, 2, "Preparar exercícios para alunos", 5)
+    registar_tarefa(projeto, 3, "Validar compilação em Linux ARM64", 4)
+    registar_tarefa(projeto, 4, "Escrever notas de lançamento", 2)
     registar_tarefa(projeto, 5, "Publicar pacote no PyPI", 5)
 
     concluir_tarefa(projeto, 1)

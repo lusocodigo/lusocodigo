@@ -9,7 +9,7 @@ Além da extensão oficial em [extensao_editor/](../extensao_editor/README.md) (
 | **JetBrains (PyCharm, IntelliJ IDEA, CLion)** | [jetbrains/](jetbrains/README.md) | Importação direta da gramática TextMate de `extensao_editor/` | Ligação ao `lusocodigo-editor` via extensão LSP4IJ |
 | **Helix** | [helix/](helix/README.md) | Regras de realce configuráveis | Suporte nativo em `languages.toml` com formatação automática |
 | **Zed** | [zed/](zed/README.md) | Extensão base (`extension.toml` + `config.toml`) | Ligação ao `lusocodigo-editor` via protocolo de editor |
-| **Sublime Text** | [sublime/](sublime/README.md) | Definições de tabulação e comentários `;` | Ligação ao `lusocodigo-editor` via pacote LSP |
+| **Sublime Text** | [sublime/](sublime/README.md) | Definições de tabulação e comentários `;` | Ligação ao `lusocodigo-editor` via pacote de protocolo de servidor de linguagem (*LSP*) |
 
 ## Pré-requisito Comum
 

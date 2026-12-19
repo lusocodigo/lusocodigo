@@ -144,7 +144,7 @@ estrutura Produto:
     decimal preco_unitario
 ```
 
-Veja também [nivel2_fibonacci.luso](exemplos/nivel2_fibonacci.luso), [nivel2_estatisticas_memoria.luso](exemplos/nivel2_estatisticas_memoria.luso), [nivel3_ola_mundo.luso](exemplos/nivel3_ola_mundo.luso), [nivel3_gestor_energia_solar.luso](exemplos/nivel3_gestor_energia_solar.luso) e [nivel3_frota_mobilidade_eletrica.luso](exemplos/nivel3_frota_mobilidade_eletrica.luso).
+Veja também [nivel2_fibonacci.luso](exemplos/nivel2_fibonacci.luso), [nivel2_estatisticas_memoria.luso](exemplos/nivel2_estatisticas_memoria.luso), [nivel3_ola_mundo.luso](exemplos/nivel3_ola_mundo.luso), [nivel3_gestor_tarefas.luso](exemplos/nivel3_gestor_tarefas.luso), [nivel3_gestor_energia_solar.luso](exemplos/nivel3_gestor_energia_solar.luso) e [nivel3_frota_mobilidade_eletrica.luso](exemplos/nivel3_frota_mobilidade_eletrica.luso).
 
 ---
 
