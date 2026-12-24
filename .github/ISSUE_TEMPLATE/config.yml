@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Discussões da Comunidade (GitHub)
+    url: https://github.com/lusocodigo/lusocodigo/discussions
+    about: Faz perguntas, partilha ideias de aprendizagem, sugestões ou apresenta-te à comunidade.
+  - name: Comunidade no Discord
+    url: https://discord.gg/ZHUwz3UFt9
+    about: Conversa em tempo real com outros estudantes, docentes e contribuidores do LusoCódigo.
+  - name: Política de Segurança
+    url: https://github.com/lusocodigo/lusocodigo/security/policy
+    about: Comunica vulnerabilidades de segurança em privado para seguranca@lusocodigo.org (não abras registos públicos).

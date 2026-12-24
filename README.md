@@ -233,6 +233,17 @@ pytest -q
 
 ---
 
+## Comunidade e Canais Oficiais
+
+- **Página Oficial e Guia para Iniciantes:** [lusocodigo.org](https://lusocodigo.org)
+- **Discussões no GitHub (*Discussions*):** [github.com/lusocodigo/lusocodigo/discussions](https://github.com/lusocodigo/lusocodigo/discussions) — perguntas, apresentações, ideias e apoio a docentes
+- **Registos Abertos (*Issues*):** [Primeiros contributos (`good first issue`)](https://github.com/lusocodigo/lusocodigo/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+- **Discord da Comunidade:** [discord.gg/ZHUwz3UFt9](https://discord.gg/ZHUwz3UFt9)
+- **Redes Sociais:** [X (`@Lusocodigo`)](https://x.com/Lusocodigo) · [Bluesky (`@lusocodigo.bsky.social`)](https://bsky.app/profile/lusocodigo.bsky.social) · [TikTok (`@lusocodigo`)](https://www.tiktok.com/@lusocodigo)
+- **Contacto Institucional:** `geral@lusocodigo.org`
+
+---
+
 ## Licença
 
 Distribuído sob a **Licença MIT** ([LICENSE](LICENSE)).
