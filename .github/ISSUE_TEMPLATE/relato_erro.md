@@ -22,4 +22,4 @@ lusocodigo ...
 ## Ambiente
 - Sistema operativo: (por exemplo, Windows 11, Ubuntu 24.04, macOS)
 - Versão do Python: (por exemplo, 3.12 ou 3.15)
-- Versão do LusoCódigo: (por exemplo, 0.4.1)
+- Versão do LusoCódigo: (por exemplo, 0.4.2)

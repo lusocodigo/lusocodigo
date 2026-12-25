@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lusocodigo"
-version = "0.4.1"
+version = "0.4.2"
 description = "LusoCódigo (.luso): compilador multinível em Português Clássico e rigoroso com tabelas externas de arquiteturas."
 readme = "README.md"
 license = "MIT"

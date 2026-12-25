@@ -4,6 +4,12 @@ Este ficheiro documenta as alterações relevantes do **LusoCódigo**.
 
 > **Nota de pré-lançamento:** o projeto encontra-se em fase experimental (`0.x`) até atingir estabilidade plena na versão `1.0.0`. Até lá, a sintaxe e a organização interna podem evoluir sem compromisso de retrocompatibilidade.
 
+## [0.4.2] — 2026-12-25
+
+### Alterado e Corrigido
+- **Relógio em tempo real em Windows, Linux e macOS:** sincronização de `sistema_esperar_milissegundos` ao relógio real em todas as plataformas (`timeBeginPeriod(1)` + `timeGetTime()` no Windows, `clock_gettime` monotónico no Linux e `gettimeofday` no macOS), eliminando a lentidão nos temporizadores dos jogos 2D.
+- **Encerramento limpo do áudio em Windows e Linux:** expiração automática por nota (`expira_ms`), silenciamento imediato ao fechar a janela ou sair por `Esc` e encerramento dos canais `WINMM.dll` antes da libertação da arena em `__inicio_lusocodigo`; no Linux, fecho automático do canal `paplay`/`aplay` e mapeamento completo das teclas `S`, `M`, `1`, `2`, `,`, `.` e `Enter`.
+
 ## [0.4.1] — 2026-12-25
 
 ### Alterado e Corrigido

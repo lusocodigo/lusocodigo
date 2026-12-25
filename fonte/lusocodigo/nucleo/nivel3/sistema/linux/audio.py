@@ -105,10 +105,20 @@ função __linux_iniciar_som devolve inteiro_64:
     __linux_chamada_3(3, fd_r, 0, 0)
     __linux_chamada_3(72, fd_w, 4, 2048)
     est[0] = fd_w
+    est[2] = pid
     devolver fd_w
+
+função __linux_fechar_som devolve vazio:
+    ponteiro est = __linux_numero_endereco(6291712)
+    se est[0] maior_que 0:
+        __linux_chamada_3(3, est[0], 0, 0)
+    est[0] = -1
+    est[1] = 0
+    est[2] = 0
 
 função __som_tocar(inteiro_64 freq_hz, inteiro_64 dur_ms) devolve vazio:
     se freq_hz menor_ou_igual 0 ou dur_ms menor_ou_igual 0:
+        __linux_fechar_som()
         devolver
     inteiro_64 fd = __linux_iniciar_som()
     se fd menor_ou_igual 0:

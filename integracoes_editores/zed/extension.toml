@@ -1,6 +1,6 @@
 id = "lusocodigo"
 name = "LusoCódigo"
-version = "0.4.1"
+version = "0.4.2"
 schema_version = 1
 authors = ["Comunidade LusoCódigo"]
 description = "Suporte oficial à linguagem LusoCódigo (.luso) com coloração e servidor de linguagem."

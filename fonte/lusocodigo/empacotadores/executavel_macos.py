@@ -134,6 +134,7 @@ def _construir_chained_fixups_grafico(
         (3, b"_CGContextDrawImage\x00"),
         (3, b"_CGImageRelease\x00"),
         (3, b"_CGDataProviderRelease\x00"),
+        (1, b"_gettimeofday\x00"),
     ]
 
     # Segmento __DATA (1 página): os primeiros 8 slots de 8 octetos contêm ponteiros encadeados de ligação (bind).

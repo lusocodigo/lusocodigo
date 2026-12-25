@@ -326,9 +326,32 @@ função __tecla_premida(inteiro_64 codigo) devolve booleano:
     ponteiro got = __macos_tabela_global()
     devolver __ler_byte(got, 128 + codigo) diferente 0
 
+função __macos_tempo_atual_ms devolve inteiro_64:
+    ponteiro got = __macos_tabela_global()
+    ponteiro tv = alocar_memória(16)
+    tv[0] = 0
+    tv[1] = 0
+    __macos_chamar_2(got[10], __macos_endereco_numero(tv), 0)
+    inteiro_64 seg = tv[0]
+    inteiro_64 useg = tv[1] e_bit 4294967295
+    libertar_memória(tv)
+    devolver seg * 1000 + useg / 1000
+
 função __esperar_milissegundos(inteiro_64 ms) devolve vazio:
     se ms menor_ou_igual 0:
         devolver
     ponteiro got = __macos_tabela_global()
-    __macos_chamar_1(got[0], ms * 1000)
+    inteiro_64 agora = __macos_tempo_atual_ms()
+    inteiro_64 ultimo = got[15]
+    inteiro_64 esperar = ms
+    se ultimo diferente 0:
+        inteiro_64 decorrido = agora - ultimo
+        se decorrido menor_que ms e decorrido maior_ou_igual 0:
+            esperar = ms - decorrido
+        se_não:
+            esperar = 0
+    se esperar maior_que 0:
+        __macos_chamar_1(got[0], esperar * 1000)
+        agora = __macos_tempo_atual_ms()
+    got[15] = agora
 """.strip()

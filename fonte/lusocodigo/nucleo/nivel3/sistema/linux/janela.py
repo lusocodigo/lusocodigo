@@ -90,6 +90,20 @@ função __linux_tecla_virtual(inteiro_64 kc) devolve inteiro_64:
         devolver 82
     se kc igual 50 ou kc igual 62:
         devolver 16
+    se kc igual 39:
+        devolver 83
+    se kc igual 58:
+        devolver 77
+    se kc igual 10:
+        devolver 49
+    se kc igual 11:
+        devolver 50
+    se kc igual 59:
+        devolver 188
+    se kc igual 60:
+        devolver 190
+    se kc igual 36:
+        devolver 13
     devolver 0
 
 função __janela_criar(ponteiro titulo_txt, inteiro_64 largura, inteiro_64 altura, inteiro_64 escala) devolve ponteiro:
@@ -265,6 +279,8 @@ função __janela_ativa(ponteiro j) devolve booleano:
                 __gravar_byte(teclas_base, vk, estado_t)
         se_não_se tipo igual 17 ou tipo igual 33:
             j[7] = 0
+    se j[7] igual 0:
+        __linux_fechar_som()
     devolver j[7] diferente 0
 
 função __janela_limpar(ponteiro j, inteiro_64 cor) devolve vazio:
@@ -370,12 +386,34 @@ função __tecla_premida(inteiro_64 codigo) devolve booleano:
     ponteiro teclas_base = __linux_numero_endereco(6291456)
     devolver __ler_byte(teclas_base, codigo) diferente 0
 
+função __linux_tempo_atual_ms devolve inteiro_64:
+    ponteiro ts = alocar_memória(16)
+    ts[0] = 0
+    ts[1] = 0
+    __linux_chamada_3(228, 1, __linux_deslocar_endereco(ts, 0), 0)
+    inteiro_64 ms = ts[0] * 1000 + ts[1] / 1000000
+    libertar_memória(ts)
+    devolver ms
+
 função __esperar_milissegundos(inteiro_64 ms) devolve vazio:
     se ms menor_ou_igual 0:
         devolver
-    ponteiro ts = alocar_memória(16)
-    ts[0] = ms / 1000
-    ts[1] = (ms resto 1000) * 1000000
-    __linux_chamada_3(35, __linux_deslocar_endereco(ts, 0), 0, 0)
-    libertar_memória(ts)
+    ponteiro est = __linux_numero_endereco(6291712)
+    inteiro_64 agora = __linux_tempo_atual_ms()
+    inteiro_64 ultimo = est[3]
+    inteiro_64 esperar = ms
+    se ultimo diferente 0:
+        inteiro_64 decorrido = agora - ultimo
+        se decorrido menor_que ms e decorrido maior_ou_igual 0:
+            esperar = ms - decorrido
+        se_não:
+            esperar = 0
+    se esperar maior_que 0:
+        ponteiro ts = alocar_memória(16)
+        ts[0] = esperar / 1000
+        ts[1] = (esperar resto 1000) * 1000000
+        __linux_chamada_3(35, __linux_deslocar_endereco(ts, 0), 0, 0)
+        libertar_memória(ts)
+        agora = __linux_tempo_atual_ms()
+    est[3] = agora
 """.strip()

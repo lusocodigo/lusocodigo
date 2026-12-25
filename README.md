@@ -7,7 +7,7 @@
 [![Integração Contínua](https://github.com/lusocodigo/lusocodigo/actions/workflows/ci.yml/badge.svg)](https://github.com/lusocodigo/lusocodigo/actions/workflows/ci.yml)
 [![Página Oficial](https://img.shields.io/badge/página-lusocodigo.org-0d9488)](https://lusocodigo.org)
 [![PyPI](https://img.shields.io/pypi/v/lusocodigo?label=PyPI&color=0d9488)](https://pypi.org/project/lusocodigo/)
-[![Versão](https://img.shields.io/badge/versão-0.4.1-blue)](CHANGELOG.md)
+[![Versão](https://img.shields.io/badge/versão-0.4.2-blue)](CHANGELOG.md)
 [![Python](https://img.shields.io/badge/python-%3E%3D3.12-blue)](pyproject.toml)
 [![Licença MIT](https://img.shields.io/badge/licença-MIT-green)](LICENSE)
 
@@ -15,7 +15,7 @@
 
 O **LusoCódigo** foi criado para remover a barreira do inglês para quem está a dar os primeiros passos na programação e, ao mesmo tempo, oferecer um compilador multinível completo para estudantes, docentes e engenheiros: podes começar a escrever programas simples e legíveis em LusoCódigo (linguagem 100% Português, Nível 3) e, quando quiseres, explorar exatamente como o processador funciona por dentro (até ao binário literal no Nível 0.1) — com tabelas externas de arquiteturas e **zero dependências externas em tempo de execução**.
 
-> **Estado do Projeto (`0.4.1` — pré-lançamento experimental):** a arquitetura central, a extensão de editor e os seis alvos de processador estão funcionais e validados em Integração Contínua (Ubuntu, Windows e macOS). Até à versão `1.0.0`, a sintaxe e os módulos internos podem evoluir sem compromisso de retrocompatibilidade. Consulta o [Registo de Alterações](CHANGELOG.md).
+> **Estado do Projeto (`0.4.2` — pré-lançamento experimental):** a arquitetura central, a extensão de editor e os seis alvos de processador estão funcionais e validados em Integração Contínua (Ubuntu, Windows e macOS). Até à versão `1.0.0`, a sintaxe e os módulos internos podem evoluir sem compromisso de retrocompatibilidade. Consulta o [Registo de Alterações](CHANGELOG.md).
 
 ---
 
@@ -173,9 +173,9 @@ A pasta `extensao_editor/` contém a extensão oficial para **Visual Studio Code
 cd extensao_editor
 npm install
 npm run empacotar
-code --install-extension lusocodigo-editor-0.4.1.vsix --force
+code --install-extension lusocodigo-editor-0.4.2.vsix --force
 # Ou no Antigravity IDE:
-antigravity-ide --install-extension lusocodigo-editor-0.4.1.vsix --force
+antigravity-ide --install-extension lusocodigo-editor-0.4.2.vsix --force
 ```
 
 Para **Neovim**, **JetBrains** (PyCharm, IntelliJ IDEA, CLion), **Helix**, **Zed** e **Sublime Text**, consulta as integrações prontas em [integracoes_editores/](integracoes_editores/README.md).
@@ -224,7 +224,7 @@ pytest -q
 ## Documentação Adicional
 
 - [Manual do Iniciante (`MANUAL_INICIANTE.md`)](documentacao/MANUAL_INICIANTE.md) — Guia passo a passo para iniciantes (com configuração de terminal Windows, biblioteca padrão, Raio-X e exercícios resolvidos).
-- [Especificação Formal (`ESPECIFICACAO.md`)](documentacao/ESPECIFICACAO.md) — Gramática formal, tipos, contagem automática de referências, contrato das tabelas estruturadas e [limitações conhecidas (`0.4.1`)](documentacao/ESPECIFICACAO.md#8-limitações-conhecidas-pré-lançamento-041).
+- [Especificação Formal (`ESPECIFICACAO.md`)](documentacao/ESPECIFICACAO.md) — Gramática formal, tipos, contagem automática de referências, contrato das tabelas estruturadas e [limitações conhecidas (`0.4.2`)](documentacao/ESPECIFICACAO.md#8-limitações-conhecidas-pré-lançamento-042).
 - [Exemplo de Referência Nível 3 (`nivel3_gestor_tarefas.luso`)](exemplos/nivel3_gestor_tarefas.luso) — Gestor de tarefas completo com `estrutura`, `lista[Tarefa]`, `fraco`, `para_cada` e relatório formatado.
 - [Visão Institucional e Sustentabilidade (`VISAO_INSTITUCIONAL.md`)](documentacao/VISAO_INSTITUCIONAL.md) — Missão lusófona, transparência sobre a origem com IA e plano de sustentabilidade.
 - [Guia de Contribuição (`CONTRIBUTING.md`)](CONTRIBUTING.md) — Princípios de engenharia, fluxo de contribuição e como adicionar arquiteturas ou instruções.

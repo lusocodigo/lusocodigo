@@ -20,13 +20,13 @@ O pacote Python **LusoCódigo** deve estar instalado no sistema (`python -m pip 
 cd extensao_editor
 npm install
 npm run empacotar
-code --install-extension lusocodigo-editor-0.4.1.vsix --force
+code --install-extension lusocodigo-editor-0.4.2.vsix --force
 ```
 
 Para o **Antigravity IDE**, usa o mesmo ficheiro `.vsix` através do menu **Extensões → `...` → Instalar a partir de ficheiro de extensão (`.vsix`)** ou pela linha de comandos:
 
 ```powershell
-antigravity-ide --install-extension extensao_editor\lusocodigo-editor-0.4.1.vsix --force
+antigravity-ide --install-extension extensao_editor\lusocodigo-editor-0.4.2.vsix --force
 ```
 
 ## Definições disponíveis
