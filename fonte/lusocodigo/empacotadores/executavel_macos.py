@@ -112,10 +112,92 @@ def _construir_assinatura_adhoc(
     return super_blob.ljust(alinhar(len(super_blob), 16), b"\x00")
 
 
+_DYLD_CHAINED_PTR_64 = 2
+_MARCADOR_MACHO_DATA = 0x4C55534F4D414300  # "LUSOMAC\0"
+
+
+def _construir_chained_fixups_grafico(
+    alinhamento_pagina: int,
+    vmsize_text: int,
+    offset_data_fixup_rebase: int | None,
+) -> tuple[bytes, bytes]:
+    """Constrói LC_DYLD_CHAINED_FIXUPS e o conteúdo inicial do segmento __DATA para gráficos 2D no macOS."""
+    # 8 símbolos importados: (lib_ordinal 1..4, nome_c)
+    importacoes: list[tuple[int, bytes]] = [
+        (1, b"_usleep\x00"),
+        (2, b"_objc_getClass\x00"),
+        (2, b"_sel_registerName\x00"),
+        (2, b"_objc_msgSend\x00"),
+        (3, b"_CGColorSpaceCreateDeviceRGB\x00"),
+        (3, b"_CGDataProviderCreateWithData\x00"),
+        (3, b"_CGImageCreate\x00"),
+        (3, b"_CGContextDrawImage\x00"),
+        (3, b"_CGImageRelease\x00"),
+        (3, b"_CGDataProviderRelease\x00"),
+    ]
+
+    # Segmento __DATA (1 página): os primeiros 8 slots de 8 octetos contêm ponteiros encadeados de ligação (bind).
+    data_bytes = bytearray(alinhamento_pagina)
+    for idx in range(len(importacoes)):
+        nxt = 2 if idx < len(importacoes) - 1 else 0
+        # dyld_chained_ptr_64_bind: bit63=1 (bind), bits51..62=next, bits0..23=ordinal
+        val = (1 << 63) | (nxt << 51) | idx
+        struct.pack_into("<Q", data_bytes, idx * 8, val)
+
+    # Tabela de nomes de símbolos e entradas dyld_chained_import (4 octetos cada).
+    syms_pool = bytearray()
+    imports_tbl = bytearray()
+    for lib_ord, nome in importacoes:
+        name_off = len(syms_pool)
+        syms_pool.extend(nome)
+        # lib_ordinal (8 bits) | weak_import (1 bit) | name_offset (23 bits)
+        entry = (lib_ord & 0xFF) | ((name_off & 0x7FFFFF) << 9)
+        imports_tbl.extend(struct.pack("<I", entry))
+
+    # dyld_chained_starts_in_image: seg_count=4 (__PAGEZERO, __TEXT, __DATA, __LINKEDIT)
+    seg_info_0 = struct.pack("<IIII", 4, 0, 0, 0)  # placeholder; será preenchido com offsets exatos
+    # dyld_chained_starts_in_segment para __DATA (24 octetos + 2 octetos de page_start)
+    seg_data_hdr = struct.pack(
+        "<IHHQIIHH",
+        24,                 # size
+        alinhamento_pagina, # page_size
+        _DYLD_CHAINED_PTR_64,
+        vmsize_text,        # segment_offset
+        0,                  # max_valid_pointer
+        1,                  # page_count
+        0,                  # page_start[0] = offset 0
+        0,                  # padding
+    )
+    seg_starts_blob = bytearray(struct.pack("<IIIII", 4, 0, 0, 20, 0)) + seg_data_hdr
+    # Alinha starts_blob a 4 octetos
+    while len(seg_starts_blob) % 4 != 0:
+        seg_starts_blob.append(0)
+
+    starts_offset = 28
+    imports_offset = starts_offset + len(seg_starts_blob)
+    symbols_offset = imports_offset + len(imports_tbl)
+
+    header = struct.pack(
+        "<7I",
+        0,              # fixups_version
+        starts_offset,
+        imports_offset,
+        symbols_offset,
+        len(importacoes),
+        1,              # DYLD_CHAINED_IMPORT
+        0,              # symbols_format
+    )
+    fixups = header + bytes(seg_starts_blob) + bytes(imports_tbl) + bytes(syms_pool)
+    while len(fixups) % 8 != 0:
+        fixups += b"\x00"
+    return fixups, bytes(data_bytes)
+
+
 def empacotar_macho64_executavel(
     resultado: ResultadoBinario,
     ponto_entrada_simbolo: str | None = None,
     abi: str | ConvencaoChamadaABI | None = None,
+    com_importacoes_graficas: bool | None = None,
 ) -> bytes:
     """Empacota código máquina de 64 dígitos binários num executável no Formato de Objeto Mach (formato macOS 64-bit) compatível com macOS."""
     if not resultado.codigo:
@@ -146,40 +228,74 @@ def empacotar_macho64_executavel(
                 f"Deslocamento inválido ({offset_entrada}) para '{ponto_entrada_simbolo}'."
             )
 
-    # Caminhos do ligador dinâmico e da biblioteca padrão do sistema no macOS.
+    # Deteta automaticamente se o programa usa janela 2D nativa (AppKit e CoreGraphics).
+    if com_importacoes_graficas is None:
+        com_importacoes_graficas = (
+            "__janela_criar" in resultado.simbolos
+            or "__tecla_premida" in resultado.simbolos
+            or "__esperar_milissegundos" in resultado.simbolos
+        )
+
+    # Caminhos do ligador dinâmico e das bibliotecas do sistema no macOS.
     dyld_path = b"/usr/lib/dyld\x00"
     dylinker_size = alinhar(12 + len(dyld_path), 8)  # 32 octetos alinhados a 8
-    dylib_path = b"/usr/lib/libSystem.B.dylib\x00"
-    dylib_size = alinhar(24 + len(dylib_path), 8)    # 56 octetos alinhados a 8
 
-    # Conjunto mínimo de 12 comandos de carregamento compatíveis com o ligador dinâmico moderno (dyld4, macOS 12+ e Apple Silicon):
-    # __PAGEZERO (72) + __TEXT (152) + __LINKEDIT (72) + LC_DYLD_CHAINED_FIXUPS (16)
-    # + LC_DYLD_EXPORTS_TRIE (16) + LC_SYMTAB (24) + LC_DYSYMTAB (80)
-    # + LC_LOAD_DYLINKER (32) + LC_LOAD_DYLIB (56) + LC_BUILD_VERSION (24)
-    # + LC_MAIN (24) + LC_CODE_SIGNATURE (16) = 584 octetos.
-    sizeofcmds = 72 + 152 + 72 + 16 + 16 + 24 + 80 + dylinker_size + dylib_size + 24 + 24 + 16
-    offset_codigo = alinhar(32 + sizeofcmds, 16)  # Deslocamento inicial do código alinhado a 16 octetos: 624 (0x270)
-    tamanho_codigo = len(resultado.codigo)
-    # No macOS em arquitetura ARM de 64 dígitos binários (ARM64) as páginas de memória virtual têm 16 KiB (16384 octetos); em arquitetura x86 de 64 dígitos binários (x86-64) têm 4 KiB (4096 octetos).
+    dylibs_paths: list[bytes] = [b"/usr/lib/libSystem.B.dylib\x00"]
+    if com_importacoes_graficas:
+        dylibs_paths.extend(
+            [
+                b"/usr/lib/libobjc.A.dylib\x00",
+                b"/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics\x00",
+                b"/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit\x00",
+            ]
+        )
+    dylib_cmds = bytearray()
+    for p_dylib in dylibs_paths:
+        sz_d = alinhar(24 + len(p_dylib), 8)
+        dylib_cmds.extend(
+            (struct.pack("<IIIIII", _LC_LOAD_DYLIB, sz_d, 24, 2, 0x05210000, 0x00010000) + p_dylib).ljust(sz_d, b"\x00")
+        )
+
     alinhamento_pagina = 16384 if resultado.tabela.metadados.identificador == "arm64" else 4096
-    offset_linkedit = alinhar(offset_codigo + tamanho_codigo, alinhamento_pagina)
-    vmsize_text = offset_linkedit
 
-    # Metadados mínimos de correções encadeadas (chained fixups) sem importações externas, colocados no segmento de ligação (__LINKEDIT).
-    chained_fixups_bytes = struct.pack(
-        "<7I4I",
-        0,   # Versão da estrutura de correções (fixups_version)
-        28,  # Deslocamento da tabela de inícios de segmento (starts_offset)
-        44,  # Deslocamento da tabela de importações (imports_offset)
-        44,  # Deslocamento da tabela de símbolos (symbols_offset)
-        0,   # Número de símbolos importados (imports_count)
-        1,   # Formato de importação encadeada (imports_format: DYLD_CHAINED_IMPORT)
-        0,   # Formato da tabela de símbolos (symbols_format)
-        3,   # Número de segmentos descritos: página nula, código e ligação (__PAGEZERO, __TEXT e __LINKEDIT, campo seg_count)
-        0,
-        0,
-        0,
-    ).ljust(48, b"\x00")
+    if com_importacoes_graficas:
+        # 16 comandos: __PAGEZERO (72) + __TEXT (152) + __DATA (152) + __LINKEDIT (72) + ... + 4 LC_LOAD_DYLIB
+        ncmds = 12 + (len(dylibs_paths) - 1) + 1
+        sizeofcmds = 72 + 152 + 152 + 72 + 16 + 16 + 24 + 80 + dylinker_size + len(dylib_cmds) + 24 + 24 + 16
+    else:
+        ncmds = 12
+        sizeofcmds = 72 + 152 + 72 + 16 + 16 + 24 + 80 + dylinker_size + len(dylib_cmds) + 24 + 24 + 16
+
+    offset_codigo = alinhar(32 + sizeofcmds, 16)
+    codigo_bytes = bytearray(resultado.codigo)
+    tamanho_codigo = len(codigo_bytes)
+    vmsize_text = alinhar(offset_codigo + tamanho_codigo, alinhamento_pagina)
+
+    if com_importacoes_graficas:
+        offset_data = vmsize_text
+        vmsize_data = alinhamento_pagina
+        vmaddr_data = vmaddr_base + vmsize_text
+        # Substitui o marcador de endereço do segmento __DATA em código x86-64.
+        marcador_bytes = struct.pack("<Q", _MARCADOR_MACHO_DATA)
+        pos_m = codigo_bytes.find(marcador_bytes)
+        while pos_m != -1:
+            struct.pack_into("<Q", codigo_bytes, pos_m, vmaddr_data)
+            pos_m = codigo_bytes.find(marcador_bytes, pos_m + 8)
+        offset_linkedit = offset_data + vmsize_data
+        chained_fixups_bytes, data_bytes = _construir_chained_fixups_grafico(
+            alinhamento_pagina, vmsize_text, None
+        )
+    else:
+        offset_data = 0
+        vmsize_data = 0
+        vmaddr_data = 0
+        data_bytes = b""
+        offset_linkedit = vmsize_text
+        chained_fixups_bytes = struct.pack(
+            "<7I4I",
+            0, 28, 44, 44, 0, 1, 0, 3, 0, 0, 0,
+        ).ljust(48, b"\x00")
+
     exports_trie_bytes = b"\x00" * 16
 
     offset_chained = offset_linkedit
@@ -201,7 +317,7 @@ def empacotar_macho64_executavel(
         tipo_cpu,
         subtipo_cpu,
         _MH_EXECUTE,
-        12,
+        ncmds,
         sizeofcmds,
         _MH_NOUNDEFS | _MH_DYLDLINK | _MH_TWOLEVEL | _MH_PIE,
         0,
@@ -232,7 +348,7 @@ def empacotar_macho64_executavel(
         vmaddr_base,
         vmsize_text,
         0,
-        offset_linkedit,
+        vmsize_text,
         5,              # Proteção máxima: leitura e execução (r-x)
         5,              # Proteção inicial: leitura e execução (r-x)
         1,
@@ -256,13 +372,47 @@ def empacotar_macho64_executavel(
         0,
     )
 
+    # Segmento de dados (__DATA) opcional para importações gráficas e estado de teclas.
+    seg_data_cmd = b""
+    if com_importacoes_graficas:
+        seg_data = struct.pack(
+            "<II16sQQQQiiII",
+            _LC_SEGMENT_64,
+            152,
+            b"__DATA".ljust(16, b"\x00"),
+            vmaddr_data,
+            vmsize_data,
+            offset_data,
+            vmsize_data,
+            3,              # Proteção: leitura e escrita (rw-)
+            3,
+            1,
+            0,
+        )
+        sec_got = struct.pack(
+            "<16s16sQQIIIIIIII",
+            b"__got".ljust(16, b"\x00"),
+            b"__DATA".ljust(16, b"\x00"),
+            vmaddr_data,
+            64,
+            offset_data,
+            3,              # 2^3 = 8 octetos
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+        )
+        seg_data_cmd = seg_data + sec_got
+
     # Segmento de ligação (__LINKEDIT): dados de ligação e assinatura apenas de leitura (r--), sempre alinhado a página.
     seg_linkedit = struct.pack(
         "<II16sQQQQiiII",
         _LC_SEGMENT_64,
         72,
         b"__LINKEDIT".ljust(16, b"\x00"),
-        vmaddr_base + vmsize_text,
+        vmaddr_base + vmsize_text + vmsize_data,
         vmsize_linkedit,
         offset_linkedit,
         filesize_linkedit,
@@ -284,11 +434,6 @@ def empacotar_macho64_executavel(
     lc_dylinker = (
         struct.pack("<III", _LC_LOAD_DYLINKER, dylinker_size, 12) + dyld_path
     ).ljust(dylinker_size, b"\x00")
-
-    lc_dylib = (
-        struct.pack("<IIIIII", _LC_LOAD_DYLIB, dylib_size, 24, 2, 0x05210000, 0x00010000)
-        + dylib_path
-    ).ljust(dylib_size, b"\x00")
 
     lc_build_ver = struct.pack(
         "<IIIIII",
@@ -323,18 +468,23 @@ def empacotar_macho64_executavel(
     buf.extend(seg_pagezero)
     buf.extend(seg_text)
     buf.extend(sec_text)
+    if seg_data_cmd:
+        buf.extend(seg_data_cmd)
     buf.extend(seg_linkedit)
     buf.extend(lc_chained)
     buf.extend(lc_exports)
     buf.extend(lc_symtab)
     buf.extend(lc_dysymtab)
     buf.extend(lc_dylinker)
-    buf.extend(lc_dylib)
+    buf.extend(dylib_cmds)
     buf.extend(lc_build_ver)
     buf.extend(lc_main)
     buf.extend(lc_code_sig)
     buf.extend(b"\x00" * (offset_codigo - len(buf)))
-    buf.extend(resultado.codigo)
+    buf.extend(codigo_bytes)
+    if com_importacoes_graficas:
+        buf.extend(b"\x00" * (offset_data - len(buf)))
+        buf.extend(data_bytes)
     buf.extend(b"\x00" * (offset_linkedit - len(buf)))
     buf.extend(chained_fixups_bytes)
     buf.extend(exports_trie_bytes)
@@ -351,12 +501,16 @@ def gravar_macho64_executavel(
     caminho_saida: Path,
     ponto_entrada_simbolo: str | None = None,
     abi: str | ConvencaoChamadaABI | None = None,
+    com_importacoes_graficas: bool | None = None,
 ) -> Path:
     """Grava o executável no Formato de Objeto Mach de 64 dígitos binários (formato macOS 64-bit) num ficheiro em disco."""
     caminho_saida.parent.mkdir(parents=True, exist_ok=True)
     caminho_saida.write_bytes(
         empacotar_macho64_executavel(
-            resultado, ponto_entrada_simbolo=ponto_entrada_simbolo, abi=abi
+            resultado,
+            ponto_entrada_simbolo=ponto_entrada_simbolo,
+            abi=abi,
+            com_importacoes_graficas=com_importacoes_graficas,
         )
     )
     return caminho_saida

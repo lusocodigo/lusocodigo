@@ -39,6 +39,7 @@ from lusocodigo.empacotadores.binario_puro import gravar_binario_puro, gravar_in
 from lusocodigo.empacotadores.leitor_binarios import ler_imagem_binaria
 from lusocodigo.empacotadores.executavel_linux import gravar_elf64_executavel
 from lusocodigo.empacotadores.executavel_macos import gravar_macho64_executavel, gravar_macho64_objeto
+from lusocodigo.empacotadores.executavel_web import gravar_executavel_web, gravar_modulo_web
 from lusocodigo.empacotadores.objeto_windows import gravar_coff64_objeto
 from lusocodigo.empacotadores.objeto_linux import gravar_elf64_objeto
 from lusocodigo.empacotadores.executavel_windows import gravar_pe_executavel
@@ -355,6 +356,8 @@ def _extensao_para_formato(formato: str) -> str:
         "coff": ".obj",
         "macho": ".macho",
         "macho-obj": ".o",
+        "web": ".html",
+        "wasm": ".wasm",
         "bin": ".bin",
         "hex": ".hex",
     }[formato]
@@ -483,6 +486,36 @@ def executar_cli(argv: Sequence[str] | None = None) -> int:
                 nivel_exib = str(nivel)
 
             formato = args.formato or _formato_padrao_para_alvo(tabela)
+            if formato in {"web", "wasm"}:
+                if nivel == 1:
+                    raise ErroLusoCodigo(
+                        "Os formatos 'executavel_web' e 'modulo_web' compilam programas de Nível 2 ou Nível 3."
+                    )
+                from lusocodigo.nucleo.nivel2.gerador_wasm import compilar_programa_n2_para_wasm
+                from lusocodigo.nucleo.nivel2.sintatico_n2 import analisar_nivel2
+                from lusocodigo.nucleo.nivel3.tradutor_n3 import traduzir_nivel3_para_nivel2
+
+                codigo_n2 = (
+                    traduzir_nivel3_para_nivel2(
+                        codigo,
+                        alvo_so="web",
+                        diretorio_base=caminho.parent,
+                        emitir_arranque=not args.biblioteca,
+                    )
+                    if nivel == 3
+                    else codigo
+                )
+                prog_n2 = analisar_nivel2(codigo_n2)
+                wasm_bytes = compilar_programa_n2_para_wasm(prog_n2)
+                saida = args.saida or caminho.with_suffix(_extensao_para_formato(formato))
+                if formato == "web":
+                    gravar_executavel_web(wasm_bytes, saida, titulo=caminho.stem.replace("_", " ").title())
+                else:
+                    gravar_modulo_web(wasm_bytes, saida)
+                nome_fmt = _NOMES_PUBLICOS_FORMATOS.get(formato, formato)
+                print(f"Compilado (Nível {nivel_exib}, wasm32, {nome_fmt}): {saida}")
+                return 0
+
             alvo_so = _resolver_alvo_so(tabela, formato)
 
             if nivel == 1:

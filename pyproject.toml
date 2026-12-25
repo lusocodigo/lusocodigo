@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lusocodigo"
-version = "0.3.0"
+version = "0.4.0"
 description = "LusoCódigo (.luso): compilador multinível em Português Clássico e rigoroso com tabelas externas de arquiteturas."
 readme = "README.md"
 license = "MIT"
@@ -35,6 +35,11 @@ packages = [
     "lusocodigo.nucleo",
     "lusocodigo.nucleo.nivel2",
     "lusocodigo.nucleo.nivel3",
+    "lusocodigo.nucleo.nivel3.sistema",
+    "lusocodigo.nucleo.nivel3.sistema.windows",
+    "lusocodigo.nucleo.nivel3.sistema.linux",
+    "lusocodigo.nucleo.nivel3.sistema.macos",
+    "lusocodigo.nucleo.nivel3.sistema.web",
     "lusocodigo.empacotadores",
     "lusocodigo.ferramentas",
 ]

@@ -18,6 +18,51 @@ VA_IAT_EXIT_PROCESS = 0x140001038
 VA_IAT_READ_FILE = 0x140001040
 VA_IAT_VIRTUAL_ALLOC = 0x140001048
 VA_IAT_VIRTUAL_FREE = 0x140001050
+VA_IAT_SLEEP = 0x140001058
+
+# Endereços virtuais (VA) para gráficos 2D nativos (USER32.dll e GDI32.dll) quando o modo gráfico está ativo.
+VA_IAT_CREATE_WINDOW_EX_A = 0x140001068
+VA_IAT_PEEK_MESSAGE_A = 0x140001070
+VA_IAT_TRANSLATE_MESSAGE = 0x140001078
+VA_IAT_DISPATCH_MESSAGE_A = 0x140001080
+VA_IAT_IS_WINDOW = 0x140001088
+VA_IAT_GET_DC = 0x140001090
+VA_IAT_RELEASE_DC = 0x140001098
+VA_IAT_GET_ASYNC_KEY_STATE = 0x1400010A0
+VA_IAT_REGISTER_CLASS_EX_A = 0x1400010A8
+VA_IAT_DEF_WINDOW_PROC_A = 0x1400010B0
+VA_IAT_STRETCH_DI_BITS = 0x1400010C0
+VA_AUDIO_ESTADO = 0x140001000
+VA_IAT_MIDI_OUT_OPEN = 0x1400010D0
+VA_IAT_MIDI_OUT_SHORT_MSG = 0x1400010D8
+VA_IAT_MIDI_OUT_CLOSE = 0x1400010E0
+
+_VAS_IAT_TODAS: frozenset[int] = frozenset(
+    {
+        VA_IAT_GET_STD_HANDLE,
+        VA_IAT_WRITE_FILE,
+        VA_IAT_EXIT_PROCESS,
+        VA_IAT_READ_FILE,
+        VA_IAT_VIRTUAL_ALLOC,
+        VA_IAT_VIRTUAL_FREE,
+        VA_IAT_SLEEP,
+        VA_IAT_CREATE_WINDOW_EX_A,
+        VA_IAT_PEEK_MESSAGE_A,
+        VA_IAT_TRANSLATE_MESSAGE,
+        VA_IAT_DISPATCH_MESSAGE_A,
+        VA_IAT_IS_WINDOW,
+        VA_IAT_GET_DC,
+        VA_IAT_RELEASE_DC,
+        VA_IAT_GET_ASYNC_KEY_STATE,
+        VA_IAT_REGISTER_CLASS_EX_A,
+        VA_IAT_DEF_WINDOW_PROC_A,
+        VA_IAT_STRETCH_DI_BITS,
+        VA_AUDIO_ESTADO,
+        VA_IAT_MIDI_OUT_OPEN,
+        VA_IAT_MIDI_OUT_SHORT_MSG,
+        VA_IAT_MIDI_OUT_CLOSE,
+    }
+)
 
 
 def _construir_secao_idata(rva_idata: int, tamanho_raw: int) -> tuple[bytearray, int]:
@@ -76,11 +121,99 @@ def _construir_secao_idata(rva_idata: int, tamanho_raw: int) -> tuple[bytearray,
     return buf, cursor
 
 
+def _construir_secao_idata_grafica(rva_idata: int, tamanho_raw: int) -> tuple[bytearray, int]:
+    """Constrói a secção .idata com importações de KERNEL32.dll, USER32.dll e GDI32.dll para gráficos 2D nativos."""
+    buf = bytearray(tamanho_raw)
+
+    # Disposição interna da secção de importações gráfica (.idata, 1024 octetos):
+    # - 0x028..0x0CF: IAT contígua (KERNEL32: 7 + 1 nulo, USER32: 10 + 1 nulo, GDI32: 1 + 1 nulo = 21 entradas x 8 = 168 octetos)
+    # - 0x100..0x14F: IDT com 3 descritores (KERNEL32, USER32, GDI32) + 1 terminador nulo (80 octetos)
+    # - 0x150..0x1F7: ILT (cópia paralela da IAT)
+    # - 0x200..: Nomes das bibliotecas e entradas Hint/Name alinhadas a 2 octetos
+    grupos: list[tuple[bytes, int, list[bytes]]] = [
+        (
+            b"KERNEL32.dll\x00",
+            0x28,
+            [
+                b"GetStdHandle",
+                b"WriteFile",
+                b"ExitProcess",
+                b"ReadFile",
+                b"VirtualAlloc",
+                b"VirtualFree",
+                b"Sleep",
+            ],
+        ),
+        (
+            b"USER32.dll\x00",
+            0x68,
+            [
+                b"CreateWindowExA",
+                b"PeekMessageA",
+                b"TranslateMessage",
+                b"DispatchMessageA",
+                b"IsWindow",
+                b"GetDC",
+                b"ReleaseDC",
+                b"GetAsyncKeyState",
+                b"RegisterClassExA",
+                b"DefWindowProcA",
+            ],
+        ),
+        (
+            b"GDI32.dll\x00",
+            0xC0,
+            [
+                b"StretchDIBits",
+            ],
+        ),
+        (
+            b"WINMM.dll\x00",
+            0xD0,
+            [
+                b"midiOutOpen",
+                b"midiOutShortMsg",
+                b"midiOutClose",
+            ],
+        ),
+    ]
+
+    cursor = 0x240
+    for idx_dll, (dll_bytes, off_iat, nomes) in enumerate(grupos):
+        if cursor + len(dll_bytes) > tamanho_raw:
+            raise ErroEmpacotamento(f"Secção .idata gráfica insuficiente ({tamanho_raw} octetos).")
+        rva_dll = rva_idata + cursor
+        buf[cursor : cursor + len(dll_bytes)] = dll_bytes
+        cursor += len(dll_bytes)
+        if cursor % 2 != 0:
+            cursor += 1
+
+        off_ilt = 0x170 + (off_iat - 0x28)
+        struct.pack_into("<IIIII", buf, 0x100 + idx_dll * 20, rva_idata + off_ilt, 0, 0, rva_dll, rva_idata + off_iat)
+
+        for idx_fn, nome in enumerate(nomes):
+            fim_entrada = cursor + 2 + len(nome) + 1
+            if fim_entrada > tamanho_raw:
+                raise ErroEmpacotamento(f"Secção .idata gráfica excede {tamanho_raw} octetos.")
+            rva_hint = rva_idata + cursor
+            struct.pack_into("<H", buf, cursor, 0)
+            cursor += 2
+            buf[cursor : cursor + len(nome) + 1] = nome + b"\x00"
+            cursor += len(nome) + 1
+            if cursor % 2 != 0:
+                cursor += 1
+            struct.pack_into("<Q", buf, off_iat + idx_fn * 8, rva_hint)
+            struct.pack_into("<Q", buf, off_ilt + idx_fn * 8, rva_hint)
+
+    return buf, cursor
+
+
 def empacotar_pe_executavel(
     resultado: ResultadoBinario,
     ponto_entrada_simbolo: str | None = None,
     com_importacoes_console: bool | None = None,
     abi: str | ConvencaoChamadaABI | None = None,
+    com_importacoes_graficas: bool | None = None,
 ) -> bytes:
     """Empacota código máquina de 64 dígitos binários num executável válido no Formato Executável Portátil de 64 dígitos binários (PE32+, extensão.exe)."""
     if not resultado.codigo:
@@ -102,13 +235,27 @@ def empacotar_pe_executavel(
     alinhamento_secao = int(cfg_pe.get("alinhamento_secao", 4096))
     alinhamento_ficheiro = int(cfg_pe.get("alinhamento_ficheiro", 512))
 
+    # Deteta automaticamente se o código usa rotinas gráficas 2D nativas (USER32.dll / GDI32.dll).
+    if com_importacoes_graficas is None:
+        com_importacoes_graficas = (
+            "__janela_criar" in resultado.simbolos
+            or "__tecla_premida" in resultado.simbolos
+            or "__esperar_milissegundos" in resultado.simbolos
+            or "__esperar_ms" in resultado.simbolos
+        )
+    if "__janela_criar" in resultado.simbolos:
+        subsistema = 2
+
     # Deteta automaticamente se o código usa rotinas auxiliares que chamam funções importadas da biblioteca do sistema (KERNEL32.dll).
     if com_importacoes_console is None:
         com_importacoes_console = (
-            "__escrever_stdout_pe" in resultado.simbolos
+            com_importacoes_graficas
+            or "__escrever_stdout_pe" in resultado.simbolos
             or "__ler_stdin_pe" in resultado.simbolos
             or "__alocar_memoria" in resultado.simbolos
         )
+    elif com_importacoes_graficas:
+        com_importacoes_console = True
 
     # Calcula o deslocamento do ponto de entrada relativamente ao início da secção de código (.text).
     offset_entrada = 0
@@ -133,9 +280,9 @@ def empacotar_pe_executavel(
     rvas_reloc_dir64: list[int] = []
     if com_importacoes_console:
         rva_idata = alinhamento_secao
-        tamanho_raw_idata = alinhamento_ficheiro
+        tamanho_raw_idata = 1024 if com_importacoes_graficas else alinhamento_ficheiro
         rva_text = rva_idata + alinhamento_secao
-        vas_iat = {
+        vas_iat = _VAS_IAT_TODAS if com_importacoes_graficas else {
             VA_IAT_GET_STD_HANDLE,
             VA_IAT_WRITE_FILE,
             VA_IAT_EXIT_PROCESS,
@@ -179,7 +326,10 @@ def empacotar_pe_executavel(
     if com_importacoes_console:
         ptr_raw_idata = size_of_headers
         ptr_raw_text = ptr_raw_idata + tamanho_raw_idata
-        bytes_idata, vsize_idata = _construir_secao_idata(rva_idata, tamanho_raw_idata)
+        if com_importacoes_graficas:
+            bytes_idata, vsize_idata = _construir_secao_idata_grafica(rva_idata, tamanho_raw_idata)
+        else:
+            bytes_idata, vsize_idata = _construir_secao_idata(rva_idata, tamanho_raw_idata)
     else:
         ptr_raw_text = size_of_headers
         bytes_idata = bytearray()
@@ -221,8 +371,12 @@ def empacotar_pe_executavel(
     # 4. Diretórios de dados (16 entradas x 8 octetos = 128 octetos): tabela de importação (índice 1), relocações de base (índice 5) e tabela de endereços de importação (IAT, índice 12).
     diretorios = bytearray(128)
     if com_importacoes_console:
-        struct.pack_into("<II", diretorios, 1 * 8, rva_idata, 40)
-        struct.pack_into("<II", diretorios, 12 * 8, rva_idata + 0x28, 56)
+        if com_importacoes_graficas:
+            struct.pack_into("<II", diretorios, 1 * 8, rva_idata + 0x100, 100)
+            struct.pack_into("<II", diretorios, 12 * 8, rva_idata + 0x28, 0xC8)
+        else:
+            struct.pack_into("<II", diretorios, 1 * 8, rva_idata, 40)
+            struct.pack_into("<II", diretorios, 12 * 8, rva_idata + 0x28, 56)
     if tem_reloc:
         struct.pack_into("<II", diretorios, 5 * 8, rva_reloc, len(bytes_reloc))
 
@@ -343,6 +497,7 @@ def gravar_pe_executavel(
     ponto_entrada_simbolo: str | None = None,
     com_importacoes_console: bool | None = None,
     abi: str | ConvencaoChamadaABI | None = None,
+    com_importacoes_graficas: bool | None = None,
 ) -> Path:
     """Grava o executável no Formato Executável Portátil de 64 dígitos binários (PE32+, extensão.exe) num ficheiro em disco."""
     caminho_saida.parent.mkdir(parents=True, exist_ok=True)
@@ -352,6 +507,7 @@ def gravar_pe_executavel(
             ponto_entrada_simbolo=ponto_entrada_simbolo,
             com_importacoes_console=com_importacoes_console,
             abi=abi,
+            com_importacoes_graficas=com_importacoes_graficas,
         )
     )
     return caminho_saida

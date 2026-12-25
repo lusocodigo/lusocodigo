@@ -67,6 +67,7 @@ from lusocodigo.nucleo.nivel3.verificador_n3 import (
 )
 from lusocodigo.nucleo.tabela import TabelaArquitetura
 
+from lusocodigo.nucleo.nivel3.sistema import obter_execucao_sistema as obter_execucao_sistema
 from lusocodigo.nucleo.nivel3.execucao_n3 import (
     _RUNTIME_ARC_E_STDLIB_N2 as _RUNTIME_ARC_E_STDLIB_N2,
     _RUNTIME_DECIMAL_N2 as _RUNTIME_DECIMAL_N2,
@@ -74,15 +75,31 @@ from lusocodigo.nucleo.nivel3.execucao_n3 import (
     _RUNTIME_IO_LINUX_RISCV64_N2 as _RUNTIME_IO_LINUX_RISCV64_N2,
     _RUNTIME_IO_LINUX_X86_64_N2 as _RUNTIME_IO_LINUX_X86_64_N2,
     _RUNTIME_IO_MACHO_N2 as _RUNTIME_IO_MACHO_N2,
+    _RUNTIME_IO_WEB_N2 as _RUNTIME_IO_WEB_N2,
     _RUNTIME_IO_WINDOWS_PE_N2 as _RUNTIME_IO_WINDOWS_PE_N2,
 )
 
 
-def _programa_usa_io(programa: ProgramaN3) -> bool:
-    """Deteta se o programa chama rotinas de entrada e saída para evitar incluí-las sem necessidade."""
+_FUNCOES_IO_N3: frozenset[str] = frozenset({"escrever", "escrever_linha", "ler_linha"})
+_FUNCOES_JANELA_N3: frozenset[str] = frozenset(
+    {
+        "sistema_criar_janela",
+        "sistema_janela_ativa",
+        "sistema_limpar_janela",
+        "sistema_desenhar_retângulo",
+        "sistema_mostrar_janela",
+        "sistema_tecla_premida",
+        "sistema_esperar_milissegundos",
+        "sistema_tocar_som",
+    }
+)
+
+
+def _programa_usa_funcoes(programa: ProgramaN3, nomes: frozenset[str]) -> bool:
+    """Deteta se o programa chama alguma das funções padrão indicadas em ``nomes``."""
     def _expr_usa(e: Expressao) -> bool:
         if isinstance(e, ChamadaFuncao):
-            if e.nome in {"escrever", "escrever_linha", "ler_linha"}:
+            if e.nome in nomes:
                 return True
             return any(_expr_usa(a) for a in e.argumentos)
         if isinstance(e, ExpressaoUnaria):
@@ -186,6 +203,8 @@ class _TradutorNivel3:
 
     def _runtime_io_para_so(self) -> str:
         """Seleciona o código Nível 2 de entrada e saída específico do sistema operativo alvo."""
+        if self.alvo_so == "web":
+            return _RUNTIME_IO_WEB_N2
         if self.alvo_so == "linux_arm64":
             return _RUNTIME_IO_LINUX_ARM64_N2
         if self.alvo_so == "linux_riscv64":
@@ -196,6 +215,10 @@ class _TradutorNivel3:
             return _RUNTIME_IO_MACHO_N2
         return _RUNTIME_IO_WINDOWS_PE_N2
 
+    def _runtime_janela_para_so(self) -> str:
+        """Seleciona o código Nível 2 de janela 2D específico do sistema operativo alvo."""
+        return obter_execucao_sistema(self.alvo_so)
+
     def traduzir(self, incluir_runtime: bool = True) -> str:
         """Produz o código-fonte completo em Nível 2 (biblioteca de execução, fábricas, estruturas e funções)."""
         partes: list[str] = []
@@ -204,16 +227,24 @@ class _TradutorNivel3:
             if self.alvo_so != "linux_riscv64":
                 partes.append(_RUNTIME_DECIMAL_N2)
             partes.append(self._gerar_arc_libertar())
-            if _programa_usa_io(self.programa):
+            if _programa_usa_funcoes(self.programa, _FUNCOES_IO_N3):
                 partes.append(self._runtime_io_para_so())
+            if _programa_usa_funcoes(self.programa, _FUNCOES_JANELA_N3):
+                rt_jan = self._runtime_janela_para_so()
+                if rt_jan:
+                    partes.append(rt_jan)
         else:
             # Sem código de arranque (por exemplo, bibliotecas), declara apenas assinaturas externas.
             import re as _re
             fontes_rt = [_RUNTIME_ARC_E_STDLIB_N2]
             if self.alvo_so != "linux_riscv64":
                 fontes_rt.append(_RUNTIME_DECIMAL_N2)
-            if _programa_usa_io(self.programa):
+            if _programa_usa_funcoes(self.programa, _FUNCOES_IO_N3):
                 fontes_rt.append(self._runtime_io_para_so())
+            if _programa_usa_funcoes(self.programa, _FUNCOES_JANELA_N3):
+                rt_jan = self._runtime_janela_para_so()
+                if rt_jan:
+                    fontes_rt.append(rt_jan)
             ext_decls = ["externo função __arc_libertar(ponteiro obj) devolve vazio"]
             for bloco_rt in fontes_rt:
                 for m in _re.finditer(r"^função\s+(__\w+(?:\([^)]*\))?\s+devolve\s+\w+):", bloco_rt, _re.MULTILINE):
@@ -1009,6 +1040,40 @@ class _TradutorNivel3:
         if nome == "para_inteiro":
             a0 = self._traduzir_expr(expr.argumentos[0], linhas, indent, temps_arc)
             return f"para_inteiro({a0})"
+        if nome == "sistema_criar_janela":
+            a0 = self._traduzir_expr(expr.argumentos[0], linhas, indent, temps_arc)
+            a1 = self._traduzir_expr(expr.argumentos[1], linhas, indent, temps_arc)
+            a2 = self._traduzir_expr(expr.argumentos[2], linhas, indent, temps_arc)
+            a3 = self._traduzir_expr(expr.argumentos[3], linhas, indent, temps_arc)
+            return f"__janela_criar({a0}, {a1}, {a2}, {a3})"
+        if nome == "sistema_janela_ativa":
+            a0 = self._traduzir_expr(expr.argumentos[0], linhas, indent, temps_arc)
+            return f"__janela_ativa({a0})"
+        if nome == "sistema_limpar_janela":
+            a0 = self._traduzir_expr(expr.argumentos[0], linhas, indent, temps_arc)
+            a1 = self._traduzir_expr(expr.argumentos[1], linhas, indent, temps_arc)
+            return f"__janela_limpar({a0}, {a1})"
+        if nome == "sistema_desenhar_retângulo":
+            a0 = self._traduzir_expr(expr.argumentos[0], linhas, indent, temps_arc)
+            a1 = self._traduzir_expr(expr.argumentos[1], linhas, indent, temps_arc)
+            a2 = self._traduzir_expr(expr.argumentos[2], linhas, indent, temps_arc)
+            a3 = self._traduzir_expr(expr.argumentos[3], linhas, indent, temps_arc)
+            a4 = self._traduzir_expr(expr.argumentos[4], linhas, indent, temps_arc)
+            a5 = self._traduzir_expr(expr.argumentos[5], linhas, indent, temps_arc)
+            return f"__janela_retangulo({a0}, {a1}, {a2}, {a3}, {a4}, {a5})"
+        if nome == "sistema_mostrar_janela":
+            a0 = self._traduzir_expr(expr.argumentos[0], linhas, indent, temps_arc)
+            return f"__janela_apresentar({a0})"
+        if nome == "sistema_tecla_premida":
+            a0 = self._traduzir_expr(expr.argumentos[0], linhas, indent, temps_arc)
+            return f"__tecla_premida({a0})"
+        if nome == "sistema_esperar_milissegundos":
+            a0 = self._traduzir_expr(expr.argumentos[0], linhas, indent, temps_arc)
+            return f"__esperar_milissegundos({a0})"
+        if nome == "sistema_tocar_som":
+            a0 = self._traduzir_expr(expr.argumentos[0], linhas, indent, temps_arc)
+            a1 = self._traduzir_expr(expr.argumentos[1], linhas, indent, temps_arc)
+            return f"__som_tocar({a0}, {a1})"
 
         args_s_lista = [self._traduzir_expr(a, linhas, indent, temps_arc) for a in expr.argumentos]
         if nome in self.info.estruturas:

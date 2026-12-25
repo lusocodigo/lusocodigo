@@ -1296,3 +1296,47 @@ função __ler_linha devolve ponteiro:
     libertar_memória(buf)
     devolver res
 """.strip()
+
+# Entrada e saída para navegador WebAssembly (formato Web):
+# delega a escrita de texto para a função externa ``__web_escrever(ptr, tam)``.
+_RUNTIME_IO_WEB_N2 = """
+externo função __web_escrever(ponteiro buf, inteiro_64 tam) devolve vazio
+
+função __escrever(ponteiro t) devolve vazio:
+    se t igual 0:
+        devolver
+    inteiro_64 comp = t[2]
+    ponteiro buf = alocar_memória(comp + 8)
+    se buf igual 0:
+        devolver
+    inteiro_64 i = 0
+    enquanto i menor_que comp:
+        __gravar_byte(buf, i, __ler_byte(t, 24 + i))
+        i = i + 1
+    __web_escrever(buf, comp)
+    libertar_memória(buf)
+
+função __escrever_linha(ponteiro t) devolve vazio:
+    se t igual 0:
+        devolver
+    inteiro_64 comp = t[2]
+    ponteiro buf = alocar_memória(comp + 8)
+    se buf igual 0:
+        devolver
+    inteiro_64 i = 0
+    enquanto i menor_que comp:
+        __gravar_byte(buf, i, __ler_byte(t, 24 + i))
+        i = i + 1
+    __gravar_byte(buf, comp, 10)
+    __web_escrever(buf, comp + 1)
+    libertar_memória(buf)
+
+função __ler_linha devolve ponteiro:
+    ponteiro res = alocar_memória(24)
+    se res igual 0:
+        devolver 0
+    res[0] = 1
+    res[1] = 1
+    res[2] = 0
+    devolver res
+""".strip()

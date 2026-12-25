@@ -84,6 +84,14 @@ FUNCOES_PADRAO_N3: frozenset[str] = frozenset(
         "decimal_para_texto",
         "para_decimal",
         "para_inteiro",
+        "sistema_criar_janela",
+        "sistema_janela_ativa",
+        "sistema_limpar_janela",
+        "sistema_desenhar_retângulo",
+        "sistema_mostrar_janela",
+        "sistema_tecla_premida",
+        "sistema_esperar_milissegundos",
+        "sistema_tocar_som",
     }
 )
 
@@ -766,6 +774,46 @@ class _VerificadorTiposN3:
             if len(args_t) != 1 or args_t[0] != "decimal":
                 raise ErroTipo("decimal_para_texto() espera 1 argumento decimal.", linha=expr.linha)
             return "texto"
+
+        if nome == "sistema_criar_janela":
+            if len(args_t) != 4 or args_t[0] != "texto" or not (_eh_inteiro(args_t[1]) and _eh_inteiro(args_t[2]) and _eh_inteiro(args_t[3])):
+                raise ErroTipo("sistema_criar_janela() espera (texto, inteiro, inteiro, inteiro).", linha=expr.linha)
+            return "ponteiro"
+
+        if nome == "sistema_janela_ativa":
+            if len(args_t) != 1 or args_t[0] != "ponteiro":
+                raise ErroTipo("sistema_janela_ativa() espera 1 argumento ponteiro.", linha=expr.linha)
+            return "booleano"
+
+        if nome == "sistema_limpar_janela":
+            if len(args_t) != 2 or args_t[0] != "ponteiro" or not _eh_inteiro(args_t[1]):
+                raise ErroTipo("sistema_limpar_janela() espera (ponteiro, inteiro).", linha=expr.linha)
+            return "vazio"
+
+        if nome == "sistema_desenhar_retângulo":
+            if len(args_t) != 6 or args_t[0] != "ponteiro" or not all(_eh_inteiro(t) for t in args_t[1:]):
+                raise ErroTipo("sistema_desenhar_retângulo() espera (ponteiro, inteiro, inteiro, inteiro, inteiro, inteiro).", linha=expr.linha)
+            return "vazio"
+
+        if nome == "sistema_mostrar_janela":
+            if len(args_t) != 1 or args_t[0] != "ponteiro":
+                raise ErroTipo("sistema_mostrar_janela() espera 1 argumento ponteiro.", linha=expr.linha)
+            return "vazio"
+
+        if nome == "sistema_tecla_premida":
+            if len(args_t) != 1 or not _eh_inteiro(args_t[0]):
+                raise ErroTipo("sistema_tecla_premida() espera 1 argumento inteiro.", linha=expr.linha)
+            return "booleano"
+
+        if nome == "sistema_esperar_milissegundos":
+            if len(args_t) != 1 or not _eh_inteiro(args_t[0]):
+                raise ErroTipo("sistema_esperar_milissegundos() espera 1 argumento inteiro.", linha=expr.linha)
+            return "vazio"
+
+        if nome == "sistema_tocar_som":
+            if len(args_t) != 2 or not (_eh_inteiro(args_t[0]) and _eh_inteiro(args_t[1])):
+                raise ErroTipo("sistema_tocar_som() espera (inteiro, inteiro).", linha=expr.linha)
+            return "vazio"
 
         raise ErroTipo(f"Função padrão desconhecida '{nome}'.", linha=expr.linha)
 

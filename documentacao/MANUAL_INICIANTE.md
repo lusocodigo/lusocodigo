@@ -1,6 +1,6 @@
 # Manual do Iniciante — LusoCódigo (`.luso`)
 
-Bem-vindo ao **LusoCódigo**! Este manual foi pensado para que qualquer falante nativo de Português possa aprender a programar **passo a passo, de forma autónoma**, em **Português Clássico e rigoroso** — desde o teu primeiro `"Olá, Mundo!"` até à exploração de como o computador executa o código por baixo do capô.
+Bem-vindo ao **LusoCódigo**! Este manual foi pensado para que qualquer falante nativo de Português possa aprender a programar **passo a passo, de forma autónoma**, em **LusoCódigo (linguagem 100% Português)** — desde o teu primeiro `"Olá, Mundo!"` até à exploração de como o computador executa o código por baixo do capô.
 
 > **Regra de ouro da sintaxe:** no LusoCódigo, toda a sintaxe da linguagem (palavras-chave, tipos, mnemónicas, diretivas e funções da biblioteca padrão) escreve-se **100% em minúsculas** e com **acentuação correta** (por exemplo, `função`, `inteiro_64`, `se_não`, `dicionário`).
 
@@ -23,7 +23,7 @@ Bem-vindo ao **LusoCódigo**! Este manual foi pensado para que qualquer falante 
 
 ## 1. O que é o LusoCódigo e os Níveis de Abstração (3 → 2 → 1 → 0.4 → 0.3 → 0.2 → 0.1)
 
-O **LusoCódigo** é um compilador multinível em Português Clássico e rigoroso. Ao contrário da maioria das linguagens que apenas têm um nível de programação, o LusoCódigo permite-te programar no nível mais confortável (**Nível 3**) e, quando tiveres curiosidade, descer degrau a degrau até às instruções reais do processador (**Nível 0.x**), sempre em português!
+O **LusoCódigo** é um compilador multinível escrito e desenhado para uma linguagem 100% Português. Ao contrário da maioria das linguagens que apenas têm um nível de programação, o LusoCódigo permite-te programar no nível mais confortável (**Nível 3**) e, quando tiveres curiosidade, descer degrau a degrau até às instruções reais do processador (**Nível 0.x**), sempre em português!
 
 Os **níveis de abstração** funcionam como uma escada de conversão direta pedagógica (**3 → 2 → 1 → 0.4 → 0.3 → 0.2 → 0.1**):
 

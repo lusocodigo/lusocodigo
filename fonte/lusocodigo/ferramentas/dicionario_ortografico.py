@@ -164,6 +164,14 @@ _DESCRICOES_STDLIB: dict[str, str] = {
     "para_decimal": "Converte um inteiro de 64 dígitos binários para decimal (vírgula flutuante de precisão dupla).",
     "para_inteiro": "Converte um valor decimal para inteiro_64 (com truncatura).",
     "é_par": "Verifica se um inteiro é par (verdadeiro ou falso).",
+    "sistema_criar_janela": "Chamada ao sistema: cria uma janela gráfica 2D nativa e devolve o respetivo ponteiro.",
+    "sistema_janela_ativa": "Chamada ao sistema: processa eventos da janela gráfica 2D e indica se continua aberta.",
+    "sistema_limpar_janela": "Chamada ao sistema: preenche toda a memória de píxeis da janela 2D com uma cor RGB.",
+    "sistema_desenhar_retângulo": "Chamada ao sistema: desenha um retângulo preenchido na janela gráfica 2D.",
+    "sistema_mostrar_janela": "Chamada ao sistema: apresenta no ecrã a memória de píxeis atual da janela gráfica 2D.",
+    "sistema_tecla_premida": "Chamada ao sistema: indica se a tecla correspondente ao código virtual indicado está premida.",
+    "sistema_esperar_milissegundos": "Chamada ao sistema: suspende a execução durante o número de milissegundos indicado.",
+    "sistema_tocar_som": "Chamada ao sistema: emite um tom sonoro na frequência (Hz) e duração (ms) indicadas.",
 }
 
 _SINONIMOS_LEGADOS_IGNORAR: frozenset[str] = frozenset(
@@ -175,6 +183,7 @@ _SINONIMOS_LEGADOS_IGNORAR: frozenset[str] = frozenset(
 )
 
 _ALIASES_LEGADOS: dict[str, str] = {
+    "sistema_desenhar_retangulo": "sistema_desenhar_retângulo",
     "bytes": "octetos",
     "comprimento_bytes": "comprimento_octetos",
     "eh_par": "é_par",
@@ -303,6 +312,15 @@ def detetar_nivel_codigo(codigo_fonte: str) -> int:
         "para_inteiro",
         "é_par",
         "eh_par",
+        "sistema_criar_janela",
+        "sistema_janela_ativa",
+        "sistema_limpar_janela",
+        "sistema_desenhar_retângulo",
+        "sistema_desenhar_retangulo",
+        "sistema_mostrar_janela",
+        "sistema_tecla_premida",
+        "sistema_esperar_milissegundos",
+        "sistema_tocar_som",
     )
     for marcador in marcadores_n3_chamadas:
         if re.search(rf"\b{re.escape(marcador)}\s*\(", codigo_sem_comentarios, flags=re.IGNORECASE):

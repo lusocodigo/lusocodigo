@@ -127,16 +127,99 @@ jobs:
           npm run empacotar
           cp lusocodigo-editor-*.vsix ../dist/
 
-      - name: Guardar artefactos Python para publicação no PyPI
+      - name: Guardar artefactos para lançamento
         uses: actions/upload-artifact@v4
         with:
-          name: distribuicao-python
+          name: distribuicao-completa
           path: |
             dist/*.whl
             dist/*.tar.gz
+            dist/*.vsix
+
+  construir_compilador_autonomo:
+    name: Compilador autónomo (${{ matrix.alvo }})
+    needs: construir_e_publicar
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            alvo: lusocodigo-linux
+            sep: ":"
+            bin_saida: dist/lusocodigo-linux
+          - os: windows-latest
+            alvo: lusocodigo-windows.exe
+            sep: ";"
+            bin_saida: dist/lusocodigo-windows.exe
+          - os: macos-latest
+            alvo: lusocodigo-macos
+            sep: ":"
+            bin_saida: dist/lusocodigo-macos
+
+    steps:
+      - name: Obter código-fonte
+        uses: actions/checkout@v7
+
+      - name: Configurar Python 3.15
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+
+      - name: Instalar PyInstaller e pacote
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip pyinstaller
+          python -m pip install -e .
+
+      - name: Empacotar binário autónomo sem Python
+        shell: bash
+        run: |
+          pyinstaller --onefile --noconfirm --clean \
+            --name "${{ matrix.alvo }}" \
+            --paths fonte \
+            --add-data "fonte/lusocodigo/tabelas_arquitetura${{ matrix.sep }}lusocodigo/tabelas_arquitetura" \
+            --add-data "fonte/lusocodigo/perfis_processador${{ matrix.sep }}lusocodigo/perfis_processador" \
+            --add-data "fonte/lusocodigo/biblioteca${{ matrix.sep }}lusocodigo/biblioteca" \
+            fonte/lusocodigo/ferramentas/linha_comandos.py
+
+      - name: Guardar binário autónomo
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.alvo }}
+          path: ${{ matrix.bin_saida }}
+
+  publicar_lancamento:
+    name: Publicar lançamento no GitHub
+    needs: [construir_e_publicar, construir_compilador_autonomo]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descarregar artefactos Python e extensão
+        uses: actions/download-artifact@v4
+        with:
+          name: distribuicao-completa
+          path: dist/
+
+      - name: Descarregar binário Linux
+        uses: actions/download-artifact@v4
+        with:
+          name: lusocodigo-linux
+          path: dist/
+
+      - name: Descarregar binário Windows
+        uses: actions/download-artifact@v4
+        with:
+          name: lusocodigo-windows.exe
+          path: dist/
+
+      - name: Descarregar binário macOS
+        uses: actions/download-artifact@v4
+        with:
+          name: lusocodigo-macos
+          path: dist/
 
       - name: Publicar lançamento no GitHub com anexos distribuíveis
-        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v3
         with:
           generate_release_notes: true
@@ -144,6 +227,9 @@ jobs:
             dist/*.whl
             dist/*.tar.gz
             dist/*.vsix
+            dist/lusocodigo-linux
+            dist/lusocodigo-windows.exe
+            dist/lusocodigo-macos
 
   publicar_pypi:
     name: Publicar no PyPI (Trusted Publishing)
@@ -159,7 +245,7 @@ jobs:
       - name: Obter artefactos Python
         uses: actions/download-artifact@v4
         with:
-          name: distribuicao-python
+          name: distribuicao-completa
           path: dist/
 
       - name: Publicar pacote no PyPI

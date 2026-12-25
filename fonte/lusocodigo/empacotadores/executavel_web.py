@@ -1,0 +1,618 @@
+"""Empacotador WebAssembly para navegador (`.wasm` e `.html` autónomo) do LusoCódigo."""
+
+from __future__ import annotations
+
+import base64
+import html
+from pathlib import Path
+
+from lusocodigo.nucleo.erros import ErroEmpacotamento
+
+_MODELO_HTML_WEB = """<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>__TITULO_HTML__</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 12px;
+      touch-action: manipulation;
+      overflow-x: hidden;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: #38bdf8;
+    }
+    button {
+      background: #0d9488;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #14b8a6; }
+    #tela {
+      display: none;
+      border: 2px solid #334155;
+      border-radius: 8px;
+      background: #000000;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      max-width: 100%;
+      height: auto;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .controlos-moveis {
+      display: none;
+      width: min(960px, 100%);
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10px;
+      padding: 6px 4px;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .controlos-moveis.visivel {
+      display: flex;
+    }
+    .dpad-cruz {
+      display: grid;
+      grid-template-columns: repeat(3, 46px);
+      grid-template-rows: repeat(3, 44px);
+      gap: 4px;
+      align-items: center;
+      justify-items: center;
+    }
+    .dpad-centro {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(51, 65, 85, 0.7);
+      border: 1px solid #475569;
+    }
+    .bloco-acoes {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .grupo-tactil {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-tactil {
+      background: rgba(30, 41, 59, 0.94);
+      color: #f8fafc;
+      border: 2px solid #475569;
+      border-radius: 14px;
+      min-width: 46px;
+      height: 44px;
+      padding: 0 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .btn-tactil.ativo,
+    .btn-tactil:active {
+      background: #0d9488;
+      border-color: #2dd4bf;
+      transform: scale(0.95);
+    }
+    .btn-tactil.toggle-ativo {
+      background: #d97706;
+      border-color: #fbbf24;
+      color: #0f172a;
+    }
+    .btn-tactil.primario {
+      background: rgba(13, 148, 136, 0.92);
+      border-color: #2dd4bf;
+      min-width: 96px;
+      height: 58px;
+      font-size: 1.02rem;
+    }
+    .btn-tactil.fogo {
+      background: rgba(194, 65, 12, 0.9);
+      border-color: #fb923c;
+      min-width: 72px;
+      height: 46px;
+      font-size: 0.86rem;
+    }
+    .btn-tactil.secundario {
+      min-width: 72px;
+      height: 46px;
+      font-size: 0.82rem;
+    }
+    .btn-tactil.musica {
+      min-width: 42px;
+      height: 42px;
+      font-size: 0.95rem;
+      border-radius: 999px;
+      align-self: center;
+    }
+    .centro-util {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-tactil.mapa {
+      min-width: 52px;
+      height: 32px;
+      font-size: 0.72rem;
+      border-radius: 10px;
+    }
+    @media (max-width: 900px), (pointer: coarse) {
+      body {
+        justify-content: flex-start;
+        padding: 8px;
+        gap: 8px;
+      }
+      header {
+        gap: 6px;
+      }
+      h1 {
+        font-size: 0.98rem;
+      }
+      .controlos-moveis.jogo-2d {
+        display: flex;
+      }
+    }
+    @media (max-width: 440px) {
+      .dpad-cruz {
+        grid-template-columns: repeat(3, 42px);
+        grid-template-rows: repeat(3, 40px);
+        gap: 3px;
+      }
+      .btn-tactil {
+        min-width: 42px;
+        height: 40px;
+        padding: 0 8px;
+        font-size: 0.95rem;
+      }
+      .btn-tactil.primario {
+        min-width: 88px;
+        height: 54px;
+        font-size: 0.94rem;
+      }
+      .btn-tactil.fogo,
+      .btn-tactil.secundario {
+        min-width: 64px;
+        height: 42px;
+        font-size: 0.76rem;
+      }
+    }
+    #consola {
+      display: none;
+      width: min(760px, 100%);
+      min-height: 180px;
+      max-height: 55vh;
+      overflow-y: auto;
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 14px;
+      margin: 0;
+      font-family: Consolas, ui-monospace, monospace;
+      font-size: 0.95rem;
+      white-space: pre-wrap;
+      color: #a7f3d0;
+    }
+    .ajuda {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>__TITULO_HTML__</h1>
+    <button id="btn-reiniciar" type="button">Reiniciar</button>
+    <button id="btn-controlos" type="button" style="display:none;background:#334155;">Controlos</button>
+  </header>
+  <canvas id="tela" width="320" height="192" tabindex="0"></canvas>
+  <div id="controlos-moveis" class="controlos-moveis" aria-label="Controlos tácteis">
+    <div class="dpad-cruz" aria-label="Direções">
+      <span></span>
+      <button type="button" class="btn-tactil" data-tecla="38" aria-label="Cima">&#9650;</button>
+      <span></span>
+      <button type="button" class="btn-tactil" data-tecla="37" aria-label="Esquerda">&#9664;</button>
+      <span class="dpad-centro" aria-hidden="true"></span>
+      <button type="button" class="btn-tactil" data-tecla="39" aria-label="Direita">&#9654;</button>
+      <span></span>
+      <button type="button" class="btn-tactil" data-tecla="40" aria-label="Baixo / Túnel">&#9660;</button>
+      <span></span>
+    </div>
+    <div class="centro-util">
+      <button type="button" class="btn-tactil musica" data-tecla="77" aria-label="Música">&#9834;</button>
+      <button type="button" class="btn-tactil mapa" data-tecla="27" aria-label="Mapa de Níveis">MAPA</button>
+    </div>
+    <div class="bloco-acoes">
+      <div class="grupo-tactil">
+        <button type="button" class="btn-tactil secundario" data-tecla="49" data-alternar="1" aria-label="Correr / Segurar Casco">CORRER</button>
+        <button type="button" class="btn-tactil fogo" data-tecla="50" aria-label="Disparar Fogo">FOGO</button>
+      </div>
+      <button type="button" class="btn-tactil primario" data-tecla="32" aria-label="Saltar">SALTAR</button>
+    </div>
+  </div>
+  <pre id="consola"></pre>
+  <div id="ajuda" class="ajuda">Compilado diretamente de LusoCódigo (.luso) para WebAssembly.</div>
+
+  <script>
+    (function () {
+      const wasmBase64 = "__WASM_BASE64__";
+      const binStr = atob(wasmBase64);
+      const wasmBytes = new Uint8Array(binStr.length);
+      for (let i = 0; i < binStr.length; i++) {
+        wasmBytes[i] = binStr.charCodeAt(i);
+      }
+
+      const canvas = document.getElementById("tela");
+      const ctx = canvas.getContext("2d");
+      const consola = document.getElementById("consola");
+      const ajuda = document.getElementById("ajuda");
+      const btnReiniciar = document.getElementById("btn-reiniciar");
+      const btnControlos = document.getElementById("btn-controlos");
+      const controlosMoveis = document.getElementById("controlos-moveis");
+      const decodificador = new TextDecoder("utf-8");
+
+      let memoria = null;
+      let teclas = new Uint8Array(256);
+      const ponteirosTeclas = new Map();
+      let janelaAberta = false;
+      let escalaBase = 1;
+      let esperaMs = 33;
+      let temporizador = null;
+      let imageData = null;
+      let audioCtx = null;
+      let canalMusica = null;
+      let canalEfeitos = null;
+
+      function ajustarEscalaCanvas() {
+        if (!janelaAberta || !canvas.width || !canvas.height) return;
+        const maxW = Math.max(200, Math.min(window.innerWidth - 16, canvas.width * escalaBase));
+        const emMobile = window.innerWidth <= 900 || window.matchMedia("(pointer: coarse)").matches;
+        const emPaisagem = window.innerWidth > window.innerHeight;
+        const reservaVert = emMobile ? (emPaisagem ? 170 : 228) : 132;
+        const maxH = Math.max(150, window.innerHeight - reservaVert);
+        const fator = Math.min(maxW / canvas.width, maxH / canvas.height);
+        canvas.style.width = Math.floor(canvas.width * fator) + "px";
+        canvas.style.height = Math.floor(canvas.height * fator) + "px";
+      }
+
+      function garantirAudio() {
+        if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new Ctx();
+          const compressor = audioCtx.createDynamicsCompressor();
+          compressor.threshold.setValueAtTime(-16, audioCtx.currentTime);
+          compressor.ratio.setValueAtTime(4, audioCtx.currentTime);
+          compressor.connect(audioCtx.destination);
+
+          const filtroMusica = audioCtx.createBiquadFilter();
+          filtroMusica.type = "lowpass";
+          filtroMusica.frequency.setValueAtTime(2400, audioCtx.currentTime);
+          canalMusica = audioCtx.createGain();
+          canalMusica.gain.setValueAtTime(0.55, audioCtx.currentTime);
+          canalMusica.connect(filtroMusica);
+          filtroMusica.connect(compressor);
+
+          canalEfeitos = audioCtx.createGain();
+          canalEfeitos.gain.setValueAtTime(0.85, audioCtx.currentTime);
+          canalEfeitos.connect(compressor);
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(function () {});
+        }
+      }
+
+      function tocarTomWeb(freqHz, durMs) {
+        if (!audioCtx || audioCtx.state !== "running" || freqHz <= 0 || durMs <= 0) return;
+        const agora = audioCtx.currentTime;
+        const durSec = durMs / 1000;
+        const ehMusica = durMs >= 110;
+        const destino = ehMusica ? (canalMusica || audioCtx.destination) : (canalEfeitos || audioCtx.destination);
+        const osc = audioCtx.createOscillator();
+        const ganho = audioCtx.createGain();
+        osc.type = freqHz < 360 ? "triangle" : "square";
+        osc.frequency.setValueAtTime(freqHz, agora);
+        const pico = ehMusica
+          ? (freqHz < 360 ? 0.075 : 0.042)
+          : (freqHz < 360 ? 0.11 : 0.065);
+        ganho.gain.setValueAtTime(0.0001, agora);
+        ganho.gain.linearRampToValueAtTime(pico, agora + 0.008);
+        ganho.gain.exponentialRampToValueAtTime(0.0008, agora + durSec);
+        osc.connect(ganho);
+        ganho.connect(destino);
+        osc.start(agora);
+        osc.stop(agora + durSec + 0.015);
+      }
+
+      function mapearCodigoTecla(ev) {
+        const k = ev.key;
+        if (k === "ArrowLeft" || ev.keyCode === 37) return 37;
+        if (k === "ArrowUp" || ev.keyCode === 38) return 38;
+        if (k === "ArrowRight" || ev.keyCode === 39) return 39;
+        if (k === "ArrowDown" || ev.keyCode === 40) return 40;
+        if (k === " " || ev.keyCode === 32) return 32;
+        if (k === "Enter" || ev.keyCode === 13) return 13;
+        if (k === "Escape" || ev.keyCode === 27) return 27;
+        if (k === "Shift" || ev.keyCode === 16) return 16;
+        if (k === "Control" || ev.keyCode === 17) return 17;
+        if (k === "1" || ev.code === "Digit1" || ev.keyCode === 49) return 49;
+        if (k === "2" || ev.code === "Digit2" || ev.keyCode === 50) return 50;
+        if (k === "," || ev.code === "Comma" || ev.keyCode === 188) return 188;
+        if (k === "." || ev.code === "Period" || ev.keyCode === 190) return 190;
+        if (k === "a" || k === "A" || ev.keyCode === 65) return 65;
+        if (k === "d" || k === "D" || ev.keyCode === 68) return 68;
+        if (k === "f" || k === "F" || ev.keyCode === 70) return 70;
+        if (k === "m" || k === "M" || ev.keyCode === 77) return 77;
+        if (k === "r" || k === "R" || ev.keyCode === 82) return 82;
+        if (k === "s" || k === "S" || ev.keyCode === 83) return 83;
+        if (k === "w" || k === "W" || ev.keyCode === 87) return 87;
+        if (k === "x" || k === "X" || ev.keyCode === 88) return 88;
+        if (k === "z" || k === "Z" || ev.keyCode === 90) return 90;
+        return ev.keyCode & 255;
+      }
+
+      window.addEventListener("keydown", function (ev) {
+        garantirAudio();
+        const c = mapearCodigoTecla(ev);
+        if ([37, 38, 39, 40, 32].includes(c)) {
+          ev.preventDefault();
+        }
+        teclas[c] = 1;
+      });
+
+      window.addEventListener("keyup", function (ev) {
+        const c = mapearCodigoTecla(ev);
+        teclas[c] = 0;
+      });
+
+      function lerTexto(ptrBig, tamBig) {
+        if (!memoria) return "";
+        const ptr = Number(ptrBig);
+        const tam = Number(tamBig);
+        const fatia = new Uint8Array(memoria.buffer, ptr, tam);
+        return decodificador.decode(fatia);
+      }
+
+      const importacoes = {
+        env: {
+          __web_escrever: function (ptrBig, tamBig) {
+            consola.style.display = "block";
+            consola.textContent += lerTexto(ptrBig, tamBig);
+          },
+          __web_janela_criar: function (tituloPtr, tituloTam, largBig, altBig, escBig) {
+            const larg = Number(largBig);
+            const alt = Number(altBig);
+            const esc = Number(escBig);
+            const titulo = lerTexto(tituloPtr, tituloTam);
+            if (titulo) {
+              document.title = titulo;
+              document.querySelector("h1").textContent = titulo;
+            }
+            canvas.width = larg;
+            canvas.height = alt;
+            escalaBase = Math.max(1, esc);
+            canvas.style.display = "block";
+            btnControlos.style.display = "inline-block";
+            controlosMoveis.classList.add("jogo-2d");
+            ajuda.textContent = "←/→ ou A/D: Mover | ↑/W: Olhar cima | ↓/S: Agachar/Baixo/Túnel | Espaço: Saltar | 1 ou ,: Correr/Casco | 2 ou .: Disparar | M: Música | R: Reiniciar | Esc: Mapa";
+            imageData = ctx.createImageData(larg, alt);
+            janelaAberta = true;
+            ajustarEscalaCanvas();
+            return 1n;
+          },
+          __web_janela_ativa: function () {
+            return janelaAberta ? 1n : 0n;
+          },
+          __web_janela_apresentar: function (pixelsPtr, largBig, altBig) {
+            if (!memoria || !imageData) return;
+            const ptr = Number(pixelsPtr);
+            const total = Number(largBig) * Number(altBig) * 4;
+            const origem = new Uint8ClampedArray(memoria.buffer, ptr, total);
+            imageData.data.set(origem);
+            ctx.putImageData(imageData, 0, 0);
+          },
+          __web_tecla_premida: function (codBig) {
+            const c = Number(codBig);
+            if (c < 0 || c >= 256) return 0n;
+            return teclas[c] ? 1n : 0n;
+          },
+          __web_definir_espera: function (msBig) {
+            const ms = Number(msBig);
+            if (ms > 0) esperaMs = ms;
+          },
+          __web_som_tocar: function (freqBig, durBig) {
+            tocarTomWeb(Number(freqBig), Number(durBig));
+          }
+        }
+      };
+
+      async function arrancar() {
+        if (temporizador !== null) {
+          clearInterval(temporizador);
+          temporizador = null;
+        }
+        consola.textContent = "";
+        consola.style.display = "none";
+        teclas.fill(0);
+        document.querySelectorAll(".btn-tactil.ativo, .btn-tactil.toggle-ativo").forEach(function (b) {
+          b.classList.remove("ativo");
+          b.classList.remove("toggle-ativo");
+        });
+        janelaAberta = false;
+        esperaMs = 33;
+
+        const res = await WebAssembly.instantiate(wasmBytes, importacoes);
+        const exp = res.instance.exports;
+        memoria = exp.memoria;
+
+        if (typeof exp.iniciar === "function" && typeof exp.passo === "function") {
+          const ok = exp.iniciar();
+          if (ok !== 0n) {
+            temporizador = setInterval(function () {
+              const cont = exp.passo();
+              if (cont === 0n) {
+                clearInterval(temporizador);
+                temporizador = null;
+                janelaAberta = false;
+              }
+            }, esperaMs);
+          }
+        } else if (typeof exp.principal === "function") {
+          const codigoSaida = exp.principal();
+          consola.style.display = "block";
+          consola.textContent += "\\n[Terminado com código " + codigoSaida.toString() + "]";
+        }
+      }
+
+      function atualizarTeclaTactil(cod, premida, botao) {
+        teclas[cod] = premida ? 1 : 0;
+        if (botao) {
+          botao.classList.toggle("ativo", premida);
+        }
+      }
+
+      document.querySelectorAll(".btn-tactil[data-tecla]").forEach(function (btn) {
+        const cod = Number(btn.getAttribute("data-tecla"));
+        const alternavel = btn.getAttribute("data-alternar") === "1";
+        btn.addEventListener("pointerdown", function (ev) {
+          ev.preventDefault();
+          garantirAudio();
+          if (alternavel) {
+            const novoEstado = !teclas[cod];
+            teclas[cod] = novoEstado ? 1 : 0;
+            btn.classList.toggle("toggle-ativo", novoEstado);
+            return;
+          }
+          if (btn.setPointerCapture) {
+            try { btn.setPointerCapture(ev.pointerId); } catch (_) {}
+          }
+          ponteirosTeclas.set(ev.pointerId, { cod: cod, btn: btn });
+          atualizarTeclaTactil(cod, true, btn);
+        });
+        function libertar(ev) {
+          if (alternavel) return;
+          const info = ponteirosTeclas.get(ev.pointerId);
+          if (info) {
+            ponteirosTeclas.delete(ev.pointerId);
+            atualizarTeclaTactil(info.cod, false, info.btn);
+          } else {
+            atualizarTeclaTactil(cod, false, btn);
+          }
+        }
+        btn.addEventListener("pointerup", libertar);
+        btn.addEventListener("pointercancel", libertar);
+        btn.addEventListener("lostpointercapture", libertar);
+        btn.addEventListener("contextmenu", function (ev) { ev.preventDefault(); });
+      });
+
+      window.addEventListener("resize", ajustarEscalaCanvas);
+      window.addEventListener("orientationchange", ajustarEscalaCanvas);
+      window.addEventListener("blur", function () {
+        teclas.fill(0);
+        ponteirosTeclas.clear();
+        document.querySelectorAll(".btn-tactil.ativo, .btn-tactil.toggle-ativo").forEach(function (b) {
+          b.classList.remove("ativo");
+          b.classList.remove("toggle-ativo");
+        });
+      });
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) {
+          teclas.fill(0);
+          ponteirosTeclas.clear();
+          document.querySelectorAll(".btn-tactil.ativo, .btn-tactil.toggle-ativo").forEach(function (b) {
+            b.classList.remove("ativo");
+            b.classList.remove("toggle-ativo");
+          });
+        }
+      });
+
+      btnControlos.addEventListener("click", function () {
+        controlosMoveis.classList.toggle("visivel");
+      });
+
+      btnReiniciar.addEventListener("click", function () {
+        garantirAudio();
+        arrancar();
+        canvas.focus();
+      });
+
+      canvas.addEventListener("pointerdown", function () {
+        garantirAudio();
+        canvas.focus();
+      });
+
+      arrancar();
+    })();
+  </script>
+</body>
+</html>
+"""
+
+
+def empacotar_html_web(wasm_bytes: bytes, titulo: str = "LusoCódigo Web") -> str:
+    """Empacota um módulo WebAssembly num documento HTML5 autónomo pronto a abrir no navegador."""
+    if not wasm_bytes.startswith(b"\x00asm"):
+        raise ErroEmpacotamento("Os octetos fornecidos não formam um módulo WebAssembly válido.")
+    wasm_b64 = base64.b64encode(wasm_bytes).decode("ascii")
+    titulo_seguro = html.escape(titulo)
+    return (
+        _MODELO_HTML_WEB.replace("__TITULO_HTML__", titulo_seguro).replace("__WASM_BASE64__", wasm_b64)
+    )
+
+
+def gravar_executavel_web(
+    wasm_bytes: bytes,
+    caminho_saida: Path,
+    titulo: str = "LusoCódigo Web",
+) -> Path:
+    """Grava o executável Web autónomo (``.html`` com WebAssembly embutido) em disco."""
+    caminho_saida.parent.mkdir(parents=True, exist_ok=True)
+    caminho_saida.write_text(empacotar_html_web(wasm_bytes, titulo=titulo), encoding="utf-8")
+    return caminho_saida
+
+
+def gravar_modulo_web(wasm_bytes: bytes, caminho_saida: Path) -> Path:
+    """Grava o módulo binário WebAssembly puro (``.wasm``) em disco."""
+    if not wasm_bytes.startswith(b"\x00asm"):
+        raise ErroEmpacotamento("Os octetos fornecidos não formam um módulo WebAssembly válido.")
+    caminho_saida.parent.mkdir(parents=True, exist_ok=True)
+    caminho_saida.write_bytes(wasm_bytes)
+    return caminho_saida

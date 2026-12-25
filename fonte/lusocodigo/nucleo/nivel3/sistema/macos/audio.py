@@ -1,0 +1,125 @@
+"""Rotinas nativas de áudio (AppKit / NSSound) em Nível 2 para macOS."""
+
+from __future__ import annotations
+
+CODIGO_AUDIO_MACOS = """
+função __som_tocar(inteiro_64 freq_hz, inteiro_64 dur_ms) devolve vazio:
+    se freq_hz menor_ou_igual 0 ou dur_ms menor_ou_igual 0:
+        devolver
+    ponteiro got = __macos_tabela_global()
+    inteiro_64 fn_msg = got[3]
+    inteiro_64 n_am = (dur_ms * 8000) / 1000
+    se n_am maior_que 1600:
+        n_am = 1600
+    se n_am menor_que 40:
+        n_am = 40
+    inteiro_64 tam_wav = 44 + n_am
+    ponteiro wav = alocar_memória(tam_wav + 16)
+    __gravar_byte(wav, 0, 82)
+    __gravar_byte(wav, 1, 73)
+    __gravar_byte(wav, 2, 70)
+    __gravar_byte(wav, 3, 70)
+    __macos_gravar_32(wav, 4, tam_wav - 8)
+    __gravar_byte(wav, 8, 87)
+    __gravar_byte(wav, 9, 65)
+    __gravar_byte(wav, 10, 86)
+    __gravar_byte(wav, 11, 69)
+    __gravar_byte(wav, 12, 102)
+    __gravar_byte(wav, 13, 109)
+    __gravar_byte(wav, 14, 116)
+    __gravar_byte(wav, 15, 32)
+    __macos_gravar_32(wav, 16, 16)
+    __macos_gravar_32(wav, 20, 65537)
+    __macos_gravar_32(wav, 24, 8000)
+    __macos_gravar_32(wav, 28, 8000)
+    __macos_gravar_32(wav, 32, 524289)
+    __gravar_byte(wav, 36, 100)
+    __gravar_byte(wav, 37, 97)
+    __gravar_byte(wav, 38, 116)
+    __gravar_byte(wav, 39, 97)
+    __macos_gravar_32(wav, 40, n_am)
+    inteiro_64 metade = 4000 / freq_hz
+    se metade menor_que 1:
+        metade = 1
+    inteiro_64 i = 0
+    enquanto i menor_que n_am:
+        inteiro_64 fase = (i / metade) resto 2
+        se fase igual 0:
+            __gravar_byte(wav, 44 + i, 168)
+        se_não:
+            __gravar_byte(wav, 44 + i, 88)
+        i = i + 1
+    ponteiro sbuf = alocar_memória(32)
+    __gravar_byte(sbuf, 0, 78)
+    __gravar_byte(sbuf, 1, 83)
+    __gravar_byte(sbuf, 2, 68)
+    __gravar_byte(sbuf, 3, 97)
+    __gravar_byte(sbuf, 4, 116)
+    __gravar_byte(sbuf, 5, 97)
+    __gravar_byte(sbuf, 6, 0)
+    inteiro_64 cls_data = __macos_obter_classe(sbuf)
+    __gravar_byte(sbuf, 0, 100)
+    __gravar_byte(sbuf, 1, 97)
+    __gravar_byte(sbuf, 2, 116)
+    __gravar_byte(sbuf, 3, 97)
+    __gravar_byte(sbuf, 4, 87)
+    __gravar_byte(sbuf, 5, 105)
+    __gravar_byte(sbuf, 6, 116)
+    __gravar_byte(sbuf, 7, 104)
+    __gravar_byte(sbuf, 8, 66)
+    __gravar_byte(sbuf, 9, 121)
+    __gravar_byte(sbuf, 10, 116)
+    __gravar_byte(sbuf, 11, 101)
+    __gravar_byte(sbuf, 12, 115)
+    __gravar_byte(sbuf, 13, 58)
+    __gravar_byte(sbuf, 14, 108)
+    __gravar_byte(sbuf, 15, 101)
+    __gravar_byte(sbuf, 16, 110)
+    __gravar_byte(sbuf, 17, 103)
+    __gravar_byte(sbuf, 18, 116)
+    __gravar_byte(sbuf, 19, 104)
+    __gravar_byte(sbuf, 20, 58)
+    __gravar_byte(sbuf, 21, 0)
+    inteiro_64 nsdata = __macos_chamar_4(fn_msg, cls_data, __macos_obter_seletor(sbuf), __macos_endereco_numero(wav), tam_wav)
+    se nsdata diferente 0:
+        __gravar_byte(sbuf, 0, 78)
+        __gravar_byte(sbuf, 1, 83)
+        __gravar_byte(sbuf, 2, 83)
+        __gravar_byte(sbuf, 3, 111)
+        __gravar_byte(sbuf, 4, 117)
+        __gravar_byte(sbuf, 5, 110)
+        __gravar_byte(sbuf, 6, 100)
+        __gravar_byte(sbuf, 7, 0)
+        inteiro_64 cls_snd = __macos_obter_classe(sbuf)
+        __gravar_byte(sbuf, 0, 97)
+        __gravar_byte(sbuf, 1, 108)
+        __gravar_byte(sbuf, 2, 108)
+        __gravar_byte(sbuf, 3, 111)
+        __gravar_byte(sbuf, 4, 99)
+        __gravar_byte(sbuf, 5, 0)
+        inteiro_64 snd_raw = __macos_chamar_2(fn_msg, cls_snd, __macos_obter_seletor(sbuf))
+        __gravar_byte(sbuf, 0, 105)
+        __gravar_byte(sbuf, 1, 110)
+        __gravar_byte(sbuf, 2, 105)
+        __gravar_byte(sbuf, 3, 116)
+        __gravar_byte(sbuf, 4, 87)
+        __gravar_byte(sbuf, 5, 105)
+        __gravar_byte(sbuf, 6, 116)
+        __gravar_byte(sbuf, 7, 104)
+        __gravar_byte(sbuf, 8, 68)
+        __gravar_byte(sbuf, 9, 97)
+        __gravar_byte(sbuf, 10, 116)
+        __gravar_byte(sbuf, 11, 97)
+        __gravar_byte(sbuf, 12, 58)
+        __gravar_byte(sbuf, 13, 0)
+        inteiro_64 snd = __macos_chamar_3(fn_msg, snd_raw, __macos_obter_seletor(sbuf), nsdata)
+        se snd diferente 0:
+            __gravar_byte(sbuf, 0, 112)
+            __gravar_byte(sbuf, 1, 108)
+            __gravar_byte(sbuf, 2, 97)
+            __gravar_byte(sbuf, 3, 121)
+            __gravar_byte(sbuf, 4, 0)
+            __macos_chamar_2(fn_msg, snd, __macos_obter_seletor(sbuf))
+    libertar_memória(sbuf)
+    libertar_memória(wav)
+""".strip()

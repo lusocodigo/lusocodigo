@@ -11,8 +11,9 @@ from __future__ import annotations
 
 from importlib import metadata, resources
 from pathlib import Path
+import sys
 
-VERSAO_PADRAO = "0.3.0"
+VERSAO_PADRAO = "0.4.0"
 _RAIZ_PACOTE = Path(__file__).resolve().parent.parent
 
 
@@ -26,6 +27,11 @@ def obter_versao_pacote() -> str:
 
 def obter_diretorio_recurso(nome: str) -> Path:
     """Localiza um diretório de dados dentro do pacote ``lusocodigo``."""
+    base_empacotada = getattr(sys, "_MEIPASS", None)
+    if base_empacotada:
+        caminho_emp = Path(str(base_empacotada)) / "lusocodigo" / nome
+        if caminho_emp.is_dir():
+            return caminho_emp
     try:
         recurso = resources.files("lusocodigo").joinpath(nome)
         if isinstance(recurso, Path) and recurso.is_dir():

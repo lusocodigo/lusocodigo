@@ -10,10 +10,14 @@ from lusocodigo.nucleo.erros import ErroEmpacotamento
 from lusocodigo.nucleo.representacao_intermedia import ResultadoBinario
 
 
+VA_LINUX_DADOS_JANELA = 0x600000
+
+
 def empacotar_elf64_executavel(
     resultado: ResultadoBinario,
     ponto_entrada_simbolo: str | None = None,
     abi: str | ConvencaoChamadaABI | None = None,
+    com_dados_janela: bool | None = None,
 ) -> bytes:
     """Empacota código máquina de 64 dígitos binários num executável no Formato Executável e Ligável de 64 dígitos binários (executável Linux de 64 dígitos binários, tipo ET_EXEC)."""
     if not resultado.codigo:
@@ -57,9 +61,17 @@ def empacotar_elf64_executavel(
     endian = "<" if eh_little else ">"
     ei_data = 1 if eh_little else 2
 
+    # Deteta automaticamente se o programa usa janela 2D nativa (tabela de estado de teclas em 0x600000).
+    if com_dados_janela is None:
+        com_dados_janela = (
+            "__janela_criar" in resultado.simbolos
+            or "__tecla_premida" in resultado.simbolos
+        )
+
     # Disposição do executável em ficheiro e memória:
-    # [Cabeçalho principal (64 octetos)] + [2 cabeçalhos de segmento (112 octetos)] + [Código máquina].
-    tamanho_cabecalhos = 64 + 2 * 56  # Cabeçalho principal (Elf64_Ehdr, 64 octetos) + 2 cabeçalhos de programa (Elf64_Phdr, 56 octetos cada) = 176 octetos (0xB0)
+    # [Cabeçalho principal (64 octetos)] + [2 ou 3 cabeçalhos de segmento] + [Código máquina].
+    num_ph = 3 if com_dados_janela else 2
+    tamanho_cabecalhos = 64 + num_ph * 56
     tamanho_total = tamanho_cabecalhos + len(resultado.codigo)
     ponto_entrada = endereco_base + tamanho_cabecalhos + offset_entrada
 
@@ -90,7 +102,7 @@ def empacotar_elf64_executavel(
         0,                   # Bandeiras específicas da arquitetura (e_flags)
         64,                  # Tamanho deste cabeçalho principal em octetos (e_ehsize)
         56,                  # Tamanho de cada cabeçalho de segmento em octetos (e_phentsize)
-        2,                   # Número de cabeçalhos de segmento (e_phnum: PT_LOAD + PT_GNU_STACK)
+        num_ph,              # Número de cabeçalhos de segmento (e_phnum: PT_LOAD + PT_GNU_STACK [+ PT_LOAD rw-])
         64,                  # Tamanho nominal de cada cabeçalho de secção (e_shentsize)
         0,                   # Número de cabeçalhos de secção (e_shnum)
         0,                   # Índice da tabela de nomes de secções (e_shstrndx)
@@ -122,6 +134,20 @@ def empacotar_elf64_executavel(
         16,                 # Alinhamento mínimo da pilha em octetos (p_align)
     )
 
+    if com_dados_janela:
+        phdr_dados = struct.pack(
+            f"{endian}IIQQQQQQ",
+            1,                      # PT_LOAD
+            6,                      # PF_R | PF_W
+            0,                      # p_offset
+            VA_LINUX_DADOS_JANELA,  # p_vaddr
+            VA_LINUX_DADOS_JANELA,  # p_paddr
+            0,                      # p_filesz (BSS zerada pelo núcleo)
+            alinhamento_secao,      # p_memsz (4096 octetos)
+            alinhamento_secao,      # p_align
+        )
+        return ehdr + phdr_load + phdr_dados + phdr_gnu_stack + resultado.codigo
+
     return ehdr + phdr_load + phdr_gnu_stack + resultado.codigo
 
 
@@ -130,12 +156,16 @@ def gravar_elf64_executavel(
     caminho_saida: Path,
     ponto_entrada_simbolo: str | None = None,
     abi: str | ConvencaoChamadaABI | None = None,
+    com_dados_janela: bool | None = None,
 ) -> Path:
     """Grava o executável no Formato Executável e Ligável de 64 dígitos binários num ficheiro em disco."""
     caminho_saida.parent.mkdir(parents=True, exist_ok=True)
     caminho_saida.write_bytes(
         empacotar_elf64_executavel(
-            resultado, ponto_entrada_simbolo=ponto_entrada_simbolo, abi=abi
+            resultado,
+            ponto_entrada_simbolo=ponto_entrada_simbolo,
+            abi=abi,
+            com_dados_janela=com_dados_janela,
         )
     )
     return caminho_saida
