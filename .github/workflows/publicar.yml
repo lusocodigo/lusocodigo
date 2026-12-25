@@ -248,6 +248,10 @@ jobs:
           name: distribuicao-completa
           path: dist/
 
+      - name: Remover extensão .vsix antes do envio para PyPI
+        shell: bash
+        run: rm -f dist/*.vsix
+
       - name: Publicar pacote no PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
