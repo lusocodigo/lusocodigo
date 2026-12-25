@@ -166,10 +166,9 @@ função __janela_ativa(ponteiro j) devolve booleano:
         carregar_memória [ponteiro_base - 32] para ponteiro_pilha
     montador_fim
     se ativa igual 0:
-        ponteiro est_f = __windows_estado_som()
-        se est_f[0] diferente 0:
-            __windows_fechar_som(est_f[0])
-            est_f[0] = 0
+        __windows_fechar_todos_sons()
+    se_não:
+        __windows_atualizar_sons()
     devolver ativa diferente 0
 
 função __janela_limpar(ponteiro j, inteiro_64 cor) devolve vazio:
@@ -292,7 +291,35 @@ função __tecla_premida(inteiro_64 codigo) devolve booleano:
     montador_fim
     devolver (estado e_bit 32768) diferente 0
 
-função __esperar_milissegundos(inteiro_64 ms) devolve vazio:
+função __windows_ativar_relogio_1ms devolve vazio:
+    inteiro_64 rsp_salvo = 0
+    montador_início:
+        guardar_memória ponteiro_pilha em [ponteiro_base - 8]
+        subtrair 48 de ponteiro_pilha
+        e_lógico -16 com ponteiro_pilha
+        mover_valor 1 para argumento_1
+        mover_valor 5368713456 para acumulador
+        carregar_memória [acumulador] para acumulador
+        chamar_endereço acumulador
+        carregar_memória [ponteiro_base - 8] para ponteiro_pilha
+    montador_fim
+
+função __windows_tempo_atual_ms devolve inteiro_64:
+    inteiro_64 rsp_salvo = 0
+    inteiro_64 t = 0
+    montador_início:
+        guardar_memória ponteiro_pilha em [ponteiro_base - 8]
+        subtrair 48 de ponteiro_pilha
+        e_lógico -16 com ponteiro_pilha
+        mover_valor 5368713464 para acumulador
+        carregar_memória [acumulador] para acumulador
+        chamar_endereço acumulador
+        guardar_memória acumulador em [ponteiro_base - 16]
+        carregar_memória [ponteiro_base - 8] para ponteiro_pilha
+    montador_fim
+    devolver t e_bit 4294967295
+
+função __windows_dormir_ms(inteiro_64 ms) devolve vazio:
     inteiro_64 rsp_salvo = 0
     montador_início:
         guardar_memória ponteiro_pilha em [ponteiro_base - 16]
@@ -304,4 +331,24 @@ função __esperar_milissegundos(inteiro_64 ms) devolve vazio:
         chamar_endereço acumulador
         carregar_memória [ponteiro_base - 16] para ponteiro_pilha
     montador_fim
+
+função __esperar_milissegundos(inteiro_64 ms) devolve vazio:
+    se ms menor_ou_igual 0:
+        devolver
+    ponteiro est = __windows_estado_som()
+    se est[3] igual 0:
+        est[3] = 1
+        __windows_ativar_relogio_1ms()
+    inteiro_64 agora = __windows_tempo_atual_ms()
+    inteiro_64 ultimo = est[2]
+    se ultimo diferente 0:
+        inteiro_64 decorrido = (agora - ultimo) e_bit 4294967295
+        se decorrido menor_que ms:
+            __windows_dormir_ms(ms - decorrido)
+            agora = __windows_tempo_atual_ms()
+    se_não:
+        __windows_dormir_ms(ms)
+        agora = __windows_tempo_atual_ms()
+    est[2] = agora
+    __windows_atualizar_sons()
 """.strip()

@@ -69,7 +69,7 @@ def _mem(base: str, deslocamento: int = 0) -> OperandoMemoriaIndireta | Operando
     return OperandoMemoriaBaseDeslocamento(base, deslocamento)
 
 
-def gerar_arranque_n2(self: _SuporteRuntimeN2, usa_arena: bool) -> None:
+def gerar_arranque_n2(self: _SuporteRuntimeN2, usa_arena: bool, tem_fecho_som_windows: bool = False) -> None:
     """Emite a rotina `__inicio_lusocodigo` que inicializa a arena, chama `principal` e termina o processo."""
     self._emitir(DefinicaoEtiqueta("__inicio_lusocodigo"))
     eh_posix = self.alvo_so in {"linux_x86_64", "linux_arm64", "linux_riscv64", "macho"}
@@ -98,6 +98,12 @@ def gerar_arranque_n2(self: _SuporteRuntimeN2, usa_arena: bool) -> None:
     self._emitir(_inst("chamar_rotina", _etq("principal")))
     if eh_win64:
         self._emitir(_inst("somar", _reg("ponteiro_pilha"), _imm(32)))
+        if tem_fecho_som_windows:
+            self._emitir(_inst("empilhar", _reg("acumulador")))
+            self._emitir(_inst("subtrair", _reg("ponteiro_pilha"), _imm(40)))
+            self._emitir(_inst("chamar_rotina", _etq("__windows_fechar_todos_sons")))
+            self._emitir(_inst("somar", _reg("ponteiro_pilha"), _imm(40)))
+            self._emitir(_inst("desempilhar", _reg("acumulador")))
 
     if self.alvo_so == "linux_x86_64":
         if usa_arena:

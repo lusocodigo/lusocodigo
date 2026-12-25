@@ -35,7 +35,10 @@ VA_IAT_STRETCH_DI_BITS = 0x1400010C0
 VA_AUDIO_ESTADO = 0x140001000
 VA_IAT_MIDI_OUT_OPEN = 0x1400010D0
 VA_IAT_MIDI_OUT_SHORT_MSG = 0x1400010D8
-VA_IAT_MIDI_OUT_CLOSE = 0x1400010E0
+VA_IAT_MIDI_OUT_RESET = 0x1400010E0
+VA_IAT_MIDI_OUT_CLOSE = 0x1400010E8
+VA_IAT_TIME_BEGIN_PERIOD = 0x1400010F0
+VA_IAT_TIME_GET_TIME = 0x1400010F8
 
 _VAS_IAT_TODAS: frozenset[int] = frozenset(
     {
@@ -60,7 +63,10 @@ _VAS_IAT_TODAS: frozenset[int] = frozenset(
         VA_AUDIO_ESTADO,
         VA_IAT_MIDI_OUT_OPEN,
         VA_IAT_MIDI_OUT_SHORT_MSG,
+        VA_IAT_MIDI_OUT_RESET,
         VA_IAT_MIDI_OUT_CLOSE,
+        VA_IAT_TIME_BEGIN_PERIOD,
+        VA_IAT_TIME_GET_TIME,
     }
 )
 
@@ -173,12 +179,15 @@ def _construir_secao_idata_grafica(rva_idata: int, tamanho_raw: int) -> tuple[by
             [
                 b"midiOutOpen",
                 b"midiOutShortMsg",
+                b"midiOutReset",
                 b"midiOutClose",
+                b"timeBeginPeriod",
+                b"timeGetTime",
             ],
         ),
     ]
 
-    cursor = 0x240
+    cursor = 0x280
     for idx_dll, (dll_bytes, off_iat, nomes) in enumerate(grupos):
         if cursor + len(dll_bytes) > tamanho_raw:
             raise ErroEmpacotamento(f"Secção .idata gráfica insuficiente ({tamanho_raw} octetos).")
@@ -188,8 +197,8 @@ def _construir_secao_idata_grafica(rva_idata: int, tamanho_raw: int) -> tuple[by
         if cursor % 2 != 0:
             cursor += 1
 
-        off_ilt = 0x170 + (off_iat - 0x28)
-        struct.pack_into("<IIIII", buf, 0x100 + idx_dll * 20, rva_idata + off_ilt, 0, 0, rva_dll, rva_idata + off_iat)
+        off_ilt = 0x190 + (off_iat - 0x28)
+        struct.pack_into("<IIIII", buf, 0x120 + idx_dll * 20, rva_idata + off_ilt, 0, 0, rva_dll, rva_idata + off_iat)
 
         for idx_fn, nome in enumerate(nomes):
             fim_entrada = cursor + 2 + len(nome) + 1
@@ -242,6 +251,7 @@ def empacotar_pe_executavel(
             or "__tecla_premida" in resultado.simbolos
             or "__esperar_milissegundos" in resultado.simbolos
             or "__esperar_ms" in resultado.simbolos
+            or "__som_tocar" in resultado.simbolos
         )
     if "__janela_criar" in resultado.simbolos:
         subsistema = 2
@@ -280,7 +290,7 @@ def empacotar_pe_executavel(
     rvas_reloc_dir64: list[int] = []
     if com_importacoes_console:
         rva_idata = alinhamento_secao
-        tamanho_raw_idata = 1024 if com_importacoes_graficas else alinhamento_ficheiro
+        tamanho_raw_idata = 1536 if com_importacoes_graficas else alinhamento_ficheiro
         rva_text = rva_idata + alinhamento_secao
         vas_iat = _VAS_IAT_TODAS if com_importacoes_graficas else {
             VA_IAT_GET_STD_HANDLE,
@@ -372,8 +382,8 @@ def empacotar_pe_executavel(
     diretorios = bytearray(128)
     if com_importacoes_console:
         if com_importacoes_graficas:
-            struct.pack_into("<II", diretorios, 1 * 8, rva_idata + 0x100, 100)
-            struct.pack_into("<II", diretorios, 12 * 8, rva_idata + 0x28, 0xC8)
+            struct.pack_into("<II", diretorios, 1 * 8, rva_idata + 0x120, 100)
+            struct.pack_into("<II", diretorios, 12 * 8, rva_idata + 0x28, 0xE0)
         else:
             struct.pack_into("<II", diretorios, 1 * 8, rva_idata, 40)
             struct.pack_into("<II", diretorios, 12 * 8, rva_idata + 0x28, 56)

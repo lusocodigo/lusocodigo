@@ -1,4 +1,4 @@
-"""Rotinas nativas de áudio (WINMM.dll) em Nível 2 para Windows."""
+"""Rotinas nativas de áudio (WINMM.dll) em Nível 2 para Windows com expiração por nota e silenciamento limpo."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ função __windows_estado_som devolve ponteiro:
     montador_fim
     devolver valor
 
-função __windows_abrir_som(ponteiro estado) devolve inteiro_64:
+função __windows_abrir_som(ponteiro destino_handle) devolve inteiro_64:
     inteiro_64 rsp_salvo = 0
     inteiro_64 resultado = 1
     montador_início:
@@ -46,7 +46,7 @@ função __windows_enviar_som(inteiro_64 identificador, inteiro_64 mensagem) dev
         carregar_memória [ponteiro_base - 24] para ponteiro_pilha
     montador_fim
 
-função __windows_fechar_som(inteiro_64 identificador) devolve vazio:
+função __windows_reiniciar_som(inteiro_64 identificador) devolve vazio:
     inteiro_64 rsp_salvo = 0
     montador_início:
         guardar_memória ponteiro_pilha em [ponteiro_base - 16]
@@ -54,6 +54,19 @@ função __windows_fechar_som(inteiro_64 identificador) devolve vazio:
         e_lógico -16 com ponteiro_pilha
         carregar_memória [ponteiro_base - 8] para argumento_1
         mover_valor 5368713440 para acumulador
+        carregar_memória [acumulador] para acumulador
+        chamar_endereço acumulador
+        carregar_memória [ponteiro_base - 16] para ponteiro_pilha
+    montador_fim
+
+função __windows_fechar_som(inteiro_64 identificador) devolve vazio:
+    inteiro_64 rsp_salvo = 0
+    montador_início:
+        guardar_memória ponteiro_pilha em [ponteiro_base - 16]
+        subtrair 48 de ponteiro_pilha
+        e_lógico -16 com ponteiro_pilha
+        carregar_memória [ponteiro_base - 8] para argumento_1
+        mover_valor 5368713448 para acumulador
         carregar_memória [acumulador] para acumulador
         chamar_endereço acumulador
         carregar_memória [ponteiro_base - 16] para ponteiro_pilha
@@ -100,33 +113,101 @@ função __windows_nota_som(inteiro_64 frequencia) devolve inteiro_64:
         nota = 108
     devolver nota
 
+função __windows_atualizar_sons devolve vazio:
+    ponteiro est = __windows_estado_som()
+    ponteiro bloco = __ler_ponteiro(est, 0)
+    se bloco igual 0:
+        devolver
+    inteiro_64 h = bloco[0]
+    se h igual 0:
+        devolver
+    inteiro_64 agora = __windows_tempo_atual_ms()
+    inteiro_64 c = 0
+    enquanto c menor_que 3:
+        inteiro_64 nota = bloco[2 + c]
+        inteiro_64 expira = bloco[5 + c]
+        se nota maior_que 0 e expira maior_que 0:
+            inteiro_64 diff = (agora - expira) e_bit 4294967295
+            se diff menor_que 2147483648:
+                __windows_enviar_som(h, 128 + c + nota * 256)
+                bloco[2 + c] = 0
+                bloco[5 + c] = 0
+        c = c + 1
+
+função __windows_fechar_todos_sons devolve vazio:
+    ponteiro est = __windows_estado_som()
+    ponteiro bloco = __ler_ponteiro(est, 0)
+    se bloco igual 0:
+        devolver
+    inteiro_64 h = bloco[0]
+    se h igual 0:
+        devolver
+    inteiro_64 c = 0
+    enquanto c menor_que 3:
+        inteiro_64 nota = bloco[2 + c]
+        se nota maior_que 0:
+            __windows_enviar_som(h, 128 + c + nota * 256)
+            bloco[2 + c] = 0
+            bloco[5 + c] = 0
+        __windows_enviar_som(h, 176 + c + 123 * 256)
+        c = c + 1
+    __windows_reiniciar_som(h)
+    __windows_fechar_som(h)
+    bloco[0] = 0
+
 função __som_tocar(inteiro_64 freq_hz, inteiro_64 dur_ms) devolve vazio:
     ponteiro est = __windows_estado_som()
     se est[1] igual 0:
         est[1] = 1
-        __windows_abrir_som(est)
-        se est[0] diferente 0:
-            __windows_enviar_som(est[0], 20672)
-            __windows_enviar_som(est[0], 9921)
-            __windows_enviar_som(est[0], 20674)
-    inteiro_64 h = est[0]
-    se h igual 0 ou freq_hz menor_ou_igual 0 ou dur_ms menor_ou_igual 0:
+        ponteiro bloco = alocar_memória(64)
+        inteiro_64 k = 0
+        enquanto k menor_que 8:
+            bloco[k] = 0
+            k = k + 1
+        ponteiro slot = alocar_memória(8)
+        slot[0] = 0
+        inteiro_64 rc = __windows_abrir_som(slot)
+        se rc igual 0 e slot[0] diferente 0:
+            inteiro_64 h_novo = slot[0]
+            bloco[0] = h_novo
+            __windows_enviar_som(h_novo, 20672)
+            __windows_enviar_som(h_novo, 9921)
+            __windows_enviar_som(h_novo, 20674)
+        est[0] = bloco
+
+    ponteiro bloco_som = __ler_ponteiro(est, 0)
+    se bloco_som igual 0:
         devolver
+    inteiro_64 h = bloco_som[0]
+    se h igual 0:
+        devolver
+    se freq_hz menor_ou_igual 0 ou dur_ms menor_ou_igual 0:
+        inteiro_64 c_sil = 0
+        enquanto c_sil menor_que 3:
+            inteiro_64 n_sil = bloco_som[2 + c_sil]
+            se n_sil maior_que 0:
+                __windows_enviar_som(h, 128 + c_sil + n_sil * 256)
+                bloco_som[2 + c_sil] = 0
+                bloco_som[5 + c_sil] = 0
+            __windows_enviar_som(h, 176 + c_sil + 123 * 256)
+            c_sil = c_sil + 1
+        __windows_reiniciar_som(h)
+        devolver
+
     inteiro_64 canal = 0
-    inteiro_64 idx_nota = 2
     inteiro_64 vel = 112
     se dur_ms igual 145 ou dur_ms igual 130 ou dur_ms igual 120:
         canal = 1
-        idx_nota = 3
         vel = 120
     se_não_se dur_ms menor_que 110:
         canal = 2
-        idx_nota = 4
         vel = 118
-    inteiro_64 ant = est[idx_nota]
+
+    inteiro_64 ant = bloco_som[2 + canal]
     se ant maior_que 0:
         __windows_enviar_som(h, 128 + canal + ant * 256)
     inteiro_64 nota = __windows_nota_som(freq_hz)
     __windows_enviar_som(h, 144 + canal + nota * 256 + vel * 65536)
-    est[idx_nota] = nota
+    bloco_som[2 + canal] = nota
+    bloco_som[5 + canal] = (__windows_tempo_atual_ms() + dur_ms) e_bit 4294967295
 """.strip()

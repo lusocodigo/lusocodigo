@@ -433,7 +433,10 @@ class _GeradorNivel2:
         )
         self._usa_arena = usa_arena
         if emitir_arranque:
-            self._gerar_arranque(usa_arena)
+            tem_fecho_som_windows = any(
+                fn.nome == "__windows_fechar_todos_sons" for fn in programa.funcoes
+            )
+            self._gerar_arranque(usa_arena, tem_fecho_som_windows)
             if usa_arena:
                 self._gerar_rotinas_arena()
         for fn in programa.funcoes:
@@ -441,8 +444,8 @@ class _GeradorNivel2:
                 self._gerar_funcao(fn)
         return self.itens
 
-    def _gerar_arranque(self, usa_arena: bool) -> None:
-        gerar_arranque_n2(self, usa_arena)
+    def _gerar_arranque(self, usa_arena: bool, tem_fecho_som_windows: bool = False) -> None:
+        gerar_arranque_n2(self, usa_arena, tem_fecho_som_windows)
 
     def _gerar_rotinas_arena(self) -> None:
         gerar_rotinas_arena_n2(self)
