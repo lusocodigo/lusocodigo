@@ -4,6 +4,19 @@ Este ficheiro documenta as alterações relevantes do **LusoCódigo**.
 
 > **Nota de pré-lançamento:** o projeto encontra-se em fase experimental (`0.x`) até atingir estabilidade plena na versão `1.0.0`. Até lá, a sintaxe e a organização interna podem evoluir sem compromisso de retrocompatibilidade.
 
+## [0.4.1] — 2026-12-25
+
+### Alterado e Corrigido
+- **Publicação oficial no PyPI (`0.4.1`):** remoção automática da extensão `.vsix` antes do envio para o PyPI no fluxo de lançamento (`publicar.yml`), desbloqueando a instalação universal via `python -m pip install lusocodigo`.
+- **Alinhamento de versão e documentação:** atualização das versões, instruções de instalação direta sem Python e documentação técnica.
+
+## [0.4.0] — 2026-12-25
+
+### Alterado e Adicionado
+- **Compiladores autónomos sem Python:** distribuição oficial de binários autónomos (`lusocodigo-windows.exe`, `lusocodigo-linux`, `lusocodigo-macos`) nos lançamentos do GitHub com suporte a `sys._MEIPASS` em `recursos.py`.
+- **Chamadas ao sistema operativo (`sistema_*`) modulares:** organização por plataforma (`fonte/lusocodigo/nucleo/nivel3/sistema/{windows,linux,macos,web}/{janela,audio}.py`) com `sistema_criar_janela`, `sistema_janela_ativa`, `sistema_limpar_janela`, `sistema_desenhar_retângulo`, `sistema_mostrar_janela`, `sistema_tecla_premida`, `sistema_esperar_milissegundos` e `sistema_tocar_som`.
+- **Gráficos 2D acelerados e áudio polifónico multiplataforma:** preenchimento de retângulos a 64 dígitos binários em Windows (`PE32+` subsistema gráfico sem consola), Linux (`ELF64` X11) e macOS (`Mach-O` AppKit/CoreGraphics), áudio MIDI (`WINMM.dll`) no Windows, fluxo contínuo no Linux, `NSSound` no macOS e WebAssembly (`executavel_web` / `modulo_web`) com controlos táteis móveis no navegador.
+
 ## [0.3.0] — 2026-12-18
 
 ### Alterado, Corrigido e Adicionado

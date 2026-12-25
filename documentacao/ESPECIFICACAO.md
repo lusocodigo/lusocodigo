@@ -1,6 +1,6 @@
 # Especificação Formal — LusoCódigo (`.luso`)
 
-Versão de referência: **0.3.0**
+Versão de referência: **0.4.1**
 
 Este documento define as regras léxicas, sintáticas, de tipagem, de gestão de memória e o contrato das tabelas externas de arquitetura do compilador LusoCódigo.
 
@@ -171,9 +171,9 @@ Literais inteiros fora do intervalo do tipo de destino geram `ErroTipo` em tempo
 
 ---
 
-## 8. Limitações Conhecidas (Pré-lançamento `0.3.0`)
+## 8. Limitações Conhecidas (Pré-lançamento `0.4.1`)
 
-O **LusoCódigo** encontra-se em fase experimental (`0.x`). As seguintes limitações aplicam-se à versão `0.3.0` e estão planeadas para evolução antes da versão `1.0.0`:
+O **LusoCódigo** encontra-se em fase experimental (`0.x`). As seguintes limitações aplicam-se à versão `0.4.1` e estão planeadas para evolução antes da versão `1.0.0`:
 
 - **Dicionários ainda não genéricos nos valores:** o tipo `dicionário` aceita chaves inteiras ou `texto`, mas os valores armazenados continuam limitados a inteiros de 64 dígitos binários (`inteiro_64`). O suporte a `dicionário[Chave, Valor]` com objetos geridos por contagem automática de referências encontra-se em desenvolvimento.
 - **Cobertura desigual por arquitetura entre níveis:** as seis arquiteturas (`x86_64`, `arm64`, `riscv64`, `avr`, `z80`, `mos6502`) são suportadas nos níveis de montagem (`0.1` a `1`), enquanto o código de execução dos Níveis 2 e 3 visa as arquiteturas de 64 dígitos binários (`x86_64`, `arm64`, `riscv64`).

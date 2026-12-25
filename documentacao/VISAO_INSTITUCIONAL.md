@@ -30,9 +30,9 @@ A médio e longo prazo, este ecossistema aberto visa dotar escolas, universidade
 A confiança numa iniciativa aberta começa pela honestidade sobre como ela é construída:
 
 - **Origem autodidata e visão pedagógica:** o LusoCódigo foi idealizado por um fundador autodidata em processo contínuo de aprendizagem de programação e arquitetura de computadores, que sentiu na própria pele a dificuldade de começar sem dominar o inglês técnico.
-- **Apoio intensivo de Inteligência Artificial na base inicial:** a implementação inicial e a prototipagem rápida do compilador (`0.3.0` — pré-lançamento experimental) foram desenvolvidas com o apoio direto de ferramentas de Inteligência Artificial, guiadas pela visão pedagógica, pelas decisões de linguagem e pelo controlo de qualidade do fundador.
+- **Apoio intensivo de Inteligência Artificial na base inicial:** a implementação inicial e a prototipagem rápida do compilador (`0.4.1` — pré-lançamento experimental) foram desenvolvidas com o apoio direto de ferramentas de Inteligência Artificial, guiadas pela visão pedagógica, pelas decisões de linguagem e pelo controlo de qualidade do fundador.
 - **Verificação automática e governação rigorosa:** todas as alterações são submetidas a uma suíte extensa de testes automatizados, verificação estrita de tipos, integração contínua multiplataforma e regras explícitas de comportamento e auditoria em [`AGENTS.md`](../AGENTS.md) e [`CONTRIBUTING.md`](../CONTRIBUTING.md).
-- **Convite aberto à auditoria humana:** precisamente por estar na fase experimental (`0.3.0`) e ter sido prototipado com apoio de Inteligência Artificial, o projeto está aberto à revisão crítica de programadores experientes, professores, linguistas e estudantes para validar, refinar e consolidar cada módulo em conjunto.
+- **Convite aberto à auditoria humana:** precisamente por estar na fase experimental (`0.4.1`) e ter sido prototipado com apoio de Inteligência Artificial, o projeto está aberto à revisão crítica de programadores experientes, professores, linguistas e estudantes para validar, refinar e consolidar cada módulo em conjunto.
 
 ---
 
@@ -54,7 +54,7 @@ Embora o LusoCódigo seja e continue a ser **gratuito e aberto (Licença MIT)**,
 - Nenhuma funcionalidade essencial do compilador ou da linguagem `.luso` será fechada ou tornada paga.
 - Qualquer financiamento recebido destina-se à manutenção técnica, infraestrutura, documentação pedagógica e dedicação de tempo ao projeto.
 
-> **Estado atual das plataformas de apoio:** neste momento (`0.3.0`), **ainda não existem contas ou canais de pagamento ativos**. Esta secção apresenta apenas o plano institucional previsto para a fase de maturidade do projeto.
+> **Estado atual das plataformas de apoio:** neste momento (`0.4.1`), **ainda não existem contas ou canais de pagamento ativos**. Esta secção apresenta apenas o plano institucional previsto para a fase de maturidade do projeto.
 
 ---
 

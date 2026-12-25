@@ -43,9 +43,12 @@ Os **níveis de abstração** funcionam como uma escada de conversão direta ped
 
 ## 2. Instalação e Configuração do Terminal Windows em Codificação Universal
 
-### 2.1 Instalar o LusoCódigo
+### 2.1 Instalar o LusoCódigo (sem Python pelo navegador ou via PyPI)
 
-Precisas de **Python 3.12** ou superior instalado no teu computador. Para começar rapidamente em qualquer pasta, abre a consola e executa:
+Tens duas formas simples de instalar o compilador:
+
+1. **Download direto pelo navegador (Sem Python):** vai a [lusocodigo.org/transferencias/](https://lusocodigo.org/transferencias/) e descarrega o executável autónomo do teu sistema (`lusocodigo-windows.exe`, `lusocodigo-linux` ou `lusocodigo-macos`). Não precisas de instalar Python.
+2. **Pelo PyPI (com Python 3.12 ou superior):** abre a consola e executa:
 
 ```powershell
 python -m pip install lusocodigo
@@ -98,9 +101,9 @@ Podes ter coloração de sintaxe `.luso`, sublinhado de erros em tempo real, aut
 cd extensao_editor
 npm install
 npm run empacotar
-code --install-extension lusocodigo-editor-0.3.0.vsix --force
+code --install-extension lusocodigo-editor-0.4.1.vsix --force
 # Ou no Antigravity IDE:
-antigravity-ide --install-extension lusocodigo-editor-0.3.0.vsix --force
+antigravity-ide --install-extension lusocodigo-editor-0.4.1.vsix --force
 ```
 
 Depois de instalada, ao abrir qualquer ficheiro `.luso`, a extensão arranca o servidor `lusocodigo-editor` automaticamente, corrige palavras sem acentos ou termos antigos ao guardar (ou com `Ctrl+.`) e destaca toda a sintaxe (incluindo as preposições dos Níveis `0.4` e `1` em itálico suave). Se usares **Neovim**, **PyCharm / IntelliJ**, **Helix**, **Zed** ou **Sublime Text**, consulta a pasta [integracoes_editores/](../integracoes_editores/README.md).

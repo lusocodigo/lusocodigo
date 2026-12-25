@@ -7,7 +7,7 @@
 [![Integração Contínua](https://github.com/lusocodigo/lusocodigo/actions/workflows/ci.yml/badge.svg)](https://github.com/lusocodigo/lusocodigo/actions/workflows/ci.yml)
 [![Página Oficial](https://img.shields.io/badge/página-lusocodigo.org-0d9488)](https://lusocodigo.org)
 [![PyPI](https://img.shields.io/pypi/v/lusocodigo?label=PyPI&color=0d9488)](https://pypi.org/project/lusocodigo/)
-[![Versão](https://img.shields.io/badge/versão-0.3.0-blue)](CHANGELOG.md)
+[![Versão](https://img.shields.io/badge/versão-0.4.1-blue)](CHANGELOG.md)
 [![Python](https://img.shields.io/badge/python-%3E%3D3.12-blue)](pyproject.toml)
 [![Licença MIT](https://img.shields.io/badge/licença-MIT-green)](LICENSE)
 
@@ -15,7 +15,7 @@
 
 O **LusoCódigo** foi criado para remover a barreira do inglês para quem está a dar os primeiros passos na programação e, ao mesmo tempo, oferecer um compilador multinível completo para estudantes, docentes e engenheiros: podes começar a escrever programas simples e legíveis em LusoCódigo (linguagem 100% Português, Nível 3) e, quando quiseres, explorar exatamente como o processador funciona por dentro (até ao binário literal no Nível 0.1) — com tabelas externas de arquiteturas e **zero dependências externas em tempo de execução**.
 
-> **Estado do Projeto (`0.3.0` — pré-lançamento experimental):** a arquitetura central, a extensão de editor e os seis alvos de processador estão funcionais e validados em Integração Contínua (Ubuntu, Windows e macOS). Até à versão `1.0.0`, a sintaxe e os módulos internos podem evoluir sem compromisso de retrocompatibilidade. Consulta o [Registo de Alterações](CHANGELOG.md).
+> **Estado do Projeto (`0.4.1` — pré-lançamento experimental):** a arquitetura central, a extensão de editor e os seis alvos de processador estão funcionais e validados em Integração Contínua (Ubuntu, Windows e macOS). Até à versão `1.0.0`, a sintaxe e os módulos internos podem evoluir sem compromisso de retrocompatibilidade. Consulta o [Registo de Alterações](CHANGELOG.md).
 
 ---
 
@@ -33,7 +33,7 @@ O **LusoCódigo** foi criado para remover a barreira do inglês para quem está 
   - **Nível 0.2 (Hexadecimal Direto):** tradução direta, octeto a octeto, das instruções do Nível 0.3 para código hexadecimal literal (`0-9`, `A-F`).
   - **Nível 0.1 (Binário Direto e Visual):** conversão direta do Nível 0.2 ou 0.3 para binário puro (`0` e `1` em octetos de oito dígitos binários), com opção de representação visual gráfica em texto (`█`/`░`) para inspeção pedagógica.
 - **Multi-arquitetura orientada a dados:** `x86_64`, `arm64`, `riscv64`, `avr`, `z80`, `mos6502` — com extensões modulares (`bits`, `sem_sinal`, `enderecamento_indexado`, `sub_larguras`, `multimedia_64`, `vetores_128`, `vetores_256`, `cifra_bloco`, `decimal_64`, `circuito_completo`) e perfis de processador com herança (`fonte/lusocodigo/perfis_processador/`).
-- **Empacotadores nativos integrados:** `executavel_windows`, `executavel_linux`, `objeto_linux`, `objeto_windows`, `executavel_macos`, `objeto_macos`, `binario_puro` e `hexadecimal_intel`.
+- **Empacotadores nativos e Web integrados:** `executavel_windows`, `executavel_linux`, `objeto_linux`, `objeto_windows`, `executavel_macos`, `objeto_macos`, `executavel_web`, `modulo_web`, `binario_puro` e `hexadecimal_intel` (com chamadas `sistema_*` para janela 2D e áudio em Windows, Linux, macOS e navegador).
 - **Ferramentas de primeira classe:** interface de linha de comandos (`linha_comandos.py`) com configuração universal automática da consola (`terminal_utf8.py`), simulador passo-a-passo, desmontador (`DesmontadorBinario`), Raio-X Pedagógico (`raio_x.py`), servidor de editor (`servidor_editor.py` / `lusocodigo-editor`), e validação cruzada contra desmontador externo (`objdump`). Tudo organizado sob o pacote `fonte/lusocodigo/`.
 
 ---
@@ -70,10 +70,12 @@ O **LusoCódigo** foi criado para remover a barreira do inglês para quem está 
 
 ## Instalação
 
-Requer **Python >= 3.12** (validado continuamente em Python `3.12` e `3.15`). O compilador em si tem **zero dependências externas em tempo de execução**.
+Podes instalar o compilador **sem Python** (download direto pelo navegador) ou através do **PyPI** (requer **Python >= 3.12**, validado continuamente em Python `3.12` e `3.15`). O compilador tem **zero dependências externas em tempo de execução**.
+
+- **Sem Python (download direto pelo navegador):** descarrega o executável autónomo (`lusocodigo-windows.exe`, `lusocodigo-linux` ou `lusocodigo-macos`) na página [Transferências](https://lusocodigo.org/transferencias/) ou nos [Lançamentos do GitHub](https://github.com/lusocodigo/lusocodigo/releases/latest).
 
 ```bash
-# Instalação rápida (utilizadores e iniciantes — PyPI)
+# Instalação rápida pelo PyPI (com Python >= 3.12)
 python -m pip install lusocodigo
 
 # Instalação em modo editável com ferramentas de desenvolvimento e testes (contribuidores)
@@ -171,9 +173,9 @@ A pasta `extensao_editor/` contém a extensão oficial para **Visual Studio Code
 cd extensao_editor
 npm install
 npm run empacotar
-code --install-extension lusocodigo-editor-0.3.0.vsix --force
+code --install-extension lusocodigo-editor-0.4.1.vsix --force
 # Ou no Antigravity IDE:
-antigravity-ide --install-extension lusocodigo-editor-0.3.0.vsix --force
+antigravity-ide --install-extension lusocodigo-editor-0.4.1.vsix --force
 ```
 
 Para **Neovim**, **JetBrains** (PyCharm, IntelliJ IDEA, CLion), **Helix**, **Zed** e **Sublime Text**, consulta as integrações prontas em [integracoes_editores/](integracoes_editores/README.md).
@@ -222,7 +224,7 @@ pytest -q
 ## Documentação Adicional
 
 - [Manual do Iniciante (`MANUAL_INICIANTE.md`)](documentacao/MANUAL_INICIANTE.md) — Guia passo a passo para iniciantes (com configuração de terminal Windows, biblioteca padrão, Raio-X e exercícios resolvidos).
-- [Especificação Formal (`ESPECIFICACAO.md`)](documentacao/ESPECIFICACAO.md) — Gramática formal, tipos, contagem automática de referências, contrato das tabelas estruturadas e [limitações conhecidas (`0.3.0`)](documentacao/ESPECIFICACAO.md#8-limitações-conhecidas-pré-lançamento-030).
+- [Especificação Formal (`ESPECIFICACAO.md`)](documentacao/ESPECIFICACAO.md) — Gramática formal, tipos, contagem automática de referências, contrato das tabelas estruturadas e [limitações conhecidas (`0.4.1`)](documentacao/ESPECIFICACAO.md#8-limitações-conhecidas-pré-lançamento-041).
 - [Exemplo de Referência Nível 3 (`nivel3_gestor_tarefas.luso`)](exemplos/nivel3_gestor_tarefas.luso) — Gestor de tarefas completo com `estrutura`, `lista[Tarefa]`, `fraco`, `para_cada` e relatório formatado.
 - [Visão Institucional e Sustentabilidade (`VISAO_INSTITUCIONAL.md`)](documentacao/VISAO_INSTITUCIONAL.md) — Missão lusófona, transparência sobre a origem com IA e plano de sustentabilidade.
 - [Guia de Contribuição (`CONTRIBUTING.md`)](CONTRIBUTING.md) — Princípios de engenharia, fluxo de contribuição e como adicionar arquiteturas ou instruções.
