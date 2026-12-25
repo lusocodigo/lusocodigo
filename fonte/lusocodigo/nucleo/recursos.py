@@ -13,7 +13,7 @@ from importlib import metadata, resources
 from pathlib import Path
 import sys
 
-VERSAO_PADRAO = "0.4.0"
+VERSAO_PADRAO = "0.4.1"
 _RAIZ_PACOTE = Path(__file__).resolve().parent.parent
 
 
