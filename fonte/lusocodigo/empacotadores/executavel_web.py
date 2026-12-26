@@ -270,7 +270,7 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
       width: 100%;
       z-index: 25;
       pointer-events: none;
-      padding: 10px max(26px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(26px, env(safe-area-inset-left));
+      padding: 8px max(18px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
     }
     body.paisagem-cheia .centro-util {
       position: fixed;
@@ -283,17 +283,32 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
       pointer-events: auto;
     }
     body.paisagem-cheia .dpad-cruz {
-      grid-template-columns: repeat(3, 58px);
-      grid-template-rows: repeat(3, 54px);
-      gap: 5px;
+      grid-template-columns: repeat(2, 56px);
+      grid-template-rows: repeat(3, 50px);
+      gap: 6px;
     }
-    body.paisagem-cheia .dpad-centro {
-      background: rgba(51, 65, 85, 0.24);
-      border-color: rgba(148, 163, 184, 0.28);
+    body.paisagem-cheia .dpad-cruz > span {
+      display: none;
+    }
+    body.paisagem-cheia .dpad-cruz [data-tecla="38"] {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    body.paisagem-cheia .dpad-cruz [data-tecla="37"] {
+      grid-column: 1;
+      grid-row: 2;
+    }
+    body.paisagem-cheia .dpad-cruz [data-tecla="39"] {
+      grid-column: 2;
+      grid-row: 2;
+    }
+    body.paisagem-cheia .dpad-cruz [data-tecla="40"] {
+      grid-column: 1;
+      grid-row: 3;
     }
     body.paisagem-cheia .controlos-moveis .dpad-cruz .btn-tactil {
-      min-width: 58px;
-      height: 54px;
+      min-width: 56px;
+      height: 50px;
       font-size: 1.25rem;
       border-radius: 16px;
       background: rgba(15, 23, 42, 0.24);
