@@ -39,6 +39,7 @@ from lusocodigo.empacotadores.binario_puro import gravar_binario_puro, gravar_in
 from lusocodigo.empacotadores.leitor_binarios import ler_imagem_binaria
 from lusocodigo.empacotadores.executavel_linux import gravar_elf64_executavel
 from lusocodigo.empacotadores.executavel_macos import gravar_macho64_executavel, gravar_macho64_objeto
+from lusocodigo.empacotadores.executavel_android import gravar_executavel_android
 from lusocodigo.empacotadores.executavel_web import gravar_executavel_web, gravar_modulo_web
 from lusocodigo.empacotadores.objeto_windows import gravar_coff64_objeto
 from lusocodigo.empacotadores.objeto_linux import gravar_elf64_objeto
@@ -357,6 +358,7 @@ def _extensao_para_formato(formato: str) -> str:
         "macho": ".macho",
         "macho-obj": ".o",
         "web": ".html",
+        "apk": ".apk",
         "wasm": ".wasm",
         "bin": ".bin",
         "hex": ".hex",
@@ -486,10 +488,10 @@ def executar_cli(argv: Sequence[str] | None = None) -> int:
                 nivel_exib = str(nivel)
 
             formato = args.formato or _formato_padrao_para_alvo(tabela)
-            if formato in {"web", "wasm"}:
+            if formato in {"web", "wasm", "apk"}:
                 if nivel == 1:
                     raise ErroLusoCodigo(
-                        "Os formatos 'executavel_web' e 'modulo_web' compilam programas de Nível 2 ou Nível 3."
+                        "Os formatos 'executavel_web', 'executavel_android' e 'modulo_web' compilam programas de Nível 2 ou Nível 3."
                     )
                 from lusocodigo.nucleo.nivel2.gerador_wasm import compilar_programa_n2_para_wasm
                 from lusocodigo.nucleo.nivel2.sintatico_n2 import analisar_nivel2
@@ -508,8 +510,11 @@ def executar_cli(argv: Sequence[str] | None = None) -> int:
                 prog_n2 = analisar_nivel2(codigo_n2)
                 wasm_bytes = compilar_programa_n2_para_wasm(prog_n2)
                 saida = args.saida or caminho.with_suffix(_extensao_para_formato(formato))
+                titulo_app = caminho.stem.replace("_", " ").title()
                 if formato == "web":
-                    gravar_executavel_web(wasm_bytes, saida, titulo=caminho.stem.replace("_", " ").title())
+                    gravar_executavel_web(wasm_bytes, saida, titulo=titulo_app)
+                elif formato == "apk":
+                    gravar_executavel_android(wasm_bytes, saida, titulo=titulo_app)
                 else:
                     gravar_modulo_web(wasm_bytes, saida)
                 nome_fmt = _NOMES_PUBLICOS_FORMATOS.get(formato, formato)
