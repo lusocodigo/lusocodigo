@@ -171,11 +171,11 @@ função __som_tocar(inteiro_64 freq_hz, inteiro_64 dur_ms) devolve vazio:
             inteiro_64 h_novo = slot[0]
             bloco[0] = h_novo
             __windows_enviar_som(h_novo, 448)
-            __windows_enviar_som(h_novo, 6293424)
+            __windows_enviar_som(h_novo, 6817712)
             __windows_enviar_som(h_novo, 8641)
-            __windows_enviar_som(h_novo, 5769137)
-            __windows_enviar_som(h_novo, 2498)
-            __windows_enviar_som(h_novo, 7079858)
+            __windows_enviar_som(h_novo, 6031281)
+            __windows_enviar_som(h_novo, 3266)
+            __windows_enviar_som(h_novo, 4851634)
         est[0] = bloco
 
     ponteiro bloco_som = __ler_ponteiro(est, 0)
@@ -198,13 +198,13 @@ função __som_tocar(inteiro_64 freq_hz, inteiro_64 dur_ms) devolve vazio:
         devolver
 
     inteiro_64 canal = 0
-    inteiro_64 vel = 88
+    inteiro_64 vel = 96
     se dur_ms igual 145 ou dur_ms igual 130 ou dur_ms igual 120:
         canal = 1
-        vel = 82
+        vel = 86
     se_não_se dur_ms menor_que 110:
         canal = 2
-        vel = 96
+        vel = 72
 
     inteiro_64 ant = bloco_som[2 + canal]
     se ant maior_que 0:

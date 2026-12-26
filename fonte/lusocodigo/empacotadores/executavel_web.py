@@ -327,12 +327,12 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
           filtroMusica.type = "lowpass";
           filtroMusica.frequency.setValueAtTime(2400, audioCtx.currentTime);
           canalMusica = audioCtx.createGain();
-          canalMusica.gain.setValueAtTime(0.55, audioCtx.currentTime);
+          canalMusica.gain.setValueAtTime(0.65, audioCtx.currentTime);
           canalMusica.connect(filtroMusica);
           filtroMusica.connect(compressor);
 
           canalEfeitos = audioCtx.createGain();
-          canalEfeitos.gain.setValueAtTime(0.85, audioCtx.currentTime);
+          canalEfeitos.gain.setValueAtTime(0.55, audioCtx.currentTime);
           canalEfeitos.connect(compressor);
         }
         if (audioCtx && audioCtx.state === "suspended") {
