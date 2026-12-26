@@ -152,9 +152,16 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
       font-size: 0.86rem;
     }
     .btn-tactil.secundario {
+      background: rgba(15, 23, 42, 0.22);
+      border-color: rgba(148, 163, 184, 0.45);
       min-width: 72px;
       height: 46px;
       font-size: 0.82rem;
+    }
+    .btn-tactil.secundario.toggle-ativo {
+      background: rgba(217, 119, 6, 0.92);
+      border-color: #fbbf24;
+      color: #0f172a;
     }
     .btn-tactil.musica {
       min-width: 42px;
@@ -227,8 +234,10 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
       gap: 6px;
     }
     body.paisagem-cheia header h1,
+    body.paisagem-cheia header a.link-topo,
+    body.paisagem-cheia #btn-controlos,
     body.paisagem-cheia .ajuda {
-      display: none;
+      display: none !important;
     }
     body.paisagem-cheia header button,
     body.paisagem-cheia header a.link-topo {
@@ -247,7 +256,17 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
       width: 100%;
       z-index: 25;
       pointer-events: none;
-      padding: 8px 14px;
+      padding: 8px 12px;
+    }
+    body.paisagem-cheia .centro-util {
+      position: fixed;
+      top: 8px;
+      left: 8px;
+      flex-direction: row;
+      align-items: center;
+      gap: 6px;
+      z-index: 26;
+      pointer-events: auto;
     }
     body.paisagem-cheia .controlos-moveis .btn-tactil {
       pointer-events: auto;
@@ -255,12 +274,36 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
       border-color: rgba(148, 163, 184, 0.55);
       backdrop-filter: blur(4px);
     }
-    body.paisagem-cheia .controlos-moveis .btn-tactil.primario {
-      background: rgba(13, 148, 136, 0.68);
-      border-color: rgba(45, 212, 191, 0.8);
+    body.paisagem-cheia .controlos-moveis .btn-tactil.secundario {
+      background: rgba(15, 23, 42, 0.20);
+      border-color: rgba(148, 163, 184, 0.45);
+      min-width: 54px;
+      height: 34px;
+      padding: 0 8px;
+      font-size: 0.72rem;
+      border-radius: 10px;
+    }
+    body.paisagem-cheia .controlos-moveis .btn-tactil.secundario.toggle-ativo {
+      background: rgba(217, 119, 6, 0.92);
+      border-color: #fbbf24;
+      color: #0f172a;
     }
     body.paisagem-cheia .controlos-moveis .btn-tactil.fogo {
       background: rgba(194, 65, 12, 0.68);
+      min-width: 54px;
+      height: 34px;
+      padding: 0 8px;
+      font-size: 0.72rem;
+      border-radius: 10px;
+    }
+    body.paisagem-cheia .controlos-moveis .btn-tactil.primario {
+      background: rgba(13, 148, 136, 0.68);
+      border-color: rgba(45, 212, 191, 0.8);
+      min-width: 72px;
+      height: 44px;
+      padding: 0 10px;
+      font-size: 0.84rem;
+      border-radius: 12px;
     }
     @media (max-width: 440px) {
       .dpad-cruz {
