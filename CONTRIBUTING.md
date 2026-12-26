@@ -36,8 +36,8 @@ Luso_Código/
 │   └── lusocodigo/          # Pacote principal instalável (`import lusocodigo`)
 │       ├── biblioteca/      # Biblioteca padrão em .luso (matematica, colecoes, texto, formatacao)
 │       ├── empacotadores/   # executavel_linux.py, executavel_windows.py, executavel_macos.py,
-│       │                    # objeto_linux.py, objeto_windows.py, binario_puro.py,
-│       │                    # leitor_binarios.py, comum.py
+│       │                    # executavel_web.py, objeto_linux.py, objeto_windows.py,
+│       │                    # objeto_macos.py, binario_puro.py, leitor_binarios.py, comum.py
 │       ├── ferramentas/     # linha_comandos.py, servidor_editor.py, protocolo_editor.py,
 │       │                    # dicionario_ortografico.py, raio_x.py, terminal_utf8.py, validacao_cruzada.py
 │       ├── nucleo/          # motor_binario.py, montador.py, perfis.py, sintese_nivel1.py,
@@ -47,7 +47,8 @@ Luso_Código/
 │       │   ├── nivel2/      # lexico_n2.py, sintatico_n2.py, arvore_n2.py, verificador_n2.py,
 │       │   │                # otimizador_n2.py, gerador_n2.py, execucao_n2.py
 │       │   └── nivel3/      # lexico_n3.py, sintatico_n3.py, arvore_n3.py, verificador_n3.py,
-│       │                    # tradutor_n3.py, execucao_n3.py
+│       │       │            # tradutor_n3.py, execucao_n3.py
+│       │       └── sistema/ # windows/, linux/, macos/, web/ (janela.py, audio.py)
 │       ├── perfis_processador/  # Perfis de processador com herança e circuitos ativos/desativados + esquema_perfil.json
 │       └── tabelas_arquitetura/ # Tabelas base e extensões modulares por arquitetura + esquema_tabela.json
 └── testes/                  # Suíte pytest (octetos, esquema, níveis, contagem de referências, linha de comandos, servidor de editor, validação cruzada)
@@ -87,7 +88,7 @@ Todos os testes (incluindo esquema de tabelas, codificação octeto a octeto, de
 ## 5. Fluxo de Contribuição Comunitária
 
 1. **Bifurcação e ramo dedicado:** faz uma bifurcação (*fork*) do repositório e cria um ramo descritivo a partir de `main` (por exemplo, `correcao/tabela-arm64` ou `melhoria/exemplo-nivel2`).
-2. **Mensagens de registo (*commits*) em Português Clássico:** usa mensagens curtas, claras e no infinitivo ou imperativo em Português correto (por exemplo: `Adicionar exemplo de ordenação no Nível 2`).
+2. **Mensagens de registo (*commits*) em Português:** usa mensagens curtas, claras e no infinitivo ou imperativo em Português correto (por exemplo: `Adicionar exemplo de ordenação no Nível 2`).
 3. **Relato de erros e propostas de melhoria:** utiliza os modelos oficiais em `.github/ISSUE_TEMPLATE/` ao abrir um novo registo no GitHub.
 4. **Pedido de integração:** garante que `mypy fonte/lusocodigo` e `pytest -q` passam na íntegra antes de submeter, e segue as normas do [Código de Conduta](CODE_OF_CONDUCT.md).
 
@@ -99,6 +100,6 @@ O uso de ferramentas de Inteligência Artificial como apoio ao desenvolvimento �
 
 1. **Transparência obrigatória:** qualquer Pedido de Integração (*Pull Request*) ou proposta assistida por Inteligência Artificial deve declarar explicitamente a ferramenta utilizada e as partes em que interveio no modelo oficial (`.github/PULL_REQUEST_TEMPLATE.md`).
 2. **Responsabilidade humana integral:** quem submete a contribuição é totalmente responsável por cada linha enviada. Deve rever manualmente todo o código, executar os testes localmente (`mypy fonte/lusocodigo` e `pytest -q`) e ser capaz de explicar o funcionamento técnico da alteração durante a revisão.
-3. **Conformidade com `AGENTS.md`:** qualquer agente de Inteligência Artificial que opere sobre este repositório deve seguir as regras definidas em [`AGENTS.md`](AGENTS.md), mantendo a arquitetura orientada a dados, o rigor em Português Clássico e as fronteiras entre módulos.
+3. **Conformidade com `AGENTS.md`:** qualquer agente de Inteligência Artificial que opere sobre este repositório deve seguir as regras definidas em [`AGENTS.md`](AGENTS.md), mantendo a arquitetura orientada a dados, o rigor em Português e as fronteiras entre módulos.
 4. **Proibição de contribuições automatizadas sem revisão:** Pedidos de Integração, comentários ou relatos gerados automaticamente em massa (*spam* ou código sem validação humana) serão encerrados e recusados de imediato.
 5. **Licença e propriedade intelectual:** é proibido introduzir código gerado que reproduza material protegido por licenças incompatíveis com a [Licença MIT](LICENSE) ou que exponha dados privados e credenciais.

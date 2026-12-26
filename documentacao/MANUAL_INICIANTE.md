@@ -15,7 +15,7 @@ Bem-vindo ao **LusoCódigo**! Este manual foi feito para quem fala Português ap
 5. [Decisões e Repetições](#5-decisões-e-repetições)
 6. [Funções, Listas, Dicionários e Estruturas](#6-funções-listas-dicionários-e-estruturas)
 7. [Usar a Biblioteca Padrão](#7-usar-a-biblioteca-padrão)
-8. [Explorar Por Baixo do Capô (Inspetor e Conversão Direta: Níveis 2, 1, 0.4, 0.3, 0.2 e 0.1)](#8-explorar-por-baixo-do-capô-inspetor-e-conversão-direta-níveis-2-1-04-03-02-e-01)
+8. [Ver Como o Código Chega à Máquina (Inspetor e Conversão Direta: Níveis 2, 1, 0.4, 0.3, 0.2 e 0.1)](#8-ver-como-o-código-chega-à-máquina-inspetor-e-conversão-direta-níveis-2-1-04-03-02-e-01)
 9. [Guia de Erros Frequentes e Como os Resolver](#9-guia-de-erros-frequentes-e-como-os-resolver)
 10. [5 Exercícios Práticos (com Soluções Completas)](#10-5-exercícios-práticos-com-soluções-completas)
 
@@ -382,9 +382,9 @@ função principal devolve inteiro_64:
 
 ---
 
-## 8. Explorar Por Baixo do Capô (Inspetor e Conversão Direta: Níveis 2, 1, 0.4, 0.3, 0.2 e 0.1)
+## 8. Ver Como o Código Chega à Máquina (Inspetor e Conversão Direta: Níveis 2, 1, 0.4, 0.3, 0.2 e 0.1)
 
-Uma das maiores forças do LusoCódigo é poderes ver **exatamente** como o teu código de alto nível se transforma até chegar a zeros e uns.
+No LusoCódigo podes ver **exatamente** como o teu código de alto nível se transforma até chegar a zeros e uns.
 
 ### 8.1 O Inspetor Raio-X Pedagógico (`lusocodigo inspecionar`)
 

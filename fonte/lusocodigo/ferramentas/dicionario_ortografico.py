@@ -174,15 +174,7 @@ _DESCRICOES_STDLIB: dict[str, str] = {
     "sistema_tocar_som": "Chamada ao sistema: emite um tom sonoro na frequência (Hz) e duração (ms) indicadas.",
 }
 
-_SINONIMOS_LEGADOS_IGNORAR: frozenset[str] = frozenset(
-    {
-        "comprimento_bytes",
-        "remover_ultimo",
-        "contagem_referencias",
-    }
-)
-
-_ALIASES_LEGADOS: dict[str, str] = {
+_CORRECOES_VOCABULARIO: dict[str, str] = {
     "sistema_desenhar_retangulo": "sistema_desenhar_retângulo",
     "bytes": "octetos",
     "comprimento_bytes": "comprimento_octetos",
@@ -415,7 +407,7 @@ class VocabularioLusoCodigo:
         """Carrega palavras-chave, diretivas, biblioteca padrão, tabelas base e módulos de extensão."""
         palavras_base = sorted(
             set(_DESCRICOES_PALAVRAS)
-            | {p.lower() for p in PALAVRAS_CHAVE_N3 if p.lower() not in _SINONIMOS_LEGADOS_IGNORAR}
+            | {p.lower() for p in PALAVRAS_CHAVE_N3}
         )
         for palavra in palavras_base:
             categoria = "tipo" if palavra in _TIPOS_OFICIAIS_N3 else "palavra_chave"
@@ -426,7 +418,7 @@ class VocabularioLusoCodigo:
 
         funcoes_base = sorted(
             set(_DESCRICOES_STDLIB)
-            | {fn.lower() for fn in FUNCOES_PADRAO_N3 if fn.lower() not in _SINONIMOS_LEGADOS_IGNORAR}
+            | {fn.lower() for fn in FUNCOES_PADRAO_N3}
         )
         for fn in funcoes_base:
             self._registar(fn, "funcao_padrao", _DESCRICOES_STDLIB.get(fn, "Função da biblioteca padrão."))
@@ -508,10 +500,10 @@ class VocabularioLusoCodigo:
             return None
 
         chave_norm = remover_diacriticos(palavra).casefold()
-        if chave_norm in _ALIASES_LEGADOS:
+        if chave_norm in _CORRECOES_VOCABULARIO:
             if chave_norm == "bytes" and palavra != "BYTES" and nivel not in (None, 1):
                 return None
-            return _ALIASES_LEGADOS[chave_norm]
+            return _CORRECOES_VOCABULARIO[chave_norm]
         if chave_norm in self._aliases_registos:
             return self._aliases_registos[chave_norm]
 

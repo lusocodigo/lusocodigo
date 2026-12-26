@@ -10,7 +10,7 @@ assignees: ""
 Descreve o problema que pretendes resolver ou a melhoria pedagógica/técnica pretendida.
 
 ## Solução Proposta
-Explica como imaginas a solução, mantendo a sintaxe em Português Clássico e os princípios descritos em `CONTRIBUTING.md`.
+Explica como imaginas a solução, mantendo a sintaxe em Português e os princípios descritos em `CONTRIBUTING.md`.
 
 ## Impacto Esperado
 - [ ] Linguagem `.luso` / compilador (`fonte/lusocodigo/nucleo/`)

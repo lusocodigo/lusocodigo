@@ -177,5 +177,5 @@ O **LusoCódigo** encontra-se em fase experimental (`0.x`). As seguintes limita�
 
 - **Dicionários ainda não genéricos nos valores:** o tipo `dicionário` aceita chaves inteiras ou `texto`, mas os valores armazenados continuam limitados a inteiros de 64 dígitos binários (`inteiro_64`). O suporte a `dicionário[Chave, Valor]` com objetos geridos por contagem automática de referências encontra-se em desenvolvimento.
 - **Cobertura desigual por arquitetura entre níveis:** as seis arquiteturas (`x86_64`, `arm64`, `riscv64`, `avr`, `z80`, `mos6502`) são suportadas nos níveis de montagem (`0.1` a `1`), enquanto o código de execução dos Níveis 2 e 3 visa as arquiteturas de 64 dígitos binários (`x86_64`, `arm64`, `riscv64`).
-- **Estabilidade de pré-lançamento:** até à versão `1.0.0`, a sintaxe, os nomes internos de módulos e os formatos auxiliares podem evoluir sem compromisso de retrocompatibilidade.
+- **Evolução antes da versão 1.0.0:** a sintaxe, os nomes internos de módulos e os formatos auxiliares podem mudar entre versões `0.x`.
 - **Validação cruzada externa opcional:** os testes de desmontagem com `objdump` ou `llvm-objdump` para `arm64`, `riscv64` e `avr` dependem da disponibilidade das ferramentas externas no sistema anfitrião.

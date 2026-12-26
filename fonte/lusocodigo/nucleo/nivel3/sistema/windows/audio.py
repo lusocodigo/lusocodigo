@@ -1,4 +1,4 @@
-"""Rotinas nativas de áudio (WINMM.dll) em Nível 2 para Windows com expiração por nota e silenciamento limpo."""
+"""Rotinas nativas de áudio (WINMM.dll) em Nível 2 para Windows."""
 
 from __future__ import annotations
 

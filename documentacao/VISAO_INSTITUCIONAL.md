@@ -1,17 +1,17 @@
 # Visão do Projeto e Sustentabilidade — LusoCódigo
 
-> **Resumo:** O **LusoCódigo** é um projeto educativo e de código aberto (Licença MIT), sem fins lucrativos imediatos, criado para que qualquer pessoa que fale Português possa aprender a programar e perceber como o computador funciona sem a barreira do inglês.
+> **Resumo:** O **LusoCódigo** é um projeto educativo e de código aberto (Licença MIT), sem fins lucrativos imediatos, criado para que qualquer pessoa possa aprender a programar e perceber como o computador funciona totalmente em Português.
 
 ---
 
 ## 1. Para que existe o LusoCódigo
 
-Quem começa a aprender programação em Português esbarra quase sempre em dois problemas logo no primeiro dia:
+Quem começa a aprender programação em Português enfrenta quase sempre dois problemas logo no início:
 
 1. Perceber a lógica de um programa, a memória e o funcionamento do computador.
-2. Ter de saber inglês primeiro para escrever instruções, ler erros e usar as ferramentas.
+2. Ter de saber inglês ou decorar siglas curtas para escrever instruções, ler erros e usar as ferramentas.
 
-O **LusoCódigo** resolve essa segunda barreira sem esconder como a máquina funciona. Tem **7 níveis** ligados entre si — do binário visual (`0.1`) e hexadecimal (`0.2`), passando pela montagem (`0.3`, `0.4` e `1`), até à programação estruturada (`2`) e de alto nível (`3`). Quem quiser pode começar pelo mais simples (Nível 3) ou pelo mais baixo (Nível 0.1) e ir explorando ao seu ritmo.
+O **LusoCódigo** tem **7 níveis** ligados entre si — do binário visual (`0.1`) e hexadecimal (`0.2`), passando pela montagem (`0.3`, `0.4` e `1`), até à programação estruturada (`2`) e de alto nível (`3`). Quem quiser pode começar pelo mais simples (Nível 3) ou pelo mais baixo (Nível 0.1) e ir explorando ao seu ritmo.
 
 Um único ficheiro `.luso` compila diretamente para Windows, Linux, macOS e navegador (WebAssembly), sem precisar de bibliotecas externas.
 
@@ -25,12 +25,10 @@ Um único ficheiro `.luso` compila diretamente para Windows, Linux, macOS e nave
 
 ---
 
-## 3. Como foi criado (transparência)
+## 3. Origem e uso de Inteligência Artificial
 
-- **Origem autodidata:** o LusoCódigo foi pensado por um fundador autodidata que está a aprender programação e sentiu na pele a dificuldade de começar sem dominar o inglês técnico.
-- **Uso de Inteligência Artificial na base inicial:** a base inicial do compilador (`0.4.2`) foi construída com apoio direto de ferramentas de Inteligência Artificial, guiadas pelas regras de linguagem, decisões e testes do fundador.
-- **Testes e regras claras:** todas as alterações passam por testes automáticos, verificação de tipos e regras definidas em [`AGENTS.md`](../AGENTS.md) e [`CONTRIBUTING.md`](../CONTRIBUTING.md).
-- **Aberto a revisão humana:** por estar na versão `0.4.2` e ter sido acelerado com IA, o projeto está aberto a programadores, professores e estudantes que queiram rever o código, apontar erros e ajudar a melhorá-lo.
+- **Objetivo do projeto:** o LusoCódigo nasceu da ideia de ter uma linguagem totalmente em Português, sem necessidade de saber inglês ou decorar siglas curtas. Não pretende reinventar a roda, mas sim criar uma comunidade mais forte em língua portuguesa com apoio da Inteligência Artificial — mesmo com a IA a assumir cada vez mais a escrita de código, ter tudo em Português facilita aprender lógica e depurar código.
+- **Testes e revisão:** toda a base de código é validada automaticamente (`mypy --strict`, `pytest`, integração contínua multiplataforma) e segue regras explícitas em [`AGENTS.md`](../AGENTS.md) e [`CONTRIBUTING.md`](../CONTRIBUTING.md). O projeto está aberto à revisão e contribuição de qualquer pessoa.
 
 ---
 

@@ -34,7 +34,7 @@ O **LusoCódigo** é uma linguagem de programação e um compilador 100% em Port
   - **Nível 0.1 (Binário Direto e Visual):** conversão direta do Nível 0.2 ou 0.3 para binário puro (`0` e `1` em octetos de oito dígitos binários), com opção de representação visual gráfica em texto (`█`/`░`) para inspeção pedagógica.
 - **Multi-arquitetura orientada a dados:** `x86_64`, `arm64`, `riscv64`, `avr`, `z80`, `mos6502` — com extensões modulares (`bits`, `sem_sinal`, `enderecamento_indexado`, `sub_larguras`, `multimedia_64`, `vetores_128`, `vetores_256`, `cifra_bloco`, `decimal_64`, `circuito_completo`) e perfis de processador com herança (`fonte/lusocodigo/perfis_processador/`).
 - **Empacotadores nativos e Web integrados:** `executavel_windows`, `executavel_linux`, `objeto_linux`, `objeto_windows`, `executavel_macos`, `objeto_macos`, `executavel_web`, `modulo_web`, `binario_puro` e `hexadecimal_intel` (com chamadas `sistema_*` para janela 2D e áudio em Windows, Linux, macOS e navegador).
-- **Ferramentas de primeira classe:** interface de linha de comandos (`linha_comandos.py`) com configuração universal automática da consola (`terminal_utf8.py`), simulador passo-a-passo, desmontador (`DesmontadorBinario`), Raio-X Pedagógico (`raio_x.py`), servidor de editor (`servidor_editor.py` / `lusocodigo-editor`), e validação cruzada contra desmontador externo (`objdump`). Tudo organizado sob o pacote `fonte/lusocodigo/`.
+- **Ferramentas incluídas:** interface de linha de comandos (`linha_comandos.py`) com configuração universal automática da consola (`terminal_utf8.py`), simulador passo-a-passo, desmontador (`DesmontadorBinario`), Raio-X Pedagógico (`raio_x.py`), servidor de editor (`servidor_editor.py` / `lusocodigo-editor`), e validação cruzada contra desmontador externo (`objdump`). Tudo organizado sob o pacote `fonte/lusocodigo/`.
 
 ---
 
@@ -227,7 +227,7 @@ pytest -q
 - [Manual do Iniciante (`MANUAL_INICIANTE.md`)](documentacao/MANUAL_INICIANTE.md) — Guia passo a passo para iniciantes (com configuração de terminal Windows, biblioteca padrão, Raio-X e exercícios resolvidos).
 - [Especificação Formal (`ESPECIFICACAO.md`)](documentacao/ESPECIFICACAO.md) — Gramática formal, tipos, contagem automática de referências, contrato das tabelas estruturadas e [limitações conhecidas (`0.4.2`)](documentacao/ESPECIFICACAO.md#8-limitações-conhecidas-pré-lançamento-042).
 - [Exemplo de Referência Nível 3 (`nivel3_gestor_tarefas.luso`)](exemplos/nivel3_gestor_tarefas.luso) — Gestor de tarefas completo com `estrutura`, `lista[Tarefa]`, `fraco`, `para_cada` e relatório formatado.
-- [Visão Institucional e Sustentabilidade (`VISAO_INSTITUCIONAL.md`)](documentacao/VISAO_INSTITUCIONAL.md) — Missão lusófona, transparência sobre a origem com IA e plano de sustentabilidade.
+- [Visão do Projeto e Sustentabilidade (`VISAO_INSTITUCIONAL.md`)](documentacao/VISAO_INSTITUCIONAL.md) — Objetivo do projeto, uso de Inteligência Artificial e plano de sustentabilidade.
 - [Guia de Contribuição (`CONTRIBUTING.md`)](CONTRIBUTING.md) — Princípios de engenharia, fluxo de contribuição e como adicionar arquiteturas ou instruções.
 - [Regras para Agentes de Inteligência Artificial (`AGENTS.md`)](AGENTS.md) — Regras obrigatórias de comportamento, arquitetura, verificação e Pedidos de Integração para IAs.
 - [Registo de Alterações (`CHANGELOG.md`)](CHANGELOG.md) — Histórico de versões do projeto.

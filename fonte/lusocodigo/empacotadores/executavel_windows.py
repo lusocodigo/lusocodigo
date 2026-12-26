@@ -279,7 +279,7 @@ def empacotar_pe_executavel(
                 f"Deslocamento inválido ({offset_entrada}) para '{ponto_entrada_simbolo}'."
             )
 
-    # Deslocamento no ficheiro onde começa a assinatura do executável Windows ("PE\x00\x00"), logo após o cabeçalho legado de 128 octetos.
+    # Deslocamento no ficheiro onde começa a assinatura do executável Windows ("PE\x00\x00"), logo após o cabeçalho inicial de 128 octetos.
     e_lfanew = 0x80
     tamanho_codigo = len(resultado.codigo)
     tamanho_raw_text = alinhar(tamanho_codigo, alinhamento_ficheiro)
