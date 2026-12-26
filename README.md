@@ -11,11 +11,11 @@
 [![Python](https://img.shields.io/badge/python-%3E%3D3.12-blue)](pyproject.toml)
 [![Licença MIT](https://img.shields.io/badge/licença-MIT-green)](LICENSE)
 
-**Aprende a programar em Português — do teu primeiro código ao coração do computador.**
+**Aprende a programar em Português — do código simples ao funcionamento real do computador.**
 
-O **LusoCódigo** foi criado para remover a barreira do inglês para quem está a dar os primeiros passos na programação e, ao mesmo tempo, oferecer um compilador multinível completo para estudantes, docentes e engenheiros: podes começar a escrever programas simples e legíveis em LusoCódigo (linguagem 100% Português, Nível 3) e, quando quiseres, explorar exatamente como o processador funciona por dentro (até ao binário literal no Nível 0.1) — com tabelas externas de arquiteturas e **zero dependências externas em tempo de execução**.
+O **LusoCódigo** é uma linguagem de programação e um compilador 100% em Português. Foi criado para quem quer aprender a programar sem a barreira do inglês: podes começar com programas simples em LusoCódigo (Nível 3) e, quando quiseres, descer passo a passo até ao binário que o processador executa (Nível 0.1). Um único ficheiro `.luso` compila para Windows, Linux, macOS e navegador (WebAssembly), com **zero dependências externas em tempo de execução**.
 
-> **Estado do Projeto (`0.4.2` — pré-lançamento experimental):** a arquitetura central, a extensão de editor e os seis alvos de processador estão funcionais e validados em Integração Contínua (Ubuntu, Windows e macOS). Até à versão `1.0.0`, a sintaxe e os módulos internos podem evoluir sem compromisso de retrocompatibilidade. Consulta o [Registo de Alterações](CHANGELOG.md).
+> **Estado do Projeto (`0.4.2` — pré-lançamento experimental):** o compilador, a extensão de editor e os seis alvos de processador estão funcionais e validados em Integração Contínua (Ubuntu, Windows e macOS). O projeto está aberto a quem quiser testar, dar opinião ou ajudar a melhorar. Consulta o [Registo de Alterações](CHANGELOG.md).
 
 ---
 
@@ -61,9 +61,10 @@ O **LusoCódigo** foi criado para remover a barreira do inglês para quem está 
         │  ▼
   Nível 0.1 — Binário Direto e Visual em Texto (0/1 e █/░)
         │  [empacotadores: executavel_linux, executavel_windows, executavel_macos,
-        │                  objeto_linux, objeto_windows, binario_puro, leitor_binarios, comum]
+        │                  executavel_web, modulo_web, objeto_linux, objeto_windows,
+        │                  objeto_macos, binario_puro, hexadecimal_intel]
         ▼
-  Executável / Objeto / Binário / Hexadecimal Intel
+  Executável / WebAssembly / Objeto / Binário / Hexadecimal Intel
 ```
 
 ---

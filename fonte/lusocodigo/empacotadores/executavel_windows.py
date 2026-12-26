@@ -250,7 +250,6 @@ def empacotar_pe_executavel(
             "__janela_criar" in resultado.simbolos
             or "__tecla_premida" in resultado.simbolos
             or "__esperar_milissegundos" in resultado.simbolos
-            or "__esperar_ms" in resultado.simbolos
             or "__som_tocar" in resultado.simbolos
         )
     if "__janela_criar" in resultado.simbolos:

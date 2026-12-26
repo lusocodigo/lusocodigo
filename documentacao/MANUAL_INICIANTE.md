@@ -1,6 +1,6 @@
 # Manual do Iniciante — LusoCódigo (`.luso`)
 
-Bem-vindo ao **LusoCódigo**! Este manual foi pensado para que qualquer falante nativo de Português possa aprender a programar **passo a passo, de forma autónoma**, em **LusoCódigo (linguagem 100% Português)** — desde o teu primeiro `"Olá, Mundo!"` até à exploração de como o computador executa o código por baixo do capô.
+Bem-vindo ao **LusoCódigo**! Este manual foi feito para quem fala Português aprender a programar **passo a passo**, em **LusoCódigo (linguagem 100% Português)** — desde o primeiro `"Olá, Mundo!"` até perceber como o computador executa o código por dentro.
 
 > **Regra de ouro da sintaxe:** no LusoCódigo, toda a sintaxe da linguagem (palavras-chave, tipos, mnemónicas, diretivas e funções da biblioteca padrão) escreve-se **100% em minúsculas** e com **acentuação correta** (por exemplo, `função`, `inteiro_64`, `se_não`, `dicionário`).
 
