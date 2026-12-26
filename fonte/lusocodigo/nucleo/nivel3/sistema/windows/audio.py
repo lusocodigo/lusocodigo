@@ -199,12 +199,42 @@ função __som_tocar(inteiro_64 freq_hz, inteiro_64 dur_ms) devolve vazio:
 
     inteiro_64 canal = 0
     inteiro_64 vel = 96
-    se dur_ms igual 145 ou dur_ms igual 130 ou dur_ms igual 120:
+    se dur_ms maior_ou_igual 110 e freq_hz menor_que 360:
         canal = 1
         vel = 86
     se_não_se dur_ms menor_que 110:
         canal = 2
-        vel = 72
+        vel = 74
+
+    se dur_ms igual 93:
+        __windows_enviar_som(h, 153 + 38 * 256 + 104 * 65536)
+        devolver
+    se dur_ms igual 98:
+        __windows_enviar_som(h, 153 + 49 * 256 + 96 * 65536)
+        devolver
+
+    se canal igual 0:
+        inteiro_64 timbre = dur_ms resto 10
+        se timbre diferente bloco_som[1]:
+            bloco_som[1] = timbre
+            inteiro_64 prog = 80
+            se timbre igual 2:
+                prog = 12
+            se_não_se timbre igual 3:
+                prog = 87
+            se_não_se timbre igual 4:
+                prog = 8
+            se_não_se timbre igual 5:
+                prog = 6
+            se_não_se timbre igual 6:
+                prog = 9
+            se_não_se timbre igual 7:
+                prog = 19
+            se_não_se timbre igual 8:
+                prog = 68
+            se_não_se timbre igual 9:
+                prog = 61
+            __windows_enviar_som(h, 192 + prog * 256)
 
     inteiro_64 ant = bloco_som[2 + canal]
     se ant maior_que 0:

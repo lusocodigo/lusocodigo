@@ -128,17 +128,72 @@ função __som_tocar(inteiro_64 freq_hz, inteiro_64 dur_ms) devolve vazio:
         n_am = 1600
     se n_am menor_que 40:
         n_am = 40
-    inteiro_64 metade = 4000 / freq_hz
-    se metade menor_que 1:
-        metade = 1
     ponteiro pcm = __linux_numero_endereco(6291968)
+    inteiro_64 eh_musica = 0
+    se dur_ms maior_ou_igual 110:
+        eh_musica = 1
+    inteiro_64 timbre = dur_ms resto 10
+    inteiro_64 modo_onda = 0
+    se dur_ms igual 93 ou dur_ms igual 98:
+        modo_onda = 4
+    se_não_se eh_musica igual 1:
+        se freq_hz menor_que 360 ou timbre igual 2 ou timbre igual 4 ou timbre igual 6:
+            modo_onda = 1
+        se_não_se timbre igual 5 ou timbre igual 7 ou timbre igual 8:
+            modo_onda = 2
+        se_não_se timbre igual 3:
+            modo_onda = 3
+    se_não_se dur_ms igual 94:
+        modo_onda = 1
+
+    inteiro_64 semente = 13579 + freq_hz * 17 + dur_ms * 31
+    inteiro_64 fase_acc = 0
     inteiro_64 i = 0
     enquanto i menor_que n_am:
-        inteiro_64 fase = (i / metade) resto 2
-        se fase igual 0:
-            __gravar_byte(pcm, i, 168)
+        inteiro_64 amostra = 128
+        se modo_onda igual 4:
+            semente = (semente * 11035 + 12345) resto 65536
+            inteiro_64 amp_r = (48 * (n_am - i)) / n_am
+            se (semente resto 2) igual 0:
+                amostra = 128 + amp_r
+            se_não:
+                amostra = 128 - amp_r
         se_não:
-            __gravar_byte(pcm, i, 88)
+            inteiro_64 f_atual = freq_hz
+            se dur_ms igual 91 ou dur_ms igual 92:
+                f_atual = freq_hz + (freq_hz * i) / n_am
+            se_não_se dur_ms igual 94:
+                f_atual = freq_hz - ((freq_hz - 60) * i) / n_am
+            se_não_se dur_ms igual 95 ou dur_ms igual 96:
+                se i menor_que n_am / 2:
+                    f_atual = freq_hz - (freq_hz * i) / n_am
+                se_não:
+                    f_atual = freq_hz / 2 + (freq_hz * (i - n_am / 2)) / n_am
+            se f_atual menor_que 55:
+                f_atual = 55
+            fase_acc = (fase_acc + f_atual) resto 8000
+            inteiro_64 pos = (fase_acc * 100) / 8000
+            inteiro_64 amp = 40
+            se eh_musica igual 1 e i maior_que n_am / 2:
+                amp = (40 * (n_am - i)) / (n_am / 2)
+            se modo_onda igual 1:
+                se pos menor_que 50:
+                    amostra = 128 - amp + (amp * 2 * pos) / 50
+                se_não:
+                    amostra = 128 + amp - (amp * 2 * (pos - 50)) / 50
+            se_não_se modo_onda igual 2:
+                amostra = 128 - amp + (amp * 2 * pos) / 100
+            se_não_se modo_onda igual 3:
+                se pos menor_que 25:
+                    amostra = 128 + amp
+                se_não:
+                    amostra = 128 - amp
+            se_não:
+                se pos menor_que 50:
+                    amostra = 128 + amp
+                se_não:
+                    amostra = 128 - amp
+        __gravar_byte(pcm, i, amostra)
         i = i + 1
     __linux_chamada_3(1, fd, __linux_deslocar_endereco(pcm, 0), n_am)
 """.strip()
