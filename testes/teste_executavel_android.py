@@ -80,7 +80,8 @@ função principal devolve inteiro_64:
         checksum_lido = struct.unpack_from("<I", dex, 8)[0]
         assert checksum_lido == (zlib.adler32(dex[12:]) & 0xFFFFFFFF)
         assert dex[12:32] == hashlib.sha1(dex[32:]).digest()
-        assert b"file:///android_asset/index.html" in dex
+        assert b"loadDataWithBaseURL" in dex
+        assert b"https://lusocodigo.local/" in dex
 
         html_bytes = zf.read("assets/index.html").decode("utf-8")
         assert "WebAssembly.instantiate" in html_bytes
@@ -159,6 +160,8 @@ def test_apk_android_icone_adaptativo_e_orientacao_sensor(tmp_path: Path) -> Non
         manifest = zf.read("AndroidManifest.xml")
         assert "screenOrientation".encode("utf-16-le") in manifest
         assert "android.permission.INTERNET".encode("utf-16-le") in manifest
+        assert b"loadDataWithBaseURL" in zf.read("classes.dex")
+        assert b"https://lusocodigo.org/jogos/super-mario-luso/" in zf.read("classes.dex")
         assert "https://lusocodigo.org/jogos/super-mario-luso/" in zf.read("assets/index.html").decode("utf-8")
         adaptive_xml = zf.read("res/drawable-v26/ic_launcher.xml")
         assert struct.unpack_from("<HH", adaptive_xml, 0) == (0x0003, 8)

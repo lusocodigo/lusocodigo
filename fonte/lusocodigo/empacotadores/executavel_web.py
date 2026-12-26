@@ -905,8 +905,15 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
           versaoAtiva = String(dados.versao);
           await arrancar();
           mostrarAviso("Jogo atualizado!");
-        } catch (_) {
-          if (manual) mostrarAviso("Sem internet");
+        } catch (err) {
+          if (manual) {
+            if (typeof navigator !== "undefined" && navigator.onLine === false) {
+              mostrarAviso("Sem internet");
+            } else {
+              const msg = err && err.message ? String(err.message) : String(err || "falha de rede");
+              mostrarAviso("Erro: " + msg.slice(0, 36));
+            }
+          }
         }
       }
 

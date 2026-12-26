@@ -785,8 +785,8 @@ def _preencher_cabecalho_e_protos_dex(
     for i, t in enumerate(types):
         struct.pack_into("<I", dados, type_ids_off + 4 * i, str_idx[t])
     for i, (ret, params) in enumerate(protos):
-        shorty = ("L" if ret.startswith("L") else ret) + "".join(
-            "L" if p.startswith("L") else p for p in params
+        shorty = ("L" if ret.startswith(("L", "[")) else ret) + "".join(
+            "L" if p.startswith(("L", "[")) else p for p in params
         )
         p_off = proto_param_offs.get(params, 0)
         struct.pack_into("<III", dados, proto_ids_off + 12 * i, str_idx[shorty], type_idx[ret], p_off)
@@ -827,50 +827,74 @@ def _preencher_cabecalho_e_protos_dex(
     return bytes(dados)
 
 
-def _gerar_classes_dex() -> bytes:
-    """Gera `classes.dex` completo com todos os offsets de `string_ids` preenchidos."""
+def _gerar_classes_dex(url_base: str = "https://lusocodigo.local/") -> bytes:
+    """Gera `classes.dex` completo carregando `assets/index.html` com origem HTTPS via `loadDataWithBaseURL`."""
     base_strings = sorted(
         {
             "<init>",
+            "I",
+            "IL",
+            "L",
+            "LL",
             "Landroid/app/Activity;",
             "Landroid/content/Context;",
+            "Landroid/content/res/AssetManager;",
             "Landroid/os/Bundle;",
             "Landroid/view/View;",
             "Landroid/webkit/WebSettings;",
             "Landroid/webkit/WebView;",
+            "Ljava/io/ByteArrayOutputStream;",
+            "Ljava/io/InputStream;",
             "Ljava/lang/String;",
             "Lorg/lusocodigo/app/AtividadePrincipal;",
+            "UTF-8",
             "V",
-            "Z",
             "VL",
+            "VLII",
+            "VLL",
+            "VLLLLL",
             "VZ",
-            "L",
-            "file:///android_asset/index.html",
+            "Z",
+            "[B",
+            "close",
+            "getAssets",
             "getSettings",
-            "loadUrl",
+            "index.html",
+            "loadDataWithBaseURL",
             "onCreate",
+            "open",
+            "read",
             "setAllowFileAccess",
             "setAllowUniversalAccessFromFileURLs",
             "setContentView",
             "setDomStorageEnabled",
             "setJavaScriptEnabled",
             "setMediaPlaybackRequiresUserGesture",
+            "text/html",
+            "toByteArray",
+            "write",
+            url_base,
         },
         key=lambda s: s.encode("utf-8"),
     )
     str_idx = {s: i for i, s in enumerate(base_strings)}
     types = sorted(
         [
+            "I",
             "Landroid/app/Activity;",
             "Landroid/content/Context;",
+            "Landroid/content/res/AssetManager;",
             "Landroid/os/Bundle;",
             "Landroid/view/View;",
             "Landroid/webkit/WebSettings;",
             "Landroid/webkit/WebView;",
+            "Ljava/io/ByteArrayOutputStream;",
+            "Ljava/io/InputStream;",
             "Ljava/lang/String;",
             "Lorg/lusocodigo/app/AtividadePrincipal;",
             "V",
             "Z",
+            "[B",
         ],
         key=lambda t: str_idx[t],
     )
@@ -881,9 +905,24 @@ def _gerar_classes_dex() -> bytes:
             ("V", ("Landroid/content/Context;",)),
             ("V", ("Landroid/os/Bundle;",)),
             ("V", ("Landroid/view/View;",)),
-            ("V", ("Ljava/lang/String;",)),
             ("V", ("Z",)),
+            ("V", ("[B", "I", "I")),
+            ("V", ("[B", "Ljava/lang/String;")),
+            (
+                "V",
+                (
+                    "Ljava/lang/String;",
+                    "Ljava/lang/String;",
+                    "Ljava/lang/String;",
+                    "Ljava/lang/String;",
+                    "Ljava/lang/String;",
+                ),
+            ),
+            ("I", ("[B",)),
+            ("[B", ()),
+            ("Landroid/content/res/AssetManager;", ()),
             ("Landroid/webkit/WebSettings;", ()),
+            ("Ljava/io/InputStream;", ("Ljava/lang/String;",)),
         ],
         key=lambda p: (type_idx[p[0]], tuple(type_idx[x] for x in p[1])),
     )
@@ -891,8 +930,10 @@ def _gerar_classes_dex() -> bytes:
     metodos = sorted(
         [
             ("Landroid/app/Activity;", "<init>", ("V", ())),
+            ("Landroid/app/Activity;", "getAssets", ("Landroid/content/res/AssetManager;", ())),
             ("Landroid/app/Activity;", "onCreate", ("V", ("Landroid/os/Bundle;",))),
             ("Landroid/app/Activity;", "setContentView", ("V", ("Landroid/view/View;",))),
+            ("Landroid/content/res/AssetManager;", "open", ("Ljava/io/InputStream;", ("Ljava/lang/String;",))),
             ("Landroid/webkit/WebSettings;", "setAllowFileAccess", ("V", ("Z",))),
             ("Landroid/webkit/WebSettings;", "setAllowUniversalAccessFromFileURLs", ("V", ("Z",))),
             ("Landroid/webkit/WebSettings;", "setDomStorageEnabled", ("V", ("Z",))),
@@ -900,7 +941,26 @@ def _gerar_classes_dex() -> bytes:
             ("Landroid/webkit/WebSettings;", "setMediaPlaybackRequiresUserGesture", ("V", ("Z",))),
             ("Landroid/webkit/WebView;", "<init>", ("V", ("Landroid/content/Context;",))),
             ("Landroid/webkit/WebView;", "getSettings", ("Landroid/webkit/WebSettings;", ())),
-            ("Landroid/webkit/WebView;", "loadUrl", ("V", ("Ljava/lang/String;",))),
+            (
+                "Landroid/webkit/WebView;",
+                "loadDataWithBaseURL",
+                (
+                    "V",
+                    (
+                        "Ljava/lang/String;",
+                        "Ljava/lang/String;",
+                        "Ljava/lang/String;",
+                        "Ljava/lang/String;",
+                        "Ljava/lang/String;",
+                    ),
+                ),
+            ),
+            ("Ljava/io/ByteArrayOutputStream;", "<init>", ("V", ())),
+            ("Ljava/io/ByteArrayOutputStream;", "toByteArray", ("[B", ())),
+            ("Ljava/io/ByteArrayOutputStream;", "write", ("V", ("[B", "I", "I"))),
+            ("Ljava/io/InputStream;", "close", ("V", ())),
+            ("Ljava/io/InputStream;", "read", ("I", ("[B",))),
+            ("Ljava/lang/String;", "<init>", ("V", ("[B", "Ljava/lang/String;"))),
             ("Lorg/lusocodigo/app/AtividadePrincipal;", "<init>", ("V", ())),
             ("Lorg/lusocodigo/app/AtividadePrincipal;", "onCreate", ("V", ("Landroid/os/Bundle;",))),
         ],
@@ -914,20 +974,22 @@ def _gerar_classes_dex() -> bytes:
         0x0000,
         0x000E,
     ]
-    insns_oncreate = [
+
+    # registers_size=8 (v0..v5 locais, v6=this, v7=savedInstanceState), ins=2, outs=6
+    insns_oncreate: list[int] = [
         0x206F,
         meth_idx[("Landroid/app/Activity;", "onCreate", ("V", ("Landroid/os/Bundle;",)))],
-        0x0043,
+        0x0076,  # invoke-super {v6, v7}, Activity.onCreate(Bundle)
         0x0022,
-        type_idx["Landroid/webkit/WebView;"],
+        type_idx["Landroid/webkit/WebView;"],  # new-instance v0, WebView
         0x2070,
         meth_idx[("Landroid/webkit/WebView;", "<init>", ("V", ("Landroid/content/Context;",)))],
-        0x0030,
+        0x0060,  # invoke-direct {v0, v6}, WebView.<init>(Context)
         0x106E,
         meth_idx[("Landroid/webkit/WebView;", "getSettings", ("Landroid/webkit/WebSettings;", ()))],
-        0x0000,
-        0x010C,
-        0x1212,
+        0x0000,  # invoke-virtual {v0}, WebView.getSettings()
+        0x010C,  # move-result-object v1
+        0x1212,  # const/4 v2, 1
         0x206E,
         meth_idx[("Landroid/webkit/WebSettings;", "setJavaScriptEnabled", ("V", ("Z",)))],
         0x0021,
@@ -940,20 +1002,99 @@ def _gerar_classes_dex() -> bytes:
         0x206E,
         meth_idx[("Landroid/webkit/WebSettings;", "setAllowUniversalAccessFromFileURLs", ("V", ("Z",)))],
         0x0021,
-        0x0212,
+        0x0212,  # const/4 v2, 0
         0x206E,
         meth_idx[("Landroid/webkit/WebSettings;", "setMediaPlaybackRequiresUserGesture", ("V", ("Z",)))],
         0x0021,
         0x206E,
         meth_idx[("Landroid/app/Activity;", "setContentView", ("V", ("Landroid/view/View;",)))],
-        0x0003,
-        0x011A,
-        str_idx["file:///android_asset/index.html"],
+        0x0006,  # invoke-virtual {v6, v0}, Activity.setContentView(WebView)
+        0x106E,
+        meth_idx[("Landroid/app/Activity;", "getAssets", ("Landroid/content/res/AssetManager;", ()))],
+        0x0006,  # invoke-virtual {v6}, Activity.getAssets()
+        0x010C,  # move-result-object v1
+        0x021A,
+        str_idx["index.html"],  # const-string v2, "index.html"
         0x206E,
-        meth_idx[("Landroid/webkit/WebView;", "loadUrl", ("V", ("Ljava/lang/String;",)))],
-        0x0010,
-        0x000E,
+        meth_idx[("Landroid/content/res/AssetManager;", "open", ("Ljava/io/InputStream;", ("Ljava/lang/String;",)))],
+        0x0021,  # invoke-virtual {v1, v2}, AssetManager.open("index.html")
+        0x010C,  # move-result-object v1 (InputStream)
+        0x0222,
+        type_idx["Ljava/io/ByteArrayOutputStream;"],  # new-instance v2, ByteArrayOutputStream
+        0x1070,
+        meth_idx[("Ljava/io/ByteArrayOutputStream;", "<init>", ("V", ()))],
+        0x0002,  # invoke-direct {v2}, ByteArrayOutputStream.<init>()
+        0x0413,
+        8192,  # const/16 v4, 8192
+        0x4323,
+        type_idx["[B"],  # new-array v3, v4, [B
     ]
+    loop_start = len(insns_oncreate)
+    insns_oncreate.extend(
+        [
+            0x206E,
+            meth_idx[("Ljava/io/InputStream;", "read", ("I", ("[B",)))],
+            0x0031,  # invoke-virtual {v1, v3}, InputStream.read(buf)
+            0x050A,  # move-result v5
+        ]
+    )
+    if_lez_pos = len(insns_oncreate)
+    insns_oncreate.extend([0x053B, 0])  # if-lez v5, +loop_end
+    insns_oncreate.extend(
+        [
+            0x0412,  # const/4 v4, 0
+            0x406E,
+            meth_idx[("Ljava/io/ByteArrayOutputStream;", "write", ("V", ("[B", "I", "I")))],
+            0x5432,  # invoke-virtual {v2, v3, v4, v5}, ByteArrayOutputStream.write(buf, 0, n)
+        ]
+    )
+    goto_pos = len(insns_oncreate)
+    insns_oncreate.append(0x0028 | (((loop_start - goto_pos) & 0xFF) << 8))
+    loop_end = len(insns_oncreate)
+    insns_oncreate[if_lez_pos + 1] = (loop_end - if_lez_pos) & 0xFFFF
+
+    insns_oncreate.extend(
+        [
+            0x106E,
+            meth_idx[("Ljava/io/InputStream;", "close", ("V", ()))],
+            0x0001,  # invoke-virtual {v1}, InputStream.close()
+            0x106E,
+            meth_idx[("Ljava/io/ByteArrayOutputStream;", "toByteArray", ("[B", ()))],
+            0x0002,  # invoke-virtual {v2}, ByteArrayOutputStream.toByteArray()
+            0x030C,  # move-result-object v3
+            0x0222,
+            type_idx["Ljava/lang/String;"],  # new-instance v2, String
+            0x041A,
+            str_idx["UTF-8"],  # const-string v4, "UTF-8"
+            0x3070,
+            meth_idx[("Ljava/lang/String;", "<init>", ("V", ("[B", "Ljava/lang/String;")))],
+            0x0432,  # invoke-direct {v2, v3, v4}, String.<init>(bytes, "UTF-8")
+            0x011A,
+            str_idx[url_base],  # const-string v1, url_base
+            0x031A,
+            str_idx["text/html"],  # const-string v3, "text/html"
+            0x0512,  # const/4 v5, 0 (null)
+            0x0674,
+            meth_idx[
+                (
+                    "Landroid/webkit/WebView;",
+                    "loadDataWithBaseURL",
+                    (
+                        "V",
+                        (
+                            "Ljava/lang/String;",
+                            "Ljava/lang/String;",
+                            "Ljava/lang/String;",
+                            "Ljava/lang/String;",
+                            "Ljava/lang/String;",
+                        ),
+                    ),
+                )
+            ],
+            0x0000,  # invoke-virtual/range {v0..v5}, WebView.loadDataWithBaseURL(...)
+            0x000E,  # return-void
+        ]
+    )
 
     header_size = 0x70
     string_ids_off = header_size
@@ -982,7 +1123,7 @@ def _gerar_classes_dex() -> bytes:
 
     _alinhar4(dados)
     code_oncreate_off = len(dados)
-    dados.extend(struct.pack("<HHHHII", 5, 2, 2, 0, 0, len(insns_oncreate)))
+    dados.extend(struct.pack("<HHHHII", 8, 2, 6, 0, 0, len(insns_oncreate)))
     for insn in insns_oncreate:
         dados.extend(struct.pack("<H", insn))
 
@@ -1412,7 +1553,10 @@ def empacotar_apk_android(
         tem_icone=icone_bytes is not None,
         permitir_internet=bool(url_atualizacao.strip()),
     )
-    classes_dex = _gerar_classes_dex()
+    url_base = url_atualizacao.strip() or "https://lusocodigo.local/"
+    if not url_base.endswith("/"):
+        url_base += "/"
+    classes_dex = _gerar_classes_dex(url_base=url_base)
 
     entradas: list[tuple[str, bytes, int]] = [
         ("AndroidManifest.xml", manifest_axml, zipfile.ZIP_DEFLATED),
