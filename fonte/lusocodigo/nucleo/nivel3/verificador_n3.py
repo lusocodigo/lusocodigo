@@ -92,6 +92,8 @@ FUNCOES_PADRAO_N3: frozenset[str] = frozenset(
         "sistema_tecla_premida",
         "sistema_esperar_milissegundos",
         "sistema_tocar_som",
+        "sistema_guardar_valor",
+        "sistema_ler_valor",
     }
 )
 
@@ -814,6 +816,16 @@ class _VerificadorTiposN3:
             if len(args_t) != 2 or not (_eh_inteiro(args_t[0]) and _eh_inteiro(args_t[1])):
                 raise ErroTipo("sistema_tocar_som() espera (inteiro, inteiro).", linha=expr.linha)
             return "vazio"
+
+        if nome == "sistema_guardar_valor":
+            if len(args_t) != 2 or not (_eh_inteiro(args_t[0]) and _eh_inteiro(args_t[1])):
+                raise ErroTipo("sistema_guardar_valor() espera (inteiro, inteiro).", linha=expr.linha)
+            return "vazio"
+
+        if nome == "sistema_ler_valor":
+            if len(args_t) != 2 or not (_eh_inteiro(args_t[0]) and _eh_inteiro(args_t[1])):
+                raise ErroTipo("sistema_ler_valor() espera (inteiro, inteiro).", linha=expr.linha)
+            return "inteiro_64"
 
         raise ErroTipo(f"Função padrão desconhecida '{nome}'.", linha=expr.linha)
 

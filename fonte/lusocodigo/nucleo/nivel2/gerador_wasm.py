@@ -61,6 +61,8 @@ _IMPORTACOES_ENV: tuple[tuple[str, tuple[int, ...], tuple[int, ...]], ...] = (
     ("__web_tecla_premida", (_VAL_I64,), (_VAL_I64,)),
     ("__web_definir_espera", (_VAL_I64,), ()),
     ("__web_som_tocar", (_VAL_I64, _VAL_I64), ()),
+    ("__web_armazenamento_guardar", (_VAL_I64, _VAL_I64), ()),
+    ("__web_armazenamento_ler", (_VAL_I64, _VAL_I64), (_VAL_I64,)),
 )
 
 

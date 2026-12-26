@@ -460,6 +460,20 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
           },
           __web_som_tocar: function (freqBig, durBig) {
             tocarTomWeb(Number(freqBig), Number(durBig));
+          },
+          __web_armazenamento_guardar: function (chaveBig, valorBig) {
+            try {
+              window.localStorage.setItem("lusocodigo_v1_" + chaveBig.toString(), valorBig.toString());
+            } catch (_) {}
+          },
+          __web_armazenamento_ler: function (chaveBig, padraoBig) {
+            try {
+              const v = window.localStorage.getItem("lusocodigo_v1_" + chaveBig.toString());
+              if (v !== null && /^-?\\d+$/.test(v)) {
+                return BigInt(v);
+              }
+            } catch (_) {}
+            return padraoBig;
           }
         }
       };

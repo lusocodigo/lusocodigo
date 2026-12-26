@@ -91,6 +91,8 @@ _FUNCOES_JANELA_N3: frozenset[str] = frozenset(
         "sistema_tecla_premida",
         "sistema_esperar_milissegundos",
         "sistema_tocar_som",
+        "sistema_guardar_valor",
+        "sistema_ler_valor",
     }
 )
 
@@ -1074,6 +1076,14 @@ class _TradutorNivel3:
             a0 = self._traduzir_expr(expr.argumentos[0], linhas, indent, temps_arc)
             a1 = self._traduzir_expr(expr.argumentos[1], linhas, indent, temps_arc)
             return f"__som_tocar({a0}, {a1})"
+        if nome == "sistema_guardar_valor":
+            a0 = self._traduzir_expr(expr.argumentos[0], linhas, indent, temps_arc)
+            a1 = self._traduzir_expr(expr.argumentos[1], linhas, indent, temps_arc)
+            return f"__armazenamento_guardar({a0}, {a1})"
+        if nome == "sistema_ler_valor":
+            a0 = self._traduzir_expr(expr.argumentos[0], linhas, indent, temps_arc)
+            a1 = self._traduzir_expr(expr.argumentos[1], linhas, indent, temps_arc)
+            return f"__armazenamento_ler({a0}, {a1})"
 
         args_s_lista = [self._traduzir_expr(a, linhas, indent, temps_arc) for a in expr.argumentos]
         if nome in self.info.estruturas:

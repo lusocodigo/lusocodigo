@@ -77,6 +77,8 @@ const resC = await WebAssembly.instantiate(cBytes, {{
     __web_tecla_premida: () => 0n,
     __web_definir_espera: () => {{}},
     __web_som_tocar: () => {{}},
+    __web_armazenamento_guardar: () => {{}},
+    __web_armazenamento_ler: (_c, p) => p,
   }},
 }});
 memC = resC.instance.exports.memoria;
@@ -101,6 +103,8 @@ const resJ = await WebAssembly.instantiate(jBytes, {{
     __web_tecla_premida: (c) => (teclas.has(Number(c)) ? 1n : 0n),
     __web_definir_espera: () => {{}},
     __web_som_tocar: (f, d) => {{ tonsTocados.push([Number(f), Number(d)]); }},
+    __web_armazenamento_guardar: () => {{}},
+    __web_armazenamento_ler: (_c, p) => p,
   }},
 }});
 memJ = resJ.instance.exports.memoria;

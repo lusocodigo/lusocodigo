@@ -172,6 +172,8 @@ _DESCRICOES_STDLIB: dict[str, str] = {
     "sistema_tecla_premida": "Chamada ao sistema: indica se a tecla correspondente ao código virtual indicado está premida.",
     "sistema_esperar_milissegundos": "Chamada ao sistema: suspende a execução durante o número de milissegundos indicado.",
     "sistema_tocar_som": "Chamada ao sistema: emite um tom sonoro na frequência (Hz) e duração (ms) indicadas.",
+    "sistema_guardar_valor": "Chamada ao sistema: guarda um valor inteiro associado a uma chave numérica na sessão local.",
+    "sistema_ler_valor": "Chamada ao sistema: lê um valor inteiro guardado na sessão local, devolvendo o valor padrão se não existir.",
 }
 
 _CORRECOES_VOCABULARIO: dict[str, str] = {
@@ -313,6 +315,8 @@ def detetar_nivel_codigo(codigo_fonte: str) -> int:
         "sistema_tecla_premida",
         "sistema_esperar_milissegundos",
         "sistema_tocar_som",
+        "sistema_guardar_valor",
+        "sistema_ler_valor",
     )
     for marcador in marcadores_n3_chamadas:
         if re.search(rf"\b{re.escape(marcador)}\s*\(", codigo_sem_comentarios, flags=re.IGNORECASE):
