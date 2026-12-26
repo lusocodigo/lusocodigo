@@ -597,7 +597,8 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
 
           const filtroMusica = audioCtx.createBiquadFilter();
           filtroMusica.type = "lowpass";
-          filtroMusica.frequency.setValueAtTime(2400, audioCtx.currentTime);
+          filtroMusica.frequency.setValueAtTime(3400, audioCtx.currentTime);
+          filtroMusica.Q.setValueAtTime(0.7, audioCtx.currentTime);
           canalMusica = audioCtx.createGain();
           canalMusica.gain.setValueAtTime(0.65, audioCtx.currentTime);
           canalMusica.connect(filtroMusica);
@@ -626,7 +627,11 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
           ? (freqHz < 360 ? 0.075 : 0.042)
           : (freqHz < 360 ? 0.11 : 0.065);
         ganho.gain.setValueAtTime(0.0001, agora);
-        ganho.gain.linearRampToValueAtTime(pico, agora + 0.008);
+        ganho.gain.linearRampToValueAtTime(pico, agora + 0.006);
+        if (ehMusica) {
+          const sust = Math.max(0.015, durSec * 0.35);
+          ganho.gain.setValueAtTime(pico * 0.92, agora + sust);
+        }
         ganho.gain.exponentialRampToValueAtTime(0.0008, agora + durSec);
         osc.connect(ganho);
         ganho.connect(destino);
