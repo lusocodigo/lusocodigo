@@ -283,13 +283,29 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
       pointer-events: auto;
     }
     body.paisagem-cheia .dpad-cruz {
-      grid-template-columns: repeat(3, 50px);
-      grid-template-rows: repeat(3, 46px);
+      grid-template-columns: repeat(3, 58px);
+      grid-template-rows: repeat(3, 54px);
       gap: 5px;
     }
-    body.paisagem-cheia .dpad-cruz .btn-tactil {
-      min-width: 50px;
-      height: 46px;
+    body.paisagem-cheia .dpad-centro {
+      background: rgba(51, 65, 85, 0.24);
+      border-color: rgba(148, 163, 184, 0.28);
+    }
+    body.paisagem-cheia .controlos-moveis .dpad-cruz .btn-tactil {
+      min-width: 58px;
+      height: 54px;
+      font-size: 1.25rem;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.24);
+      border-color: rgba(148, 163, 184, 0.36);
+      color: rgba(248, 250, 252, 0.78);
+      backdrop-filter: blur(2px);
+    }
+    body.paisagem-cheia .controlos-moveis .dpad-cruz .btn-tactil.ativo,
+    body.paisagem-cheia .controlos-moveis .dpad-cruz .btn-tactil:active {
+      background: rgba(13, 148, 136, 0.62);
+      border-color: rgba(45, 212, 191, 0.85);
+      color: #ffffff;
     }
     body.paisagem-cheia .btn-tactil.musica {
       min-width: 40px;
