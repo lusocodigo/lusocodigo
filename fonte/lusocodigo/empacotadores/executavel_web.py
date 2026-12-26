@@ -872,7 +872,7 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
               try { await reg.update(); } catch (_) {}
             }
           }
-          const resp = await fetch(urlAtualizacao + "versao.json?t=" + Date.now(), { cache: "no-store" });
+          const resp = await fetch(urlAtualizacao + "versao.json?t=" + Date.now());
           if (!resp.ok) {
             if (manual) mostrarAviso("Sem ligação");
             return;
@@ -885,8 +885,7 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
           }
           if (manual) mostrarAviso("A atualizar...");
           const respWasm = await fetch(
-            urlAtualizacao + dados.wasm + "?v=" + encodeURIComponent(dados.versao),
-            { cache: "no-store" }
+            urlAtualizacao + dados.wasm + "?v=" + encodeURIComponent(dados.versao)
           );
           if (!respWasm.ok) {
             if (manual) mostrarAviso("Falha ao atualizar");
