@@ -110,6 +110,7 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
       gap: 8px;
     }
     .btn-tactil {
+      position: relative;
       background: rgba(30, 41, 59, 0.94);
       color: #f8fafc;
       border: 2px solid #475569;
@@ -125,6 +126,19 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
+    }
+    .btn-tactil::after {
+      content: "";
+      position: absolute;
+      inset: -5px;
+    }
+    .dpad-cruz .btn-tactil::after {
+      inset: -3px;
+    }
+    .btn-tactil.primario::after,
+    .btn-tactil.secundario::after,
+    .btn-tactil.fogo::after {
+      inset: -8px;
     }
     .btn-tactil.ativo,
     .btn-tactil:active {
@@ -268,17 +282,26 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
       z-index: 26;
       pointer-events: auto;
     }
+    body.paisagem-cheia .dpad-cruz {
+      grid-template-columns: repeat(3, 50px);
+      grid-template-rows: repeat(3, 46px);
+      gap: 5px;
+    }
+    body.paisagem-cheia .dpad-cruz .btn-tactil {
+      min-width: 50px;
+      height: 46px;
+    }
     body.paisagem-cheia .btn-tactil.musica {
-      min-width: 36px;
-      width: 36px;
-      height: 36px;
-      font-size: 0.85rem;
+      min-width: 40px;
+      width: 40px;
+      height: 40px;
+      font-size: 0.9rem;
     }
     body.paisagem-cheia .btn-tactil.mapa {
-      min-width: 44px;
-      height: 28px;
-      padding: 0 6px;
-      font-size: 0.68rem;
+      min-width: 50px;
+      height: 32px;
+      padding: 0 8px;
+      font-size: 0.72rem;
     }
     body.paisagem-cheia .controlos-moveis .btn-tactil {
       pointer-events: auto;
@@ -289,11 +312,11 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
     body.paisagem-cheia .controlos-moveis .btn-tactil.secundario {
       background: rgba(15, 23, 42, 0.20);
       border-color: rgba(148, 163, 184, 0.45);
-      min-width: 54px;
-      height: 34px;
-      padding: 0 8px;
-      font-size: 0.72rem;
-      border-radius: 10px;
+      min-width: 64px;
+      height: 42px;
+      padding: 0 10px;
+      font-size: 0.78rem;
+      border-radius: 12px;
     }
     body.paisagem-cheia .controlos-moveis .btn-tactil.secundario.toggle-ativo {
       background: rgba(217, 119, 6, 0.92);
@@ -302,20 +325,20 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
     }
     body.paisagem-cheia .controlos-moveis .btn-tactil.fogo {
       background: rgba(194, 65, 12, 0.68);
-      min-width: 54px;
-      height: 34px;
-      padding: 0 8px;
-      font-size: 0.72rem;
-      border-radius: 10px;
+      min-width: 64px;
+      height: 42px;
+      padding: 0 10px;
+      font-size: 0.78rem;
+      border-radius: 12px;
     }
     body.paisagem-cheia .controlos-moveis .btn-tactil.primario {
       background: rgba(13, 148, 136, 0.68);
       border-color: rgba(45, 212, 191, 0.8);
-      min-width: 72px;
-      height: 44px;
-      padding: 0 10px;
-      font-size: 0.84rem;
-      border-radius: 12px;
+      min-width: 86px;
+      height: 54px;
+      padding: 0 14px;
+      font-size: 0.92rem;
+      border-radius: 14px;
     }
     @media (max-width: 440px) {
       .dpad-cruz {
@@ -330,15 +353,15 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
         font-size: 0.95rem;
       }
       .btn-tactil.primario {
-        min-width: 88px;
-        height: 54px;
-        font-size: 0.94rem;
+        min-width: 94px;
+        height: 58px;
+        font-size: 0.96rem;
       }
       .btn-tactil.fogo,
       .btn-tactil.secundario {
-        min-width: 64px;
-        height: 42px;
-        font-size: 0.76rem;
+        min-width: 70px;
+        height: 46px;
+        font-size: 0.80rem;
       }
     }
     #consola {
