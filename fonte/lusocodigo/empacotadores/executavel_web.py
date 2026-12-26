@@ -613,6 +613,39 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
         }
       }
 
+      let bufferRuido = null;
+      function obterBufferRuido() {
+        if (!bufferRuido && audioCtx) {
+          const tam = Math.floor(audioCtx.sampleRate * 0.25);
+          bufferRuido = audioCtx.createBuffer(1, tam, audioCtx.sampleRate);
+          const dados = bufferRuido.getChannelData(0);
+          for (let i = 0; i < tam; i++) {
+            dados[i] = Math.random() * 2 - 1;
+          }
+        }
+        return bufferRuido;
+      }
+
+      function tocarRuidoWeb(freqIni, freqFim, durSec, pico, destino) {
+        const buf = obterBufferRuido();
+        if (!buf) return;
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const flt = audioCtx.createBiquadFilter();
+        flt.type = "lowpass";
+        const agora = audioCtx.currentTime;
+        flt.frequency.setValueAtTime(freqIni, agora);
+        flt.frequency.exponentialRampToValueAtTime(Math.max(80, freqFim), agora + durSec);
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(pico, agora);
+        g.gain.exponentialRampToValueAtTime(0.0008, agora + durSec);
+        src.connect(flt);
+        flt.connect(g);
+        g.connect(destino);
+        src.start(agora);
+        src.stop(agora + durSec + 0.01);
+      }
+
       function tocarTomWeb(freqHz, durMs) {
         if (!audioCtx || audioCtx.state !== "running" || freqHz <= 0 || durMs <= 0) return;
         const agora = audioCtx.currentTime;
@@ -620,6 +653,73 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
         const ehMusica = durMs >= 110;
         const timbre = ehMusica ? (durMs % 10) : 0;
         const destino = ehMusica ? (canalMusica || audioCtx.destination) : (canalEfeitos || audioCtx.destination);
+        if (!ehMusica && durMs >= 91 && durMs <= 99) {
+          if (durMs === 93 || durMs === 98) {
+            const dR = durMs === 93 ? 0.11 : 0.14;
+            tocarRuidoWeb(durMs === 93 ? 1000 : 1500, durMs === 93 ? 260 : 220, dR, durMs === 93 ? 0.095 : 0.075, destino);
+            if (durMs === 93) {
+              const oG = audioCtx.createOscillator();
+              const gG = audioCtx.createGain();
+              oG.type = "triangle";
+              oG.frequency.setValueAtTime(130, agora);
+              oG.frequency.exponentialRampToValueAtTime(55, agora + 0.09);
+              gG.gain.setValueAtTime(0.11, agora);
+              gG.gain.exponentialRampToValueAtTime(0.0008, agora + 0.09);
+              oG.connect(gG);
+              gG.connect(destino);
+              oG.start(agora);
+              oG.stop(agora + 0.1);
+            }
+            return;
+          }
+          const oscE = audioCtx.createOscillator();
+          const gE = audioCtx.createGain();
+          let dE = durSec;
+          if (durMs === 91 || durMs === 92) {
+            dE = durMs === 91 ? 0.11 : 0.13;
+            oscE.type = "square";
+            oscE.frequency.setValueAtTime(freqHz, agora);
+            oscE.frequency.exponentialRampToValueAtTime(freqHz * (durMs === 91 ? 2.6 : 2.8), agora + dE);
+            gE.gain.setValueAtTime(0.0001, agora);
+            gE.gain.linearRampToValueAtTime(0.055, agora + 0.005);
+            gE.gain.exponentialRampToValueAtTime(0.0008, agora + dE);
+          } else if (durMs === 94) {
+            dE = 0.075;
+            oscE.type = "triangle";
+            oscE.frequency.setValueAtTime(freqHz, agora);
+            oscE.frequency.exponentialRampToValueAtTime(60, agora + dE);
+            gE.gain.setValueAtTime(0.12, agora);
+            gE.gain.exponentialRampToValueAtTime(0.0008, agora + dE);
+          } else if (durMs === 95) {
+            dE = 0.075;
+            oscE.type = "square";
+            oscE.frequency.setValueAtTime(freqHz, agora);
+            oscE.frequency.exponentialRampToValueAtTime(Math.max(80, freqHz * 0.42), agora + 0.03);
+            oscE.frequency.exponentialRampToValueAtTime(freqHz * 1.45, agora + dE);
+            gE.gain.setValueAtTime(0.06, agora);
+            gE.gain.exponentialRampToValueAtTime(0.0008, agora + dE);
+          } else if (durMs === 96) {
+            dE = 0.065;
+            oscE.type = "square";
+            oscE.frequency.setValueAtTime(freqHz, agora);
+            oscE.frequency.exponentialRampToValueAtTime(Math.max(120, freqHz * 0.38), agora + 0.028);
+            oscE.frequency.exponentialRampToValueAtTime(freqHz * 0.85, agora + dE);
+            gE.gain.setValueAtTime(0.055, agora);
+            gE.gain.exponentialRampToValueAtTime(0.0008, agora + dE);
+          } else {
+            dE = 0.05;
+            oscE.type = "square";
+            oscE.frequency.setValueAtTime(freqHz, agora);
+            oscE.frequency.exponentialRampToValueAtTime(Math.max(120, freqHz * 0.88), agora + dE);
+            gE.gain.setValueAtTime(0.045, agora);
+            gE.gain.exponentialRampToValueAtTime(0.0008, agora + dE);
+          }
+          oscE.connect(gE);
+          gE.connect(destino);
+          oscE.start(agora);
+          oscE.stop(agora + dE + 0.015);
+          return;
+        }
         const ehBaixo = freqHz < 360;
         const osc = audioCtx.createOscillator();
         const ganho = audioCtx.createGain();
