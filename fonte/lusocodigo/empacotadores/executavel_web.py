@@ -86,9 +86,9 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
     }
     .dpad-cruz {
       display: grid;
-      grid-template-columns: repeat(3, 46px);
-      grid-template-rows: repeat(3, 44px);
-      gap: 4px;
+      grid-template-columns: repeat(3, 54px);
+      grid-template-rows: repeat(3, 52px);
+      gap: 5px;
       align-items: center;
       justify-items: center;
     }
@@ -111,10 +111,10 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
       color: #f8fafc;
       border: 2px solid #475569;
       border-radius: 14px;
-      min-width: 46px;
-      height: 44px;
+      min-width: 54px;
+      height: 52px;
       padding: 0 12px;
-      font-size: 1.05rem;
+      font-size: 1.18rem;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
@@ -129,7 +129,7 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
       inset: -5px;
     }
     .dpad-cruz .btn-tactil::after {
-      inset: -3px;
+      inset: -4px;
     }
     .btn-tactil.primario::after,
     .btn-tactil.secundario::after,
@@ -283,9 +283,9 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
       pointer-events: auto;
     }
     body.paisagem-cheia .dpad-cruz {
-      grid-template-columns: repeat(2, 56px);
-      grid-template-rows: repeat(3, 50px);
-      gap: 6px;
+      grid-template-columns: repeat(2, 68px);
+      grid-template-rows: repeat(3, 60px);
+      gap: 7px;
     }
     body.paisagem-cheia .dpad-cruz > span {
       display: none;
@@ -307,10 +307,10 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
       grid-row: 3;
     }
     body.paisagem-cheia .controlos-moveis .dpad-cruz .btn-tactil {
-      min-width: 56px;
-      height: 50px;
-      font-size: 1.25rem;
-      border-radius: 16px;
+      min-width: 68px;
+      height: 60px;
+      font-size: 1.45rem;
+      border-radius: 18px;
       background: rgba(15, 23, 42, 0.24);
       border-color: rgba(148, 163, 184, 0.36);
       color: rgba(248, 250, 252, 0.78);
@@ -373,15 +373,15 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
     }
     @media (max-width: 440px) {
       .dpad-cruz {
-        grid-template-columns: repeat(3, 42px);
-        grid-template-rows: repeat(3, 40px);
-        gap: 3px;
+        grid-template-columns: repeat(3, 50px);
+        grid-template-rows: repeat(3, 48px);
+        gap: 4px;
       }
       .btn-tactil {
-        min-width: 42px;
-        height: 40px;
+        min-width: 50px;
+        height: 48px;
         padding: 0 8px;
-        font-size: 0.95rem;
+        font-size: 1.1rem;
       }
       .btn-tactil.primario {
         min-width: 94px;
