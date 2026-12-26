@@ -15,7 +15,7 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>__TITULO_HTML__</title>
-  <style>
+  <style id="estilo-principal">
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -484,14 +484,23 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
 
       let versaoAtiva = versaoEmbutida;
       let wasmBytes = decodificarBase64(wasmBase64);
+      const estiloPrincipal = document.getElementById("estilo-principal");
       try {
         const baseGuardada = window.localStorage.getItem("lusocodigo_wasm_base");
         const verGuardada = window.localStorage.getItem("lusocodigo_wasm_versao");
         const b64Guardado = window.localStorage.getItem("lusocodigo_wasm_b64");
-        if (baseGuardada === versaoEmbutida && verGuardada && b64Guardado) {
-          const candidatos = decodificarBase64(b64Guardado);
-          if (typeof WebAssembly !== "undefined" && WebAssembly.validate(candidatos)) {
-            wasmBytes = candidatos;
+        const cssGuardado = window.localStorage.getItem("lusocodigo_css_atualizado");
+        if (baseGuardada === versaoEmbutida && verGuardada) {
+          if (cssGuardado && estiloPrincipal) {
+            estiloPrincipal.textContent = cssGuardado;
+          }
+          if (b64Guardado) {
+            const candidatos = decodificarBase64(b64Guardado);
+            if (typeof WebAssembly !== "undefined" && WebAssembly.validate(candidatos)) {
+              wasmBytes = candidatos;
+              versaoAtiva = verGuardada;
+            }
+          } else if (cssGuardado) {
             versaoAtiva = verGuardada;
           }
         }
@@ -896,32 +905,56 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
             return;
           }
           const dados = await resp.json();
-          if (!dados || !dados.versao || !dados.wasm) return;
+          if (!dados || !dados.versao || (!dados.wasm && !dados.css)) return;
           if (dados.versao === versaoAtiva) {
             if (manual) mostrarAviso("Já está atualizado");
             return;
           }
           if (manual) mostrarAviso("A atualizar...");
-          const respWasm = await fetch(
-            urlAtualizacao + dados.wasm + "?v=" + encodeURIComponent(dados.versao)
-          );
-          if (!respWasm.ok) {
-            if (manual) mostrarAviso("Falha ao atualizar");
-            return;
+          let novoCss = null;
+          if (dados.css) {
+            const respCss = await fetch(
+              urlAtualizacao + dados.css + "?v=" + encodeURIComponent(dados.versao)
+            );
+            if (respCss.ok) {
+              novoCss = await respCss.text();
+            }
           }
-          const buf = await respWasm.arrayBuffer();
-          const novosBytes = new Uint8Array(buf);
-          if (typeof WebAssembly !== "undefined" && !WebAssembly.validate(novosBytes)) {
-            return;
+          let novosBytes = null;
+          if (dados.wasm) {
+            const respWasm = await fetch(
+              urlAtualizacao + dados.wasm + "?v=" + encodeURIComponent(dados.versao)
+            );
+            if (!respWasm.ok) {
+              if (manual) mostrarAviso("Falha ao atualizar");
+              return;
+            }
+            const buf = await respWasm.arrayBuffer();
+            const cand = new Uint8Array(buf);
+            if (typeof WebAssembly !== "undefined" && !WebAssembly.validate(cand)) {
+              return;
+            }
+            novosBytes = cand;
           }
           try {
             window.localStorage.setItem("lusocodigo_wasm_base", versaoEmbutida);
             window.localStorage.setItem("lusocodigo_wasm_versao", String(dados.versao));
-            window.localStorage.setItem("lusocodigo_wasm_b64", codificarBase64(novosBytes));
+            if (novosBytes) {
+              window.localStorage.setItem("lusocodigo_wasm_b64", codificarBase64(novosBytes));
+            }
+            if (novoCss !== null) {
+              window.localStorage.setItem("lusocodigo_css_atualizado", novoCss);
+            }
           } catch (_) {}
-          wasmBytes = novosBytes;
+          if (novoCss !== null && estiloPrincipal) {
+            estiloPrincipal.textContent = novoCss;
+          }
+          if (novosBytes) {
+            wasmBytes = novosBytes;
+            await arrancar();
+          }
           versaoAtiva = String(dados.versao);
-          await arrancar();
+          ajustarEscalaCanvas();
           mostrarAviso("Jogo atualizado!");
         } catch (err) {
           if (manual) {
@@ -967,7 +1000,7 @@ def empacotar_html_web(
     url_norm = url_atualizacao.strip()
     if url_norm and not url_norm.endswith("/"):
         url_norm += "/"
-    versao_final = versao_wasm or hashlib.sha256(wasm_bytes).hexdigest()[:16]
+    versao_final = versao_wasm or hashlib.sha256(wasm_bytes + _MODELO_HTML_WEB.encode("utf-8")).hexdigest()[:16]
     return (
         _MODELO_HTML_WEB.replace("__TITULO_HTML__", titulo_seguro)
         .replace("__WASM_BASE64__", wasm_b64)
