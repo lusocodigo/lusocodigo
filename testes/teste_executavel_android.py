@@ -120,3 +120,44 @@ def test_cli_compilar_formato_executavel_android(tmp_path: Path) -> None:
     with zipfile.ZipFile(io.BytesIO(apk_bytes), "r") as zf:
         assert zf.testzip() is None
         assert "res/drawable/ic_launcher.png" not in zf.namelist()
+
+
+def test_apk_android_icone_adaptativo_e_orientacao_sensor(tmp_path: Path) -> None:
+    codigo = 'função principal devolve inteiro_64:\n    devolver 0\n'
+    wasm_bytes = _compilar_n3_wasm(codigo)
+    png_1x1 = (
+        b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01"
+        b"\x08\x06\x00\x00\x00\x1f\x15c4\x00\x00\x00\rIDATx\x9cc`\x00\x02\x00\x00"
+        b"\x05\x00\x01\r\n-\xb4\x00\x00\x00\x00IEND\xaeB`\x82"
+    )
+    ico = tmp_path / "ico.png"
+    bg = tmp_path / "bg.png"
+    fg = tmp_path / "fg.png"
+    for p in (ico, bg, fg):
+        p.write_bytes(png_1x1)
+
+    apk_bytes = empacotar_apk_android(
+        wasm_bytes,
+        titulo="Teste Adaptativo",
+        pacote="org.lusocodigo.app.adaptativo",
+        caminho_icone=ico,
+        caminho_icone_fundo=bg,
+        caminho_icone_frente=fg,
+    )
+    assert verificar_assinatura_apk_v2(apk_bytes) is True
+    with zipfile.ZipFile(io.BytesIO(apk_bytes), "r") as zf:
+        assert zf.testzip() is None
+        nomes = set(zf.namelist())
+        assert {
+            "res/drawable/ic_launcher.png",
+            "res/drawable/ic_launcher_bg.png",
+            "res/drawable/ic_launcher_fg.png",
+            "res/drawable-v26/ic_launcher.xml",
+            "resources.arsc",
+        }.issubset(nomes)
+        manifest = zf.read("AndroidManifest.xml")
+        assert "screenOrientation".encode("utf-16-le") in manifest
+        adaptive_xml = zf.read("res/drawable-v26/ic_launcher.xml")
+        assert struct.unpack_from("<HH", adaptive_xml, 0) == (0x0003, 8)
+        assert "adaptive-icon".encode("utf-16-le") in adaptive_xml
+

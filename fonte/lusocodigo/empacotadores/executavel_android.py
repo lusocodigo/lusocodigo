@@ -53,6 +53,7 @@ _ATTR_RES_IDS: dict[str, int] = {
     "icon": 0x01010002,
     "name": 0x01010003,
     "exported": 0x01010010,
+    "screenOrientation": 0x0101001E,
     "configChanges": 0x0101001F,
     "minSdkVersion": 0x0101020C,
     "versionCode": 0x0101021B,
@@ -503,6 +504,7 @@ def _construir_manifest_axml(
                 _ATTR_RES_IDS["name"],
             ),
             (idx_ns_uri, reg("exported"), 0xFFFFFFFF, _TYPE_INT_BOOLEAN, 0xFFFFFFFF, _ATTR_RES_IDS["exported"]),
+            (idx_ns_uri, reg("screenOrientation"), 0xFFFFFFFF, _TYPE_INT_DEC, 4, _ATTR_RES_IDS["screenOrientation"]),
             (idx_ns_uri, reg("configChanges"), 0xFFFFFFFF, _TYPE_INT_HEX, 0x0DA0, _ATTR_RES_IDS["configChanges"]),
         ],
     )
@@ -552,41 +554,148 @@ def _construir_manifest_axml(
     return struct.pack("<HHI", _RES_XML_TYPE, 8, total_xml) + pool_bytes + res_map_chunk + bytes(corpo_xml)
 
 
-def _construir_resources_arsc(pacote: str) -> bytes:
-    """Gera `resources.arsc` mínimo contendo o recurso `res/drawable/ic_launcher.png` (0x7f010000)."""
-    global_pool = _construir_string_pool_utf16(["res/drawable/ic_launcher.png"])
-    type_pool = _construir_string_pool_utf16(["drawable"])
-    key_pool = _construir_string_pool_utf16(["ic_launcher"])
+def _construir_adaptive_icon_axml() -> bytes:
+    """Gera `res/drawable-v26/ic_launcher.xml` em formato binário AXML."""
+    attr_drawable = 0x01010199
+    pool = [
+        "drawable",
+        "android",
+        _NS_ANDROID,
+        "adaptive-icon",
+        "background",
+        "foreground",
+    ]
+    idx = {s: i for i, s in enumerate(pool)}
+    corpo = bytearray()
 
-    # RES_TABLE_TYPE_SPEC_TYPE (id=1, entryCount=1)
-    type_spec_header = struct.pack("<HHIBBBB", _RES_TABLE_TYPE_SPEC_TYPE, 16, 20, 1, 0, 0, 0)
-    type_spec_chunk = type_spec_header + struct.pack("<II", 1, 0)
+    def chunk_xml(tipo: int, payload: bytes) -> bytes:
+        return struct.pack("<HHIII", tipo, 16, 16 + len(payload), 1, 0xFFFFFFFF) + payload
 
-    # RES_TABLE_TYPE_TYPE (headerSize=84 para ResTable_config=64 bytes, id=1, entryCount=1)
-    res_table_config = struct.pack("<I", 64) + (b"\x00" * 60)
-    entries_start = 84 + 4
-    entry_data = struct.pack("<HHIHBBI", 8, 0, 0, 8, 0, _TYPE_STRING, 0)
-    type_chunk_size = entries_start + len(entry_data)
-    type_header = struct.pack(
-        "<HHIBBBBII",
-        _RES_TABLE_TYPE_TYPE,
-        84,
-        type_chunk_size,
-        1,
-        0,
-        0,
-        0,
-        1,
-        entries_start,
+    corpo.extend(
+        chunk_xml(_RES_XML_START_NAMESPACE_TYPE, struct.pack("<II", idx["android"], idx[_NS_ANDROID]))
     )
-    type_chunk = type_header + res_table_config + struct.pack("<I", 0) + entry_data
+    corpo.extend(
+        chunk_xml(
+            _RES_XML_START_ELEMENT_TYPE,
+            struct.pack("<IIHHHHHH", 0xFFFFFFFF, idx["adaptive-icon"], 0x0014, 0x0014, 0, 0, 0, 0),
+        )
+    )
+    for tag_nome, ref_id in (("background", 0x7F010001), ("foreground", 0x7F010002)):
+        attr_bytes = struct.pack(
+            "<IIIHBBI",
+            idx[_NS_ANDROID],
+            idx["drawable"],
+            0xFFFFFFFF,
+            8,
+            0,
+            _TYPE_REFERENCE,
+            ref_id,
+        )
+        corpo.extend(
+            chunk_xml(
+                _RES_XML_START_ELEMENT_TYPE,
+                struct.pack("<IIHHHHHH", 0xFFFFFFFF, idx[tag_nome], 0x0014, 0x0014, 1, 0, 0, 0) + attr_bytes,
+            )
+        )
+        corpo.extend(
+            chunk_xml(_RES_XML_END_ELEMENT_TYPE, struct.pack("<II", 0xFFFFFFFF, idx[tag_nome]))
+        )
+    corpo.extend(
+        chunk_xml(_RES_XML_END_ELEMENT_TYPE, struct.pack("<II", 0xFFFFFFFF, idx["adaptive-icon"]))
+    )
+    corpo.extend(
+        chunk_xml(_RES_XML_END_NAMESPACE_TYPE, struct.pack("<II", idx["android"], idx[_NS_ANDROID]))
+    )
+
+    pool_bytes = _construir_string_pool_utf16(pool)
+    res_map = struct.pack("<HHII", _RES_XML_RESOURCE_MAP_TYPE, 8, 12, attr_drawable)
+    total = 8 + len(pool_bytes) + len(res_map) + len(corpo)
+    return struct.pack("<HHI", _RES_XML_TYPE, 8, total) + pool_bytes + res_map + bytes(corpo)
+
+
+def _construir_resources_arsc(pacote: str, adaptativo: bool = False) -> bytes:
+    """Gera `resources.arsc` com o ícone base e, opcionalmente, o ícone adaptativo v26."""
+    if adaptativo:
+        global_pool = _construir_string_pool_utf16(
+            [
+                "res/drawable/ic_launcher.png",
+                "res/drawable/ic_launcher_bg.png",
+                "res/drawable/ic_launcher_fg.png",
+                "res/drawable-v26/ic_launcher.xml",
+            ]
+        )
+        keys = ["ic_launcher", "ic_launcher_bg", "ic_launcher_fg"]
+    else:
+        global_pool = _construir_string_pool_utf16(["res/drawable/ic_launcher.png"])
+        keys = ["ic_launcher"]
+
+    type_pool = _construir_string_pool_utf16(["drawable"])
+    key_pool = _construir_string_pool_utf16(keys)
+    n_entries = len(keys)
+
+    # RES_TABLE_TYPE_SPEC_TYPE (id=1)
+    type_spec_size = 16 + 4 * n_entries
+    type_spec_header = struct.pack("<HHIBBBB", _RES_TABLE_TYPE_SPEC_TYPE, 16, type_spec_size, 1, 0, 0, 0)
+    type_spec_chunk = type_spec_header + struct.pack("<I", n_entries) + (b"\x00\x00\x00\x00" * n_entries)
+
+    # RES_TABLE_TYPE_TYPE padrão (sdkVersion = 0)
+    res_cfg_default = struct.pack("<I", 64) + (b"\x00" * 60)
+    entries_start = 84 + 4 * n_entries
+    offsets_default = b"".join(struct.pack("<I", 16 * i) for i in range(n_entries))
+    entries_default = b"".join(
+        struct.pack("<HHIHBBI", 8, 0, i, 8, 0, _TYPE_STRING, i) for i in range(n_entries)
+    )
+    type_default_size = entries_start + len(entries_default)
+    type_default = (
+        struct.pack(
+            "<HHIBBBBII",
+            _RES_TABLE_TYPE_TYPE,
+            84,
+            type_default_size,
+            1,
+            0,
+            0,
+            0,
+            n_entries,
+            entries_start,
+        )
+        + res_cfg_default
+        + offsets_default
+        + entries_default
+    )
+
+    type_chunks = type_default
+    if adaptativo:
+        res_cfg_v26 = bytearray(res_cfg_default)
+        struct.pack_into("<H", res_cfg_v26, 24, 26)  # sdkVersion = 26
+        offsets_v26 = struct.pack("<III", 0, 0xFFFFFFFF, 0xFFFFFFFF)
+        entry_v26 = struct.pack("<HHIHBBI", 8, 0, 0, 8, 0, _TYPE_STRING, 3)
+        type_v26_size = entries_start + len(entry_v26)
+        type_v26 = (
+            struct.pack(
+                "<HHIBBBBII",
+                _RES_TABLE_TYPE_TYPE,
+                84,
+                type_v26_size,
+                1,
+                0,
+                0,
+                0,
+                n_entries,
+                entries_start,
+            )
+            + bytes(res_cfg_v26)
+            + offsets_v26
+            + entry_v26
+        )
+        type_chunks += type_v26
 
     # RES_TABLE_PACKAGE_TYPE (headerSize=288)
     nome_pkg_u16 = pacote.encode("utf-16-le")[:254]
     nome_pkg_fixo = nome_pkg_u16.ljust(256, b"\x00")
     type_strings_off = 288
     key_strings_off = type_strings_off + len(type_pool)
-    pkg_corpo = type_pool + key_pool + type_spec_chunk + type_chunk
+    pkg_corpo = type_pool + key_pool + type_spec_chunk + type_chunks
     pkg_size = 288 + len(pkg_corpo)
     pkg_header = (
         struct.pack("<HHII", _RES_TABLE_PACKAGE_TYPE, 288, pkg_size, 0x7F)
@@ -1238,6 +1347,8 @@ def empacotar_apk_android(
     pacote: str | None = None,
     caminho_icone: Path | None = None,
     chave_privada_int: int | None = None,
+    caminho_icone_fundo: Path | None = None,
+    caminho_icone_frente: Path | None = None,
 ) -> bytes:
     """Empacota um módulo WebAssembly num ficheiro `.apk` Android assinado (v1 e v2)."""
     if not wasm_bytes.startswith(b"\x00asm"):
@@ -1247,6 +1358,18 @@ def empacotar_apk_android(
     icone_bytes: bytes | None = None
     if caminho_icone is not None and caminho_icone.is_file():
         icone_bytes = caminho_icone.read_bytes()
+
+    fundo_bytes: bytes | None = None
+    frente_bytes: bytes | None = None
+    if (
+        caminho_icone_fundo is not None
+        and caminho_icone_fundo.is_file()
+        and caminho_icone_frente is not None
+        and caminho_icone_frente.is_file()
+    ):
+        fundo_bytes = caminho_icone_fundo.read_bytes()
+        frente_bytes = caminho_icone_frente.read_bytes()
+    adaptativo = icone_bytes is not None and fundo_bytes is not None and frente_bytes is not None
 
     html_str = empacotar_html_web(wasm_bytes, titulo=titulo).replace(
         '<html lang="pt">',
@@ -1264,7 +1387,15 @@ def empacotar_apk_android(
     ]
     if icone_bytes is not None:
         entradas.append(("res/drawable/ic_launcher.png", icone_bytes, zipfile.ZIP_STORED))
-        entradas.append(("resources.arsc", _construir_resources_arsc(pacote_norm), zipfile.ZIP_STORED))
+        if adaptativo and fundo_bytes is not None and frente_bytes is not None:
+            entradas.append(("res/drawable/ic_launcher_bg.png", fundo_bytes, zipfile.ZIP_STORED))
+            entradas.append(("res/drawable/ic_launcher_fg.png", frente_bytes, zipfile.ZIP_STORED))
+            entradas.append(
+                ("res/drawable-v26/ic_launcher.xml", _construir_adaptive_icon_axml(), zipfile.ZIP_DEFLATED)
+            )
+        entradas.append(
+            ("resources.arsc", _construir_resources_arsc(pacote_norm, adaptativo=adaptativo), zipfile.ZIP_STORED)
+        )
 
     d, pub_bytes = _gerar_par_chaves_p256(chave_privada_int)
     cert_der, issuer_der, serial = _construir_certificado_x509(d, pub_bytes)
@@ -1287,6 +1418,8 @@ def gravar_executavel_android(
     pacote: str | None = None,
     caminho_icone: Path | None = None,
     chave_privada_int: int | None = None,
+    caminho_icone_fundo: Path | None = None,
+    caminho_icone_frente: Path | None = None,
 ) -> Path:
     """Grava o pacote Android `.apk` assinado em disco."""
     apk_bytes = empacotar_apk_android(
@@ -1295,6 +1428,8 @@ def gravar_executavel_android(
         pacote=pacote,
         caminho_icone=caminho_icone,
         chave_privada_int=chave_privada_int,
+        caminho_icone_fundo=caminho_icone_fundo,
+        caminho_icone_frente=caminho_icone_frente,
     )
     caminho_saida.parent.mkdir(parents=True, exist_ok=True)
     caminho_saida.write_bytes(apk_bytes)

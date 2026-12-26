@@ -261,12 +261,24 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
     body.paisagem-cheia .centro-util {
       position: fixed;
       top: 8px;
-      left: 8px;
-      flex-direction: row;
-      align-items: center;
+      left: 6px;
+      flex-direction: column;
+      align-items: flex-start;
       gap: 6px;
       z-index: 26;
       pointer-events: auto;
+    }
+    body.paisagem-cheia .btn-tactil.musica {
+      min-width: 36px;
+      width: 36px;
+      height: 36px;
+      font-size: 0.85rem;
+    }
+    body.paisagem-cheia .btn-tactil.mapa {
+      min-width: 44px;
+      height: 28px;
+      padding: 0 6px;
+      font-size: 0.68rem;
     }
     body.paisagem-cheia .controlos-moveis .btn-tactil {
       pointer-events: auto;
@@ -358,6 +370,7 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
     <button id="btn-reiniciar" type="button">Reiniciar</button>
     <button id="btn-controlos" type="button" style="display:none;background:#334155;">Controlos</button>
     <button id="btn-ecra-inteiro" type="button" style="display:none;background:#1e293b;border:1px solid #475569;" title="Ecrã inteiro">&#x26F6;</button>
+    <button id="btn-rodar-ecra" type="button" style="display:none;background:#1e293b;border:1px solid #475569;" title="Rodar ecrã">&#x27F3;</button>
   </header>
   <canvas id="tela" width="320" height="192" tabindex="0"></canvas>
   <div id="controlos-moveis" class="controlos-moveis" aria-label="Controlos tácteis">
@@ -403,6 +416,7 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
       const btnReiniciar = document.getElementById("btn-reiniciar");
       const btnControlos = document.getElementById("btn-controlos");
       const btnEcraInteiro = document.getElementById("btn-ecra-inteiro");
+      const btnRodarEcra = document.getElementById("btn-rodar-ecra");
       const controlosMoveis = document.getElementById("controlos-moveis");
       const decodificador = new TextDecoder("utf-8");
 
@@ -742,6 +756,23 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
           } else if (document.exitFullscreen) {
             document.exitFullscreen().catch(function () {});
           }
+        });
+      }
+
+      if (btnRodarEcra && window.screen && window.screen.orientation && typeof window.screen.orientation.lock === "function") {
+        if (window.innerWidth <= 900 || window.matchMedia("(pointer: coarse)").matches) {
+          btnRodarEcra.style.display = "inline-block";
+        }
+        btnRodarEcra.addEventListener("click", async function () {
+          const dim = obterDimensoesEcra();
+          const alvo = dim.vw > dim.vh ? "portrait" : "landscape";
+          try {
+            if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+              await document.documentElement.requestFullscreen();
+            }
+            await window.screen.orientation.lock(alvo);
+          } catch (_) {}
+          setTimeout(ajustarEscalaCanvas, 120);
         });
       }
 
