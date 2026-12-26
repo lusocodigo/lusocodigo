@@ -82,6 +82,7 @@ função principal devolve inteiro_64:
         assert dex[12:32] == hashlib.sha1(dex[32:]).digest()
         assert b"loadDataWithBaseURL" in dex
         assert b"https://lusocodigo.local/" in dex
+        assert struct.pack("<H", 0x053D) in dex
 
         html_bytes = zf.read("assets/index.html").decode("utf-8")
         assert "WebAssembly.instantiate" in html_bytes

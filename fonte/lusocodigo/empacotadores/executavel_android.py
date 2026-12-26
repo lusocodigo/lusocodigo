@@ -1039,7 +1039,7 @@ def _gerar_classes_dex(url_base: str = "https://lusocodigo.local/") -> bytes:
         ]
     )
     if_lez_pos = len(insns_oncreate)
-    insns_oncreate.extend([0x053B, 0])  # if-lez v5, +loop_end
+    insns_oncreate.extend([0x053D, 0])  # if-lez v5, +loop_end
     insns_oncreate.extend(
         [
             0x0412,  # const/4 v4, 0
