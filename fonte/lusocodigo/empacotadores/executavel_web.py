@@ -41,7 +41,7 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
     }
     h1 {
       margin: 0;
-      font-size: 1.15rem;
+      font-size: 0.95rem;
       color: #38bdf8;
     }
     button {
@@ -54,6 +54,8 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
       cursor: pointer;
     }
     button:hover { background: #14b8a6; }
+    a.link-topo { color: #94a3b8; text-decoration: none; font-size: 0.82rem; font-weight: 500; padding: 5px 10px; border: 1px solid #334155; border-radius: 6px; }
+    a.link-topo:hover { color: #e2e8f0; border-color: #64748b; }
     #tela {
       display: none;
       border: 2px solid #334155;
@@ -203,7 +205,7 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
         gap: 6px;
       }
       h1 {
-        font-size: 0.98rem;
+        font-size: 0.85rem;
       }
       .controlos-moveis {
         padding: 8px 14px;
@@ -227,6 +229,12 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
     html.modo-app header h1,
     html.modo-app-android header h1 {
       display: none;
+    }
+    html.modo-app header a.link-topo,
+    html.modo-app-android header a.link-topo,
+    html.modo-app #btn-instalar-pwa,
+    html.modo-app-android #btn-instalar-pwa {
+      display: none !important;
     }
     body.paisagem-cheia {
       padding: 0;
