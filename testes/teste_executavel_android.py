@@ -143,6 +143,7 @@ def test_apk_android_icone_adaptativo_e_orientacao_sensor(tmp_path: Path) -> Non
         caminho_icone=ico,
         caminho_icone_fundo=bg,
         caminho_icone_frente=fg,
+        url_atualizacao="https://lusocodigo.org/jogos/super-mario-luso/",
     )
     assert verificar_assinatura_apk_v2(apk_bytes) is True
     with zipfile.ZipFile(io.BytesIO(apk_bytes), "r") as zf:
@@ -157,6 +158,8 @@ def test_apk_android_icone_adaptativo_e_orientacao_sensor(tmp_path: Path) -> Non
         }.issubset(nomes)
         manifest = zf.read("AndroidManifest.xml")
         assert "screenOrientation".encode("utf-16-le") in manifest
+        assert "android.permission.INTERNET".encode("utf-16-le") in manifest
+        assert "https://lusocodigo.org/jogos/super-mario-luso/" in zf.read("assets/index.html").decode("utf-8")
         adaptive_xml = zf.read("res/drawable-v26/ic_launcher.xml")
         assert struct.unpack_from("<HH", adaptive_xml, 0) == (0x0003, 8)
         assert "adaptive-icon".encode("utf-16-le") in adaptive_xml

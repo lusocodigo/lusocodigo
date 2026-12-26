@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import hashlib
 import html
 from pathlib import Path
 
@@ -384,6 +385,26 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
       color: #94a3b8;
       text-align: center;
     }
+    .aviso-atualizacao {
+      display: none;
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.94);
+      color: #e2e8f0;
+      border: 1px solid #38bdf8;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      pointer-events: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .aviso-atualizacao.visivel {
+      display: block;
+    }
   </style>
 </head>
 <body>
@@ -392,6 +413,7 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
     <button id="btn-reiniciar" type="button">Reiniciar</button>
     <button id="btn-controlos" type="button" style="display:none;background:#334155;">Controlos</button>
     <button id="btn-rodar-ecra" type="button" style="display:none;background:#1e293b;border:1px solid #475569;" title="Rodar ecrã">&#x27F3;</button>
+    <button id="btn-atualizar" type="button" style="display:none;background:#0284c7;">Atualizar</button>
   </header>
   <canvas id="tela" width="320" height="192" tabindex="0"></canvas>
   <div id="controlos-moveis" class="controlos-moveis" aria-label="Controlos tácteis">
@@ -418,15 +440,46 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
   </div>
   <pre id="consola"></pre>
   <div id="ajuda" class="ajuda">Compilado diretamente de LusoCódigo (.luso) para WebAssembly.</div>
+  <div id="aviso-atualizacao" class="aviso-atualizacao" role="status" aria-live="polite"></div>
 
   <script>
     (function () {
       const wasmBase64 = "__WASM_BASE64__";
-      const binStr = atob(wasmBase64);
-      const wasmBytes = new Uint8Array(binStr.length);
-      for (let i = 0; i < binStr.length; i++) {
-        wasmBytes[i] = binStr.charCodeAt(i);
+      const urlAtualizacao = "__URL_ATUALIZACAO__";
+      const versaoEmbutida = "__VERSAO_WASM__";
+
+      function decodificarBase64(b64) {
+        const binStr = atob(b64);
+        const bytes = new Uint8Array(binStr.length);
+        for (let i = 0; i < binStr.length; i++) {
+          bytes[i] = binStr.charCodeAt(i);
+        }
+        return bytes;
       }
+
+      function codificarBase64(bytes) {
+        let bin = "";
+        const passo = 8192;
+        for (let i = 0; i < bytes.length; i += passo) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + passo));
+        }
+        return btoa(bin);
+      }
+
+      let versaoAtiva = versaoEmbutida;
+      let wasmBytes = decodificarBase64(wasmBase64);
+      try {
+        const baseGuardada = window.localStorage.getItem("lusocodigo_wasm_base");
+        const verGuardada = window.localStorage.getItem("lusocodigo_wasm_versao");
+        const b64Guardado = window.localStorage.getItem("lusocodigo_wasm_b64");
+        if (baseGuardada === versaoEmbutida && verGuardada && b64Guardado) {
+          const candidatos = decodificarBase64(b64Guardado);
+          if (typeof WebAssembly !== "undefined" && WebAssembly.validate(candidatos)) {
+            wasmBytes = candidatos;
+            versaoAtiva = verGuardada;
+          }
+        }
+      } catch (_) {}
 
       const canvas = document.getElementById("tela");
       const ctx = canvas.getContext("2d");
@@ -795,6 +848,80 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
       });
 
       arrancar();
+
+      const btnAtualizar = document.getElementById("btn-atualizar");
+      const avisoAtualizacao = document.getElementById("aviso-atualizacao");
+      let temporizadorAviso = null;
+
+      function mostrarAviso(texto) {
+        if (!avisoAtualizacao) return;
+        avisoAtualizacao.textContent = texto;
+        avisoAtualizacao.classList.add("visivel");
+        if (temporizadorAviso) clearTimeout(temporizadorAviso);
+        temporizadorAviso = setTimeout(function () {
+          avisoAtualizacao.classList.remove("visivel");
+        }, 2800);
+      }
+
+      async function verificarAtualizacao(manual) {
+        if (!urlAtualizacao) return;
+        try {
+          if (manual && "serviceWorker" in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            for (const reg of regs) {
+              try { await reg.update(); } catch (_) {}
+            }
+          }
+          const resp = await fetch(urlAtualizacao + "versao.json?t=" + Date.now(), { cache: "no-store" });
+          if (!resp.ok) {
+            if (manual) mostrarAviso("Sem ligação");
+            return;
+          }
+          const dados = await resp.json();
+          if (!dados || !dados.versao || !dados.wasm) return;
+          if (dados.versao === versaoAtiva) {
+            if (manual) mostrarAviso("Já está atualizado");
+            return;
+          }
+          if (manual) mostrarAviso("A atualizar...");
+          const respWasm = await fetch(
+            urlAtualizacao + dados.wasm + "?v=" + encodeURIComponent(dados.versao),
+            { cache: "no-store" }
+          );
+          if (!respWasm.ok) {
+            if (manual) mostrarAviso("Falha ao atualizar");
+            return;
+          }
+          const buf = await respWasm.arrayBuffer();
+          const novosBytes = new Uint8Array(buf);
+          if (typeof WebAssembly !== "undefined" && !WebAssembly.validate(novosBytes)) {
+            return;
+          }
+          try {
+            window.localStorage.setItem("lusocodigo_wasm_base", versaoEmbutida);
+            window.localStorage.setItem("lusocodigo_wasm_versao", String(dados.versao));
+            window.localStorage.setItem("lusocodigo_wasm_b64", codificarBase64(novosBytes));
+          } catch (_) {}
+          wasmBytes = novosBytes;
+          versaoAtiva = String(dados.versao);
+          await arrancar();
+          mostrarAviso("Jogo atualizado!");
+        } catch (_) {
+          if (manual) mostrarAviso("Sem internet");
+        }
+      }
+
+      if (urlAtualizacao) {
+        if (btnAtualizar) {
+          btnAtualizar.style.display = "inline-block";
+          btnAtualizar.addEventListener("click", function () {
+            verificarAtualizacao(true);
+          });
+        }
+        setTimeout(function () {
+          verificarAtualizacao(false);
+        }, 1500);
+      }
     })();
   </script>
 </body>
@@ -802,14 +929,26 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
 """
 
 
-def empacotar_html_web(wasm_bytes: bytes, titulo: str = "LusoCódigo Web") -> str:
+def empacotar_html_web(
+    wasm_bytes: bytes,
+    titulo: str = "LusoCódigo Web",
+    url_atualizacao: str = "",
+    versao_wasm: str = "",
+) -> str:
     """Empacota um módulo WebAssembly num documento HTML5 autónomo pronto a abrir no navegador."""
     if not wasm_bytes.startswith(b"\x00asm"):
         raise ErroEmpacotamento("Os octetos fornecidos não formam um módulo WebAssembly válido.")
     wasm_b64 = base64.b64encode(wasm_bytes).decode("ascii")
     titulo_seguro = html.escape(titulo)
+    url_norm = url_atualizacao.strip()
+    if url_norm and not url_norm.endswith("/"):
+        url_norm += "/"
+    versao_final = versao_wasm or hashlib.sha256(wasm_bytes).hexdigest()[:16]
     return (
-        _MODELO_HTML_WEB.replace("__TITULO_HTML__", titulo_seguro).replace("__WASM_BASE64__", wasm_b64)
+        _MODELO_HTML_WEB.replace("__TITULO_HTML__", titulo_seguro)
+        .replace("__WASM_BASE64__", wasm_b64)
+        .replace("__URL_ATUALIZACAO__", html.escape(url_norm))
+        .replace("__VERSAO_WASM__", html.escape(versao_final))
     )
 
 
@@ -817,10 +956,20 @@ def gravar_executavel_web(
     wasm_bytes: bytes,
     caminho_saida: Path,
     titulo: str = "LusoCódigo Web",
+    url_atualizacao: str = "",
+    versao_wasm: str = "",
 ) -> Path:
     """Grava o executável Web autónomo (``.html`` com WebAssembly embutido) em disco."""
     caminho_saida.parent.mkdir(parents=True, exist_ok=True)
-    caminho_saida.write_text(empacotar_html_web(wasm_bytes, titulo=titulo), encoding="utf-8")
+    caminho_saida.write_text(
+        empacotar_html_web(
+            wasm_bytes,
+            titulo=titulo,
+            url_atualizacao=url_atualizacao,
+            versao_wasm=versao_wasm,
+        ),
+        encoding="utf-8",
+    )
     return caminho_saida
 
 

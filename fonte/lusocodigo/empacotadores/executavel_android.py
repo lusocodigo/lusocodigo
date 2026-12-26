@@ -361,6 +361,7 @@ def _construir_manifest_axml(
     pacote: str,
     titulo: str,
     tem_icone: bool,
+    permitir_internet: bool = False,
 ) -> bytes:
     """Gera `AndroidManifest.xml` em formato binário AXML pronto para instalação Android."""
     # Construção do pool de cadeias de texto com ordem previsível:
@@ -391,6 +392,8 @@ def _construir_manifest_axml(
         pacote,
         "1.0",
         "uses-sdk",
+        "uses-permission",
+        "android.permission.INTERNET",
         "application",
         titulo,
         "activity",
@@ -466,6 +469,22 @@ def _construir_manifest_axml(
         ],
     )
     fechar_el("uses-sdk")
+
+    if permitir_internet:
+        abrir_el(
+            "uses-permission",
+            [
+                (
+                    idx_ns_uri,
+                    reg("name"),
+                    reg("android.permission.INTERNET"),
+                    _TYPE_STRING,
+                    reg("android.permission.INTERNET"),
+                    _ATTR_RES_IDS["name"],
+                )
+            ],
+        )
+        fechar_el("uses-permission")
 
     attrs_app: list[AttrTuple] = [
         (
@@ -1349,6 +1368,7 @@ def empacotar_apk_android(
     chave_privada_int: int | None = None,
     caminho_icone_fundo: Path | None = None,
     caminho_icone_frente: Path | None = None,
+    url_atualizacao: str = "",
 ) -> bytes:
     """Empacota um módulo WebAssembly num ficheiro `.apk` Android assinado (v1 e v2)."""
     if not wasm_bytes.startswith(b"\x00asm"):
@@ -1371,13 +1391,22 @@ def empacotar_apk_android(
         frente_bytes = caminho_icone_frente.read_bytes()
     adaptativo = icone_bytes is not None and fundo_bytes is not None and frente_bytes is not None
 
-    html_str = empacotar_html_web(wasm_bytes, titulo=titulo).replace(
+    html_str = empacotar_html_web(
+        wasm_bytes,
+        titulo=titulo,
+        url_atualizacao=url_atualizacao,
+    ).replace(
         '<html lang="pt">',
         '<html lang="pt" class="modo-app-android">',
         1,
     )
     html_web = html_str.encode("utf-8")
-    manifest_axml = _construir_manifest_axml(pacote_norm, titulo, tem_icone=icone_bytes is not None)
+    manifest_axml = _construir_manifest_axml(
+        pacote_norm,
+        titulo,
+        tem_icone=icone_bytes is not None,
+        permitir_internet=bool(url_atualizacao.strip()),
+    )
     classes_dex = _gerar_classes_dex()
 
     entradas: list[tuple[str, bytes, int]] = [
@@ -1420,6 +1449,7 @@ def gravar_executavel_android(
     chave_privada_int: int | None = None,
     caminho_icone_fundo: Path | None = None,
     caminho_icone_frente: Path | None = None,
+    url_atualizacao: str = "",
 ) -> Path:
     """Grava o pacote Android `.apk` assinado em disco."""
     apk_bytes = empacotar_apk_android(
@@ -1430,6 +1460,7 @@ def gravar_executavel_android(
         chave_privada_int=chave_privada_int,
         caminho_icone_fundo=caminho_icone_fundo,
         caminho_icone_frente=caminho_icone_frente,
+        url_atualizacao=url_atualizacao,
     )
     caminho_saida.parent.mkdir(parents=True, exist_ok=True)
     caminho_saida.write_bytes(apk_bytes)
