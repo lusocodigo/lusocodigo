@@ -866,11 +866,13 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
       async function verificarAtualizacao(manual) {
         if (!urlAtualizacao) return;
         try {
-          if (manual && "serviceWorker" in navigator) {
-            const regs = await navigator.serviceWorker.getRegistrations();
-            for (const reg of regs) {
-              try { await reg.update(); } catch (_) {}
-            }
+          if (manual && "serviceWorker" in navigator && !document.documentElement.classList.contains("modo-app-android")) {
+            try {
+              const regs = await navigator.serviceWorker.getRegistrations();
+              for (const reg of regs) {
+                try { await reg.update(); } catch (_) {}
+              }
+            } catch (_) {}
           }
           const resp = await fetch(urlAtualizacao + "versao.json?t=" + Date.now());
           if (!resp.ok) {
