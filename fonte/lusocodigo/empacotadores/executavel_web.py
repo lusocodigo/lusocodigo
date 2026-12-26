@@ -101,11 +101,6 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
     .bloco-acoes {
       display: flex;
       flex-direction: column;
-      align-items: flex-end;
-      gap: 8px;
-    }
-    .grupo-tactil {
-      display: flex;
       align-items: center;
       gap: 8px;
     }
@@ -198,15 +193,19 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
     }
     @media (max-width: 900px), (pointer: coarse) {
       body {
-        justify-content: flex-start;
-        padding: 8px;
-        gap: 8px;
+        min-height: 100dvh;
+        justify-content: center;
+        padding: 12px 14px;
+        gap: 14px;
       }
       header {
         gap: 6px;
       }
       h1 {
         font-size: 0.98rem;
+      }
+      .controlos-moveis {
+        padding: 8px 14px;
       }
       .controlos-moveis.jogo-2d {
         display: flex;
@@ -238,8 +237,8 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
     }
     body.paisagem-cheia header {
       position: fixed;
-      top: 6px;
-      right: 8px;
+      top: 10px;
+      right: max(14px, env(safe-area-inset-right));
       z-index: 30;
       background: rgba(15, 23, 42, 0.58);
       backdrop-filter: blur(4px);
@@ -270,12 +269,12 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
       width: 100%;
       z-index: 25;
       pointer-events: none;
-      padding: 8px 12px;
+      padding: 10px max(26px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(26px, env(safe-area-inset-left));
     }
     body.paisagem-cheia .centro-util {
       position: fixed;
-      top: 8px;
-      left: 6px;
+      top: 10px;
+      left: max(14px, env(safe-area-inset-left));
       flex-direction: column;
       align-items: flex-start;
       gap: 6px;
@@ -392,7 +391,6 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
     <h1>__TITULO_HTML__</h1>
     <button id="btn-reiniciar" type="button">Reiniciar</button>
     <button id="btn-controlos" type="button" style="display:none;background:#334155;">Controlos</button>
-    <button id="btn-ecra-inteiro" type="button" style="display:none;background:#1e293b;border:1px solid #475569;" title="Ecrã inteiro">&#x26F6;</button>
     <button id="btn-rodar-ecra" type="button" style="display:none;background:#1e293b;border:1px solid #475569;" title="Rodar ecrã">&#x27F3;</button>
   </header>
   <canvas id="tela" width="320" height="192" tabindex="0"></canvas>
@@ -413,10 +411,8 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
       <button type="button" class="btn-tactil mapa" data-tecla="27" aria-label="Mapa de Níveis">MAPA</button>
     </div>
     <div class="bloco-acoes">
-      <div class="grupo-tactil">
-        <button type="button" class="btn-tactil secundario" data-tecla="49" data-alternar="1" aria-label="Correr / Segurar Casco">CORRER</button>
-        <button type="button" class="btn-tactil fogo" data-tecla="50" aria-label="Disparar Fogo">FOGO</button>
-      </div>
+      <button type="button" class="btn-tactil secundario" data-tecla="49" data-alternar="1" aria-label="Correr / Segurar Casco">CORRER</button>
+      <button type="button" class="btn-tactil fogo" data-tecla="50" aria-label="Disparar Fogo">FOGO</button>
       <button type="button" class="btn-tactil primario" data-tecla="32" aria-label="Saltar">SALTAR</button>
     </div>
   </div>
@@ -438,7 +434,6 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
       const ajuda = document.getElementById("ajuda");
       const btnReiniciar = document.getElementById("btn-reiniciar");
       const btnControlos = document.getElementById("btn-controlos");
-      const btnEcraInteiro = document.getElementById("btn-ecra-inteiro");
       const btnRodarEcra = document.getElementById("btn-rodar-ecra");
       const controlosMoveis = document.getElementById("controlos-moveis");
       const decodificador = new TextDecoder("utf-8");
@@ -770,17 +765,6 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
       btnControlos.addEventListener("click", function () {
         controlosMoveis.classList.toggle("visivel");
       });
-
-      if (btnEcraInteiro && document.documentElement.requestFullscreen && !document.documentElement.classList.contains("modo-app-android")) {
-        btnEcraInteiro.style.display = "inline-block";
-        btnEcraInteiro.addEventListener("click", function () {
-          if (!document.fullscreenElement) {
-            document.documentElement.requestFullscreen().catch(function () {});
-          } else if (document.exitFullscreen) {
-            document.exitFullscreen().catch(function () {});
-          }
-        });
-      }
 
       if (btnRodarEcra && window.screen && window.screen.orientation && typeof window.screen.orientation.lock === "function") {
         if (window.innerWidth <= 900 || window.matchMedia("(pointer: coarse)").matches) {
