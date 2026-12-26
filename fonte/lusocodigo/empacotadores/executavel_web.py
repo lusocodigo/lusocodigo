@@ -618,25 +618,119 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
         const agora = audioCtx.currentTime;
         const durSec = durMs / 1000;
         const ehMusica = durMs >= 110;
+        const timbre = ehMusica ? (durMs % 10) : 0;
         const destino = ehMusica ? (canalMusica || audioCtx.destination) : (canalEfeitos || audioCtx.destination);
+        const ehBaixo = freqHz < 360;
         const osc = audioCtx.createOscillator();
         const ganho = audioCtx.createGain();
-        osc.type = freqHz < 360 ? "triangle" : "square";
+        let pico = ehMusica
+          ? (ehBaixo ? 0.075 : 0.044)
+          : (ehBaixo ? 0.11 : 0.065);
+        let tipo = ehBaixo ? "triangle" : "square";
+        let freqSec = 0;
+        let tipoSec = "";
+        let ganhoSec = 0;
+        let detuneSec = 0;
+        let vibratoHz = 0;
+
+        if (ehMusica && !ehBaixo) {
+          if (timbre === 2) {
+            tipo = "triangle";
+            pico = 0.068;
+            freqSec = freqHz * 2;
+            tipoSec = "sine";
+            ganhoSec = 0.022;
+          } else if (timbre === 3) {
+            tipo = "square";
+            pico = 0.036;
+            freqSec = freqHz * 0.5;
+            tipoSec = "triangle";
+            ganhoSec = 0.032;
+          } else if (timbre === 4) {
+            tipo = "sine";
+            pico = 0.065;
+            freqSec = freqHz * 2;
+            tipoSec = "triangle";
+            ganhoSec = 0.016;
+          } else if (timbre === 5) {
+            tipo = "sawtooth";
+            pico = 0.036;
+          } else if (timbre === 6) {
+            tipo = "triangle";
+            pico = 0.058;
+            freqSec = freqHz * 3;
+            tipoSec = "sine";
+            ganhoSec = 0.014;
+          } else if (timbre === 7) {
+            tipo = "sawtooth";
+            pico = 0.032;
+            freqSec = freqHz;
+            tipoSec = "sawtooth";
+            ganhoSec = 0.026;
+            detuneSec = 6;
+          } else if (timbre === 8) {
+            tipo = "sawtooth";
+            pico = 0.038;
+            vibratoHz = 6;
+          } else if (timbre === 9) {
+            tipo = "square";
+            pico = 0.036;
+            freqSec = freqHz;
+            tipoSec = "sawtooth";
+            ganhoSec = 0.024;
+            detuneSec = 5;
+          }
+        } else if (ehMusica && ehBaixo) {
+          if (timbre === 5 || timbre === 7 || timbre === 9) {
+            tipo = "sawtooth";
+            pico = 0.044;
+          } else if (timbre === 4 || timbre === 6) {
+            tipo = "sine";
+            pico = 0.085;
+          }
+        }
+
+        osc.type = tipo;
         osc.frequency.setValueAtTime(freqHz, agora);
-        const pico = ehMusica
-          ? (freqHz < 360 ? 0.075 : 0.042)
-          : (freqHz < 360 ? 0.11 : 0.065);
+        if (vibratoHz > 0) {
+          const lfo = audioCtx.createOscillator();
+          const lfoG = audioCtx.createGain();
+          lfo.frequency.setValueAtTime(vibratoHz, agora);
+          lfoG.gain.setValueAtTime(4.5, agora);
+          lfo.connect(lfoG);
+          lfoG.connect(osc.frequency);
+          lfo.start(agora);
+          lfo.stop(agora + durSec + 0.02);
+        }
+
         ganho.gain.setValueAtTime(0.0001, agora);
         ganho.gain.linearRampToValueAtTime(pico, agora + 0.006);
         if (ehMusica) {
-          const sust = Math.max(0.015, durSec * 0.35);
-          ganho.gain.setValueAtTime(pico * 0.92, agora + sust);
+          const sust = Math.max(0.015, durSec * (timbre === 4 || timbre === 6 ? 0.5 : 0.35));
+          ganho.gain.setValueAtTime(pico * 0.9, agora + sust);
         }
         ganho.gain.exponentialRampToValueAtTime(0.0008, agora + durSec);
         osc.connect(ganho);
         ganho.connect(destino);
         osc.start(agora);
-        osc.stop(agora + durSec + 0.015);
+        osc.stop(agora + durSec + 0.02);
+
+        if (freqSec > 0 && ganhoSec > 0) {
+          const osc2 = audioCtx.createOscillator();
+          const g2 = audioCtx.createGain();
+          osc2.type = tipoSec;
+          osc2.frequency.setValueAtTime(freqSec, agora);
+          if (detuneSec !== 0) {
+            osc2.detune.setValueAtTime(detuneSec, agora);
+          }
+          g2.gain.setValueAtTime(0.0001, agora);
+          g2.gain.linearRampToValueAtTime(ganhoSec, agora + 0.006);
+          g2.gain.exponentialRampToValueAtTime(0.0005, agora + durSec);
+          osc2.connect(g2);
+          g2.connect(destino);
+          osc2.start(agora);
+          osc2.stop(agora + durSec + 0.02);
+        }
       }
 
       function mapearCodigoTecla(ev) {
