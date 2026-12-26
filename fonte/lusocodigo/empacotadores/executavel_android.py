@@ -503,7 +503,7 @@ def _construir_manifest_axml(
                 _ATTR_RES_IDS["name"],
             ),
             (idx_ns_uri, reg("exported"), 0xFFFFFFFF, _TYPE_INT_BOOLEAN, 0xFFFFFFFF, _ATTR_RES_IDS["exported"]),
-            (idx_ns_uri, reg("configChanges"), 0xFFFFFFFF, _TYPE_INT_HEX, 0x04A0, _ATTR_RES_IDS["configChanges"]),
+            (idx_ns_uri, reg("configChanges"), 0xFFFFFFFF, _TYPE_INT_HEX, 0x0DA0, _ATTR_RES_IDS["configChanges"]),
         ],
     )
     abrir_el("intent-filter", [])
@@ -1248,7 +1248,12 @@ def empacotar_apk_android(
     if caminho_icone is not None and caminho_icone.is_file():
         icone_bytes = caminho_icone.read_bytes()
 
-    html_web = empacotar_html_web(wasm_bytes, titulo=titulo).encode("utf-8")
+    html_str = empacotar_html_web(wasm_bytes, titulo=titulo).replace(
+        '<html lang="pt">',
+        '<html lang="pt" class="modo-app-android">',
+        1,
+    )
+    html_web = html_str.encode("utf-8")
     manifest_axml = _construir_manifest_axml(pacote_norm, titulo, tem_icone=icone_bytes is not None)
     classes_dex = _gerar_classes_dex()
 

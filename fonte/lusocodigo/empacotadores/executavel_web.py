@@ -12,7 +12,7 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
 <html lang="pt">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>__TITULO_HTML__</title>
   <style>
     * { box-sizing: border-box; }
@@ -190,6 +190,77 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
       .controlos-moveis.jogo-2d {
         display: flex;
       }
+      .ajuda {
+        display: none;
+      }
+    }
+    html.modo-app body,
+    html.modo-app-android body {
+      padding: 6px;
+      gap: 6px;
+    }
+    html.modo-app .ajuda,
+    html.modo-app-android .ajuda {
+      display: none;
+    }
+    html.modo-app header h1,
+    html.modo-app-android header h1 {
+      display: none;
+    }
+    body.paisagem-cheia {
+      padding: 0;
+      gap: 0;
+      height: 100dvh;
+      min-height: 100dvh;
+      justify-content: center;
+      overflow: hidden;
+    }
+    body.paisagem-cheia header {
+      position: fixed;
+      top: 6px;
+      right: 8px;
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(4px);
+      padding: 4px 6px;
+      border-radius: 10px;
+      gap: 6px;
+    }
+    body.paisagem-cheia header h1,
+    body.paisagem-cheia .ajuda {
+      display: none;
+    }
+    body.paisagem-cheia header button,
+    body.paisagem-cheia header a.link-topo {
+      padding: 4px 8px;
+      font-size: 0.78rem;
+    }
+    body.paisagem-cheia #tela {
+      border-radius: 0;
+      border-width: 1px;
+    }
+    body.paisagem-cheia .controlos-moveis.jogo-2d {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      z-index: 25;
+      pointer-events: none;
+      padding: 8px 14px;
+    }
+    body.paisagem-cheia .controlos-moveis .btn-tactil {
+      pointer-events: auto;
+      background: rgba(15, 23, 42, 0.56);
+      border-color: rgba(148, 163, 184, 0.55);
+      backdrop-filter: blur(4px);
+    }
+    body.paisagem-cheia .controlos-moveis .btn-tactil.primario {
+      background: rgba(13, 148, 136, 0.68);
+      border-color: rgba(45, 212, 191, 0.8);
+    }
+    body.paisagem-cheia .controlos-moveis .btn-tactil.fogo {
+      background: rgba(194, 65, 12, 0.68);
     }
     @media (max-width: 440px) {
       .dpad-cruz {
@@ -243,6 +314,7 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
     <h1>__TITULO_HTML__</h1>
     <button id="btn-reiniciar" type="button">Reiniciar</button>
     <button id="btn-controlos" type="button" style="display:none;background:#334155;">Controlos</button>
+    <button id="btn-ecra-inteiro" type="button" style="display:none;background:#1e293b;border:1px solid #475569;" title="Ecrã inteiro">&#x26F6;</button>
   </header>
   <canvas id="tela" width="320" height="192" tabindex="0"></canvas>
   <div id="controlos-moveis" class="controlos-moveis" aria-label="Controlos tácteis">
@@ -287,8 +359,13 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
       const ajuda = document.getElementById("ajuda");
       const btnReiniciar = document.getElementById("btn-reiniciar");
       const btnControlos = document.getElementById("btn-controlos");
+      const btnEcraInteiro = document.getElementById("btn-ecra-inteiro");
       const controlosMoveis = document.getElementById("controlos-moveis");
       const decodificador = new TextDecoder("utf-8");
+
+      if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) {
+        document.documentElement.classList.add("modo-app");
+      }
 
       let memoria = null;
       let teclas = new Uint8Array(256);
@@ -302,13 +379,32 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
       let canalMusica = null;
       let canalEfeitos = null;
 
+      function obterDimensoesEcra() {
+        const vv = window.visualViewport;
+        return {
+          vw: Math.max(240, Math.floor(vv ? vv.width : window.innerWidth)),
+          vh: Math.max(200, Math.floor(vv ? vv.height : window.innerHeight)),
+        };
+      }
+
       function ajustarEscalaCanvas() {
         if (!janelaAberta || !canvas.width || !canvas.height) return;
-        const maxW = Math.max(200, Math.min(window.innerWidth - 16, canvas.width * escalaBase));
-        const emMobile = window.innerWidth <= 900 || window.matchMedia("(pointer: coarse)").matches;
-        const emPaisagem = window.innerWidth > window.innerHeight;
-        const reservaVert = emMobile ? (emPaisagem ? 170 : 228) : 132;
-        const maxH = Math.max(150, window.innerHeight - reservaVert);
+        const dim = obterDimensoesEcra();
+        const emMobile = dim.vw <= 900 || window.matchMedia("(pointer: coarse)").matches;
+        const emPaisagem = dim.vw > dim.vh;
+        const paisagemCheia = emPaisagem && (emMobile || dim.vh <= 560);
+        document.body.classList.toggle("paisagem-cheia", paisagemCheia);
+
+        const maxW = paisagemCheia ? dim.vw : Math.max(200, dim.vw - (emMobile ? 8 : 24));
+        let reservaVert = 96;
+        if (paisagemCheia) {
+          reservaVert = 4;
+        } else if (emMobile) {
+          reservaVert = 210;
+        } else if (document.documentElement.classList.contains("modo-app") || document.documentElement.classList.contains("modo-app-android")) {
+          reservaVert = 64;
+        }
+        const maxH = Math.max(150, dim.vh - reservaVert);
         const fator = Math.min(maxW / canvas.width, maxH / canvas.height);
         canvas.style.width = Math.floor(canvas.width * fator) + "px";
         canvas.style.height = Math.floor(canvas.height * fator) + "px";
@@ -558,7 +654,20 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
       });
 
       window.addEventListener("resize", ajustarEscalaCanvas);
-      window.addEventListener("orientationchange", ajustarEscalaCanvas);
+      window.addEventListener("orientationchange", function () {
+        ajustarEscalaCanvas();
+        setTimeout(ajustarEscalaCanvas, 120);
+      });
+      if (window.screen && window.screen.orientation && window.screen.orientation.addEventListener) {
+        window.screen.orientation.addEventListener("change", function () {
+          ajustarEscalaCanvas();
+          setTimeout(ajustarEscalaCanvas, 120);
+        });
+      }
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", ajustarEscalaCanvas);
+      }
+      document.addEventListener("fullscreenchange", ajustarEscalaCanvas);
       window.addEventListener("blur", function () {
         teclas.fill(0);
         ponteirosTeclas.clear();
@@ -581,6 +690,17 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
       btnControlos.addEventListener("click", function () {
         controlosMoveis.classList.toggle("visivel");
       });
+
+      if (btnEcraInteiro && document.documentElement.requestFullscreen && !document.documentElement.classList.contains("modo-app-android")) {
+        btnEcraInteiro.style.display = "inline-block";
+        btnEcraInteiro.addEventListener("click", function () {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(function () {});
+          } else if (document.exitFullscreen) {
+            document.exitFullscreen().catch(function () {});
+          }
+        });
+      }
 
       btnReiniciar.addEventListener("click", function () {
         garantirAudio();
