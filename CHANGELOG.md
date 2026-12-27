@@ -4,7 +4,7 @@ Este ficheiro documenta as alterações relevantes do **LusoCódigo**.
 
 > **Nota:** o projeto está em desenvolvimento (`0.x`) até à versão `1.0.0`, podendo a sintaxe e a organização interna evoluir entre versões.
 
-## [Em desenvolvimento] — 2026-12-27
+## [0.4.3] — 2026-12-27
 
 ### Alterado e Adicionado
 - **Empacotador nativo Android (`formato executavel_android` / `.apk`):** geração direta de pacotes `.apk` em biblioteca padrão do Python (AXML `AndroidManifest.xml`, `classes.dex`, `resources.arsc`, ícone adaptativo e assinatura APK v1 + v2 ECDSA P-256), sem Android SDK nem Java.
