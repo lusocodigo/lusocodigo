@@ -4,6 +4,14 @@ Este ficheiro documenta as alterações relevantes do **LusoCódigo**.
 
 > **Nota:** o projeto está em desenvolvimento (`0.x`) até à versão `1.0.0`, podendo a sintaxe e a organização interna evoluir entre versões.
 
+## [Em desenvolvimento] — 2026-12-27
+
+### Alterado e Adicionado
+- **Empacotador nativo Android (`formato executavel_android` / `.apk`):** geração direta de pacotes `.apk` em biblioteca padrão do Python (AXML `AndroidManifest.xml`, `classes.dex`, `resources.arsc`, ícone adaptativo e assinatura APK v1 + v2 ECDSA P-256), sem Android SDK nem Java.
+- **Armazenamento local multiplataforma (`sistema_guardar_valor` e `sistema_ler_valor`):** persistência de progresso em `fonte/lusocodigo/nucleo/nivel3/sistema/{windows,linux,macos,web}/armazenamento.py`.
+- **Empacotador Web (`executavel_web`) e auto-atualização:** ajuste automático de resolução ao ecrã, modo paisagem em ecrã inteiro, controlos táteis móveis, atualização remota via `versao.json` (`wasm` e `css`) e suporte PWA offline.
+- **Áudio multi-timbre e efeitos unificados:** 9 timbres musicais e efeitos sonoros com varrimento/ruído unificados em Windows (General MIDI e canal de percussão), Linux/macOS (gerador PCM 8-bit) e Web/Android (WebAudio).
+
 ## [0.4.2] — 2026-12-25
 
 ### Alterado e Corrigido

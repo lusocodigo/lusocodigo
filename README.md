@@ -13,7 +13,7 @@
 
 **Aprende a programar em Português — do código simples ao funcionamento real do computador.**
 
-O **LusoCódigo** é uma linguagem de programação e um compilador 100% em Português. Foi criado para quem quer aprender a programar sem a barreira do inglês: podes começar com programas simples em LusoCódigo (Nível 3) e, quando quiseres, descer passo a passo até ao binário que o processador executa (Nível 0.1). Um único ficheiro `.luso` compila para Windows, Linux, macOS e navegador (WebAssembly), com **zero dependências externas em tempo de execução**.
+O **LusoCódigo** é uma linguagem de programação e um compilador 100% em Português. Foi criado para quem quer aprender a programar sem a barreira do inglês: podes começar com programas simples em LusoCódigo (Nível 3) e, quando quiseres, descer passo a passo até ao binário que o processador executa (Nível 0.1). Um único ficheiro `.luso` compila para Windows, Linux, macOS, Android (`.apk`) e navegador (WebAssembly), com **zero dependências externas em tempo de execução**.
 
 > **Estado do Projeto (`0.4.2` — pré-lançamento experimental):** o compilador, a extensão de editor e os seis alvos de processador estão funcionais e validados em Integração Contínua (Ubuntu, Windows e macOS). O projeto está aberto a quem quiser testar, dar opinião ou ajudar a melhorar. Consulta o [Registo de Alterações](CHANGELOG.md).
 
@@ -33,7 +33,7 @@ O **LusoCódigo** é uma linguagem de programação e um compilador 100% em Port
   - **Nível 0.2 (Hexadecimal Direto):** tradução direta, octeto a octeto, das instruções do Nível 0.3 para código hexadecimal literal (`0-9`, `A-F`).
   - **Nível 0.1 (Binário Direto e Visual):** conversão direta do Nível 0.2 ou 0.3 para binário puro (`0` e `1` em octetos de oito dígitos binários), com opção de representação visual gráfica em texto (`█`/`░`) para inspeção pedagógica.
 - **Multi-arquitetura orientada a dados:** `x86_64`, `arm64`, `riscv64`, `avr`, `z80`, `mos6502` — com extensões modulares (`bits`, `sem_sinal`, `enderecamento_indexado`, `sub_larguras`, `multimedia_64`, `vetores_128`, `vetores_256`, `cifra_bloco`, `decimal_64`, `circuito_completo`) e perfis de processador com herança (`fonte/lusocodigo/perfis_processador/`).
-- **Empacotadores nativos e Web integrados:** `executavel_windows`, `executavel_linux`, `objeto_linux`, `objeto_windows`, `executavel_macos`, `objeto_macos`, `executavel_web`, `modulo_web`, `binario_puro` e `hexadecimal_intel` (com chamadas `sistema_*` para janela 2D e áudio em Windows, Linux, macOS e navegador).
+- **Empacotadores nativos, Web e Android integrados:** `executavel_windows`, `executavel_linux`, `objeto_linux`, `objeto_windows`, `executavel_macos`, `objeto_macos`, `executavel_web`, `modulo_web`, `executavel_android` (`.apk` nativo assinado v1/v2 sem Android SDK nem Java, com ícone adaptativo e WebView), `binario_puro` e `hexadecimal_intel` — com chamadas `sistema_*` para janela 2D, áudio multi-timbre unificado e armazenamento local (`sistema_guardar_valor`, `sistema_ler_valor`) em Windows, Linux, macOS, Android e navegador.
 - **Ferramentas incluídas:** interface de linha de comandos (`linha_comandos.py`) com configuração universal automática da consola (`terminal_utf8.py`), simulador passo-a-passo, desmontador (`DesmontadorBinario`), Raio-X Pedagógico (`raio_x.py`), servidor de editor (`servidor_editor.py` / `lusocodigo-editor`), e validação cruzada contra desmontador externo (`objdump`). Tudo organizado sob o pacote `fonte/lusocodigo/`.
 
 ---
@@ -61,10 +61,10 @@ O **LusoCódigo** é uma linguagem de programação e um compilador 100% em Port
         │  ▼
   Nível 0.1 — Binário Direto e Visual em Texto (0/1 e █/░)
         │  [empacotadores: executavel_linux, executavel_windows, executavel_macos,
-        │                  executavel_web, modulo_web, objeto_linux, objeto_windows,
-        │                  objeto_macos, binario_puro, hexadecimal_intel]
+        │                  executavel_web, modulo_web, executavel_android, objeto_linux,
+        │                  objeto_windows, objeto_macos, binario_puro, hexadecimal_intel]
         ▼
-  Executável / WebAssembly / Objeto / Binário / Hexadecimal Intel
+  Executável / WebAssembly / Android APK / Objeto / Binário / Hexadecimal Intel
 ```
 
 ---
