@@ -1,8 +1,3 @@
-"""Rotinas nativas de áudio (WINMM.dll) em Nível 2 para Windows."""
-
-from __future__ import annotations
-
-CODIGO_AUDIO_WINDOWS = """
 função __windows_estado_som devolve ponteiro:
     ponteiro valor = 0
     montador_início:
@@ -245,4 +240,3 @@ função __som_tocar(inteiro_64 freq_hz, inteiro_64 dur_ms) devolve vazio:
     __windows_enviar_som(h, 144 + canal + nota * 256 + vel * 65536)
     bloco_som[2 + canal] = nota
     bloco_som[5 + canal] = (__windows_tempo_atual_ms() + dur_ms) e_bit 4294967295
-""".strip()

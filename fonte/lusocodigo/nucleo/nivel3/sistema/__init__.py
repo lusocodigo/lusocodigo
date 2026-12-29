@@ -2,19 +2,22 @@
 
 from __future__ import annotations
 
-from lusocodigo.nucleo.nivel3.sistema.linux import CODIGO_LINUX
-from lusocodigo.nucleo.nivel3.sistema.macos import CODIGO_MACOS
-from lusocodigo.nucleo.nivel3.sistema.web import CODIGO_WEB
-from lusocodigo.nucleo.nivel3.sistema.windows import CODIGO_WINDOWS
+from functools import lru_cache
 
-_MAPA_SISTEMAS: dict[str, str] = {
-    "windows_pe": CODIGO_WINDOWS,
-    "linux_elf": CODIGO_LINUX,
-    "macho": CODIGO_MACOS,
-    "web": CODIGO_WEB,
+from lusocodigo.nucleo.recursos import obter_diretorio_recurso
+
+_MODULOS_SISTEMA: dict[str, tuple[str, tuple[str, ...]]] = {
+    "windows_pe": ("windows", ("audio.luso", "janela.luso", "armazenamento.luso")),
+    "linux_elf": ("linux", ("janela.luso", "audio.luso", "armazenamento.luso")),
+    "macho": ("macos", ("janela.luso", "audio.luso", "armazenamento.luso")),
+    "web": ("web", ("janela.luso", "audio.luso", "armazenamento.luso")),
 }
 
 
+@lru_cache(maxsize=8)
 def obter_execucao_sistema(alvo_so: str) -> str:
     """Devolve o módulo de execução em Nível 2 correspondente ao sistema operativo de destino."""
-    return _MAPA_SISTEMAS.get(alvo_so, CODIGO_LINUX)
+    pasta, ficheiros = _MODULOS_SISTEMA.get(alvo_so, _MODULOS_SISTEMA["linux_elf"])
+    raiz = obter_diretorio_recurso("nucleo/nivel3/sistema") / pasta
+    partes = [(raiz / nome).read_text(encoding="utf-8").strip() for nome in ficheiros]
+    return "\n\n".join(partes)

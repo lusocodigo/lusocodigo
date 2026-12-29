@@ -1,0 +1,83 @@
+função __escrever_stdout_arm64(ponteiro buf, inteiro_64 tam) devolve vazio:
+    montador_início:
+        mover_valor 64 para registo_geral_8_64
+        mover_valor 1 para registo_geral_0_64
+        carregar_memória [ponteiro_base - 8] para registo_geral_1_64
+        carregar_memória [ponteiro_base - 16] para registo_geral_2_64
+        chamada_sistema
+    montador_fim
+
+função __escrever(ponteiro t) devolve vazio:
+    se t igual 0:
+        devolver
+    inteiro_64 comp = t[2]
+    ponteiro buf = alocar_memória(comp + 8)
+    se buf igual 0:
+        devolver
+    inteiro_64 i = 0
+    enquanto i menor_que comp:
+        __gravar_byte(buf, i, __ler_byte(t, 24 + i))
+        i = i + 1
+    __escrever_stdout_arm64(buf, comp)
+    libertar_memória(buf)
+
+função __escrever_linha(ponteiro t) devolve vazio:
+    se t igual 0:
+        devolver
+    inteiro_64 comp = t[2]
+    ponteiro buf = alocar_memória(comp + 8)
+    se buf igual 0:
+        devolver
+    inteiro_64 i = 0
+    enquanto i menor_que comp:
+        __gravar_byte(buf, i, __ler_byte(t, 24 + i))
+        i = i + 1
+    __gravar_byte(buf, comp, 10)
+    __escrever_stdout_arm64(buf, comp + 1)
+    libertar_memória(buf)
+
+função __ler_stdin_arm64(ponteiro buf, inteiro_64 max_tam) devolve inteiro_64:
+    inteiro_64 lidos = 0
+    montador_início:
+        mover_valor 63 para registo_geral_8_64
+        mover_valor 0 para registo_geral_0_64
+        carregar_memória [ponteiro_base - 8] para registo_geral_1_64
+        carregar_memória [ponteiro_base - 16] para registo_geral_2_64
+        chamada_sistema
+        guardar_memória registo_geral_0_64 em [ponteiro_base - 24]
+    montador_fim
+    devolver lidos
+
+função __ler_linha devolve ponteiro:
+    ponteiro buf = alocar_memória(1024)
+    se buf igual 0:
+        devolver 0
+    ponteiro ch_buf = alocar_memória(8)
+    se ch_buf igual 0:
+        libertar_memória(buf)
+        devolver 0
+    inteiro_64 n = 0
+    enquanto n menor_que 1024:
+        inteiro_64 r = __ler_stdin_arm64(ch_buf, 1)
+        se r menor_ou_igual 0:
+            quebrar
+        inteiro_64 b = __ler_byte(ch_buf, 0)
+        se b igual 10:
+            quebrar
+        se b diferente 13:
+            __gravar_byte(buf, n, b)
+            n = n + 1
+    libertar_memória(ch_buf)
+    ponteiro res = alocar_memória(24 + n)
+    se res igual 0:
+        libertar_memória(buf)
+        devolver 0
+    res[0] = 1
+    res[1] = 1
+    res[2] = n
+    inteiro_64 i = 0
+    enquanto i menor_que n:
+        __gravar_byte(res, 24 + i, __ler_byte(buf, i))
+        i = i + 1
+    libertar_memória(buf)
+    devolver res

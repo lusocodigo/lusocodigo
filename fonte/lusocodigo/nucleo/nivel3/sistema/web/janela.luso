@@ -1,8 +1,3 @@
-"""Rotinas WebAssembly de janela gráfica 2D e teclado em Nível 2 para navegador."""
-
-from __future__ import annotations
-
-CODIGO_JANELA_WEB = """
 externo função __web_janela_criar(ponteiro titulo_buf, inteiro_64 tam_titulo, inteiro_64 larg, inteiro_64 alt, inteiro_64 escala) devolve inteiro_64
 externo função __web_janela_ativa devolve booleano
 externo função __web_janela_apresentar(ponteiro pixels, inteiro_64 larg, inteiro_64 alt) devolve vazio
@@ -102,4 +97,3 @@ função __tecla_premida(inteiro_64 codigo) devolve booleano:
 
 função __esperar_milissegundos(inteiro_64 ms) devolve vazio:
     __web_definir_espera(ms)
-""".strip()

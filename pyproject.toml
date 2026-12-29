@@ -36,10 +36,6 @@ packages = [
     "lusocodigo.nucleo.nivel2",
     "lusocodigo.nucleo.nivel3",
     "lusocodigo.nucleo.nivel3.sistema",
-    "lusocodigo.nucleo.nivel3.sistema.windows",
-    "lusocodigo.nucleo.nivel3.sistema.linux",
-    "lusocodigo.nucleo.nivel3.sistema.macos",
-    "lusocodigo.nucleo.nivel3.sistema.web",
     "lusocodigo.empacotadores",
     "lusocodigo.ferramentas",
 ]
@@ -51,6 +47,8 @@ lusocodigo = [
     "perfis_processador/*.json",
     "biblioteca/*.luso",
     "empacotadores/modelos/*.html",
+    "nucleo/nivel3/tempo_execucao/*.luso",
+    "nucleo/nivel3/sistema/*/*.luso",
 ]
 
 [tool.pytest.ini_options]

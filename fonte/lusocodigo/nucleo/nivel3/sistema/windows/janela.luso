@@ -1,8 +1,3 @@
-"""Rotinas nativas de janela gráfica 2D e teclado (PE32+) em Nível 2 para Windows."""
-
-from __future__ import annotations
-
-CODIGO_JANELA_WINDOWS = """
 função __windows_gravar_32(ponteiro tampao, inteiro_64 deslocamento, inteiro_64 valor) devolve vazio:
     __gravar_byte(tampao, deslocamento, valor e_bit 255)
     __gravar_byte(tampao, deslocamento + 1, (valor deslocar_direita 8) e_bit 255)
@@ -351,4 +346,3 @@ função __esperar_milissegundos(inteiro_64 ms) devolve vazio:
         agora = __windows_tempo_atual_ms()
     est[2] = agora
     __windows_atualizar_sons()
-""".strip()

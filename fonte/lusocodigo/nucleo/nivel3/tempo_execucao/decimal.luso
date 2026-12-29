@@ -1,0 +1,140 @@
+função __decimal_para_texto(decimal x) devolve ponteiro:
+    se x diferente x:
+        ponteiro t_nan = alocar_memória(27)
+        se t_nan igual 0:
+            devolver 0
+        t_nan[0] = 1
+        t_nan[1] = 1
+        t_nan[2] = 3
+        __gravar_byte(t_nan, 24, 78)
+        __gravar_byte(t_nan, 25, 97)
+        __gravar_byte(t_nan, 26, 78)
+        devolver t_nan
+    decimal z = 0.0
+    decimal pinf = 1.0 / z
+    decimal ninf = -1.0 / z
+    se x igual pinf:
+        ponteiro t_pinf = alocar_memória(28)
+        se t_pinf igual 0:
+            devolver 0
+        t_pinf[0] = 1
+        t_pinf[1] = 1
+        t_pinf[2] = 4
+        __gravar_byte(t_pinf, 24, 43)
+        __gravar_byte(t_pinf, 25, 73)
+        __gravar_byte(t_pinf, 26, 110)
+        __gravar_byte(t_pinf, 27, 102)
+        devolver t_pinf
+    se x igual ninf:
+        ponteiro t_ninf = alocar_memória(28)
+        se t_ninf igual 0:
+            devolver 0
+        t_ninf[0] = 1
+        t_ninf[1] = 1
+        t_ninf[2] = 4
+        __gravar_byte(t_ninf, 24, 45)
+        __gravar_byte(t_ninf, 25, 73)
+        __gravar_byte(t_ninf, 26, 110)
+        __gravar_byte(t_ninf, 27, 102)
+        devolver t_ninf
+    inteiro_64 neg = 0
+    se x menor_que 0.0:
+        neg = 1
+        x = -x
+    inteiro_64 exp = 0
+    se x maior_ou_igual 1000000000000000.0:
+        enquanto x maior_ou_igual 10.0:
+            x = x / 10.0
+            exp = exp + 1
+    se_não_se x maior_que 0.0 e x menor_que 0.0001:
+        enquanto x menor_que 1.0:
+            x = x * 10.0
+            exp = exp - 1
+    inteiro_64 p_int = para_inteiro(x)
+    decimal parte_frac = x - para_decimal(p_int)
+    inteiro_64 frac = para_inteiro(parte_frac * 10000.0 + 0.5)
+    se frac maior_ou_igual 10000:
+        p_int = p_int + 1
+        frac = frac - 10000
+    se exp diferente 0 e p_int maior_ou_igual 10:
+        p_int = 1
+        frac = 0
+        exp = exp + 1
+    ponteiro t_int = __inteiro_para_texto(p_int)
+    se t_int igual 0:
+        devolver 0
+    inteiro_64 c_int = t_int[2]
+    ponteiro buf_f = alocar_memória(8)
+    se buf_f igual 0:
+        libertar_memória(t_int)
+        devolver 0
+    inteiro_64 d3 = frac resto 10
+    frac = frac / 10
+    inteiro_64 d2 = frac resto 10
+    frac = frac / 10
+    inteiro_64 d1 = frac resto 10
+    inteiro_64 d0 = frac / 10
+    __gravar_byte(buf_f, 0, 48 + d0)
+    __gravar_byte(buf_f, 1, 48 + d1)
+    __gravar_byte(buf_f, 2, 48 + d2)
+    __gravar_byte(buf_f, 3, 48 + d3)
+    inteiro_64 c_frac = 4
+    enquanto c_frac maior_que 1 e __ler_byte(buf_f, c_frac - 1) igual 48:
+        c_frac = c_frac - 1
+    ponteiro t_exp = 0
+    inteiro_64 c_exp = 0
+    inteiro_64 extra_exp = 0
+    inteiro_64 exp_abs = exp
+    se exp menor_que 0:
+        exp_abs = -exp
+    se exp diferente 0:
+        t_exp = __inteiro_para_texto(exp_abs)
+        se t_exp igual 0:
+            libertar_memória(t_int)
+            libertar_memória(buf_f)
+            devolver 0
+        c_exp = t_exp[2]
+        extra_exp = 2 + c_exp
+    inteiro_64 total = neg + c_int + 1 + c_frac + extra_exp
+    ponteiro res = alocar_memória(24 + total)
+    se res igual 0:
+        libertar_memória(t_int)
+        libertar_memória(buf_f)
+        se t_exp diferente 0:
+            libertar_memória(t_exp)
+        devolver 0
+    res[0] = 1
+    res[1] = 1
+    res[2] = total
+    inteiro_64 k = 0
+    se neg:
+        __gravar_byte(res, 24, 45)
+        k = 1
+    inteiro_64 i = 0
+    enquanto i menor_que c_int:
+        __gravar_byte(res, 24 + k, __ler_byte(t_int, 24 + i))
+        k = k + 1
+        i = i + 1
+    __gravar_byte(res, 24 + k, 46)
+    k = k + 1
+    i = 0
+    enquanto i menor_que c_frac:
+        __gravar_byte(res, 24 + k, __ler_byte(buf_f, i))
+        k = k + 1
+        i = i + 1
+    se exp diferente 0:
+        __gravar_byte(res, 24 + k, 101)
+        se exp maior_que 0:
+            __gravar_byte(res, 25 + k, 43)
+        se_não:
+            __gravar_byte(res, 25 + k, 45)
+        k = k + 2
+        i = 0
+        enquanto i menor_que c_exp:
+            __gravar_byte(res, 24 + k, __ler_byte(t_exp, 24 + i))
+            k = k + 1
+            i = i + 1
+        libertar_memória(t_exp)
+    libertar_memória(t_int)
+    libertar_memória(buf_f)
+    devolver res

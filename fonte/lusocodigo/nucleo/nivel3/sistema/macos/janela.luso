@@ -1,8 +1,3 @@
-"""Rotinas nativas de janela gráfica 2D (AppKit e CoreGraphics) em Nível 2 para macOS."""
-
-from __future__ import annotations
-
-CODIGO_JANELA_MACOS = """
 função __macos_gravar_32(ponteiro tampao, inteiro_64 deslocamento, inteiro_64 valor) devolve vazio:
     __gravar_byte(tampao, deslocamento, valor e_bit 255)
     __gravar_byte(tampao, deslocamento + 1, (valor deslocar_direita 8) e_bit 255)
@@ -354,4 +349,3 @@ função __esperar_milissegundos(inteiro_64 ms) devolve vazio:
         __macos_chamar_1(got[0], esperar * 1000)
         agora = __macos_tempo_atual_ms()
     got[15] = agora
-""".strip()
