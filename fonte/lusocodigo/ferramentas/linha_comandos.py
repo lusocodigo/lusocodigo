@@ -25,14 +25,9 @@ from pathlib import Path
 from typing import Any
 
 from lusocodigo.ferramentas.analisador_comandos import (
-    _FORMATOS_CANONICOS as _FORMATOS_CANONICOS,
-    _NIVEIS_OPCOES as _NIVEIS_OPCOES,
-    _NOMES_PUBLICOS_FORMATOS as _NOMES_PUBLICOS_FORMATOS,
-    ComandoCLI as ComandoCLI,
-    _formatar_ajuda_geral as _formatar_ajuda_geral,
-    _norm_kw as _norm_kw,
-    _normalizar_formato_cli as _normalizar_formato_cli,
-    analisar_argumentos_cli as analisar_argumentos_cli,
+    _NOMES_PUBLICOS_FORMATOS,
+    _formatar_ajuda_geral,
+    analisar_argumentos_cli,
 )
 
 from lusocodigo.empacotadores.binario_puro import gravar_binario_puro, gravar_intel_hex

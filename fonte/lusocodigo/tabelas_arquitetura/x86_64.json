@@ -53,6 +53,11 @@
       "tipo_cpu": 16777223,
       "subtipo_cpu": 3,
       "endereco_base_padrao": "0x0000000100000000"
+    },
+    "relocacao_chamada_externa": {
+      "tipo": "pc_rel_32",
+      "adendo": -4,
+      "ancora": "segmento"
     }
   },
   "registos": {

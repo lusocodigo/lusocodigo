@@ -787,16 +787,19 @@ class MotorBinario:
                 if operando.nome in self._simbolos_externos_ativos:
                     if not permitir_etiqueta_provisoria:
                         self._externos_usados.add(operando.nome)
-                        id_arq = self.tabela.metadados.identificador
-                        if id_arq == "x86_64":
-                            rel_off = (inicio_instrucao - endereco_base) + offset_segmento
-                            rel_tipo, rel_addend = "pc_rel_32", -4
-                        elif id_arq == "arm64":
-                            rel_off = inicio_instrucao - endereco_base
-                            rel_tipo, rel_addend = "call_26", 0
-                        else:
-                            rel_off = inicio_instrucao - endereco_base
-                            rel_tipo, rel_addend = "jal_20", 0
+                        relocacao_cfg = self.tabela.formatos_binarios.get("relocacao_chamada_externa")
+                        if not isinstance(relocacao_cfg, dict):
+                            raise ErroCodificacao(
+                                f"A arquitetura '{self.tabela.metadados.identificador}' não declara "
+                                "suporte a relocações de símbolos externos.",
+                                linha=linha,
+                            )
+                        ancora = str(relocacao_cfg["ancora"])
+                        rel_off = (inicio_instrucao - endereco_base) + (
+                            offset_segmento if ancora == "segmento" else 0
+                        )
+                        rel_tipo = str(relocacao_cfg["tipo"])
+                        rel_addend = int(relocacao_cfg["adendo"])
                         if not any(
                             r.offset == rel_off and r.simbolo == operando.nome
                             for r in self._relocacoes_ativas

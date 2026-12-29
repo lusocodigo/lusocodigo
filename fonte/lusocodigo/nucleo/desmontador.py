@@ -208,7 +208,7 @@ class DesmontadorBinario:
                             CampoDesmontado(
                                 segmento="dados",
                                 bits=" ".join(f"{b:08b}" for b in fatia),
-                                descricao="Dados ou opcode não reconhecido",
+                                descricao="Dados ou código de operação não reconhecido",
                                 valor=int.from_bytes(fatia, "little"),
                             ),
                         ),
@@ -350,7 +350,7 @@ class DesmontadorBinario:
                     CampoDesmontado(
                         segmento="constante_bytes",
                         bits=" ".join(f"{b:08b}" for b in esperado),
-                        descricao="Opcode fixo",
+                        descricao="Código de operação fixo",
                         valor=int.from_bytes(esperado, "big"),
                     )
                 )
@@ -486,8 +486,6 @@ class DesmontadorBinario:
             if isinstance(op, OperandoEtiqueta) and op.nome not in simbolos_verif:
                 if op.nome.startswith("etq_neg_0x"):
                     simbolos_verif[op.nome] = -int(op.nome[8:], 16)
-                elif op.nome.startswith("etq_0x-"):
-                    simbolos_verif[op.nome] = -int(op.nome[7:], 16)
                 elif op.nome.startswith("etq_0x"):
                     simbolos_verif[op.nome] = int(op.nome[4:], 16)
                 elif op.nome.startswith("0x"):
@@ -615,7 +613,7 @@ class DesmontadorBinario:
         codigo_hw: int,
         definicao: DefinicaoOperando,
     ) -> str | None:
-        """Resolve códigos físicos de 3 dígitos binários quando o prefixo alto do registo está implícito."""
+        """Resolve códigos parciais quando os 3 dígitos binários inferiores do registo estão implícitos."""
         reg = self._resolver_registo_por_hw(codigo_hw, definicao)
         if reg is not None or not definicao.registos_permitidos:
             return reg

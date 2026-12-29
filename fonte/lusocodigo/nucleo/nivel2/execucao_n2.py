@@ -29,7 +29,6 @@ from lusocodigo.nucleo.representacao_intermedia import (
 )
 from lusocodigo.nucleo.tabela import TabelaArquitetura
 
-_TAMANHO_ARENA_BLOCO = 4080
 _VA_IAT_VIRTUAL_ALLOC = 0x140001048
 _VA_IAT_VIRTUAL_FREE = 0x140001050
 

@@ -137,7 +137,7 @@ def _analisar_cabecalho_montador(
     limpo = conteudo.strip()
     if re.match(r'^montador_in[íi]cio\s*\(', limpo):
         raise ErroLexico(
-            "Sintaxe antiga com parênteses em 'montador_início' não é permitida; "
+            "Sintaxe com parênteses em 'montador_início' não é permitida; "
             "use 'montador_início x86_64:' ou 'montador_início:'.",
             linha=num_linha,
             coluna=coluna,
@@ -398,7 +398,7 @@ def analisar_lexico_nivel2(codigo_fonte: str) -> list[TokenN2]:
                 while pos < comp and ("0" <= conteudo[pos] <= "9" or conteudo[pos] == "_"):
                     pos += 1
                 eh_decimal = False
-                # Garante que '1..10' aciona o erro explícito do operador legado '..' em vez de ser lido como número decimal.
+                # Garante que '1..10' aciona o diagnóstico explícito do operador inválido '..' em vez de ser lido como número decimal.
                 if (
                     pos + 1 < comp
                     and conteudo[pos] == "."

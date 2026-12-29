@@ -275,7 +275,7 @@ class _GeradorFuncaoWasm:
                 self.emitir_expressao(expr.operando)
                 self.codigo.append(0x7D)  # i64.sub
                 return
-            if expr.operador == "~":
+            if expr.operador == "inverter_bits":
                 self.emitir_expressao(expr.operando)
                 self._emitir_const_i64(-1)
                 self.codigo.append(0x85)  # i64.xor
@@ -379,7 +379,7 @@ class _GeradorFuncaoWasm:
             "resto": 0x81,  # i64.rem_s
             "e_bit": 0x83,
             "ou_bit": 0x84,
-            "ou_exclusivo": 0x85,
+            "ou_exclusivo_bit": 0x85,
             "deslocar_esquerda": 0x86,
             "deslocar_direita": 0x87,
         }
@@ -455,8 +455,7 @@ class _GeradorFuncaoWasm:
 
         if isinstance(inst, InstrucaoSe):
             self.emitir_expressao(inst.condicao)
-            self.codigo.append(0x52 if False else 0x50)  # i64.eqz? Queremos i32 != 0: i64.const 0; i64.ne
-            self.codigo.pop()
+            # Converte condição inteira de 64 dígitos binários em valor lógico comparando se é diferente de zero.
             self._emitir_const_i64(0)
             self.codigo.append(0x52)  # i64.ne -> i32
             self.codigo.extend(bytes([0x04, _BLOCO_VAZIO]))  # if

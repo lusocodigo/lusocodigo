@@ -119,10 +119,9 @@ _MARCADOR_MACHO_DATA = 0x4C55534F4D414300  # "LUSOMAC\0"
 def _construir_chained_fixups_grafico(
     alinhamento_pagina: int,
     vmsize_text: int,
-    offset_data_fixup_rebase: int | None,
 ) -> tuple[bytes, bytes]:
     """Constrói LC_DYLD_CHAINED_FIXUPS e o conteúdo inicial do segmento __DATA para gráficos 2D no macOS."""
-    # 8 símbolos importados: (lib_ordinal 1..4, nome_c)
+    # 11 símbolos importados: (ordinal da biblioteca 1..4, nome C)
     importacoes: list[tuple[int, bytes]] = [
         (1, b"_usleep\x00"),
         (2, b"_objc_getClass\x00"),
@@ -137,7 +136,7 @@ def _construir_chained_fixups_grafico(
         (1, b"_gettimeofday\x00"),
     ]
 
-    # Segmento __DATA (1 página): os primeiros 8 slots de 8 octetos contêm ponteiros encadeados de ligação (bind).
+    # Segmento __DATA (1 página): as primeiras 11 entradas de 8 octetos contêm ponteiros encadeados de ligação.
     data_bytes = bytearray(alinhamento_pagina)
     for idx in range(len(importacoes)):
         nxt = 2 if idx < len(importacoes) - 1 else 0
@@ -155,8 +154,6 @@ def _construir_chained_fixups_grafico(
         entry = (lib_ord & 0xFF) | ((name_off & 0x7FFFFF) << 9)
         imports_tbl.extend(struct.pack("<I", entry))
 
-    # dyld_chained_starts_in_image: seg_count=4 (__PAGEZERO, __TEXT, __DATA, __LINKEDIT)
-    seg_info_0 = struct.pack("<IIII", 4, 0, 0, 0)  # placeholder; será preenchido com offsets exatos
     # dyld_chained_starts_in_segment para __DATA (24 octetos + 2 octetos de page_start)
     seg_data_hdr = struct.pack(
         "<IHHQIIHH",
@@ -200,7 +197,7 @@ def empacotar_macho64_executavel(
     abi: str | ConvencaoChamadaABI | None = None,
     com_importacoes_graficas: bool | None = None,
 ) -> bytes:
-    """Empacota código máquina de 64 dígitos binários num executável no Formato de Objeto Mach (formato macOS 64-bit) compatível com macOS."""
+    """Empacota código máquina de 64 dígitos binários num executável no Formato de Objeto Mach (macOS) de 64 dígitos binários."""
     if not resultado.codigo:
         raise ErroEmpacotamento("Não é possível gerar um executável Mach-O sem código máquina.")
     if abi is not None:
@@ -284,7 +281,7 @@ def empacotar_macho64_executavel(
             pos_m = codigo_bytes.find(marcador_bytes, pos_m + 8)
         offset_linkedit = offset_data + vmsize_data
         chained_fixups_bytes, data_bytes = _construir_chained_fixups_grafico(
-            alinhamento_pagina, vmsize_text, None
+            alinhamento_pagina, vmsize_text
         )
     else:
         offset_data = 0
@@ -395,7 +392,7 @@ def empacotar_macho64_executavel(
             b"__got".ljust(16, b"\x00"),
             b"__DATA".ljust(16, b"\x00"),
             vmaddr_data,
-            64,
+            88,
             offset_data,
             3,              # 2^3 = 8 octetos
             0,
@@ -673,7 +670,7 @@ def gravar_macho64_objeto(
     simbolos_globais: Iterable[str] | None = None,
     abi: str | ConvencaoChamadaABI | None = None,
 ) -> Path:
-    """Grava o ficheiro objeto relocável no Formato de Objeto Mach de 64 dígitos binários (formato macOS 64-bit, extensão.o) em disco."""
+    """Grava o ficheiro objeto relocável no Formato de Objeto Mach de 64 dígitos binários (macOS, extensão .o) em disco."""
     caminho_saida.parent.mkdir(parents=True, exist_ok=True)
     caminho_saida.write_bytes(
         empacotar_macho64_objeto(

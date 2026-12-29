@@ -1,4 +1,4 @@
-"""Testes do Ciclo 4: correção dos 4 bugs da 5.ª auditoria e alocação de registos Linear Scan integrada."""
+"""Testes do alocador de memória dinâmica, estruturas e varrimento linear de registos."""
 
 from __future__ import annotations
 

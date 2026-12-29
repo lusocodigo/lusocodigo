@@ -50,7 +50,7 @@ função somar_prioridades_pendentes(Quadro q) devolve inteiro_64:
             soma = soma + t.prioridade
     devolver soma
 
-função filtrar_por_prioridade_minima(Quadro q, inteiro_64 mínima) devolve lista[Tarefa]:
+função filtrar_por_prioridade_mínima(Quadro q, inteiro_64 mínima) devolve lista[Tarefa]:
     lista[Tarefa] resultado = []
     para_cada Tarefa t em q.tarefas:
         se t.concluída igual 0 e t.prioridade maior_ou_igual mínima:
@@ -69,7 +69,7 @@ função imprimir_tarefa(Tarefa t) devolve vazio:
     linha = linha + t.título
     escrever_linha(linha)
 
-função imprimir_relatorio(Quadro q) devolve vazio:
+função imprimir_relatório(Quadro q) devolve vazio:
     escrever_linha("==========================================")
     escrever_linha("Quadro: " + q.nome)
     escrever_linha("Total de tarefas: " + inteiro_para_texto(comprimento(q.tarefas)))
@@ -82,13 +82,13 @@ função imprimir_relatorio(Quadro q) devolve vazio:
     escrever_linha("==========================================")
 
 função imprimir_urgentes(Quadro q, inteiro_64 mínima) devolve vazio:
-    lista[Tarefa] urgentes = filtrar_por_prioridade_minima(q, mínima)
+    lista[Tarefa] urgentes = filtrar_por_prioridade_mínima(q, mínima)
     escrever_linha("Tarefas urgentes (prioridade >= " + inteiro_para_texto(mínima) + "): " + inteiro_para_texto(comprimento(urgentes)))
     para_cada Tarefa u em urgentes:
         imprimir_tarefa(u)
 
 função principal devolve inteiro_64:
-    Quadro projeto = criar_quadro("LusoCódigo v0.3.0")
+    Quadro projeto = criar_quadro("LusoCódigo 0.4.3")
 
     Tarefa t1 = registar_tarefa(projeto, 1, "Rever especificação da linguagem", 3)
     registar_tarefa(projeto, 2, "Preparar exercícios para alunos", 5)
@@ -99,7 +99,7 @@ função principal devolve inteiro_64:
     concluir_tarefa(projeto, 1)
     concluir_tarefa(projeto, 4)
 
-    imprimir_relatorio(projeto)
+    imprimir_relatório(projeto)
     imprimir_urgentes(projeto, 4)
 
     ; Verifica que a referência fraca para o quadro continua válida enquanto o quadro vive.

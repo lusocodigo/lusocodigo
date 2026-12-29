@@ -5,21 +5,21 @@
 ; decimais e listas numéricas.
 ; ============================================================================
 
-; Calcula a potência inteira `base` elevada a `exp` (para expoentes não negativos).
+; Calcula a potência inteira `base` elevada a `expoente` (para expoentes não negativos).
 ; Parâmetros:
-;   base - valor inteiro da base.
-;   exp  - expoente inteiro (0 ou maior; devolve 0 se for negativo).
-; Devolve: resultado de `base` multiplicado por si mesmo `exp` vezes.
+;   base     - valor inteiro da base.
+;   expoente - expoente inteiro (0 ou maior; devolve 0 se for negativo).
+; Devolve: resultado de `base` multiplicado por si mesmo `expoente` vezes.
 ; Conceito: acumulação multiplicativa iterativa com validação de entrada.
-função potência(inteiro_64 base, inteiro_64 exp) devolve inteiro_64:
-    se exp menor_que 0:
+função potência(inteiro_64 base, inteiro_64 expoente) devolve inteiro_64:
+    se expoente menor_que 0:
         devolver 0
-    inteiro_64 res = 1
+    inteiro_64 resultado = 1
     inteiro_64 i = 0
-    enquanto i menor_que exp:
-        res = res * base
+    enquanto i menor_que expoente:
+        resultado = resultado * base
         i = i + 1
-    devolver res
+    devolver resultado
 
 ; Calcula o fatorial de um número inteiro não negativo (n!).
 ; Parâmetros:
@@ -29,19 +29,19 @@ função potência(inteiro_64 base, inteiro_64 exp) devolve inteiro_64:
 função fatorial(inteiro_64 n) devolve inteiro_64:
     se n menor_ou_igual 1:
         devolver 1
-    inteiro_64 res = 1
+    inteiro_64 resultado = 1
     inteiro_64 i = 2
     enquanto i menor_ou_igual n:
-        res = res * i
+        resultado = resultado * i
         i = i + 1
-    devolver res
+    devolver resultado
 
 ; Calcula o máximo divisor comum entre dois inteiros pelo algoritmo de Euclides.
 ; Parâmetros:
 ;   a - primeiro número inteiro.
 ;   b - segundo número inteiro.
 ; Devolve: maior inteiro positivo que divide simultaneamente `a` e `b`.
-; Conceito: algoritmo de Euclides por divisões sucessivas usando o operador de resto (%).
+; Conceito: algoritmo de Euclides por divisões sucessivas usando o operador `resto`.
 função máximo_divisor_comum(inteiro_64 a, inteiro_64 b) devolve inteiro_64:
     inteiro_64 x = valor_absoluto(a)
     inteiro_64 y = valor_absoluto(b)

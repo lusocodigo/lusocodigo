@@ -326,7 +326,7 @@ def gerar_relatorio_raio_x(
         f"Arquitetura : {tabela_efetiva.metadados.nome_completo} ({tabela_efetiva.metadados.identificador})",
         f"Nível       : {nivel_exibicao}",
         f"Endereço    : 0x{resultado.endereco_base:08X}",
-        f"Tamanho     : {len(resultado.codigo)} byte(s) | {len(instrucoes)} instrução(ões)",
+        f"Tamanho     : {len(resultado.codigo)} octeto(s) | {len(instrucoes)} instrução(ões)",
         "",
         "--- Símbolos ---",
     ]
@@ -711,7 +711,7 @@ def inspecionar_ascendente(
         "=== RAIO-X ASCENDENTE (NÍVEL 0.1 -> NÍVEL 0.3) ===",
         f"Arquitetura : {tabela.metadados.nome_completo} ({tabela.metadados.identificador})",
         f"Endereço    : 0x{endereco_base:08X}",
-        f"Tamanho     : {len(dados)} byte(s) ({len(dados) * 8} bit(s)) | {len(instrucoes)} instrução(ões)",
+        f"Tamanho     : {len(dados)} octeto(s) ({len(dados) * 8} dígito(s) binário(s)) | {len(instrucoes)} instrução(ões)",
         "",
         "--- Correspondência Literal (Nível 0.1 -> Nível 0.2 -> Nível 0.3) ---",
     ]

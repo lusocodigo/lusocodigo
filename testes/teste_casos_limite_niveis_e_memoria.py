@@ -1,4 +1,4 @@
-"""Testes de blindagem do Ciclo 1: casos-limite da 2.ª auditoria independente."""
+"""Testes de casos-limite entre níveis de compilação e gestão de memória."""
 
 from __future__ import annotations
 

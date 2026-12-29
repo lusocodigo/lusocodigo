@@ -128,14 +128,14 @@ def _construir_secao_idata(rva_idata: int, tamanho_raw: int) -> tuple[bytearray,
 
 
 def _construir_secao_idata_grafica(rva_idata: int, tamanho_raw: int) -> tuple[bytearray, int]:
-    """Constrói a secção .idata com importações de KERNEL32.dll, USER32.dll e GDI32.dll para gráficos 2D nativos."""
+    """Constrói a secção .idata com importações de KERNEL32.dll, USER32.dll, GDI32.dll e WINMM.dll para gráficos e áudio 2D nativos."""
     buf = bytearray(tamanho_raw)
 
-    # Disposição interna da secção de importações gráfica (.idata, 1024 octetos):
-    # - 0x028..0x0CF: IAT contígua (KERNEL32: 7 + 1 nulo, USER32: 10 + 1 nulo, GDI32: 1 + 1 nulo = 21 entradas x 8 = 168 octetos)
-    # - 0x100..0x14F: IDT com 3 descritores (KERNEL32, USER32, GDI32) + 1 terminador nulo (80 octetos)
-    # - 0x150..0x1F7: ILT (cópia paralela da IAT)
-    # - 0x200..: Nomes das bibliotecas e entradas Hint/Name alinhadas a 2 octetos
+    # Disposição interna da secção de importações gráfica (.idata, 1536 octetos):
+    # - 0x028..0x11F: IAT contígua (KERNEL32: 7 + 1 nulo, USER32: 10 + 1 nulo, GDI32: 1 + 1 nulo, WINMM: 6 + 1 nulo = 28 entradas x 8 = 224 octetos)
+    # - 0x120..0x183: IDT com 4 descritores (KERNEL32, USER32, GDI32, WINMM) + 1 terminador nulo (100 octetos)
+    # - 0x190..0x277: ILT (cópia paralela da IAT)
+    # - 0x280..: Nomes das bibliotecas e entradas Hint/Name alinhadas a 2 octetos
     grupos: list[tuple[bytes, int, list[bytes]]] = [
         (
             b"KERNEL32.dll\x00",

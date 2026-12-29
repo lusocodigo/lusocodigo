@@ -88,38 +88,38 @@ class ComandoCLI:
 
 
 def _formatar_ajuda_geral() -> str:
-    """Devolve o guia completo da consola em português controlado sem opções com hífen."""
+    """Devolve o guia completo da consola em Português controlado sem opções com hífen."""
     linhas = [
         "=== LUSOCÓDIGO — INTERFACE DE LINHA DE COMANDOS ===",
-        "Sintaxe: lusocodigo <verbo> [ficheiro] [complementos em português]",
+        "Sintaxe: lusocodigo <verbo> [ficheiro] [complementos em Português]",
         "",
         "Verbos disponíveis:",
         "  compilar <ficheiro>      Compila .luso para executável, objeto, binário ou hexadecimal",
-        "    Complementos: arquitetura <X>, modelo <X>, formato <F>, saida <F>, nivel <N>,",
-        "                  entrada <E>, extensao <X>, com biblioteca, sem otimizacao",
+        "    Complementos: arquitetura <X>, modelo <X>, formato <F>, saída <F>, nível <N>,",
+        "                  entrada <E>, extensão <X>, com biblioteca, sem otimização",
         "    Formatos    : executavel_linux, executavel_windows, executavel_macos, executavel_web,",
         "                  executavel_android, modulo_web, objeto_linux, objeto_windows, objeto_macos,",
         "                  binario_puro, hexadecimal_intel",
         "",
         "  traduzir <ficheiro>      Converte entre níveis (3 -> 2 -> 1 <-> 0.4 <-> 0.3 <-> 0.2 <-> 0.1) e inglês",
-        "    Complementos: de ingles, para nivel <N> | para ingles, com preposicoes, com visual,",
-        "                  arquitetura <X>, modelo <X>, extensao <X>, saida <F>",
+        "    Complementos: de inglês, para nível <N> | para inglês, com preposições, com visual,",
+        "                  arquitetura <X>, modelo <X>, extensão <X>, saída <F>",
         "",
         "  verificar <ficheiro>     Verifica ortografia, tipos e equivalência 0.1/0.2 contra 0.3",
-        "    Complementos: contra <F>, arquitetura <X>, modelo <X>, nivel <N>, extensao <X>",
+        "    Complementos: contra <F>, arquitetura <X>, modelo <X>, nível <N>, extensão <X>",
         "",
         "  corrigir <ficheiro>      Corrige acentuação de palavras-chave e mnemónicas",
         "    Complementos: aplicar",
         "",
         "  simular <ficheiro>       Executa passo-a-passo no simulador interno",
-        "    Complementos: arquitetura <X>, modelo <X>, nivel <N>, passos <N>, com rastreio, extensao <X>",
+        "    Complementos: arquitetura <X>, modelo <X>, nível <N>, passos <N>, com rastreio, extensão <X>",
         "",
         "  inspecionar <ficheiro>   Gera relatório Raio-X Pedagógico",
-        "    Complementos: arquitetura <X>, modelo <X>, nivel <N>, com visual, extensao <X>",
+        "    Complementos: arquitetura <X>, modelo <X>, nível <N>, com visual, extensão <X>",
         "",
         "  desmontar <ficheiro>     Desmonta executáveis ou binários puros",
-        "    Complementos: para nivel <N> | para ingles | para raiox, com preposicoes,",
-        "                  arquitetura <X>, modelo <X>, base <B>, com mapa_bits, extensao <X>, saida <F>",
+        "    Complementos: para nível <N> | para inglês | para raiox, com preposições,",
+        "                  arquitetura <X>, modelo <X>, base <B>, com mapa_bits, extensão <X>, saída <F>",
         "",
         "  ajuda                    Lista modelos disponíveis (ou 'ajuda comandos' / 'ajuda modelo <X>')",
         "    Complementos: comandos | modelo <X> [categoria <C>] [instrucao <I>]",
@@ -277,7 +277,8 @@ def analisar_argumentos_cli(argv: Sequence[str]) -> ComandoCLI:
                 cmd.para = _exigir_nivel_valido(niv_p, permitidos_para)
             else:
                 raise ErroLusoCodigo(
-                    f"Destino inválido '{tokens[i + 1]}' após 'para'. Use 'para nivel <N>' ou 'para ingles'."
+                    f"Destino inválido '{tokens[i + 1]}' após 'para'. "
+                    "Usa 'para nível <N>', 'para inglês' ou 'para raiox'."
                 )
         elif kw == "com":
             if i + 1 >= len(tokens):

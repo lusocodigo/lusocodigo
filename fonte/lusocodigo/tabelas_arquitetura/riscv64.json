@@ -34,6 +34,11 @@
     "binario_puro": {
       "endereco_origem_padrao": "0x0",
       "preenchimento_padrao": 0
+    },
+    "relocacao_chamada_externa": {
+      "tipo": "jal_20",
+      "adendo": 0,
+      "ancora": "instrucao"
     }
   },
   "registos": {

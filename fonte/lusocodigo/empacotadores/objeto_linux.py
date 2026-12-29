@@ -1,4 +1,4 @@
-"""Empacotador de ficheiros objeto relocáveis no Formato Executável e Ligável de 64 dígitos binários (executável Linux de 64 dígitos binários, extensão.o, tipo ET_REL)."""
+"""Empacotador de ficheiros objeto relocáveis no Formato Executável e Ligável de 64 dígitos binários (ELF64, extensão .o, tipo ET_REL)."""
 
 from __future__ import annotations
 
@@ -7,13 +7,17 @@ import struct
 from pathlib import Path
 from typing import Iterable
 
-from lusocodigo.empacotadores.comum import alinhar as _alinhar, classificar_simbolos as _classificar_simbolos
+from lusocodigo.empacotadores.comum import (
+    alinhar as _alinhar,
+    classificar_simbolos as _classificar_simbolos,
+    codificar_uleb128 as _uleb128,
+)
 from lusocodigo.nucleo.convencao_chamada import ConvencaoChamadaABI, validar_abi_resultado
 from lusocodigo.nucleo.erros import ErroEmpacotamento
 from lusocodigo.nucleo.representacao_intermedia import ResultadoBinario
 
 
-_PADRAO_DIRETIVA_GLOBAL = re.compile(r"^\s*\.(?:global|globl)\s+(.+)$")
+_PADRAO_DIRETIVA_GLOBAL = re.compile(r"^\s*\.global\s+(.+)$")
 
 
 def extrair_simbolos_globais(codigo_fonte: str) -> tuple[str, ...]:
@@ -36,20 +40,6 @@ def extrair_simbolos_globais(codigo_fonte: str) -> tuple[str, ...]:
     return tuple(resultado)
 
 
-def _uleb128(valor: int) -> bytes:
-    """Codifica um inteiro sem sinal no formato de comprimento variável em base 128 (ULEB128)."""
-    out = bytearray()
-    while True:
-        b = valor & 0x7F
-        valor >>= 7
-        if valor != 0:
-            b |= 0x80
-        out.append(b)
-        if valor == 0:
-            break
-    return bytes(out)
-
-
 def _sleb128(valor: int) -> bytes:
     """Codifica um inteiro com sinal no formato de comprimento variável em base 128 (SLEB128)."""
     out = bytearray()
@@ -69,7 +59,7 @@ def _construir_dwarf_debug_line(
     tamanho_codigo: int,
     endian: str,
 ) -> bytes:
-    """Constrói uma secção de depuração de números de linha (formato de depuração versão 4, secção.debug_line) válida para depuradores (gdb) e inspetores binários (readelf)."""
+    """Constrói uma secção de depuração de números de linha (formato de depuração versão 4, secção .debug_line) válida para depuradores (gdb) e inspetores binários (readelf)."""
     # Prólogo do programa de linhas: parâmetros de codificação e tabela com um ficheiro fonte único ("modulo.luso").
     prologo = bytearray()
     prologo.extend(struct.pack(f"{endian}BBBBB", 1, 1, 1, 0xFB, 14))  # Comprimento mínimo, linha inicial e parâmetros de linha (line_base=-5, line_range=14)
@@ -112,7 +102,7 @@ def empacotar_elf64_objeto(
     simbolos_globais: Iterable[str] | None = None,
     abi: str | ConvencaoChamadaABI | None = None,
 ) -> bytes:
-    """Empacota código máquina numa unidade objeto relocável no Formato Executável e Ligável de 64 dígitos binários (executável Linux de 64 dígitos binários, extensão.o, tipo ET_REL)."""
+    """Empacota código máquina numa unidade objeto relocável no Formato Executável e Ligável de 64 dígitos binários (extensão .o, tipo ET_REL)."""
     if not resultado.codigo:
         raise ErroEmpacotamento("Não é possível gerar um ficheiro objeto ELF64 sem código máquina.")
     if abi is not None:
@@ -235,7 +225,7 @@ def empacotar_elf64_objeto(
         r_info_dbg = (idx_sym_secao_text << 32) | r_type_abs64
         rela_debug_bytes = struct.pack(f"{endian}QQq", offset_set_address, r_info_dbg, 0)
 
-    # Calcula os deslocamentos (deslocamentos) alinhados de cada secção e da tabela final de cabeçalhos de secção.
+    # Calcula os deslocamentos alinhados de cada secção e da tabela final de cabeçalhos de secção.
     off_text = 64
     off_symtab = _alinhar(off_text + len(resultado.codigo), 8)
     off_strtab = off_symtab + len(symtab)
@@ -268,7 +258,7 @@ def empacotar_elf64_objeto(
     )
 
     # Cabeçalhos fixos das primeiras 6 secções (Elf64_Shdr, 64 octetos cada):
-    # 0=nula, 1=código (.text), 2=símbolos (.symtab), 3=nomes de símbolos (.strtab), 4=nomes de secções (.shstrtab), 5=pilha não executável (.note.GNU-pilha).
+    # 0=nula, 1=código (.text), 2=símbolos (.symtab), 3=nomes de símbolos (.strtab), 4=nomes de secções (.shstrtab), 5=pilha não executável (.note.GNU-stack).
     sh_null = struct.pack(f"{endian}IIQQQQIIQQ", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
     sh_text = struct.pack(
         f"{endian}IIQQQQIIQQ",
@@ -339,7 +329,7 @@ def gravar_elf64_objeto(
     simbolos_globais: Iterable[str] | None = None,
     abi: str | ConvencaoChamadaABI | None = None,
 ) -> Path:
-    """Grava o ficheiro objeto no Formato Executável e Ligável de 64 dígitos binários (executável Linux de 64 dígitos binários, extensão.o) em disco."""
+    """Grava o ficheiro objeto no Formato Executável e Ligável de 64 dígitos binários (extensão .o) em disco."""
     caminho_saida.parent.mkdir(parents=True, exist_ok=True)
     caminho_saida.write_bytes(
         empacotar_elf64_objeto(resultado, simbolos_globais=simbolos_globais, abi=abi)

@@ -168,7 +168,7 @@ def test_decimal_notacao_cientifica_inf_e_detecao_bytes(
     tmp_path: Path,
     tabela_x86_64: TabelaArquitetura,
 ) -> None:
-    assert detetar_nivel_codigo('octetos "Olá"\nmover_valor(acumulador, 1)\n') == 1
+    assert detetar_nivel_codigo('octetos "Olá"\nmover_valor 1, acumulador\n') == 1
 
     codigo = """
 função principal devolve inteiro_64:

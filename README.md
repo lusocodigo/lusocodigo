@@ -73,7 +73,7 @@ O **LusoCódigo** é uma linguagem de programação e um compilador 100% em Port
 
 Podes instalar o compilador **sem Python** (download direto pelo navegador) ou através do **PyPI** (requer **Python >= 3.12**, validado continuamente em Python `3.12` e `3.15`). O compilador tem **zero dependências externas em tempo de execução**.
 
-- **Sem Python (download direto pelo navegador):** descarrega o executável autónomo (`lusocodigo-windows.exe`, `lusocodigo-linux` ou `lusocodigo-macos`) na página [Transferências](https://lusocodigo.org/transferencias/) ou nos [Lançamentos do GitHub](https://github.com/lusocodigo/lusocodigo/releases/latest).
+- **Sem Python (transferência direta pelo navegador):** descarrega o executável autónomo (`lusocodigo-windows.exe`, `lusocodigo-linux` ou `lusocodigo-macos`) na página [Transferências](https://lusocodigo.org/transferencias/) ou nos [Lançamentos do GitHub](https://github.com/lusocodigo/lusocodigo/releases/latest).
 
 ```bash
 # Instalação rápida pelo PyPI (com Python >= 3.12)
@@ -147,7 +147,7 @@ estrutura Produto:
     decimal preco_unitario
 ```
 
-Veja também [nivel2_fibonacci.luso](exemplos/nivel2_fibonacci.luso), [nivel2_estatisticas_memoria.luso](exemplos/nivel2_estatisticas_memoria.luso), [nivel3_ola_mundo.luso](exemplos/nivel3_ola_mundo.luso), [nivel3_gestor_tarefas.luso](exemplos/nivel3_gestor_tarefas.luso), [nivel3_gestor_energia_solar.luso](exemplos/nivel3_gestor_energia_solar.luso) e [nivel3_frota_mobilidade_eletrica.luso](exemplos/nivel3_frota_mobilidade_eletrica.luso).
+Vê também [nivel2_fibonacci.luso](exemplos/nivel2_fibonacci.luso), [nivel2_estatisticas_memoria.luso](exemplos/nivel2_estatisticas_memoria.luso), [nivel3_ola_mundo.luso](exemplos/nivel3_ola_mundo.luso), [nivel3_gestor_tarefas.luso](exemplos/nivel3_gestor_tarefas.luso), [nivel3_gestor_energia_solar.luso](exemplos/nivel3_gestor_energia_solar.luso) e [nivel3_frota_mobilidade_eletrica.luso](exemplos/nivel3_frota_mobilidade_eletrica.luso).
 
 ---
 
@@ -240,7 +240,7 @@ pytest -q
 
 - **Página Oficial e Guia para Iniciantes:** [lusocodigo.org](https://lusocodigo.org)
 - **Discussões no GitHub (*Discussions*):** [github.com/lusocodigo/lusocodigo/discussions](https://github.com/lusocodigo/lusocodigo/discussions) — perguntas, apresentações, ideias e apoio a docentes
-- **Registos Abertos (*Issues*):** [Primeiros contributos (`good first issue`)](https://github.com/lusocodigo/lusocodigo/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+- **Registos Abertos (*Issues*):** [Primeiros contributos (*good first issue*)](https://github.com/lusocodigo/lusocodigo/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 - **Discord da Comunidade:** [discord.gg/ZHUwz3UFt9](https://discord.gg/ZHUwz3UFt9)
 - **Redes Sociais:** [X (`@Lusocodigo`)](https://x.com/Lusocodigo) · [Bluesky (`@lusocodigo.bsky.social`)](https://bsky.app/profile/lusocodigo.bsky.social) · [TikTok (`@lusocodigo`)](https://www.tiktok.com/@lusocodigo)
 - **Contacto Institucional:** `geral@lusocodigo.org`

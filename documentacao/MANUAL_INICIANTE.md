@@ -47,7 +47,7 @@ Os **níveis de abstração** funcionam como uma escada de conversão direta ped
 
 Tens duas formas simples de instalar o compilador:
 
-1. **Download direto pelo navegador (Sem Python):** vai a [lusocodigo.org/transferencias/](https://lusocodigo.org/transferencias/) e descarrega o executável autónomo do teu sistema (`lusocodigo-windows.exe`, `lusocodigo-linux` ou `lusocodigo-macos`). Não precisas de instalar Python.
+1. **Transferência direta pelo navegador (sem Python):** vai a [lusocodigo.org/transferencias/](https://lusocodigo.org/transferencias/) e descarrega o executável autónomo do teu sistema (`lusocodigo-windows.exe`, `lusocodigo-linux` ou `lusocodigo-macos`). Não precisas de instalar Python.
 2. **Pelo PyPI (com Python 3.12 ou superior):** abre a consola e executa:
 
 ```powershell
@@ -95,7 +95,7 @@ Se tiveres um teclado sem acentos fáceis ou te esqueceres de acentuar uma palav
 
 ### 2.4 Usar no VS Code ou Antigravity IDE com correção automática
 
-Podes ter coloração de sintaxe `.luso`, sublinhado de erros em tempo real, autocompletar e **correção automática ao guardar** diretamente no **Visual Studio Code** e no **Antigravity IDE** usando a extensão em `extensao_editor/`:
+Podes ter coloração de sintaxe `.luso`, sublinhado de erros em tempo real, autocompletar e **correção automática ao guardar** diretamente no **Visual Studio Code** e no ambiente de desenvolvimento **Antigravity** (*Antigravity IDE*) usando a extensão em `extensao_editor/`:
 
 ```powershell
 cd extensao_editor
@@ -139,15 +139,24 @@ Vamos perceber cada parte:
    ```powershell
    lusocodigo simular ola.luso
    ```
-3. **Compilar para um executável nativo:**
+3. **Compilar para um executável nativo, navegador Web ou Android:**
    ```powershell
    # No Windows (gera ola.exe)
    lusocodigo compilar ola.luso formato executavel_windows saida ola.exe
 
    # No Linux x86-64 (gera ola.elf)
    lusocodigo compilar ola.luso arquitetura x86_64 formato executavel_linux saida ola.elf
+
+   # No macOS x86-64 (gera ola)
+   lusocodigo compilar ola.luso arquitetura x86_64 formato executavel_macos saida ola
+
+   # Para o navegador Web (gera ola.html autónomo em WebAssembly)
+   lusocodigo compilar ola.luso formato executavel_web saida ola.html
+
+   # Para Android (gera ola.apk nativo)
+   lusocodigo compilar ola.luso formato executavel_android saida ola.apk
    ```
-   Depois, no Windows, podes correr `.\ola.exe` no terminal!
+   Depois, no Windows, podes correr `.\ola.exe` no terminal! No Nível 3, também dispões das funções embutidas `sistema_*` (`sistema_criar_janela`, `sistema_desenhar_retângulo`, `sistema_tocar_som`, `sistema_guardar_valor`, `sistema_ler_valor`, entre outras) para criar jogos e aplicações gráficas com o mesmo ficheiro `.luso`.
 
 ---
 
@@ -160,7 +169,7 @@ Uma **variável** é uma caixa com nome e tipo fixo onde guardas um valor. No Lu
 | Tipo | O que guarda | Exemplo |
 |------|--------------|---------|
 | `inteiro_64` | Números inteiros grandes com sinal (padrão recomendado) | `inteiro_64 idade = 21` |
-| `inteiro_32`, `inteiro_16`, `inteiro_8` | Inteiros mais pequenos (úteis perto do hardware) | `inteiro_8 temperatura = -5` |
+| `inteiro_32`, `inteiro_16`, `inteiro_8` | Inteiros mais pequenos (úteis perto do processador e da memória) | `inteiro_8 temperatura = -5` |
 | `decimal` | Números com casas decimais (vírgula flutuante de 64 dígitos binários) | `decimal preço = 12.50` |
 | `booleano` | Verdade ou mentira (`verdadeiro` ou `falso`) | `booleano ativo = verdadeiro` |
 | `caractere` | Um único caractere entre aspas simples | `caractere letra = 'A'` |

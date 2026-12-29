@@ -46,18 +46,18 @@ função calcular_valor_produto(Produto p) devolve decimal:
 ;   taxa_iva      - taxa decimal do imposto (por exemplo, 0.23 para 23%).
 ; Devolve: estrutura `RelatorioArmazem` preenchida com totais líquidos e com imposto.
 ; Conceito: função fábrica que agrega parâmetros num novo objeto estruturado.
-função gerar_relatorio(texto nome_armazem, lista quantidades, decimal total_liquido, decimal taxa_iva) devolve RelatorioArmazem:
+função gerar_relatório(texto nome_armazém, lista quantidades, decimal total_líquido, decimal taxa_iva) devolve RelatorioArmazem:
     inteiro_64 unidades = somar_lista(quantidades)
-    decimal total_iva = total_liquido * (1.0 + taxa_iva)
-    devolver RelatorioArmazem(nome_armazem, unidades, total_liquido, total_iva)
+    decimal total_iva = total_líquido * (1.0 + taxa_iva)
+    devolver RelatorioArmazem(nome_armazém, unidades, total_líquido, total_iva)
 
 ; Imprime um título destacado por uma linha separadora do módulo de formatação.
 ; Parâmetros:
-;   titulo - texto do cabeçalho a apresentar.
+;   título - texto do cabeçalho a apresentar.
 ; Devolve: vazio.
 ; Conceito: reutilização de funções importadas através do prefixo `fmt.`.
-função imprimir_cabecalho(texto titulo) devolve vazio:
-    escrever_linha(titulo)
+função imprimir_cabeçalho(texto título) devolve vazio:
+    escrever_linha(título)
     fmt.escrever_separador(38)
 
 ; Ponto de entrada principal: valida artigos, calcula indicadores e imprime o relatório.
@@ -76,18 +76,18 @@ função principal devolve inteiro_64:
 
     ; Agregação de quantidades, filtragem e cálculo estatístico com a biblioteca padrão.
     lista quantidades = [p1.quantidade, p2.quantidade, p3.quantidade]
-    lista reposicao = col.filtrar_maiores_que(quantidades, 5)
+    lista reposição = col.filtrar_maiores_que(quantidades, 5)
     inteiro_64 menor_lote = col.mínimo_lista(quantidades)
     inteiro_64 maior_lote = col.máximo_lista(quantidades)
-    decimal media_lote = mat.média_lista(quantidades)
+    decimal média_lote = mat.média_lista(quantidades)
 
-    decimal total_liquido = calcular_valor_produto(p1) + calcular_valor_produto(p2) + calcular_valor_produto(p3)
-    RelatorioArmazem rel = gerar_relatorio("Armazém Coimbra", quantidades, total_liquido, 0.23)
+    decimal total_líquido = calcular_valor_produto(p1) + calcular_valor_produto(p2) + calcular_valor_produto(p3)
+    RelatorioArmazem rel = gerar_relatório("Armazém Coimbra", quantidades, total_líquido, 0.23)
 
     dicionário metas = {"min_unidades": 20}
 
     ; Apresentação estruturada dos indicadores financeiros e de inventário.
-    imprimir_cabecalho("=== GESTOR DE INVENTÁRIO (LusoCódigo) ===")
+    imprimir_cabeçalho("=== GESTOR DE INVENTÁRIO (LusoCódigo) ===")
     escrever("Armazém: ")
     escrever_linha(rel.nome_armazem)
     escrever("Total de unidades: ")
@@ -97,12 +97,12 @@ função principal devolve inteiro_64:
     escrever(" / ")
     fmt.escrever_inteiro_linha(maior_lote)
     escrever("Média por referência: ")
-    fmt.escrever_decimal_linha(media_lote)
+    fmt.escrever_decimal_linha(média_lote)
     escrever("Referências com 6 ou mais unidades: ")
-    fmt.escrever_inteiro_linha(comprimento(reposicao))
+    fmt.escrever_inteiro_linha(comprimento(reposição))
     escrever("Valor líquido (EUR): ")
     fmt.escrever_decimal_linha(rel.valor_liquido)
-    escrever("Valor c/ IVA 23% (EUR): ")
+    escrever("Valor com IVA 23% (EUR): ")
     fmt.escrever_decimal_linha(rel.valor_com_iva)
     fmt.escrever_separador(38)
 

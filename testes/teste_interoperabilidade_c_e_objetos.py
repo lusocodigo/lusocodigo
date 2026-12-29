@@ -1,4 +1,4 @@
-"""Testes do Ciclo 3: regressões da 4.ª auditoria, FFI C real com libc, COFF .obj, PE ASLR, DWARF, IR/Otimizador, Módulos/LSP e round-trip das 6 ISAs."""
+"""Testes de interoperabilidade com C, objetos relocáveis, depuração e ida-e-volta das arquiteturas."""
 
 from __future__ import annotations
 

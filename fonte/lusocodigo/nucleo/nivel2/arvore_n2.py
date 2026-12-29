@@ -66,7 +66,7 @@ class ReferenciaVariavel:
 
 @dataclass(frozen=True)
 class ExpressaoUnaria:
-    """Operação unária ('-', '~' ou 'não')."""
+    """Operação unária ('-', 'inverter_bits' ou 'não')."""
 
     operador: str
     operando: Expressao

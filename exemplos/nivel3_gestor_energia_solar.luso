@@ -33,20 +33,20 @@ função escrever_decimal_2(decimal valor) devolve vazio:
     se valor menor_que 0.0:
         escrever("-")
         valor = -valor
-    inteiro_64 centesimos = para_inteiro(valor * 100.0 + 0.5)
-    inteiro_64 parte_int = centesimos / 100
-    inteiro_64 parte_dec = centesimos resto 100
-    escrever_inteiro(parte_int)
+    inteiro_64 centésimos = para_inteiro(valor * 100.0 + 0.5)
+    inteiro_64 parte_inteira = centésimos / 100
+    inteiro_64 parte_decimal = centésimos resto 100
+    escrever_inteiro(parte_inteira)
     escrever(".")
-    se parte_dec menor_que 10:
+    se parte_decimal menor_que 10:
         escrever("0")
-    escrever_inteiro(parte_dec)
+    escrever_inteiro(parte_decimal)
 
 ; Consulta a largura da palavra de máquina (64 dígitos binários) usando montagem embutida.
 ; Parâmetros: nenhum.
 ; Devolve: inteiro_64 com o valor 64 gravado diretamente na variável local `largura_palavra`.
 ; Conceito: blocos `montador_início` específicos por arquitetura que escrevem na pilha.
-função largura_cpu_hardware devolve inteiro_64:
+função largura_palavra_processador devolve inteiro_64:
     inteiro_64 largura_palavra = 0
     montador_início x86_64:
         mover_valor 64 para acumulador
@@ -65,9 +65,9 @@ função largura_cpu_hardware devolve inteiro_64:
 ;   horas    - número de horas medidas.
 ; Devolve: percentagem de eficiência em tipo `decimal`.
 ; Conceito: acesso a campos de estrutura e cálculo em vírgula flutuante.
-função calcular_eficiencia(InstalaçãoSolar inst, inteiro_64 total_wh, inteiro_64 horas) devolve decimal:
+função calcular_eficiência(InstalaçãoSolar instalação, inteiro_64 total_wh, inteiro_64 horas) devolve decimal:
     decimal total_kwh = para_decimal(total_wh) / 1000.0
-    decimal capacidade = inst.potência_kw * para_decimal(horas)
+    decimal capacidade = instalação.potência_kw * para_decimal(horas)
     devolver (total_kwh / capacidade) * 100.0
 
 ; Imprime o cabeçalho e os principais indicadores do relatório solar na consola.
@@ -118,7 +118,7 @@ função principal devolve inteiro_64:
             horas_pico = horas_pico + 1
 
     ; Avaliação da eficiência, receita e apresentação do resumo completo.
-    decimal eficiência = calcular_eficiencia(parque, total_wh, horas)
+    decimal eficiência = calcular_eficiência(parque, total_wh, horas)
     decimal receita = (para_decimal(total_wh) / 1000.0) * parque.tarifa_eur
 
     imprimir_resumo(parque, total_wh, pico_wh, eficiência)
@@ -130,7 +130,7 @@ função principal devolve inteiro_64:
     escrever_inteiro(horas_pico)
     escrever_linha("")
     escrever("Processador (dígitos binários): ")
-    escrever_inteiro(largura_cpu_hardware())
+    escrever_inteiro(largura_palavra_processador())
     escrever_linha("")
 
     ; Verificação da meta de produção armazenada no dicionário `metas`.

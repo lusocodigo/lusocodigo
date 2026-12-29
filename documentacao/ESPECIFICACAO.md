@@ -84,20 +84,20 @@ Sub-níveis de baixo nível (conversão direta pedagógica bidirecional `1 ↔ 0
 ### 3.2 Nível 2 (Estruturado)
 
 ```text
-programa_n2   ::= { declaracao_fn } ;
-declaracao_fn ::= [ "externo" ] "função" IDENT [ "(" params ")" ] [ "devolve" tipo ] ( ":" bloco_n2 | NEWLINE ) ;
-params        ::= tipo IDENT { "," tipo IDENT } ;
-instrucao_n2  ::= tipo IDENT "=" expr
-                | IDENT "=" expr
-                | IDENT "[" expr "]" "=" expr
-                | "se" expr ":" bloco_n2 { "se_não_se" expr ":" bloco_n2 } [ "se_não" ":" bloco_n2 ]
-                | "enquanto" expr ":" bloco_n2
-                | "para_cada" tipo IDENT "de" expr "até" expr ":" bloco_n2
-                | "devolver" [ expr ]
-                | "quebrar" | "continuar"
-                | "libertar_memória" "(" expr ")"
-                | "montador_início" [ IDENT ] ":" bloco_asm "montador_fim"
-                | expr ;
+programa_n2       ::= { declaracao_funcao } ;
+declaracao_funcao ::= [ "externo" ] "função" IDENT [ "(" parametros ")" ] [ "devolve" tipo ] ( ":" bloco_n2 | QUEBRA_LINHA ) ;
+parametros        ::= tipo IDENT { "," tipo IDENT } ;
+instrucao_n2      ::= tipo IDENT "=" expressao
+                    | IDENT "=" expressao
+                    | IDENT "[" expressao "]" "=" expressao
+                    | "se" expressao ":" bloco_n2 { "se_não_se" expressao ":" bloco_n2 } [ "se_não" ":" bloco_n2 ]
+                    | "enquanto" expressao ":" bloco_n2
+                    | "para_cada" tipo IDENT "de" expressao "até" expressao ":" bloco_n2
+                    | "devolver" [ expressao ]
+                    | "quebrar" | "continuar"
+                    | "libertar_memória" "(" expressao ")"
+                    | "montador_início" [ IDENT ] ":" bloco_montagem "montador_fim"
+                    | expressao ;
 ```
 
 Operadores dos Níveis 2 e 3:
@@ -167,8 +167,8 @@ Literais inteiros fora do intervalo do tipo de destino geram `ErroTipo` em tempo
 - `padrão/formatacao.luso`: `escrever_inteiro`, `escrever_inteiro_linha`, `escrever_decimal_2`, `escrever_decimal_linha`, `escrever_separador`.
 - Embutidas no Nível 3 (`FUNCOES_PADRAO_N3` em `fonte/lusocodigo/nucleo/nivel3/verificador_n3.py`): `comprimento`, `comprimento_octetos`, `adicionar`, `remover_último`, `somar_lista`, `contém_chave`, `caractere_em`, `concatenar`, `textos_iguais`, `contagem_referências`, `máximo`, `mínimo`, `valor_absoluto`, `escrever`, `escrever_linha`, `ler_linha`, `inteiro_para_texto`, `decimal_para_texto`, `para_decimal`, `para_inteiro`.
 - **Chamadas ao sistema operativo (`sistema_*`)** em módulos por plataforma (`fonte/lusocodigo/nucleo/nivel3/sistema/{windows,linux,macos,web}/{janela,audio,armazenamento}.py`): `sistema_criar_janela`, `sistema_janela_ativa`, `sistema_limpar_janela`, `sistema_desenhar_retângulo`, `sistema_mostrar_janela`, `sistema_tecla_premida`, `sistema_esperar_milissegundos`, `sistema_tocar_som`, `sistema_guardar_valor`, `sistema_ler_valor`.
-- **Formatos WebAssembly (`executavel_web` e `modulo_web`):** geram diretamente módulos `.wasm` ou documentos `.html` autónomos para o navegador a partir do mesmo código `.luso`.
-- **Formato Android (`executavel_android`):** gera pacotes `.apk` assinados (v1 e v2 ECDSA P-256) com `AndroidManifest.xml` binário, `classes.dex`, recursos e ícone adaptativo em Python puro.
+- **Formatos binários para navegador (*WebAssembly* — `executavel_web` e `modulo_web`):** geram diretamente módulos `.wasm` ou documentos `.html` autónomos para o navegador a partir do mesmo código `.luso`.
+- **Formato Android (`executavel_android`):** gera pacotes `.apk` assinados criptograficamente por curva elítica nas versões 1 e 2 (*v1* e *v2*, *ECDSA P-256*) com `AndroidManifest.xml` binário, `classes.dex`, recursos e ícone adaptativo em Python puro.
 
 ---
 

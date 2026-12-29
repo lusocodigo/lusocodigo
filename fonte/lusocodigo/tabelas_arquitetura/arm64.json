@@ -45,6 +45,11 @@
       "tipo_cpu": 16777228,
       "subtipo_cpu": 0,
       "endereco_base_padrao": "0x0000000100000000"
+    },
+    "relocacao_chamada_externa": {
+      "tipo": "call_26",
+      "adendo": 0,
+      "ancora": "instrucao"
     }
   },
   "registos": {

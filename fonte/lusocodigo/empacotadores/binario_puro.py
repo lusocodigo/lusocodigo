@@ -1,4 +1,4 @@
-"""Empacotador de imagem binária plana (extensão.bin) e formato hexadecimal da Intel (hexadecimal Intel, extensão.hexadecimal)."""
+"""Empacotador de imagem binária plana (extensão .bin) e formato hexadecimal da Intel (hexadecimal Intel, extensão .hex)."""
 
 from __future__ import annotations
 
@@ -31,13 +31,13 @@ def empacotar_intel_hex(
 
     if endereco_inicial < 0 or endereco_inicial > 0xFFFFFFFF:
         raise ErroEmpacotamento(
-            f"Endereço inicial 0x{endereco_inicial:X} fora do intervalo de 32 bits para Intel HEX."
+            f"Endereço inicial 0x{endereco_inicial:X} fora do intervalo de 32 dígitos binários para o formato hexadecimal da Intel."
         )
 
     codigo = resultado.codigo
     if endereco_inicial + len(codigo) > 0x100000000:
         raise ErroEmpacotamento(
-            "O binário excede o espaço de 4 GiB suportado por registos I32HEX."
+            "O binário excede o espaço de 4 gigaoctetos binários suportado por registos de endereço linear de 32 dígitos binários."
         )
 
     linhas: list[str] = []
@@ -81,7 +81,7 @@ def empacotar_intel_hex(
 
 
 def gravar_binario_puro(resultado: ResultadoBinario, caminho_saida: Path) -> Path:
-    """Grava a imagem binária plana (extensão.bin) num ficheiro em disco."""
+    """Grava a imagem binária plana (extensão .bin) num ficheiro em disco."""
     caminho_saida.parent.mkdir(parents=True, exist_ok=True)
     caminho_saida.write_bytes(empacotar_binario_puro(resultado))
     return caminho_saida
@@ -93,7 +93,7 @@ def gravar_intel_hex(
     endereco_inicial: int | None = None,
     usar_origem_padrao: bool = True,
 ) -> Path:
-    """Grava a representação textual hexadecimal da Intel (hexadecimal Intel, extensão.hexadecimal) num ficheiro em disco."""
+    """Grava a representação textual hexadecimal da Intel (hexadecimal Intel, extensão .hex) num ficheiro em disco."""
     caminho_saida.parent.mkdir(parents=True, exist_ok=True)
     caminho_saida.write_text(
         empacotar_intel_hex(

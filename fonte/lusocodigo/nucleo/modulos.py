@@ -71,6 +71,10 @@ def _substituir_fora_strings_comentarios(
     return "".join(partes)
 
 
+_PADRAO_CABECALHO_ESTRUTURA = re.compile(r"^estrutura\s+[A-Za-zÀ-ÿ_][A-Za-zÀ-ÿ0-9_]*\s*:")
+_PADRAO_CAMPO_ESTRUTURA = re.compile(r"^(\s+(?:fraco\s+)?)(\S+)(\s+)([A-Za-zÀ-ÿ_][A-Za-zÀ-ÿ0-9_]*)(\s*(?:;.*)?\r?\n?)$")
+
+
 def _aplicar_namespace_modulo(texto_mod: str, alias: str) -> str:
     """Isola funções e estruturas do módulo importado sob o prefixo `alias__` (espaço de nomes)."""
     simbolos: list[str] = []
@@ -84,6 +88,7 @@ def _aplicar_namespace_modulo(texto_mod: str, alias: str) -> str:
     padrao_sim = re.compile(r"(?<!\.)\b(" + "|".join(re.escape(s) for s in sorted(simbolos, key=len, reverse=True)) + r")\b")
     linhas_out: list[str] = []
     em_asm = False
+    em_estrutura = False
     for linha in texto_mod.splitlines(keepends=True):
         limpa = linha.strip()
         # Preserva blocos embutidos de linguagem de montagem sem alterar mnemónicas ou registos.
@@ -94,8 +99,24 @@ def _aplicar_namespace_modulo(texto_mod: str, alias: str) -> str:
             continue
         if _PADRAO_INICIO_MONTADOR.fullmatch(limpa):
             em_asm = True
+            em_estrutura = False
             linhas_out.append(linha)
             continue
+        if _PADRAO_CABECALHO_ESTRUTURA.match(limpa):
+            em_estrutura = True
+            linhas_out.append(_substituir_fora_strings_comentarios(linha, padrao_sim, rf"{alias}__\1"))
+            continue
+        if em_estrutura:
+            if limpa and not limpa.startswith(";") and not linha[0].isspace():
+                em_estrutura = False
+            else:
+                m_campo = _PADRAO_CAMPO_ESTRUTURA.match(linha)
+                if m_campo:
+                    tipo_pref = _substituir_fora_strings_comentarios(m_campo.group(2), padrao_sim, rf"{alias}__\1")
+                    linhas_out.append(
+                        f"{m_campo.group(1)}{tipo_pref}{m_campo.group(3)}{m_campo.group(4)}{m_campo.group(5)}"
+                    )
+                    continue
         linhas_out.append(_substituir_fora_strings_comentarios(linha, padrao_sim, rf"{alias}__\1"))
     return "".join(linhas_out)
 

@@ -240,7 +240,12 @@ class _VerificadorTiposN3:
             for campo in est.campos:
                 if not self._tipo_existe(campo.tipo) or campo.tipo == "vazio":
                     raise ErroTipo(f"Tipo inválido '{campo.tipo}' no campo '{campo.nome}'.", linha=campo.linha)
-                if campo.fraco and campo.tipo not in TIPOS_DINAMICOS_N3 and campo.tipo not in self.estruturas:
+                if (
+                    campo.fraco
+                    and campo.tipo not in TIPOS_DINAMICOS_N3
+                    and campo.tipo not in self.estruturas
+                    and not eh_tipo_lista(campo.tipo)
+                ):
                     raise ErroTipo(
                         "Modificador 'fraco' só é válido para tipos de referência "
                         "(estruturas, texto, lista, dicionário).",

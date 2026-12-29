@@ -25,19 +25,19 @@ função escrever_inteiro_linha(inteiro_64 n) devolve vazio:
 ; Parâmetros:
 ;   valor - número em vírgula flutuante a formatar.
 ; Devolve: vazio.
-; Conceito: arredondamento em centésimos, divisão inteira (/), resto (%) e zero à esquerda.
+; Conceito: arredondamento em centésimos, divisão inteira (/), operador `resto` e zero à esquerda.
 função escrever_decimal_2(decimal valor) devolve vazio:
     se valor menor_que 0.0:
         escrever("-")
         valor = -valor
-    inteiro_64 centesimos = para_inteiro(valor * 100.0 + 0.5)
-    inteiro_64 parte_int = centesimos / 100
-    inteiro_64 parte_dec = centesimos resto 100
-    escrever_inteiro(parte_int)
+    inteiro_64 centésimos = para_inteiro(valor * 100.0 + 0.5)
+    inteiro_64 parte_inteira = centésimos / 100
+    inteiro_64 parte_decimal = centésimos resto 100
+    escrever_inteiro(parte_inteira)
     escrever(".")
-    se parte_dec menor_que 10:
+    se parte_decimal menor_que 10:
         escrever("0")
-    escrever_inteiro(parte_dec)
+    escrever_inteiro(parte_decimal)
 
 ; Escreve um número decimal com duas casas decimais seguido de quebra de linha.
 ; Parâmetros:

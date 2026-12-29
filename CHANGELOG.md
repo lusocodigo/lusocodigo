@@ -7,10 +7,10 @@ Este ficheiro documenta as alterações relevantes do **LusoCódigo**.
 ## [0.4.3] — 2026-12-27
 
 ### Alterado e Adicionado
-- **Empacotador nativo Android (`formato executavel_android` / `.apk`):** geração direta de pacotes `.apk` em biblioteca padrão do Python (AXML `AndroidManifest.xml`, `classes.dex`, `resources.arsc`, ícone adaptativo e assinatura APK v1 + v2 ECDSA P-256), sem Android SDK nem Java.
+- **Empacotador nativo Android (`formato executavel_android` / `.apk`):** geração direta de pacotes `.apk` em biblioteca padrão do Python (manifesto binário *AXML* `AndroidManifest.xml`, `classes.dex`, `resources.arsc`, ícone adaptativo e assinatura criptográfica de curva elítica nas versões 1 e 2 — *APK v1 + v2 ECDSA P-256*), sem kit de desenvolvimento Android (*Android SDK*) nem Java.
 - **Armazenamento local multiplataforma (`sistema_guardar_valor` e `sistema_ler_valor`):** persistência de progresso em `fonte/lusocodigo/nucleo/nivel3/sistema/{windows,linux,macos,web}/armazenamento.py`.
-- **Empacotador Web (`executavel_web`) e auto-atualização:** ajuste automático de resolução ao ecrã, modo paisagem em ecrã inteiro, controlos táteis móveis, atualização remota via `versao.json` (`wasm` e `css`) e suporte PWA offline.
-- **Áudio multi-timbre e efeitos unificados:** 9 timbres musicais e efeitos sonoros com varrimento/ruído unificados em Windows (General MIDI e canal de percussão), Linux/macOS (gerador PCM 8-bit) e Web/Android (WebAudio).
+- **Empacotador Web (`executavel_web`) e auto-atualização:** ajuste automático de resolução ao ecrã, modo paisagem em ecrã inteiro, controlos táteis móveis, atualização remota via `versao.json` (`.wasm` e `.css`) e suporte a aplicação Web progressiva (*PWA*) sem ligação à rede.
+- **Áudio multi-timbre e efeitos unificados:** 9 timbres musicais e efeitos sonoros com varrimento/ruído unificados em Windows (síntese musical padrão *General MIDI* e canal de percussão), Linux/macOS (gerador de áudio por modulação de impulsos codificados de 8 dígitos binários — *PCM*) e Web/Android (interface de áudio do navegador — *WebAudio*).
 
 ## [0.4.2] — 2026-12-25
 
@@ -29,7 +29,7 @@ Este ficheiro documenta as alterações relevantes do **LusoCódigo**.
 ### Alterado e Adicionado
 - **Compiladores autónomos sem Python:** distribuição oficial de binários autónomos (`lusocodigo-windows.exe`, `lusocodigo-linux`, `lusocodigo-macos`) nos lançamentos do GitHub com suporte a `sys._MEIPASS` em `recursos.py`.
 - **Chamadas ao sistema operativo (`sistema_*`) modulares:** organização por plataforma (`fonte/lusocodigo/nucleo/nivel3/sistema/{windows,linux,macos,web}/{janela,audio}.py`) com `sistema_criar_janela`, `sistema_janela_ativa`, `sistema_limpar_janela`, `sistema_desenhar_retângulo`, `sistema_mostrar_janela`, `sistema_tecla_premida`, `sistema_esperar_milissegundos` e `sistema_tocar_som`.
-- **Gráficos 2D acelerados e áudio polifónico multiplataforma:** preenchimento de retângulos a 64 dígitos binários em Windows (`PE32+` subsistema gráfico sem consola), Linux (`ELF64` X11) e macOS (`Mach-O` AppKit/CoreGraphics), áudio MIDI (`WINMM.dll`) no Windows, fluxo contínuo no Linux, `NSSound` no macOS e WebAssembly (`executavel_web` / `modulo_web`) com controlos táteis móveis no navegador.
+- **Gráficos 2D acelerados e áudio polifónico multiplataforma:** preenchimento de retângulos a 64 dígitos binários em Windows (formato executável portátil *PE32+*, subsistema gráfico sem consola), Linux (formato executável e ligável *ELF64* / *X11*) e macOS (formato de objeto Mach *Mach-O*, *AppKit*/*CoreGraphics*), áudio por interface digital de instrumentos musicais (*MIDI*, `WINMM.dll`) no Windows, fluxo contínuo no Linux, `NSSound` no macOS e módulo binário para navegador (*WebAssembly*, `executavel_web` / `modulo_web`) com controlos táteis móveis.
 
 ## [0.3.0] — 2026-12-18
 
@@ -37,7 +37,7 @@ Este ficheiro documenta as alterações relevantes do **LusoCódigo**.
 - **Gestão automática de memória (*ARC*) segura para referências `fraco`:** contagem fraca dedicada nos 32 dígitos binários superiores de `obj[1]`, libertação do bloco apenas quando referências fortes e fracas chegam a zero, leitura segura (`__arc_ler_fraco`) que devolve `0` após expiração e proteção contra escrita em alvo nulo (`AtribuicaoCampo`).
 - **Listas genéricas tipadas (`lista[Tipo]`):** suporte completo a `lista[texto]`, `lista[Estrutura]` e listas aninhadas (`lista[lista[Tipo]]`), com retenção/libertação automáticas dos elementos (`__lista_arc_*`), especialização contextual de literais vazios `[]`, suporte em `contagem_referências()` e iteração segura com `para_cada` (incluindo `continuar`, `quebrar` e `devolver`).
 - **Segurança e robustez:** bloqueio de travessia de diretórios (`..`) e caminhos absolutos na diretiva `importar` (`modulos.py`), ativação automática de consola universal em `servidor_editor.py`, correção de etiquetas relativas negativas no `DesmontadorBinario` e prevenção de fuga de referência em falhas de alocação de `__lista_arc_adicionar`.
-- **Qualidade, modularização e testes multi-arquitetura:** separação do analisador de comandos (`analisador_comandos.py`), validação cruzada multi-arquitetura (`arm64`, `riscv64`, `avr`, incluindo suporte a `llvm-objdump`), execução nativa de binários Mach-O no macOS, suíte de auditoria profunda à contagem automática de referências (*ARC*), testes de robustez (*fuzzing*) nas seis arquiteturas e execução simulada validada nas seis arquiteturas (`x86_64`, `arm64`, `riscv64`, `avr`, `z80`, `mos6502`).
+- **Qualidade, modularização e testes multi-arquitetura:** separação do analisador de comandos (`analisador_comandos.py`), validação cruzada multi-arquitetura (`arm64`, `riscv64`, `avr`, incluindo suporte a `llvm-objdump`), execução nativa de binários em formato de objeto Mach (*Mach-O*) no macOS, suíte de auditoria profunda à contagem automática de referências (*ARC*), testes de robustez (*fuzzing*) nas seis arquiteturas e execução simulada validada nas seis arquiteturas (`x86_64`, `arm64`, `riscv64`, `avr`, `z80`, `mos6502`).
 
 ## [0.2.0] — 2026-12-16
 

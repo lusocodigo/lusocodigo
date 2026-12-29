@@ -355,6 +355,35 @@
               "pattern": "^0x[0-9A-Fa-f]+$"
             }
           }
+        },
+        "relocacao_chamada_externa": {
+          "type": "object",
+          "description": "Parâmetros orientados a dados para registo de relocação em chamadas a símbolos externos.",
+          "additionalProperties": false,
+          "required": [
+            "tipo",
+            "adendo",
+            "ancora"
+          ],
+          "properties": {
+            "tipo": {
+              "type": "string",
+              "description": "Identificador simbólico da relocação no objeto relocável.",
+              "minLength": 1
+            },
+            "adendo": {
+              "type": "integer",
+              "description": "Adendo aplicado à relocação."
+            },
+            "ancora": {
+              "type": "string",
+              "description": "Ponto de referência do deslocamento da relocação: início do segmento ou início da instrução.",
+              "enum": [
+                "segmento",
+                "instrucao"
+              ]
+            }
+          }
         }
       }
     },

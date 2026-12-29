@@ -1,1 +1,1 @@
-"""Empacotadores de formatos binários e executáveis (binário puro, formato Linux, formato Windows, formato macOS)."""
+"""Empacotadores de formatos binários, executáveis, objetos, WebAssembly e Android (.apk)."""

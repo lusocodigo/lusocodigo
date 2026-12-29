@@ -38,6 +38,42 @@ PREFIXOS_LOCAIS_INTERNOS: tuple[str, ...] = (
 )
 
 
+def codificar_uleb128(valor: int) -> bytes:
+    """Codifica um inteiro não negativo em representação inteira sem sinal de comprimento variável (ULEB128)."""
+    if valor < 0:
+        raise ErroEmpacotamento(f"Valor negativo inválido para ULEB128: {valor}.")
+    saida = bytearray()
+    atual = valor
+    while True:
+        octeto = atual & 0x7F
+        atual >>= 7
+        if atual:
+            saida.append(octeto | 0x80)
+        else:
+            saida.append(octeto)
+            break
+    return bytes(saida)
+
+
+def resolver_deslocamento_entrada(
+    resultado: ResultadoBinario,
+    ponto_entrada_simbolo: str | None,
+) -> int:
+    """Calcula e valida o deslocamento do símbolo inicial dentro do segmento de código."""
+    if ponto_entrada_simbolo is None:
+        return 0
+    if ponto_entrada_simbolo not in resultado.simbolos:
+        raise ErroEmpacotamento(
+            f"Símbolo de ponto de entrada '{ponto_entrada_simbolo}' não encontrado."
+        )
+    deslocamento = resultado.simbolos[ponto_entrada_simbolo] - resultado.endereco_base
+    if deslocamento < 0 or deslocamento >= len(resultado.codigo):
+        raise ErroEmpacotamento(
+            f"Deslocamento inválido ({deslocamento}) para '{ponto_entrada_simbolo}'."
+        )
+    return deslocamento
+
+
 def alinhar(valor: int, alinhamento: int) -> int:
     """Arredonda um valor por excesso até ao múltiplo mais próximo de ``alinhamento``."""
     if alinhamento <= 0:
@@ -64,8 +100,7 @@ def classificar_simbolos(
     if simbolos_globais is not None:
         globais_explicitos: set[str] | None = set(simbolos_globais)
     else:
-        attr_globais = getattr(resultado, "simbolos_globais", None)
-        globais_explicitos = set(attr_globais) if attr_globais else None
+        globais_explicitos = set(resultado.simbolos_globais) if resultado.simbolos_globais else None
 
     if globais_explicitos is not None:
         locais = [(n, a) for n, a in ordenados if n not in globais_explicitos]

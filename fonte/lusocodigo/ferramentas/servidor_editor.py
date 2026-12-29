@@ -503,7 +503,7 @@ class ServidorLSP:
                 return [{"jsonrpc": "2.0", "id": req_id, "result": None}]
 
             aviso = (
-                f"\n\n**Aviso ortográfico:** escreva `{sugestao}` em vez de `{palavra}`."
+                f"\n\n**Aviso ortográfico:** escreve `{sugestao}` em vez de `{palavra}`."
                 if sugestao
                 else ""
             )
@@ -740,7 +740,7 @@ class ServidorLSP:
         }
 
         for idx_linha, linha_bruta in enumerate(linhas):
-            sem_coment = re.split(r"(;|#|//)", linha_bruta, maxsplit=1)[0]
+            sem_coment = linha_bruta.split(";", 1)[0]
             limpa = sem_coment.strip()
             if not limpa or limpa.startswith("."):
                 continue
@@ -906,7 +906,7 @@ def executar_servidor_stdio(
                 {
                     "jsonrpc": "2.0",
                     "id": None,
-                    "error": {"code": -32700, "message": f"Erro de análise JSON-RPC: {erro}"},
+                    "error": {"code": -32700, "message": f"Erro de análise da mensagem de chamada remota (JSON-RPC): {erro}"},
                 },
             )
             continue
@@ -920,7 +920,7 @@ def executar_servidor_stdio(
                 {
                     "jsonrpc": "2.0",
                     "id": None,
-                    "error": {"code": -32600, "message": "Pedido JSON-RPC inválido."},
+                    "error": {"code": -32600, "message": "Pedido de chamada remota (JSON-RPC) inválido."},
                 },
             )
             continue
@@ -951,7 +951,7 @@ def executar_servidor_stdio(
 
         for resposta in respostas:
             escrever_mensagem_lsp(out_stream, resposta)
-    return 0
+    return 0 if servidor.aguardando_exit or not servidor.encerrado else 1
 
 
 def main() -> int:

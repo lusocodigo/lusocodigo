@@ -79,11 +79,11 @@ def test_exemplo_gestor_inventario_compila_multi_arquitetura() -> None:
 
 
 def test_formatar_erro_com_contexto() -> None:
-    codigo = "funcao principal() -> inteiro_64:\n    devolver 0\n"
+    codigo = "funcao principal devolve inteiro_64:\n    devolver 0\n"
     erro = ErroLexico("Palavra sem rigor ortográfico.", linha=1, coluna=1)
     texto = formatar_erro_com_contexto(erro, codigo, "teste.luso")
     assert "teste.luso:1:" in texto
-    assert "1 | funcao principal() -> inteiro_64:" in texto
+    assert "1 | funcao principal devolve inteiro_64:" in texto
     assert "^" in texto
 
 
@@ -103,7 +103,7 @@ def test_exemplo_referencia_gestor_tarefas_nivel3(
     if sys.platform == "win32":
         proc = subprocess.run([str(exe)], capture_output=True, text=True, encoding="utf-8", timeout=15)
         assert proc.returncode == 0
-        assert "Quadro: LusoCódigo v0.3.0" in proc.stdout
+        assert "Quadro: LusoCódigo 0.4.3" in proc.stdout
         assert "Pendentes: 3" in proc.stdout
         assert "Peso total pendente: 14" in proc.stdout
         assert "Tarefas urgentes (prioridade >= 4): 3" in proc.stdout

@@ -31,24 +31,25 @@ Luso_Código/
 ├── documentacao/            # Especificação formal (ESPECIFICACAO.md), manual (MANUAL_INICIANTE.md) e visão institucional (VISAO_INSTITUCIONAL.md)
 ├── exemplos/                # Programas de demonstração nos Níveis 0.1, 0.2, 0.3, 0.4, 1, 2 e 3
 ├── extensao_editor/         # Extensão oficial para VS Code, Antigravity IDE e compatíveis (gramática .luso e cliente do servidor de editor)
-├── integracoes_editores/    # Configurações oficiais para Neovim, JetBrains (LSP4IJ), Helix, Zed e Sublime Text
+├── integracoes_editores/    # Configurações oficiais para Neovim, JetBrains (extensão *LSP4IJ*), Helix, Zed e Sublime Text
 ├── fonte/
 │   └── lusocodigo/          # Pacote principal instalável (`import lusocodigo`)
 │       ├── biblioteca/      # Biblioteca padrão em .luso (matematica, colecoes, texto, formatacao)
 │       ├── empacotadores/   # executavel_linux.py, executavel_windows.py, executavel_macos.py,
-│       │                    # executavel_web.py, objeto_linux.py, objeto_windows.py,
-│       │                    # objeto_macos.py, binario_puro.py, leitor_binarios.py, comum.py
-│       ├── ferramentas/     # linha_comandos.py, servidor_editor.py, protocolo_editor.py,
-│       │                    # dicionario_ortografico.py, raio_x.py, terminal_utf8.py, validacao_cruzada.py
+│       │                    # executavel_web.py, executavel_android.py, objeto_linux.py,
+│       │                    # objeto_windows.py, binario_puro.py, leitor_binarios.py, comum.py
+│       ├── ferramentas/     # linha_comandos.py, analisador_comandos.py, servidor_editor.py,
+│       │                    # protocolo_editor.py, dicionario_ortografico.py, raio_x.py,
+│       │                    # terminal_utf8.py, validacao_cruzada.py
 │       ├── nucleo/          # motor_binario.py, montador.py, perfis.py, sintese_nivel1.py,
 │       │   │                # tradutor_classico.py, simulador.py, desmontador.py, lexico.py,
 │       │   │                # modulos.py, tabela.py, representacao_intermedia.py,
 │       │   │                # convencao_chamada.py, recursos.py, erros.py
 │       │   ├── nivel2/      # lexico_n2.py, sintatico_n2.py, arvore_n2.py, verificador_n2.py,
-│       │   │                # otimizador_n2.py, gerador_n2.py, execucao_n2.py
+│       │   │                # otimizador_n2.py, gerador_n2.py, gerador_wasm.py, execucao_n2.py
 │       │   └── nivel3/      # lexico_n3.py, sintatico_n3.py, arvore_n3.py, verificador_n3.py,
 │       │       │            # tradutor_n3.py, execucao_n3.py
-│       │       └── sistema/ # windows/, linux/, macos/, web/ (janela.py, audio.py)
+│       │       └── sistema/ # windows/, linux/, macos/, web/ (janela.py, audio.py, armazenamento.py)
 │       ├── perfis_processador/  # Perfis de processador com herança e circuitos ativos/desativados + esquema_perfil.json
 │       └── tabelas_arquitetura/ # Tabelas base e extensões modulares por arquitetura + esquema_tabela.json
 └── testes/                  # Suíte pytest (octetos, esquema, níveis, contagem de referências, linha de comandos, servidor de editor, validação cruzada)
@@ -59,15 +60,15 @@ Luso_Código/
 ## 3. Fluxo para Adicionar Instruções, Extensões ou Arquiteturas
 
 ### 3.1 Nova instrução ou extensão modular
-1. Adicione ou atualize o ficheiro de tabela em `fonte/lusocodigo/tabelas_arquitetura/<arquitetura>/<extensao>.json` (ou na tabela base se fizer parte do núcleo da arquitetura), usando nomes de mnemónicas e registos em minúsculas acentuadas (por exemplo, `mover_valor`, `somar`, `acumulador`).
-2. Se a instrução tiver equivalente portátil quando o circuito estiver desativado, inclua o bloco `"portatil": {"sequencia_equivalente": [...]}`.
-3. Se fizer parte de um perfil de processador específico, referencie o módulo em `fonte/lusocodigo/perfis_processador/<perfil>.json`.
-4. Adicione testes de contrato de esquema e testes octeto-a-octeto em `testes/`.
+1. Adiciona ou atualiza o ficheiro de tabela em `fonte/lusocodigo/tabelas_arquitetura/<arquitetura>/<extensao>.json` (ou na tabela base se fizer parte do núcleo da arquitetura), usando nomes de mnemónicas e registos em minúsculas acentuadas (por exemplo, `mover_valor`, `somar`, `acumulador`).
+2. Se a instrução tiver equivalente portátil quando o circuito estiver desativado, inclui o bloco `"portatil": {"sequencia_equivalente": [...]}`.
+3. Se fizer parte de um perfil de processador específico, referencia o módulo em `fonte/lusocodigo/perfis_processador/<perfil>.json`.
+4. Adiciona testes de contrato de esquema e testes octeto-a-octeto em `testes/`.
 
 ### 3.2 Nova função na Biblioteca Padrão (`fonte/lusocodigo/biblioteca/`)
-1. Escreva a função em `.luso` puro Nível 3 no módulo adequado de `fonte/lusocodigo/biblioteca/` (usando apenas sintaxe em minúsculas, como `função`, `inteiro_64`, `devolver`).
-2. Garanta rigor ortográfico nos nomes e parâmetros (execute `lusocodigo verificar <ficheiro.luso>`).
-3. Adicione testes de simulação e compilação em `testes/teste_biblioteca_e_exemplos_reais.py`.
+1. Escreve a função em `.luso` puro Nível 3 no módulo adequado de `fonte/lusocodigo/biblioteca/` (usando apenas sintaxe em minúsculas, como `função`, `inteiro_64`, `devolver`).
+2. Garante rigor ortográfico nos nomes e parâmetros (executa `lusocodigo verificar <ficheiro.luso>`).
+3. Adiciona testes de simulação e compilação em `testes/teste_biblioteca_e_exemplos_reais.py`.
 
 ---
 

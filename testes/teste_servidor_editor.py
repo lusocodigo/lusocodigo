@@ -62,7 +62,7 @@ def test_servidor_lsp_ciclo_completo_diagnosticos_completion_codeaction_hover_fo
     assert res_init[0]["result"]["capabilities"]["documentFormattingProvider"] is True
 
     # 2. didOpen com erros ortográficos
-    texto = "funcao principal() -> inteiro_64:\n    se 1:\n        devolver 42\n    se_nao:\n        devolver 0\n"
+    texto = "funcao principal devolve inteiro_64:\n    se 1:\n        devolver 42\n    se_nao:\n        devolver 0\n"
     res_open = servidor.processar_mensagem(
         {
             "jsonrpc": "2.0",

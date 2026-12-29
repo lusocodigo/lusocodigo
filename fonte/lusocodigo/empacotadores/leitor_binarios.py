@@ -277,7 +277,7 @@ def _ler_pe(dados: bytes) -> ImagemBinaria:
 
 
 def _ler_macho64(dados: bytes) -> ImagemBinaria:
-    """Analisa cabeçalhos, segmentos, secções e símbolos de um executável ou objeto formato macOS de 64 dígitos binários."""
+    """Analisa cabeçalhos, segmentos, secções e símbolos de um executável ou objeto do macOS de 64 dígitos binários."""
     if len(dados) < 32:
         raise ErroLusoCodigo("Cabeçalho Mach-O truncado.")
     magic_le = struct.unpack_from("<I", dados, 0)[0]
@@ -410,13 +410,13 @@ def ler_imagem_binaria(
     if fmt == "elf" or (not fmt and dados[:4] == b"\x7fELF"):
         return _ler_elf(dados)
 
+    deslocamento_pe = struct.unpack_from("<I", dados, 0x3C)[0] if len(dados) >= 0x40 else 0
     if fmt == "pe" or (
         not fmt
         and len(dados) >= 0x40
         and dados[:2] == b"MZ"
-        and struct.unpack_from("<I", dados, 0x3C)[0] + 4 <= len(dados)
-        and dados[struct.unpack_from("<I", dados, 0x3C)[0] : struct.unpack_from("<I", dados, 0x3C)[0] + 4]
-        == b"PE\x00\x00"
+        and deslocamento_pe + 4 <= len(dados)
+        and dados[deslocamento_pe : deslocamento_pe + 4] == b"PE\x00\x00"
     ):
         return _ler_pe(dados)
 

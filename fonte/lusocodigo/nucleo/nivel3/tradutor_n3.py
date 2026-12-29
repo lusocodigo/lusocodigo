@@ -195,13 +195,13 @@ class _TradutorNivel3:
         """Indica se a expressão produz uma nova referência com posse própria (contagem inicial igual a 1).
 
         Literais alocados de novo, concatenações e chamadas devolvem uma posse
-        nova; já ler uma variável ou campo devolve apenas um empréstimo que
-        exige ``__arc_reter`` quando guardado noutro local forte.
+        nova; já ler uma variável, campo ou índice devolve apenas um empréstimo
+        que exige ``__arc_reter`` quando guardado noutro local forte.
         """
         t = self._tipo_expr(expr)
         if not self.info.eh_tipo_arc(t):
             return False
-        return not isinstance(expr, (ReferenciaVariavel, AcessoCampo))
+        return not isinstance(expr, (ReferenciaVariavel, AcessoCampo, AcessoIndice))
 
     def _runtime_io_para_so(self) -> str:
         """Seleciona o código Nível 2 de entrada e saída específico do sistema operativo alvo."""

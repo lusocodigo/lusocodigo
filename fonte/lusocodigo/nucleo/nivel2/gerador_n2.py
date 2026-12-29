@@ -73,8 +73,6 @@ from lusocodigo.nucleo.tabela import TabelaArquitetura
 from lusocodigo.nucleo.nivel2.execucao_n2 import gerar_arranque_n2, gerar_rotinas_arena_n2
 
 _TAMANHO_ARENA_BLOCO = 4080
-_VA_IAT_VIRTUAL_ALLOC = 0x140001048
-_VA_IAT_VIRTUAL_FREE = 0x140001050
 _ARQUITETURAS_MONTADOR_CONHECIDAS: frozenset[str] = frozenset(
     {"x86_64", "x86", "arm64", "arm", "avr", "riscv64", "riscv", "mos6502", "z80"}
 )
@@ -173,7 +171,6 @@ class _GeradorNivel2:
         self._regs_variaveis: dict[str, str] = {}
         self._tipo_retorno_atual: str = "inteiro_64"
         self._funcoes_externas: set[str] = set()
-        self._assinaturas_externas: dict[str, DeclaracaoFuncao] = {}
         self._assinaturas_funcoes: dict[str, DeclaracaoFuncao] = {}
         self._emitir_arranque = True
         self._usa_arena = False
@@ -425,7 +422,6 @@ class _GeradorNivel2:
 
     def gerar(self, programa: Programa, emitir_arranque: bool = True) -> list[ItemPrograma]:
         self._funcoes_externas = {fn.nome for fn in programa.funcoes if fn.eh_externa}
-        self._assinaturas_externas = {fn.nome: fn for fn in programa.funcoes if fn.eh_externa}
         self._assinaturas_funcoes = {fn.nome: fn for fn in programa.funcoes}
         self._emitir_arranque = emitir_arranque
         usa_arena = _programa_usa_alocacao(programa) or (

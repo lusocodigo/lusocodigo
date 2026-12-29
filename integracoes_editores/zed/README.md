@@ -6,4 +6,4 @@ Esta pasta contém a definição de extensão para o editor **Zed** (`extension.
 
 1. Abre a paleta de comandos do Zed e escolhe **zed: install dev extension**.
 2. Seleciona a pasta `integracoes_editores/zed` deste repositório.
-3. Garante que `lusocodigo-editor` está acessível na variável de caminho do sistema (`pip install -e .`).
+3. Garante que `lusocodigo-editor` está acessível na variável de caminho do sistema (`python -m pip install lusocodigo` ou `pip install -e .`).

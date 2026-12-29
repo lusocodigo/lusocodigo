@@ -1,4 +1,4 @@
-"""Testes de regressão TDD para todos os defeitos P0 da auditoria independente."""
+"""Testes de regressão de codificação binária, empacotadores e memória."""
 
 from __future__ import annotations
 
@@ -282,12 +282,12 @@ def test_lexico_e_ferramentas_sem_falsos_positivos(tabela_x86_64: TabelaArquitet
         compilar_nivel2("função principal devolve inteiro_64:\n    devolver 0x\n", tabela_x86_64)
 
     # Comentários não devem enganar detetar_nivel_codigo
-    codigo_n1 = "; Calcula o máximo usando escrever\nmover_valor(acumulador, 1)\nretornar()\n"
+    codigo_n1 = "; Calcula o máximo usando escrever\nmover_valor 1, acumulador\nretornar\n"
     assert detetar_nivel_codigo(codigo_n1) == 1
 
     # corrigir_texto_completo em Nível 1/2 não deve alterar etiqueta/variável 'maximo'
     vocab = VocabularioLusoCodigo()
-    codigo_n2 = "funcao principal() -> inteiro_64:\n    inteiro_64 maximo = 1\n    devolver maximo\n"
+    codigo_n2 = "funcao principal devolve inteiro_64:\n    inteiro_64 maximo = 1\n    devolver maximo\n"
     corrigido = vocab.corrigir_texto_completo(codigo_n2)
-    assert "função principal()" in corrigido
+    assert "função principal devolve inteiro_64:" in corrigido
     assert "inteiro_64 maximo = 1" in corrigido

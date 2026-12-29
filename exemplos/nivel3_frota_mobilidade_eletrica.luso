@@ -8,7 +8,7 @@
 ;   - Biblioteca padrão completa (`matematica`, `colecoes`, `texto`, `formatacao`)
 ;   - Funções com retorno tipado e lógica em múltiplas fases
 ;   - Agregações, filtragem, classificação e indicadores compostos semelhantes
-;     à eficácia global de equipamentos (OEE)
+;     à eficácia global de equipamentos (*OEE*)
 ;   - Validação textual e configuração por dicionário
 ;   - Contagem automática de referências para inspeção de memória
 ;   - Bloco `montador_início` para consulta da largura da palavra de máquina
@@ -109,7 +109,7 @@ função escrever_rotulo_texto(texto rotulo, texto valor) devolve vazio:
     escrever_linha(valor)
 
 ; --------------------------------------------------------------------------
-; Consulta de hardware (montagem embutida multi-arquitetura)
+; Consulta ao processador (montagem embutida multi-arquitetura)
 ; --------------------------------------------------------------------------
 
 ; Devolve a largura da palavra de máquina (64 dígitos binários) conforme a arquitetura compilada.
@@ -328,14 +328,14 @@ função imprimir_alerta(Alerta a) devolve vazio:
 função imprimir_indicadores(IndicadoresFrota ind) devolve vazio:
     linha_separadora(52)
     escrever_linha("--- INDICADORES GLOBAIS DA FROTA ---")
-    escrever_rotulo_inteiro("Veiculos registados     : ", ind.total_veiculos)
-    escrever_rotulo_inteiro("Estacoes de carga       : ", ind.total_estacoes)
+    escrever_rotulo_inteiro("Veículos registados     : ", ind.total_veiculos)
+    escrever_rotulo_inteiro("Estações de carga       : ", ind.total_estacoes)
     escrever_rotulo_inteiro("Energia total (kWh)     : ", ind.energia_total_kwh)
-    escrever_rotulo_decimal("Disponibilidade media % : ", ind.disponibilidade_pct)
-    escrever_rotulo_decimal("Eficiencia media        : ", ind.eficiencia_media)
+    escrever_rotulo_decimal("Disponibilidade média % : ", ind.disponibilidade_pct)
+    escrever_rotulo_decimal("Eficiência média        : ", ind.eficiencia_media)
     escrever_rotulo_decimal("Custo energia (EUR)     : ", ind.custo_energia_eur)
-    escrever_rotulo_inteiro("Veiculos criticos       : ", ind.veiculos_criticos)
-    escrever_rotulo_inteiro("Estacoes sobrecarregadas: ", ind.estacoes_sobrecarregadas)
+    escrever_rotulo_inteiro("Veículos críticos       : ", ind.veiculos_criticos)
+    escrever_rotulo_inteiro("Estações sobrecarregadas: ", ind.estacoes_sobrecarregadas)
     linha_separadora(52)
 
 ; --------------------------------------------------------------------------
@@ -352,7 +352,7 @@ função analisar_frota devolve inteiro_64:
     dicionário cfg = {"limiar_ciclos": 1200, "limiar_odometro": 180000, "carga_media_pct": 72, "limiar_energia_estacao": 400, "meta_disponibilidade": 92}
 
     decimal tarifa_kwh = 0.164
-    texto cidade = "Braga / Area Metropolitana"
+    texto cidade = "Braga / Área Metropolitana"
 
     ; ---- Frota de veículos ----
     Veiculo v1 = Veiculo("AA-12-EV", "Caetano e.City Gold", 280, 142000, 18.4, 980)
@@ -363,10 +363,10 @@ função analisar_frota devolve inteiro_64:
 
     ; Validação de matrículas
     se não validar_matricula(v1.matricula) ou não validar_matricula(v2.matricula):
-        escrever_linha("ERRO: matricula invalida detetada na frota.")
+        escrever_linha("ERRO: matrícula inválida detetada na frota.")
         devolver 2
     se não validar_matricula(v3.matricula) ou não validar_matricula(v4.matricula) ou não validar_matricula(v5.matricula):
-        escrever_linha("ERRO: matricula invalida detetada na frota.")
+        escrever_linha("ERRO: matrícula inválida detetada na frota.")
         devolver 2
 
     ; ---- Estações de carga ----
@@ -402,7 +402,6 @@ função analisar_frota devolve inteiro_64:
     inteiro_64 melhor_pts = col.máximo_lista(pontuacoes)
     inteiro_64 pior_pts = col.mínimo_lista(pontuacoes)
     decimal media_pts = mat.média_lista(pontuacoes)
-    lista criticos = col.filtrar_maiores_que([0, 0, 0, 0, 0], -1)
     ; Constrói a lista de pontuações críticas (< 60) percorrendo `pontuacoes`.
     lista pts_baixos = []
     para_cada inteiro_64 pts em pontuacoes:
@@ -437,10 +436,10 @@ função analisar_frota devolve inteiro_64:
     IndicadoresFrota ind = IndicadoresFrota(5, 4, energia_total, disp_media, eficiencia, custo_total, n_criticos, n_sobrecarga)
 
     ; ---- Alertas derivados ----
-    Alerta a1 = Alerta("INFO", "Analise diaria da frota concluida.", 100)
-    Alerta a2 = Alerta("INFO", "Configuracao de limiares carregada do dicionario.", 101)
-    Alerta a3 = Alerta("AVISO", "Existem veiculos em estado CRITICO.", 200)
-    Alerta a4 = Alerta("AVISO", "Estacoes acima do limiar de energia detetadas.", 201)
+    Alerta a1 = Alerta("INFORMAÇÃO", "Análise diária da frota concluída.", 100)
+    Alerta a2 = Alerta("INFORMAÇÃO", "Configuração de limiares carregada do dicionário.", 101)
+    Alerta a3 = Alerta("AVISO", "Existem veículos em estado CRÍTICO.", 200)
+    Alerta a4 = Alerta("AVISO", "Estações acima do limiar de energia detetadas.", 201)
     Alerta a5 = Alerta("OK", "Disponibilidade global dentro da meta.", 300)
 
     se n_criticos igual 0:
@@ -508,24 +507,24 @@ função analisar_frota devolve inteiro_64:
     se txt.começa_com(amostra, "BRG"):
         escrever_linha("sim")
     se não txt.começa_com(amostra, "BRG"):
-        escrever_linha("nao")
+        escrever_linha("não")
 
     lista amostra_nums = [en1, en2, en3, en4, p1, p2, p3, p4, p5]
     lista invertida = col.inverter_lista(amostra_nums)
-    escrever("  Ultimo valor da lista invertida: ")
+    escrever("  Último valor da lista invertida: ")
     fmt.escrever_inteiro_linha(invertida[0])
-    escrever("  Ocorrencias do melhor_pts: ")
+    escrever("  Ocorrências do melhor_pts: ")
     fmt.escrever_inteiro_linha(col.contar_ocorrências(pontuacoes, melhor_pts))
-    escrever("  Indice do pior_pts: ")
+    escrever("  Índice do pior_pts: ")
     fmt.escrever_inteiro_linha(col.índice_de(pontuacoes, pior_pts))
 
     ; ---- Decisão final de saída ----
     linha_separadora(52)
     se n_criticos maior_que 0 ou disp_media menor_que para_decimal(cfg["meta_disponibilidade"]):
-        escrever_linha("RESULTADO: Intervencao operacional recomendada.")
+        escrever_linha("RESULTADO: Intervenção operacional recomendada.")
         devolver 1
 
-    escrever_linha("RESULTADO: Frota dentro dos parametros nominais.")
+    escrever_linha("RESULTADO: Frota dentro dos parâmetros nominais.")
     devolver 0
 
 ; --------------------------------------------------------------------------

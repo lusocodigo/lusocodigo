@@ -1,6 +1,6 @@
 # Integração LusoCódigo para JetBrains (PyCharm, IntelliJ IDEA, CLion)
 
-Os ambientes JetBrains suportam nativamente gramáticas TextMate (podendo reutilizar diretamente a pasta `extensao_editor/` deste repositório) e suportam o servidor de linguagem `lusocodigo-editor` através do módulo gratuito **LSP4IJ**.
+Os ambientes JetBrains suportam nativamente gramáticas TextMate (podendo reutilizar diretamente a pasta `extensao_editor/` deste repositório) e suportam o servidor de linguagem `lusocodigo-editor` através da extensão gratuita de protocolo de servidor de linguagem (**LSP4IJ**).
 
 ## 1. Coloração de Sintaxe `.luso` (TextMate integrado)
 
@@ -10,7 +10,7 @@ Os ambientes JetBrains suportam nativamente gramáticas TextMate (podendo reutil
 
 ## 2. Diagnósticos, Autocompletar e Correção Automática (LSP4IJ)
 
-1. Instala o módulo **LSP4IJ** no Marketplace interno da JetBrains (**Plugins → LSP4IJ**).
+1. Instala o módulo **LSP4IJ** na loja de extensões (*Marketplace*) interna da JetBrains (**Plugins → LSP4IJ**).
 2. Vai a **Settings / Definições → Languages & Frameworks → Language Servers → `+`**.
 3. Configura com os valores de referência em `lsp4ij_lusocodigo.json`:
    - **Name:** `LusoCódigo (lusocodigo-editor)`

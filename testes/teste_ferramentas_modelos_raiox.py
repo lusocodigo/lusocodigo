@@ -44,7 +44,7 @@ def test_lsp_autocompletar_e_diagnosticos_filtrados_por_modelo_e_nivel_03() -> N
 
     # 1. Modelo x86_64_moderno inclui mover_vetor_256 no autocompletar e aceita-a na validação do modelo
     uri_moderno = "file:///teste/moderno.luso"
-    texto_moderno_valido = ".modelo x86_64_moderno\n.nível 0.3\nmover_vetor_256(registo_vetor_largo_0_256, registo_vetor_largo_1_256)\n"
+    texto_moderno_valido = ".modelo x86_64_moderno\n.nível 0.3\nmover_vetor_256 registo_vetor_largo_0_256, registo_vetor_largo_1_256\n"
     res_open_mod = servidor.processar_mensagem(
         {
             "jsonrpc": "2.0",
@@ -52,10 +52,7 @@ def test_lsp_autocompletar_e_diagnosticos_filtrados_por_modelo_e_nivel_03() -> N
             "params": {"textDocument": {"uri": uri_moderno, "languageId": "lusocodigo", "version": 1, "text": texto_moderno_valido}},
         }
     )
-    assert not any(
-        d["code"] in ("instrucao_ausente_modelo", "instrucao_desativada_modelo", "modelo_desconhecido")
-        for d in res_open_mod[0]["params"]["diagnostics"]
-    )
+    assert res_open_mod[0]["params"]["diagnostics"] == []
 
     servidor.processar_mensagem(
         {
@@ -261,7 +258,7 @@ def test_lsp_hover_filtrado_por_modelo_e_sem_falso_positivo_mover_vetor_256() ->
                     "uri": uri_gen,
                     "languageId": "lusocodigo",
                     "version": 1,
-                    "text": ".modelo x86_64_generico\n.nível 0.3\nretornar\nmover_vetor_256(registo_vetor_largo_0_256, registo_vetor_largo_1_256)\n",
+                    "text": ".modelo x86_64_generico\n.nível 0.3\nretornar\nmover_vetor_256 registo_vetor_largo_0_256, registo_vetor_largo_1_256\n",
                 }
             },
         }

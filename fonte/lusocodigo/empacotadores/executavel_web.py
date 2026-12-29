@@ -487,7 +487,8 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
       const urlAtualizacao = "__URL_ATUALIZACAO__";
       const versaoEmbutida = "__VERSAO_WASM__";
 
-      function decodificarBase64(b64) {
+      // Descodificação Base64 e leitura do módulo WebAssembly em memória linear.
+      function descodificarBase64(b64) {
         const binStr = atob(b64);
         const bytes = new Uint8Array(binStr.length);
         for (let i = 0; i < binStr.length; i++) {
@@ -506,7 +507,7 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
       }
 
       let versaoAtiva = versaoEmbutida;
-      let wasmBytes = decodificarBase64(wasmBase64);
+      let wasmBytes = descodificarBase64(wasmBase64);
       const estiloPrincipal = document.getElementById("estilo-principal");
       try {
         const baseGuardada = window.localStorage.getItem("lusocodigo_wasm_base");
@@ -518,7 +519,7 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
             estiloPrincipal.textContent = cssGuardado;
           }
           if (b64Guardado) {
-            const candidatos = decodificarBase64(b64Guardado);
+            const candidatos = descodificarBase64(b64Guardado);
             if (typeof WebAssembly !== "undefined" && WebAssembly.validate(candidatos)) {
               wasmBytes = candidatos;
               versaoAtiva = verGuardada;
@@ -537,7 +538,7 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
       const btnControlos = document.getElementById("btn-controlos");
       const btnRodarEcra = document.getElementById("btn-rodar-ecra");
       const controlosMoveis = document.getElementById("controlos-moveis");
-      const decodificador = new TextDecoder("utf-8");
+      const descodificador = new TextDecoder("utf-8");
 
       if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) {
         document.documentElement.classList.add("modo-app");
@@ -547,7 +548,6 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
       let teclas = new Uint8Array(256);
       const ponteirosTeclas = new Map();
       let janelaAberta = false;
-      let escalaBase = 1;
       let esperaMs = 33;
       let temporizador = null;
       let imageData = null;
@@ -891,7 +891,6 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
           __web_janela_criar: function (tituloPtr, tituloTam, largBig, altBig, escBig) {
             const larg = Number(largBig);
             const alt = Number(altBig);
-            const esc = Number(escBig);
             const titulo = lerTexto(tituloPtr, tituloTam);
             if (titulo) {
               document.title = titulo;
@@ -899,7 +898,6 @@ _MODELO_HTML_WEB = """<!DOCTYPE html>
             }
             canvas.width = larg;
             canvas.height = alt;
-            escalaBase = Math.max(1, esc);
             canvas.style.display = "block";
             btnControlos.style.display = "inline-block";
             controlosMoveis.classList.add("jogo-2d");

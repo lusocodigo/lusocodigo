@@ -167,8 +167,10 @@ função __som_tocar(inteiro_64 freq_hz, inteiro_64 dur_ms) devolve vazio:
         ponteiro slot = alocar_memória(8)
         slot[0] = 0
         inteiro_64 rc = __windows_abrir_som(slot)
-        se rc igual 0 e slot[0] diferente 0:
-            inteiro_64 h_novo = slot[0]
+        inteiro_64 h_lido = slot[0]
+        libertar_memória(slot)
+        se rc igual 0 e h_lido diferente 0:
+            inteiro_64 h_novo = h_lido
             bloco[0] = h_novo
             __windows_enviar_som(h_novo, 448)
             __windows_enviar_som(h_novo, 6817712)

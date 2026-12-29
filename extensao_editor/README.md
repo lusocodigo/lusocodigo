@@ -1,6 +1,6 @@
-# Extensão LusoCódigo (`.luso`) para VS Code, Antigravity IDE e Compatíveis
+# Extensão LusoCódigo (`.luso`) para VS Code, ambiente de desenvolvimento Antigravity e Compatíveis
 
-Esta extensão integra o servidor de linguagem oficial `lusocodigo-editor` diretamente no **Visual Studio Code** (`>= 1.91`), **Antigravity IDE**, **Cursor**, **Windsurf** e **VSCodium**.
+Esta extensão integra o servidor de linguagem oficial `lusocodigo-editor` diretamente no **Visual Studio Code** (`>= 1.91`), ambiente de desenvolvimento **Antigravity** (*Antigravity IDE*), **Cursor**, **Windsurf** e **VSCodium**.
 
 ## Funcionalidades incluídas
 

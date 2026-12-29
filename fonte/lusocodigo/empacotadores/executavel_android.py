@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import base64
 import hashlib
-import io
 import re
 import secrets
 import struct
@@ -12,6 +11,7 @@ import zipfile
 import zlib
 from pathlib import Path
 
+from lusocodigo.empacotadores.comum import codificar_uleb128 as _uleb128
 from lusocodigo.empacotadores.executavel_web import empacotar_html_web
 from lusocodigo.nucleo.erros import ErroEmpacotamento
 
@@ -732,28 +732,12 @@ def _construir_resources_arsc(pacote: str, adaptativo: bool = False) -> bytes:
 # ---------------------------------------------------------------------------
 
 
-def _uleb128(n: int) -> bytes:
-    """Codifica um inteiro não negativo em ULEB128."""
-    out = bytearray()
-    v = n
-    while True:
-        b = v & 0x7F
-        v >>= 7
-        if v:
-            out.append(b | 0x80)
-        else:
-            out.append(b)
-            break
-    return bytes(out)
-
-
 def _preencher_cabecalho_e_protos_dex(
     *,
     dados: bytearray,
     file_size: int,
     data_off: int,
     map_off: int,
-    strings: list[str],
     str_idx: dict[str, int],
     types: list[str],
     type_idx: dict[str, int],
@@ -768,20 +752,7 @@ def _preencher_cabecalho_e_protos_dex(
     method_ids_off: int,
     class_defs_off: int,
 ) -> bytes:
-    """Preenche as tabelas de índices e o cabeçalho DEX 035 com assinatura SHA-1 e Adler-32."""
-    # string_ids e type_ids já têm os offsets conhecidos pelos dados; aqui recalculamos pelo varrimento linear
-    pos = data_off
-    for _, params in protos:
-        if params:
-            pass
-    # Atualiza apenas os campos já calculados fora (este helper é chamado com `dados` completo)
-    # Recalcular offsets de string_data_item no final antes de map_list:
-    cursor = data_off
-    # Pular proto_param_offs e os 2 code_items usando map_off / class_data_off não é preciso;
-    # localizar string_data_offs exatamente procurando os blocos após code_oncreate_off:
-    # Mais limpo: passar string_data_offs diretamente ou reconstruir sem ambiguidade.
-    _ = cursor
-    _ = strings
+    """Preenche as tabelas de tipos, protótipos, métodos, definição de classe e o cabeçalho Dalvik (DEX 035) com assinatura SHA-1 e soma Adler-32."""
     for i, t in enumerate(types):
         struct.pack_into("<I", dados, type_ids_off + 4 * i, str_idx[t])
     for i, (ret, params) in enumerate(protos):
@@ -1177,7 +1148,6 @@ def _gerar_classes_dex(url_base: str = "https://lusocodigo.local/") -> bytes:
         file_size=len(dados),
         data_off=data_off,
         map_off=map_off,
-        strings=base_strings,
         str_idx=str_idx,
         types=types,
         type_idx=type_idx,

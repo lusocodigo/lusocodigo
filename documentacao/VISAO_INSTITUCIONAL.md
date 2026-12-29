@@ -13,7 +13,7 @@ Quem começa a aprender programação em Português enfrenta quase sempre dois p
 
 O **LusoCódigo** tem **7 níveis** ligados entre si — do binário visual (`0.1`) e hexadecimal (`0.2`), passando pela montagem (`0.3`, `0.4` e `1`), até à programação estruturada (`2`) e de alto nível (`3`). Quem quiser pode começar pelo mais simples (Nível 3) ou pelo mais baixo (Nível 0.1) e ir explorando ao seu ritmo.
 
-Um único ficheiro `.luso` compila diretamente para Windows, Linux, macOS e navegador (WebAssembly), sem precisar de bibliotecas externas.
+Um único ficheiro `.luso` compila diretamente para Windows, Linux, macOS, Android (`.apk`) e navegador (*WebAssembly*), sem precisar de bibliotecas externas.
 
 ---
 
@@ -39,7 +39,7 @@ O compilador, os manuais e as ferramentas vão continuar **sempre gratuitos e ab
 1. **Apoio da comunidade:** doações pontuais ou patrocínios voluntários (como *GitHub Sponsors*).
 2. **Parcerias educativas:** colaboração com escolas, universidades ou entidades públicas que queiram usar o LusoCódigo no ensino.
 3. **Artigos da marca:** camisolas, autocolantes ou cadernos com o símbolo do LusoCódigo, cuja receita ajude a manter o projeto.
-4. **Materiais impressos e formação:** livros, guiões ou oficinas para professores, mantendo todo o software e manuais digitais gratuitos.
+4. **Materiais impressos e formação:** livros, guiões ou oficinas para professores, mantendo todos os programas, ferramentas e manuais digitais gratuitos.
 
 > **Estado atual (`0.4.3`):** neste momento **ainda não existem contas de doação nem loja ativas**. Esta secção explica apenas o plano previsto para o futuro.
 
@@ -49,5 +49,5 @@ O compilador, os manuais e as ferramentas vão continuar **sempre gratuitos e ab
 
 - **Programadores:** rever o código em `fonte/lusocodigo/`, testar em diferentes máquinas e abrir sugestões ou Pedidos de Integração.
 - **Professores:** experimentar os exemplos e o [Manual do Iniciante](MANUAL_INICIANTE.md) com alunos e dizer o que funciona ou o que falta.
-- **Iniciantes:** testar os exemplos, jogar os programas demo e avisar onde a documentação não estiver clara.
+- **Iniciantes:** testar os exemplos, experimentar os programas de demonstração e avisar onde a documentação não estiver clara.
 - **Contacto:** [lusocodigo.org](https://lusocodigo.org) · [github.com/lusocodigo](https://github.com/lusocodigo) · `geral@lusocodigo.org` (e `seguranca@lusocodigo.org` para segurança).

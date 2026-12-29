@@ -14,9 +14,9 @@ função fibonacci(inteiro_64 n) devolve inteiro_64:
     inteiro_64 anterior = 0
     inteiro_64 atual = 1
     para_cada inteiro_64 passo de 2 até n:
-        inteiro_64 proximo = anterior + atual
+        inteiro_64 próximo = anterior + atual
         anterior = atual
-        atual = proximo
+        atual = próximo
     devolver atual
 
 ; Ponto de entrada do programa em Nível 2.

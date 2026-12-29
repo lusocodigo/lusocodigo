@@ -198,7 +198,7 @@ class SimuladorNivel1:
     ) -> int:
         """Executa chamadas ao sistema operativo Linux segundo a interface binária de aplicação em ARM64 ou RISC-V 64."""
         sys_num = self._ler_reg(estado, reg_num)
-        # 222 = mmap (reserva blocos alinhados a 16 octetos na memória dinâmica simulada / memória dinâmica)
+        # 222 = mmap (reserva blocos alinhados a 16 octetos na memória dinâmica simulada)
         if sys_num == 222:
             tam_req = max(16, (self._ler_reg(estado, reg_mmap_len) + 15) & ~15)
             limite_heap = max(0x10000, len(estado.memoria) - 65536)
@@ -209,10 +209,13 @@ class SimuladorNivel1:
             else:
                 self._escrever_reg(estado, reg_ret, (1 << 64) - 1)
         elif sys_num == 64:
+            # 64 = write (devolve o número de octetos escritos)
             self._escrever_reg(estado, reg_ret, self._ler_reg(estado, reg_write_len))
         elif sys_num in {63, 215}:
+            # 63 = read, 215 = munmap
             self._escrever_reg(estado, reg_ret, 0)
         elif sys_num in {93, 94}:
+            # 93 = exit, 94 = exit_group
             estado.parado = True
         else:
             estado.parado = True
@@ -657,7 +660,7 @@ class SimuladorNivel1:
 
             else:
                 raise ErroCodificacao(
-                    f"Instrução '{mnem}' não suportada pelo simulador nesta versão.",
+                    f"Instrução '{mnem}' não é suportada pelo simulador.",
                     linha=inst.linha,
                 )
 

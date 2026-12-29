@@ -1,4 +1,4 @@
-"""Suíte de auditoria consolidada validando todas as correções de compilador, ISA, ferramentas, empacotadores e N2/N3."""
+"""Testes consolidados de compilador, arquiteturas, ferramentas, empacotadores e Níveis 2 e 3."""
 
 from __future__ import annotations
 
@@ -876,3 +876,80 @@ def test_regressao_onda_a_riscv64_n2_n3_simulacao_e_elf64(
     assert sim_n3.parou_normalmente is True
     # 12 + 30 + (1+2+3+4) + 7 = 59
     assert sim_n3.estado.registos["registo_geral_10_64"] == 59
+
+
+def test_posse_arc_indexacao_lista_e_fraco_lista_em_estrutura(tabela_x86_64: TabelaArquitetura) -> None:
+    """Garante retenção ao copiar elemento de `lista[texto]` e aceitação de `fraco lista[Estrutura]`."""
+    src = (
+        "estrutura Item:\n"
+        "    inteiro_64 valor\n"
+        "estrutura Contentor:\n"
+        "    fraco lista[Item] itens_fracos\n"
+        "função principal devolve inteiro_64:\n"
+        '    lista[texto] nomes = ["alfa", "beta"]\n'
+        "    texto copia = nomes[0]\n"
+        "    inteiro_64 rc_elemento = contagem_referências(nomes[0])\n"
+        "    lista[Item] itens = [Item(42)]\n"
+        "    Contentor c = Contentor(itens)\n"
+        "    devolver rc_elemento + comprimento(copia) + c.itens_fracos[0].valor\n"
+    )
+    sim = simular_codigo_nivel3(src, tabela_x86_64)
+    assert sim.parou_normalmente is True
+    # rc_elemento (2: lista + copia) + len("alfa") (4) + 42 = 48
+    assert sim.estado.registos["registo_acumulador_64"] == 48
+
+
+def test_wasm_operadores_bit_a_bit_inverter_e_ou_exclusivo(tabela_x86_64: TabelaArquitetura) -> None:
+    """Garante que `inverter_bits` e `ou_exclusivo_bit` compilam para WebAssembly sem erros."""
+    from lusocodigo.nucleo.nivel2.gerador_wasm import compilar_programa_n2_para_wasm
+    from lusocodigo.nucleo.nivel2.sintatico_n2 import analisar_nivel2
+
+    src = (
+        "função principal devolve inteiro_64:\n"
+        "    inteiro_64 a = 0x0F ou_exclusivo_bit 0x03\n"
+        "    inteiro_64 b = inverter_bits 0\n"
+        "    devolver a + b\n"
+    )
+    wasm = compilar_programa_n2_para_wasm(analisar_nivel2(src))
+    assert wasm[:4] == b"\x00asm"
+
+
+def test_modulo_campo_estrutura_homonimo_de_funcao(tmp_path: Path, tabela_x86_64: TabelaArquitetura) -> None:
+    """Garante que campos de `estrutura` não são renomeados quando têm o mesmo nome de função do módulo."""
+    from lusocodigo.nucleo.nivel3.tradutor_n3 import compilar_ficheiro_nivel3
+
+    mod = tmp_path / "m.luso"
+    mod.write_text(
+        "função valor devolve inteiro_64:\n"
+        "    devolver 10\n"
+        "estrutura Caixa:\n"
+        "    inteiro_64 valor\n",
+        encoding="utf-8",
+    )
+    principal = tmp_path / "p.luso"
+    principal.write_text(
+        'importar "m.luso" como mod\n'
+        "função principal devolve inteiro_64:\n"
+        "    mod.Caixa c = mod.Caixa(32)\n"
+        "    devolver c.valor + mod.valor()\n",
+        encoding="utf-8",
+    )
+    res = compilar_ficheiro_nivel3(principal, tabela_x86_64)
+    assert "principal" in res.simbolos
+
+
+def test_relocacao_externa_orientada_a_dados(tabela_x86_64: TabelaArquitetura, tabela_arm64: TabelaArquitetura) -> None:
+    """Verifica que o motor binário lê os descritores de relocação externa da tabela da arquitetura."""
+    from lusocodigo.nucleo.motor_binario import MotorBinario
+    from lusocodigo.nucleo.representacao_intermedia import InstrucaoMontagem, OperandoEtiqueta
+
+    for tab, tipo_esp, adendo_esp in [(tabela_x86_64, "pc_rel_32", -4), (tabela_arm64, "call_26", 0)]:
+        motor = MotorBinario(tab)
+        res = motor.codificar_programa(
+            [InstrucaoMontagem("chamar_rotina", (OperandoEtiqueta("externo_fn"),)), InstrucaoMontagem("retornar", ())],
+            simbolos_externos={"externo_fn"},
+        )
+        assert len(res.relocacoes) == 1
+        assert res.relocacoes[0].simbolo == "externo_fn"
+        assert res.relocacoes[0].tipo == tipo_esp
+        assert res.relocacoes[0].addend == adendo_esp

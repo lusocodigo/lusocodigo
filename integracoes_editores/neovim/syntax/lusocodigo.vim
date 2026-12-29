@@ -38,7 +38,7 @@ syn keyword lusoTipo inteiro_8 inteiro_16 inteiro_32 inteiro_64 decimal ponteiro
 syn keyword lusoConstante verdadeiro falso
 
 " Funções padrão e gestão de memória
-syn keyword lusoEmbutida alocar_memória libertar_memória comprimento comprimento_octetos adicionar remover_último somar_lista contém_chave caractere_em concatenar textos_iguais contagem_referências máximo mínimo valor_absoluto escrever escrever_linha ler_linha inteiro_para_texto decimal_para_texto para_decimal para_inteiro é_par
+syn keyword lusoEmbutida alocar_memória libertar_memória comprimento comprimento_octetos adicionar remover_último somar_lista contém_chave caractere_em concatenar textos_iguais contagem_referências máximo mínimo valor_absoluto escrever escrever_linha ler_linha inteiro_para_texto decimal_para_texto para_decimal para_inteiro é_par sistema_criar_janela sistema_janela_ativa sistema_limpar_janela sistema_desenhar_retângulo sistema_mostrar_janela sistema_tecla_premida sistema_esperar_milissegundos sistema_tocar_som sistema_guardar_valor sistema_ler_valor
 
 " Registos universais e específicos
 syn keyword lusoRegisto acumulador contador base dados índice_origem índice_destino ponteiro_pilha ponteiro_base

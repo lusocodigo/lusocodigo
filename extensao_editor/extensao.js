@@ -199,7 +199,7 @@ async function iniciarCliente(contexto) {
   const comandoServidor = resolverComandoServidor(configuracao, pastaTrabalho);
   if (!comandoServidor) {
     vscode.window.showErrorMessage(
-      "Não foi possível encontrar o servidor `lusocodigo-editor`. Instale o LusoCódigo (`pip install -e .`) ou defina `lusocodigo.caminhoServidor` nas definições."
+      "Não foi possível encontrar o servidor `lusocodigo-editor`. Instala o LusoCódigo (`python -m pip install lusocodigo`) ou define `lusocodigo.caminhoServidor` nas definições."
     );
     return;
   }
@@ -290,7 +290,7 @@ async function activate(contexto) {
     vscode.commands.registerCommand("lusocodigo.corrigirDocumento", async () => {
       const editor = vscode.window.activeTextEditor;
       if (!editor || editor.document.languageId !== "lusocodigo") {
-        vscode.window.showWarningMessage("Abra um ficheiro `.luso` para corrigir a ortografia e sintaxe.");
+        vscode.window.showWarningMessage("Abre um ficheiro `.luso` para corrigir a ortografia e sintaxe.");
         return;
       }
       await vscode.commands.executeCommand("editor.action.formatDocument");
