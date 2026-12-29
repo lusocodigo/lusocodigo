@@ -50,6 +50,7 @@ lusocodigo = [
     "tabelas_arquitetura/*/*.json",
     "perfis_processador/*.json",
     "biblioteca/*.luso",
+    "empacotadores/modelos/*.html",
 ]
 
 [tool.pytest.ini_options]
