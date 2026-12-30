@@ -18,6 +18,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 from lusocodigo.nucleo.erros import ErroCodificacao, ErroLusoCodigo
 from lusocodigo.nucleo.representacao_intermedia import (
@@ -278,392 +279,18 @@ class SimuladorNivel1:
 
         trace: list[PassoSimulacao] = []
         passos = 0
-        bytes_palavra = max(1, self._largura_padrao // 8)
         heap_cursor = 0x10000
 
         while 0 <= estado.pc < len(instrucoes) and not estado.parado and passos < passos_max:
             inst = instrucoes[estado.pc]
             pc_antes = estado.pc
-            proximo_pc = pc_antes + 1
-            mnem = inst.mnemonica
-            ops = inst.operandos
-
-            if mnem == "mover_valor":
-                self._escrever_reg(estado, ops[0].nome, ops[1].valor)  # type: ignore[union-attr]
-                if self.tabela.obter_instrucao(mnem).altera_estado:
-                    self._atualizar_zn(estado, self._ler_reg(estado, ops[0].nome), self._largura_reg(ops[0].nome))  # type: ignore[union-attr]
-
-            elif mnem == "carregar_superior":
-                val = (ops[1].valor & 0xFFFFF) << 12  # type: ignore[union-attr]
-                if val & 0x80000000:
-                    val -= 0x100000000
-                self._escrever_reg(estado, ops[0].nome, val)  # type: ignore[union-attr]
-
-            elif mnem == "carregar_contador_programa_superior":
-                imm = ops[1].valor & 0xFFFFF  # type: ignore[union-attr]
-                if imm & 0x80000:
-                    imm -= 0x100000
-                self._escrever_reg(estado, ops[0].nome, (pc_antes * 4) + (imm << 12))  # type: ignore[union-attr]
-
-            elif mnem == "copiar_bloco":
-                bc = self._ler_reg(estado, "registo_par_bc_16")
-                hl = self._ler_reg(estado, "registo_par_hl_16")
-                de = self._ler_reg(estado, "registo_par_de_16")
-                for idx_c in range(bc):
-                    b_val = self._ler_mem(estado, (hl + idx_c) & 0xFFFF, 1)
-                    self._escrever_mem(estado, (de + idx_c) & 0xFFFF, b_val, 1)
-                self._escrever_reg(estado, "registo_par_bc_16", 0)
-                self._escrever_reg(estado, "registo_par_hl_16", (hl + bc) & 0xFFFF)
-                self._escrever_reg(estado, "registo_par_de_16", (de + bc) & 0xFFFF)
-
-            elif mnem == "mover_registo":
-                val = self._ler_reg(estado, ops[1].nome)  # type: ignore[union-attr]
-                self._escrever_reg(estado, ops[0].nome, val)  # type: ignore[union-attr]
-
-            elif mnem in {"bits_para_decimal", "decimal_para_bits"}:
-                val = self._ler_reg(estado, ops[1].nome) & 0xFFFFFFFFFFFFFFFF  # type: ignore[union-attr]
-                self._escrever_reg(estado, ops[0].nome, val)  # type: ignore[union-attr]
-
-            elif mnem == "carregar_memória":
-                addr = self._resolver_endereco_operando(estado, ops[1])
-                larg_bits = self._largura_reg(ops[0].nome)  # type: ignore[union-attr]
-                val = self._ler_mem(estado, addr, max(1, larg_bits // 8))
-                self._escrever_reg(estado, ops[0].nome, val)  # type: ignore[union-attr]
-                if self.tabela.obter_instrucao(mnem).altera_estado:
-                    self._atualizar_zn(estado, val, larg_bits)
-
-            elif mnem == "carregar_octeto_sem_sinal":
-                addr = self._resolver_endereco_operando(estado, ops[1])
-                self._escrever_reg(estado, ops[0].nome, self._ler_mem(estado, addr, 1))  # type: ignore[union-attr]
-
-            elif mnem == "guardar_memória":
-                addr = self._resolver_endereco_operando(estado, ops[0])
-                larg_bits = self._largura_reg(ops[1].nome)  # type: ignore[union-attr]
-                val = self._ler_reg(estado, ops[1].nome)  # type: ignore[union-attr]
-                self._escrever_mem(estado, addr, val, max(1, larg_bits // 8))
-
-            elif mnem == "guardar_octeto":
-                addr = self._resolver_endereco_operando(estado, ops[0])
-                val = self._ler_reg(estado, ops[1].nome) & 0xFF  # type: ignore[union-attr]
-                self._escrever_mem(estado, addr, val, 1)
-
-            elif mnem in {"somar", "somar_com_transporte"}:
-                larg = self._largura_reg(ops[0].nome)  # type: ignore[union-attr]
-                a = self._ler_reg(estado, ops[0].nome)  # type: ignore[union-attr]
-                b = self._ler_valor_operando(estado, ops[1])
-                usa_carry = mnem == "somar_com_transporte" or self._id_arq == "mos6502"
-                c_in = 1 if (usa_carry and estado.bandeiras["C"]) else 0
-                res = a + b + c_in
-                mask = (1 << larg) - 1
-                # Calcula transporte sem sinal (`C`) e transbordo com sinal (`V`).
-                estado.bandeiras["C"] = res > mask
-                sa = a - (1 << larg) if (a & (1 << (larg - 1))) else a
-                sb = b - (1 << larg) if (b & (1 << (larg - 1))) else b
-                sr = (res & mask) - (1 << larg) if ((res & mask) & (1 << (larg - 1))) else (res & mask)
-                estado.bandeiras["V"] = (sa >= 0 and sb >= 0 and sr < 0) or (sa < 0 and sb < 0 and sr >= 0)
-                self._escrever_reg(estado, ops[0].nome, res)  # type: ignore[union-attr]
-                self._atualizar_zn(estado, res, larg)
-
-            elif mnem in {"subtrair", "subtrair_com_transporte"}:
-                larg = self._largura_reg(ops[0].nome)  # type: ignore[union-attr]
-                a = self._ler_reg(estado, ops[0].nome)  # type: ignore[union-attr]
-                b = self._ler_valor_operando(estado, ops[1])
-                if mnem == "subtrair_com_transporte" or self._id_arq == "mos6502":
-                    borrow = (0 if estado.bandeiras["C"] else 1) if self._carry_invertido else (1 if estado.bandeiras["C"] else 0)
-                else:
-                    borrow = 0
-                res = a - b - borrow
-                mask = (1 << larg) - 1
-                estado.bandeiras["C"] = (res >= 0) if self._carry_invertido else (res < 0)
-                sa = a - (1 << larg) if (a & (1 << (larg - 1))) else a
-                sb = b - (1 << larg) if (b & (1 << (larg - 1))) else b
-                sr = (res & mask) - (1 << larg) if ((res & mask) & (1 << (larg - 1))) else (res & mask)
-                estado.bandeiras["V"] = (sa >= 0 and sb < 0 and sr < 0) or (sa < 0 and sb >= 0 and sr >= 0)
-                self._escrever_reg(estado, ops[0].nome, res)  # type: ignore[union-attr]
-                self._atualizar_zn(estado, res, larg)
-
-            elif mnem == "comparar":
-                larg = self._largura_reg(ops[0].nome)  # type: ignore[union-attr]
-                a = self._ler_reg(estado, ops[0].nome)  # type: ignore[union-attr]
-                b = self._ler_valor_operando(estado, ops[1]) & ((1 << larg) - 1)
-                res = a - b
-                mask = (1 << larg) - 1
-                estado.bandeiras["C"] = (a >= b) if self._carry_invertido else (a < b)
-                sa = a - (1 << larg) if (a & (1 << (larg - 1))) else a
-                sb = b - (1 << larg) if (b & (1 << (larg - 1))) else b
-                sr = (res & mask) - (1 << larg) if ((res & mask) & (1 << (larg - 1))) else (res & mask)
-                estado.bandeiras["V"] = (sa >= 0 and sb < 0 and sr < 0) or (sa < 0 and sb >= 0 and sr >= 0)
-                self._atualizar_zn(estado, res, larg)
-
-            elif mnem == "definir_se_menor":
-                a_s = self._ler_reg_sinalizado(estado, ops[0].nome)  # type: ignore[union-attr]
-                b_s = self._ler_reg_sinalizado(estado, ops[1].nome)  # type: ignore[union-attr]
-                self._escrever_reg(estado, ops[0].nome, 1 if a_s < b_s else 0)  # type: ignore[union-attr]
-
-            elif mnem == "incrementar":
-                if isinstance(ops[0], OperandoRegisto):
-                    larg = self._largura_reg(ops[0].nome)
-                    res = self._ler_reg(estado, ops[0].nome) + 1
-                    self._escrever_reg(estado, ops[0].nome, res)
-                    self._atualizar_zn(estado, res, larg)
-                else:
-                    addr = self._resolver_endereco_operando(estado, ops[0])
-                    res = self._ler_mem(estado, addr, 1) + 1
-                    self._escrever_mem(estado, addr, res, 1)
-                    self._atualizar_zn(estado, res, 8)
-
-            elif mnem == "decrementar":
-                if isinstance(ops[0], OperandoRegisto):
-                    larg = self._largura_reg(ops[0].nome)
-                    res = self._ler_reg(estado, ops[0].nome) - 1
-                    self._escrever_reg(estado, ops[0].nome, res)
-                    self._atualizar_zn(estado, res, larg)
-                else:
-                    addr = self._resolver_endereco_operando(estado, ops[0])
-                    res = self._ler_mem(estado, addr, 1) - 1
-                    self._escrever_mem(estado, addr, res, 1)
-                    self._atualizar_zn(estado, res, 8)
-
-            elif mnem == "multiplicar":
-                larg = self._largura_reg(ops[0].nome)  # type: ignore[union-attr]
-                res = self._ler_reg_sinalizado(estado, ops[0].nome) * (  # type: ignore[union-attr]
-                    self._ler_reg_sinalizado(estado, ops[1].nome) if isinstance(ops[1], OperandoRegisto) else ops[1].valor  # type: ignore[union-attr]
-                )
-                self._escrever_reg(estado, ops[0].nome, res)  # type: ignore[union-attr]
-                self._atualizar_zn(estado, res, larg)
-
-            elif mnem in {"dividir", "resto_divisão"}:
-                a = self._ler_reg_sinalizado(estado, ops[0].nome)  # type: ignore[union-attr]
-                b = self._ler_reg_sinalizado(estado, ops[1].nome)  # type: ignore[union-attr]
-                if b == 0:
-                    raise ErroLusoCodigo("Divisão por zero na simulação.")
-                q = (abs(a) // abs(b)) * (-1 if (a < 0) ^ (b < 0) else 1)
-                res = q if mnem == "dividir" else (a - q * b)
-                self._escrever_reg(estado, ops[0].nome, res)  # type: ignore[union-attr]
-
-            elif mnem == "negar":
-                larg = self._largura_reg(ops[0].nome)  # type: ignore[union-attr]
-                res = -self._ler_reg_sinalizado(estado, ops[0].nome)  # type: ignore[union-attr]
-                self._escrever_reg(estado, ops[0].nome, res)  # type: ignore[union-attr]
-                self._atualizar_zn(estado, res, larg)
-
-            elif mnem == "inverter_bits":
-                larg = self._largura_reg(ops[0].nome)  # type: ignore[union-attr]
-                res = ~self._ler_reg(estado, ops[0].nome)  # type: ignore[union-attr]
-                self._escrever_reg(estado, ops[0].nome, res)  # type: ignore[union-attr]
-                self._atualizar_zn(estado, res, larg)
-
-            elif mnem in {"e_lógico", "ou_lógico", "ou_exclusivo"}:
-                larg = self._largura_reg(ops[0].nome)  # type: ignore[union-attr]
-                a = self._ler_reg(estado, ops[0].nome)  # type: ignore[union-attr]
-                b = self._ler_valor_operando(estado, ops[1])
-                res = (a & b) if mnem == "e_lógico" else ((a | b) if mnem == "ou_lógico" else (a ^ b))
-                self._escrever_reg(estado, ops[0].nome, res)  # type: ignore[union-attr]
-                self._atualizar_zn(estado, res, larg)
-
-            elif mnem in {"deslocar_esquerda", "deslocar_direita_lógico", "deslocar_direita_aritmético"}:
-                larg = self._largura_reg(ops[0].nome)  # type: ignore[union-attr]
-                cnt = self._ler_valor_operando(estado, ops[1]) if len(ops) > 1 else 1
-                if mnem == "deslocar_esquerda":
-                    res = self._ler_reg(estado, ops[0].nome) << cnt  # type: ignore[union-attr]
-                elif mnem == "deslocar_direita_lógico":
-                    res = self._ler_reg(estado, ops[0].nome) >> cnt  # type: ignore[union-attr]
-                else:
-                    res = self._ler_reg_sinalizado(estado, ops[0].nome) >> cnt  # type: ignore[union-attr]
-                self._escrever_reg(estado, ops[0].nome, res)  # type: ignore[union-attr]
-                self._atualizar_zn(estado, res, larg)
-
-            elif mnem == "empilhar":
-                sp = self._ler_reg(estado, "ponteiro_pilha") - self._passo_pilha
-                self._escrever_reg(estado, "ponteiro_pilha", sp)
-                val = self._ler_reg(estado, ops[0].nome)  # type: ignore[union-attr]
-                self._escrever_mem(estado, sp, val, max(1, self._largura_reg(ops[0].nome) // 8))  # type: ignore[union-attr]
-
-            elif mnem == "desempilhar":
-                sp = self._ler_reg(estado, "ponteiro_pilha")
-                val = self._ler_mem(estado, sp, max(1, self._largura_reg(ops[0].nome) // 8))  # type: ignore[union-attr]
-                self._escrever_reg(estado, ops[0].nome, val)  # type: ignore[union-attr]
-                self._escrever_reg(estado, "ponteiro_pilha", sp + self._passo_pilha)
-
-            elif mnem == "ler_porta_entrada_saída":
-                porta = ops[1].valor  # type: ignore[union-attr]
-                self._escrever_reg(estado, ops[0].nome, estado.portas_es.get(porta, 0) & 0xFF)  # type: ignore[union-attr]
-
-            elif mnem == "escrever_porta_entrada_saída":
-                porta = ops[0].valor  # type: ignore[union-attr]
-                estado.portas_es[porta] = self._ler_reg(estado, ops[1].nome) & 0xFF  # type: ignore[union-attr]
-
-            elif mnem == "ativar_bit_porta":
-                porta, bit = ops[0].valor, ops[1].valor  # type: ignore[union-attr]
-                estado.portas_es[porta] = estado.portas_es.get(porta, 0) | (1 << bit)
-
-            elif mnem == "limpar_bit_porta":
-                porta, bit = ops[0].valor, ops[1].valor  # type: ignore[union-attr]
-                estado.portas_es[porta] = estado.portas_es.get(porta, 0) & ~(1 << bit)
-
-            elif mnem == "saltar_se_bit_porta_ativo":
-                porta, bit = ops[0].valor, ops[1].valor  # type: ignore[union-attr]
-                if (estado.portas_es.get(porta, 0) >> bit) & 1:
-                    proximo_pc = pc_antes + 2
-
-            elif mnem == "saltar_se_bit_porta_inativo":
-                porta, bit = ops[0].valor, ops[1].valor  # type: ignore[union-attr]
-                if not ((estado.portas_es.get(porta, 0) >> bit) & 1):
-                    proximo_pc = pc_antes + 2
-
-            elif mnem == "limpar_transporte":
-                estado.bandeiras["C"] = False
-            elif mnem == "ativar_transporte":
-                estado.bandeiras["C"] = True
-            elif mnem == "ativar_interrupções":
-                estado.bandeiras["I"] = True
-            elif mnem == "desativar_interrupções":
-                estado.bandeiras["I"] = False
-
-            elif mnem in {"saltar", "saltar_relativo", "saltar_longo"}:
-                proximo_pc = etiquetas[ops[0].nome]  # type: ignore[union-attr]
-
-            elif mnem in {"chamar_rotina", "chamar_longo"}:
-                estado.pilha_chamadas.append(pc_antes + 1)
-                if self._id_arq == "x86_64":
-                    sp = self._ler_reg(estado, "ponteiro_pilha") - self._passo_pilha
-                    self._escrever_reg(estado, "ponteiro_pilha", sp)
-                    self._escrever_mem(estado, sp, pc_antes + 1, 8)
-                proximo_pc = etiquetas[ops[0].nome]  # type: ignore[union-attr]
-
-            elif mnem == "chamar_endereço":
-                alvo_pc = self._ler_reg(estado, ops[0].nome)  # type: ignore[union-attr]
-                estado.pilha_chamadas.append(pc_antes + 1)
-                if self._id_arq == "x86_64":
-                    sp = self._ler_reg(estado, "ponteiro_pilha") - self._passo_pilha
-                    self._escrever_reg(estado, "ponteiro_pilha", sp)
-                    self._escrever_mem(estado, sp, pc_antes + 1, 8)
-                elif self._id_arq == "riscv64":
-                    self._escrever_reg(estado, "registo_geral_1_64", pc_antes + 1)
-                proximo_pc = alvo_pc
-
-            elif mnem == "decrementar_e_saltar":
-                b_val = (self._ler_reg(estado, "registo_auxiliar_b_8") - 1) & 0xFF
-                self._escrever_reg(estado, "registo_auxiliar_b_8", b_val)
-                if b_val != 0:
-                    proximo_pc = etiquetas[ops[0].nome]  # type: ignore[union-attr]
-
-            elif mnem in {"retornar", "retornar_interrupção"}:
-                if not estado.pilha_chamadas:
-                    estado.parado = True
-                else:
-                    if self._id_arq == "x86_64":
-                        sp = self._ler_reg(estado, "ponteiro_pilha")
-                        self._escrever_reg(estado, "ponteiro_pilha", sp + self._passo_pilha)
-                    proximo_pc = estado.pilha_chamadas.pop()
-
-            elif mnem in {"parar_processador", "dormir_processador", "interrupção_programa"}:
-                estado.parado = True
-
-            elif mnem == "chamada_sistema":
-                if self._id_arq == "x86_64":
-                    sys_num = self._ler_reg(estado, "registo_acumulador_64")
-                    if sys_num == 9:
-                        tam_req = max(16, (self._ler_reg(estado, "registo_índice_origem_64") + 15) & ~15)
-                        limite_heap = max(0x10000, len(estado.memoria) - 65536)
-                        if heap_cursor + tam_req <= limite_heap:
-                            ptr = heap_cursor
-                            heap_cursor += tam_req
-                            self._escrever_reg(estado, "registo_acumulador_64", ptr)
-                        else:
-                            self._escrever_reg(estado, "registo_acumulador_64", (1 << 64) - 1)
-                    elif sys_num == 1:
-                        self._escrever_reg(estado, "registo_acumulador_64", self._ler_reg(estado, "registo_dados_64"))
-                    elif sys_num == 0:
-                        self._escrever_reg(estado, "registo_acumulador_64", 0)
-                    elif sys_num == 11:
-                        self._escrever_reg(estado, "registo_acumulador_64", 0)
-                    elif sys_num in {60, 231}:
-                        self._escrever_reg(estado, "registo_acumulador_64", self._ler_reg(estado, "registo_índice_destino_64"))
-                        estado.parado = True
-                    else:
-                        estado.parado = True
-                elif self._id_arq == "arm64":
-                    heap_cursor = self._executar_syscall_linux_abi(
-                        estado,
-                        heap_cursor,
-                        "registo_geral_8_64",
-                        "registo_geral_0_64",
-                        "registo_geral_1_64",
-                        "registo_geral_2_64",
-                    )
-                elif self._id_arq == "riscv64":
-                    heap_cursor = self._executar_syscall_linux_abi(
-                        estado,
-                        heap_cursor,
-                        "registo_geral_17_64",
-                        "registo_geral_10_64",
-                        "registo_geral_11_64",
-                        "registo_geral_12_64",
-                    )
-                else:
-                    estado.parado = True
-
-            elif mnem in {
-                "saltar_se_igual", "saltar_se_diferente",
-                "saltar_se_menor", "saltar_se_menor_ou_igual",
-                "saltar_se_maior", "saltar_se_maior_ou_igual",
-                "saltar_se_abaixo", "saltar_se_abaixo_ou_igual",
-                "saltar_se_acima", "saltar_se_acima_ou_igual",
-                "saltar_se_transporte", "saltar_se_sem_transporte",
-                "saltar_se_paridade", "saltar_se_sem_paridade",
-            }:
-                # Ramos condicionais com três operandos (estilo RISC-V: compara dois registos e salta para a etiqueta).
-                if len(ops) == 3:
-                    a_s = self._ler_reg_sinalizado(estado, ops[0].nome)  # type: ignore[union-attr]
-                    b_s = self._ler_reg_sinalizado(estado, ops[1].nome)  # type: ignore[union-attr]
-                    a_u = self._ler_reg(estado, ops[0].nome)  # type: ignore[union-attr]
-                    b_u = self._ler_reg(estado, ops[1].nome)  # type: ignore[union-attr]
-                    cond = (
-                        (mnem == "saltar_se_igual" and a_s == b_s)
-                        or (mnem == "saltar_se_diferente" and a_s != b_s)
-                        or (mnem == "saltar_se_menor" and a_s < b_s)
-                        or (mnem == "saltar_se_maior_ou_igual" and a_s >= b_s)
-                        or (mnem == "saltar_se_abaixo" and a_u < b_u)
-                        or (mnem == "saltar_se_acima_ou_igual" and a_u >= b_u)
-                    )
-                    alvo_etq = ops[2].nome  # type: ignore[union-attr]
-                else:
-                    z = estado.bandeiras["Z"]
-                    n = estado.bandeiras["N"]
-                    v = estado.bandeiras["V"]
-                    c = estado.bandeiras["C"]
-                    p = estado.bandeiras["P"]
-                    c_borrow = (not c) if self._carry_invertido else c
-                    cond = (
-                        (mnem == "saltar_se_igual" and z)
-                        or (mnem == "saltar_se_diferente" and not z)
-                        or (mnem == "saltar_se_menor" and (n != v))
-                        or (mnem == "saltar_se_menor_ou_igual" and (z or (n != v)))
-                        or (mnem == "saltar_se_maior" and (not z and (n == v)))
-                        or (mnem == "saltar_se_maior_ou_igual" and (n == v))
-                        or (mnem == "saltar_se_abaixo" and c_borrow)
-                        or (mnem == "saltar_se_abaixo_ou_igual" and (c_borrow or z))
-                        or (mnem == "saltar_se_acima" and (not c_borrow and not z))
-                        or (mnem == "saltar_se_acima_ou_igual" and not c_borrow)
-                        or (mnem == "saltar_se_transporte" and c)
-                        or (mnem == "saltar_se_sem_transporte" and not c)
-                        or (mnem == "saltar_se_paridade" and p)
-                        or (mnem == "saltar_se_sem_paridade" and not p)
-                    )
-                    alvo_etq = ops[0].nome  # type: ignore[union-attr]
-                if cond:
-                    proximo_pc = etiquetas[alvo_etq]
-
-            elif mnem == "nenhuma_operação":
-                pass
-
-            else:
-                raise ErroCodificacao(
-                    f"Instrução '{mnem}' não é suportada pelo simulador.",
-                    linha=inst.linha,
-                )
-
+            proximo_pc, heap_cursor = self._executar_instrucao(
+                estado,
+                inst,
+                pc_antes,
+                etiquetas,
+                heap_cursor,
+            )
             estado.pc = proximo_pc
             passos += 1
             if registar_trace:
@@ -671,7 +298,7 @@ class SimuladorNivel1:
                     PassoSimulacao(
                         passo=passos,
                         pc_antes=pc_antes,
-                        mnemonica=mnem,
+                        mnemonica=inst.mnemonica,
                         linha=inst.linha,
                         pc_depois=proximo_pc,
                     )
@@ -683,6 +310,464 @@ class SimuladorNivel1:
             parou_normalmente=estado.parado or estado.pc >= len(instrucoes),
             trace=trace,
         )
+
+    def _executar_instrucao(
+        self,
+        estado: EstadoMaquina,
+        inst: InstrucaoMontagem,
+        pc_antes: int,
+        etiquetas: dict[str, int],
+        heap_cursor: int,
+    ) -> tuple[int, int]:
+        """Executa uma única instrução e devolve ``(proximo_pc, heap_cursor)``."""
+        mnem = inst.mnemonica
+        ops = inst.operandos
+
+        if self._executar_movimentacao_memoria(estado, mnem, ops, pc_antes):
+            return pc_antes + 1, heap_cursor
+        if self._executar_aritmetica_logica(estado, mnem, ops):
+            return pc_antes + 1, heap_cursor
+
+        pc_pilha_porta = self._executar_pilha_portas_bandeiras(estado, mnem, ops, pc_antes)
+        if pc_pilha_porta is not None:
+            return pc_pilha_porta, heap_cursor
+
+        if mnem == "chamada_sistema":
+            return pc_antes + 1, self._executar_chamada_sistema(estado, heap_cursor)
+
+        pc_salto = self._executar_salto_ou_controlo(estado, mnem, ops, pc_antes, etiquetas)
+        if pc_salto is not None:
+            return pc_salto, heap_cursor
+
+        if mnem == "nenhuma_operação":
+            return pc_antes + 1, heap_cursor
+
+        raise ErroCodificacao(
+            f"Instrução '{mnem}' não é suportada pelo simulador.",
+            linha=inst.linha,
+        )
+
+    def _executar_movimentacao_memoria(
+        self,
+        estado: EstadoMaquina,
+        mnem: str,
+        ops: Sequence[Any],
+        pc_antes: int,
+    ) -> bool:
+        """Executa instruções de movimentação de registos e acessos à memória."""
+        if mnem == "mover_valor":
+            self._escrever_reg(estado, ops[0].nome, ops[1].valor)
+            if self.tabela.obter_instrucao(mnem).altera_estado:
+                self._atualizar_zn(estado, self._ler_reg(estado, ops[0].nome), self._largura_reg(ops[0].nome))
+            return True
+
+        if mnem == "carregar_superior":
+            val = (ops[1].valor & 0xFFFFF) << 12
+            if val & 0x80000000:
+                val -= 0x100000000
+            self._escrever_reg(estado, ops[0].nome, val)
+            return True
+
+        if mnem == "carregar_contador_programa_superior":
+            imm = ops[1].valor & 0xFFFFF
+            if imm & 0x80000:
+                imm -= 0x100000
+            self._escrever_reg(estado, ops[0].nome, (pc_antes * 4) + (imm << 12))
+            return True
+
+        if mnem == "copiar_bloco":
+            bc = self._ler_reg(estado, "registo_par_bc_16")
+            hl = self._ler_reg(estado, "registo_par_hl_16")
+            de = self._ler_reg(estado, "registo_par_de_16")
+            for idx_c in range(bc):
+                b_val = self._ler_mem(estado, (hl + idx_c) & 0xFFFF, 1)
+                self._escrever_mem(estado, (de + idx_c) & 0xFFFF, b_val, 1)
+            self._escrever_reg(estado, "registo_par_bc_16", 0)
+            self._escrever_reg(estado, "registo_par_hl_16", (hl + bc) & 0xFFFF)
+            self._escrever_reg(estado, "registo_par_de_16", (de + bc) & 0xFFFF)
+            return True
+
+        if mnem == "mover_registo":
+            self._escrever_reg(estado, ops[0].nome, self._ler_reg(estado, ops[1].nome))
+            return True
+
+        if mnem in {"bits_para_decimal", "decimal_para_bits"}:
+            val = self._ler_reg(estado, ops[1].nome) & 0xFFFFFFFFFFFFFFFF
+            self._escrever_reg(estado, ops[0].nome, val)
+            return True
+
+        if mnem == "carregar_memória":
+            addr = self._resolver_endereco_operando(estado, ops[1])
+            larg_bits = self._largura_reg(ops[0].nome)
+            val = self._ler_mem(estado, addr, max(1, larg_bits // 8))
+            self._escrever_reg(estado, ops[0].nome, val)
+            if self.tabela.obter_instrucao(mnem).altera_estado:
+                self._atualizar_zn(estado, val, larg_bits)
+            return True
+
+        if mnem == "carregar_octeto_sem_sinal":
+            addr = self._resolver_endereco_operando(estado, ops[1])
+            self._escrever_reg(estado, ops[0].nome, self._ler_mem(estado, addr, 1))
+            return True
+
+        if mnem == "guardar_memória":
+            addr = self._resolver_endereco_operando(estado, ops[0])
+            larg_bits = self._largura_reg(ops[1].nome)
+            val = self._ler_reg(estado, ops[1].nome)
+            self._escrever_mem(estado, addr, val, max(1, larg_bits // 8))
+            return True
+
+        if mnem == "guardar_octeto":
+            addr = self._resolver_endereco_operando(estado, ops[0])
+            val = self._ler_reg(estado, ops[1].nome) & 0xFF
+            self._escrever_mem(estado, addr, val, 1)
+            return True
+
+        return False
+
+    def _executar_aritmetica_logica(
+        self,
+        estado: EstadoMaquina,
+        mnem: str,
+        ops: Sequence[Any],
+    ) -> bool:
+        """Executa instruções aritméticas, comparações e operações lógicas/binárias."""
+        if mnem in {"somar", "somar_com_transporte"}:
+            larg = self._largura_reg(ops[0].nome)
+            a = self._ler_reg(estado, ops[0].nome)
+            b = self._ler_valor_operando(estado, ops[1])
+            usa_carry = mnem == "somar_com_transporte" or self._id_arq == "mos6502"
+            c_in = 1 if (usa_carry and estado.bandeiras["C"]) else 0
+            res = a + b + c_in
+            mask = (1 << larg) - 1
+            estado.bandeiras["C"] = res > mask
+            sa = a - (1 << larg) if (a & (1 << (larg - 1))) else a
+            sb = b - (1 << larg) if (b & (1 << (larg - 1))) else b
+            sr = (res & mask) - (1 << larg) if ((res & mask) & (1 << (larg - 1))) else (res & mask)
+            estado.bandeiras["V"] = (sa >= 0 and sb >= 0 and sr < 0) or (sa < 0 and sb < 0 and sr >= 0)
+            self._escrever_reg(estado, ops[0].nome, res)
+            self._atualizar_zn(estado, res, larg)
+            return True
+
+        if mnem in {"subtrair", "subtrair_com_transporte"}:
+            larg = self._largura_reg(ops[0].nome)
+            a = self._ler_reg(estado, ops[0].nome)
+            b = self._ler_valor_operando(estado, ops[1])
+            if mnem == "subtrair_com_transporte" or self._id_arq == "mos6502":
+                borrow = (0 if estado.bandeiras["C"] else 1) if self._carry_invertido else (1 if estado.bandeiras["C"] else 0)
+            else:
+                borrow = 0
+            res = a - b - borrow
+            mask = (1 << larg) - 1
+            estado.bandeiras["C"] = (res >= 0) if self._carry_invertido else (res < 0)
+            sa = a - (1 << larg) if (a & (1 << (larg - 1))) else a
+            sb = b - (1 << larg) if (b & (1 << (larg - 1))) else b
+            sr = (res & mask) - (1 << larg) if ((res & mask) & (1 << (larg - 1))) else (res & mask)
+            estado.bandeiras["V"] = (sa >= 0 and sb < 0 and sr < 0) or (sa < 0 and sb >= 0 and sr >= 0)
+            self._escrever_reg(estado, ops[0].nome, res)
+            self._atualizar_zn(estado, res, larg)
+            return True
+
+        if mnem == "comparar":
+            larg = self._largura_reg(ops[0].nome)
+            a = self._ler_reg(estado, ops[0].nome)
+            b = self._ler_valor_operando(estado, ops[1]) & ((1 << larg) - 1)
+            res = a - b
+            mask = (1 << larg) - 1
+            estado.bandeiras["C"] = (a >= b) if self._carry_invertido else (a < b)
+            sa = a - (1 << larg) if (a & (1 << (larg - 1))) else a
+            sb = b - (1 << larg) if (b & (1 << (larg - 1))) else b
+            sr = (res & mask) - (1 << larg) if ((res & mask) & (1 << (larg - 1))) else (res & mask)
+            estado.bandeiras["V"] = (sa >= 0 and sb < 0 and sr < 0) or (sa < 0 and sb >= 0 and sr >= 0)
+            self._atualizar_zn(estado, res, larg)
+            return True
+
+        if mnem == "definir_se_menor":
+            a_s = self._ler_reg_sinalizado(estado, ops[0].nome)
+            b_s = self._ler_reg_sinalizado(estado, ops[1].nome)
+            self._escrever_reg(estado, ops[0].nome, 1 if a_s < b_s else 0)
+            return True
+
+        if mnem in {"incrementar", "decrementar"}:
+            delta = 1 if mnem == "incrementar" else -1
+            if isinstance(ops[0], OperandoRegisto):
+                larg = self._largura_reg(ops[0].nome)
+                res = self._ler_reg(estado, ops[0].nome) + delta
+                self._escrever_reg(estado, ops[0].nome, res)
+                self._atualizar_zn(estado, res, larg)
+            else:
+                addr = self._resolver_endereco_operando(estado, ops[0])
+                res = self._ler_mem(estado, addr, 1) + delta
+                self._escrever_mem(estado, addr, res, 1)
+                self._atualizar_zn(estado, res, 8)
+            return True
+
+        if mnem == "multiplicar":
+            larg = self._largura_reg(ops[0].nome)
+            fator = self._ler_reg_sinalizado(estado, ops[1].nome) if isinstance(ops[1], OperandoRegisto) else ops[1].valor
+            res = self._ler_reg_sinalizado(estado, ops[0].nome) * fator
+            self._escrever_reg(estado, ops[0].nome, res)
+            self._atualizar_zn(estado, res, larg)
+            return True
+
+        if mnem in {"dividir", "resto_divisão"}:
+            a = self._ler_reg_sinalizado(estado, ops[0].nome)
+            b = self._ler_reg_sinalizado(estado, ops[1].nome)
+            if b == 0:
+                raise ErroLusoCodigo("Divisão por zero na simulação.")
+            q = (abs(a) // abs(b)) * (-1 if (a < 0) ^ (b < 0) else 1)
+            res = q if mnem == "dividir" else (a - q * b)
+            self._escrever_reg(estado, ops[0].nome, res)
+            return True
+
+        if mnem == "negar":
+            larg = self._largura_reg(ops[0].nome)
+            res = -self._ler_reg_sinalizado(estado, ops[0].nome)
+            self._escrever_reg(estado, ops[0].nome, res)
+            self._atualizar_zn(estado, res, larg)
+            return True
+
+        if mnem == "inverter_bits":
+            larg = self._largura_reg(ops[0].nome)
+            res = ~self._ler_reg(estado, ops[0].nome)
+            self._escrever_reg(estado, ops[0].nome, res)
+            self._atualizar_zn(estado, res, larg)
+            return True
+
+        if mnem in {"e_lógico", "ou_lógico", "ou_exclusivo"}:
+            larg = self._largura_reg(ops[0].nome)
+            a = self._ler_reg(estado, ops[0].nome)
+            b = self._ler_valor_operando(estado, ops[1])
+            res = (a & b) if mnem == "e_lógico" else ((a | b) if mnem == "ou_lógico" else (a ^ b))
+            self._escrever_reg(estado, ops[0].nome, res)
+            self._atualizar_zn(estado, res, larg)
+            return True
+
+        if mnem in {"deslocar_esquerda", "deslocar_direita_lógico", "deslocar_direita_aritmético"}:
+            larg = self._largura_reg(ops[0].nome)
+            cnt = self._ler_valor_operando(estado, ops[1]) if len(ops) > 1 else 1
+            if mnem == "deslocar_esquerda":
+                res = self._ler_reg(estado, ops[0].nome) << cnt
+            elif mnem == "deslocar_direita_lógico":
+                res = self._ler_reg(estado, ops[0].nome) >> cnt
+            else:
+                res = self._ler_reg_sinalizado(estado, ops[0].nome) >> cnt
+            self._escrever_reg(estado, ops[0].nome, res)
+            self._atualizar_zn(estado, res, larg)
+            return True
+
+        return False
+
+    def _executar_pilha_portas_bandeiras(
+        self,
+        estado: EstadoMaquina,
+        mnem: str,
+        ops: Sequence[Any],
+        pc_antes: int,
+    ) -> int | None:
+        """Executa instruções de pilha, portas de entrada/saída e bandeiras de estado."""
+        if mnem == "empilhar":
+            sp = self._ler_reg(estado, "ponteiro_pilha") - self._passo_pilha
+            self._escrever_reg(estado, "ponteiro_pilha", sp)
+            val = self._ler_reg(estado, ops[0].nome)
+            self._escrever_mem(estado, sp, val, max(1, self._largura_reg(ops[0].nome) // 8))
+            return pc_antes + 1
+
+        if mnem == "desempilhar":
+            sp = self._ler_reg(estado, "ponteiro_pilha")
+            val = self._ler_mem(estado, sp, max(1, self._largura_reg(ops[0].nome) // 8))
+            self._escrever_reg(estado, ops[0].nome, val)
+            self._escrever_reg(estado, "ponteiro_pilha", sp + self._passo_pilha)
+            return pc_antes + 1
+
+        if mnem == "ler_porta_entrada_saída":
+            porta = ops[1].valor
+            self._escrever_reg(estado, ops[0].nome, estado.portas_es.get(porta, 0) & 0xFF)
+            return pc_antes + 1
+
+        if mnem == "escrever_porta_entrada_saída":
+            porta = ops[0].valor
+            estado.portas_es[porta] = self._ler_reg(estado, ops[1].nome) & 0xFF
+            return pc_antes + 1
+
+        if mnem == "ativar_bit_porta":
+            porta, bit = ops[0].valor, ops[1].valor
+            estado.portas_es[porta] = estado.portas_es.get(porta, 0) | (1 << bit)
+            return pc_antes + 1
+
+        if mnem == "limpar_bit_porta":
+            porta, bit = ops[0].valor, ops[1].valor
+            estado.portas_es[porta] = estado.portas_es.get(porta, 0) & ~(1 << bit)
+            return pc_antes + 1
+
+        if mnem == "saltar_se_bit_porta_ativo":
+            porta, bit = ops[0].valor, ops[1].valor
+            return (pc_antes + 2) if ((estado.portas_es.get(porta, 0) >> bit) & 1) else (pc_antes + 1)
+
+        if mnem == "saltar_se_bit_porta_inativo":
+            porta, bit = ops[0].valor, ops[1].valor
+            return (pc_antes + 2) if not ((estado.portas_es.get(porta, 0) >> bit) & 1) else (pc_antes + 1)
+
+        if mnem == "limpar_transporte":
+            estado.bandeiras["C"] = False
+            return pc_antes + 1
+        if mnem == "ativar_transporte":
+            estado.bandeiras["C"] = True
+            return pc_antes + 1
+        if mnem == "ativar_interrupções":
+            estado.bandeiras["I"] = True
+            return pc_antes + 1
+        if mnem == "desativar_interrupções":
+            estado.bandeiras["I"] = False
+            return pc_antes + 1
+
+        return None
+
+    def _executar_chamada_sistema(self, estado: EstadoMaquina, heap_cursor: int) -> int:
+        """Executa chamadas ao sistema operativo na convenção da arquitetura ativa."""
+        if self._id_arq == "x86_64":
+            sys_num = self._ler_reg(estado, "registo_acumulador_64")
+            if sys_num == 9:
+                tam_req = max(16, (self._ler_reg(estado, "registo_índice_origem_64") + 15) & ~15)
+                limite_heap = max(0x10000, len(estado.memoria) - 65536)
+                if heap_cursor + tam_req <= limite_heap:
+                    ptr = heap_cursor
+                    heap_cursor += tam_req
+                    self._escrever_reg(estado, "registo_acumulador_64", ptr)
+                else:
+                    self._escrever_reg(estado, "registo_acumulador_64", (1 << 64) - 1)
+            elif sys_num == 1:
+                self._escrever_reg(estado, "registo_acumulador_64", self._ler_reg(estado, "registo_dados_64"))
+            elif sys_num in {0, 11}:
+                self._escrever_reg(estado, "registo_acumulador_64", 0)
+            elif sys_num in {60, 231}:
+                self._escrever_reg(estado, "registo_acumulador_64", self._ler_reg(estado, "registo_índice_destino_64"))
+                estado.parado = True
+            else:
+                estado.parado = True
+            return heap_cursor
+
+        if self._id_arq == "arm64":
+            return self._executar_syscall_linux_abi(
+                estado,
+                heap_cursor,
+                "registo_geral_8_64",
+                "registo_geral_0_64",
+                "registo_geral_1_64",
+                "registo_geral_2_64",
+            )
+        if self._id_arq == "riscv64":
+            return self._executar_syscall_linux_abi(
+                estado,
+                heap_cursor,
+                "registo_geral_17_64",
+                "registo_geral_10_64",
+                "registo_geral_11_64",
+                "registo_geral_12_64",
+            )
+
+        estado.parado = True
+        return heap_cursor
+
+    def _executar_salto_ou_controlo(
+        self,
+        estado: EstadoMaquina,
+        mnem: str,
+        ops: Sequence[Any],
+        pc_antes: int,
+        etiquetas: dict[str, int],
+    ) -> int | None:
+        """Executa saltos, chamadas de rotina, retornos e paragem do processador."""
+        if mnem in {"saltar", "saltar_relativo", "saltar_longo"}:
+            return etiquetas[ops[0].nome]
+
+        if mnem in {"chamar_rotina", "chamar_longo"}:
+            estado.pilha_chamadas.append(pc_antes + 1)
+            if self._id_arq == "x86_64":
+                sp = self._ler_reg(estado, "ponteiro_pilha") - self._passo_pilha
+                self._escrever_reg(estado, "ponteiro_pilha", sp)
+                self._escrever_mem(estado, sp, pc_antes + 1, 8)
+            return etiquetas[ops[0].nome]
+
+        if mnem == "chamar_endereço":
+            alvo_pc = self._ler_reg(estado, ops[0].nome)
+            estado.pilha_chamadas.append(pc_antes + 1)
+            if self._id_arq == "x86_64":
+                sp = self._ler_reg(estado, "ponteiro_pilha") - self._passo_pilha
+                self._escrever_reg(estado, "ponteiro_pilha", sp)
+                self._escrever_mem(estado, sp, pc_antes + 1, 8)
+            elif self._id_arq == "riscv64":
+                self._escrever_reg(estado, "registo_geral_1_64", pc_antes + 1)
+            return alvo_pc
+
+        if mnem == "decrementar_e_saltar":
+            b_val = (self._ler_reg(estado, "registo_auxiliar_b_8") - 1) & 0xFF
+            self._escrever_reg(estado, "registo_auxiliar_b_8", b_val)
+            return etiquetas[ops[0].nome] if b_val != 0 else (pc_antes + 1)
+
+        if mnem in {"retornar", "retornar_interrupção"}:
+            if not estado.pilha_chamadas:
+                estado.parado = True
+                return pc_antes + 1
+            if self._id_arq == "x86_64":
+                sp = self._ler_reg(estado, "ponteiro_pilha")
+                self._escrever_reg(estado, "ponteiro_pilha", sp + self._passo_pilha)
+            return estado.pilha_chamadas.pop()
+
+        if mnem in {"parar_processador", "dormir_processador", "interrupção_programa"}:
+            estado.parado = True
+            return pc_antes + 1
+
+        if mnem in {
+            "saltar_se_igual", "saltar_se_diferente",
+            "saltar_se_menor", "saltar_se_menor_ou_igual",
+            "saltar_se_maior", "saltar_se_maior_ou_igual",
+            "saltar_se_abaixo", "saltar_se_abaixo_ou_igual",
+            "saltar_se_acima", "saltar_se_acima_ou_igual",
+            "saltar_se_transporte", "saltar_se_sem_transporte",
+            "saltar_se_paridade", "saltar_se_sem_paridade",
+        }:
+            if len(ops) == 3:
+                a_s = self._ler_reg_sinalizado(estado, ops[0].nome)
+                b_s = self._ler_reg_sinalizado(estado, ops[1].nome)
+                a_u = self._ler_reg(estado, ops[0].nome)
+                b_u = self._ler_reg(estado, ops[1].nome)
+                cond = (
+                    (mnem == "saltar_se_igual" and a_s == b_s)
+                    or (mnem == "saltar_se_diferente" and a_s != b_s)
+                    or (mnem == "saltar_se_menor" and a_s < b_s)
+                    or (mnem == "saltar_se_maior_ou_igual" and a_s >= b_s)
+                    or (mnem == "saltar_se_abaixo" and a_u < b_u)
+                    or (mnem == "saltar_se_acima_ou_igual" and a_u >= b_u)
+                )
+                alvo_etq = ops[2].nome
+            else:
+                z = estado.bandeiras["Z"]
+                n = estado.bandeiras["N"]
+                v = estado.bandeiras["V"]
+                c = estado.bandeiras["C"]
+                p = estado.bandeiras["P"]
+                c_borrow = (not c) if self._carry_invertido else c
+                cond = (
+                    (mnem == "saltar_se_igual" and z)
+                    or (mnem == "saltar_se_diferente" and not z)
+                    or (mnem == "saltar_se_menor" and (n != v))
+                    or (mnem == "saltar_se_menor_ou_igual" and (z or (n != v)))
+                    or (mnem == "saltar_se_maior" and (not z and (n == v)))
+                    or (mnem == "saltar_se_maior_ou_igual" and (n == v))
+                    or (mnem == "saltar_se_abaixo" and c_borrow)
+                    or (mnem == "saltar_se_abaixo_ou_igual" and (c_borrow or z))
+                    or (mnem == "saltar_se_acima" and (not c_borrow and not z))
+                    or (mnem == "saltar_se_acima_ou_igual" and not c_borrow)
+                    or (mnem == "saltar_se_transporte" and c)
+                    or (mnem == "saltar_se_sem_transporte" and not c)
+                    or (mnem == "saltar_se_paridade" and p)
+                    or (mnem == "saltar_se_sem_paridade" and not p)
+                )
+                alvo_etq = ops[0].nome
+            return etiquetas[alvo_etq] if cond else (pc_antes + 1)
+
+        return None
 
 
 def simular_codigo_nivel1(

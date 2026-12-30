@@ -20,11 +20,12 @@ com uma sintaxe única em português controlado (sem opções iniciadas por ``-`
 from __future__ import annotations
 
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
 from lusocodigo.ferramentas.analisador_comandos import (
+    ComandoCLI,
     _NOMES_PUBLICOS_FORMATOS,
     _formatar_ajuda_geral,
     analisar_argumentos_cli,
@@ -401,6 +402,425 @@ def _resolver_tabela_e_perfil_cli(
     return _carregar_alvo(alvo_efetivo, extensoes), None, cabecalho
 
 
+def _comando_compilar(
+    args: ComandoCLI,
+    caminho: Path,
+    contexto: list[str | None],
+) -> int:
+    """Executa o subcomando ``compilar`` para o ficheiro indicado."""
+    if caminho.suffix.lower() != ".luso":
+        raise ErroLusoCodigo(
+            f"Extensão de ficheiro inválida '{caminho.suffix}'. "
+            "Os ficheiros LusoCódigo devem usar a extensão '.luso'."
+        )
+    codigo = caminho.read_text(encoding="utf-8")
+    contexto[0] = codigo
+    tabela, perfil, cabecalho = _resolver_tabela_e_perfil_cli(
+        args.alvo, args.modelo, args.extensao, codigo=codigo
+    )
+    nivel_arg = str(args.nivel)
+    if nivel_arg == "auto":
+        if cabecalho.nivel in {"0.1", "0.2", "0.3", "0.4"}:
+            nivel_exib = cabecalho.nivel
+            nivel = 1
+        else:
+            nivel = detetar_nivel_codigo(codigo)
+            nivel_exib = str(nivel)
+    elif nivel_arg in {"0.1", "0.2", "0.3", "0.4"}:
+        nivel_exib = nivel_arg
+        nivel = 1
+    else:
+        nivel = int(nivel_arg)
+        nivel_exib = str(nivel)
+
+    formato = args.formato or _formato_padrao_para_alvo(tabela)
+    if formato in {"web", "wasm", "apk"}:
+        if nivel == 1:
+            raise ErroLusoCodigo(
+                "Os formatos 'executavel_web', 'executavel_android' e 'modulo_web' compilam programas de Nível 2 ou Nível 3."
+            )
+        from lusocodigo.nucleo.nivel2.gerador_wasm import compilar_programa_n2_para_wasm
+        from lusocodigo.nucleo.nivel2.sintatico_n2 import analisar_nivel2
+        from lusocodigo.nucleo.nivel3.tradutor_n3 import traduzir_nivel3_para_nivel2
+
+        codigo_n2 = (
+            traduzir_nivel3_para_nivel2(
+                codigo,
+                alvo_so="web",
+                diretorio_base=caminho.parent,
+                emitir_arranque=not args.biblioteca,
+            )
+            if nivel == 3
+            else codigo
+        )
+        prog_n2 = analisar_nivel2(codigo_n2)
+        wasm_bytes = compilar_programa_n2_para_wasm(prog_n2)
+        saida = args.saida or caminho.with_suffix(_extensao_para_formato(formato))
+        titulo_app = caminho.stem.replace("_", " ").title()
+        if formato == "web":
+            gravar_executavel_web(wasm_bytes, saida, titulo=titulo_app)
+        elif formato == "apk":
+            gravar_executavel_android(wasm_bytes, saida, titulo=titulo_app)
+        else:
+            gravar_modulo_web(wasm_bytes, saida)
+        nome_fmt = _NOMES_PUBLICOS_FORMATOS.get(formato, formato)
+        print(f"Compilado (Nível {nivel_exib}, wasm32, {nome_fmt}): {saida}")
+        return 0
+
+    alvo_so = _resolver_alvo_so(tabela, formato)
+
+    if nivel == 1:
+        codigo_mont = (
+            f".nível {nivel_exib}\n{codigo}"
+            if nivel_arg in {"0.1", "0.2", "0.3", "0.4"} and cabecalho.nivel is None
+            else codigo
+        )
+        resultado = montar_codigo_fonte(codigo_mont, tabela, perfil=perfil)
+    elif nivel == 2:
+        resultado = compilar_ficheiro_nivel2(
+            caminho,
+            tabela,
+            alvo_so=alvo_so,
+            emitir_arranque=not args.biblioteca,
+            otimizar=not args.sem_otimizacao,
+        )
+    else:
+        resultado = compilar_ficheiro_nivel3(
+            caminho,
+            tabela,
+            alvo_so=alvo_so,
+            emitir_arranque=not args.biblioteca,
+            otimizar=not args.sem_otimizacao,
+        )
+
+    saida = args.saida or caminho.with_suffix(_extensao_para_formato(formato))
+    if formato == "pe":
+        gravar_pe_executavel(resultado, saida, ponto_entrada_simbolo=args.entrada)
+    elif formato == "elf":
+        gravar_elf64_executavel(resultado, saida, ponto_entrada_simbolo=args.entrada)
+    elif formato == "obj":
+        gravar_elf64_objeto(resultado, saida)
+    elif formato == "coff":
+        gravar_coff64_objeto(resultado, saida)
+    elif formato == "macho":
+        gravar_macho64_executavel(resultado, saida, ponto_entrada_simbolo=args.entrada)
+    elif formato == "macho-obj":
+        gravar_macho64_objeto(resultado, saida)
+    elif formato == "bin":
+        gravar_binario_puro(resultado, saida)
+    elif formato == "hex":
+        gravar_intel_hex(resultado, saida)
+
+    nome_fmt = _NOMES_PUBLICOS_FORMATOS.get(formato, formato)
+    print(f"Compilado (Nível {nivel_exib}, {tabela.metadados.identificador}, {nome_fmt}): {saida}")
+    return 0
+
+
+def _comando_traduzir(
+    args: ComandoCLI,
+    caminho: Path,
+    contexto: list[str | None],
+) -> int:
+    """Executa o subcomando ``traduzir`` entre níveis ou com montagem clássica em inglês."""
+    para_efetivo = args.para or ("0.3" if args.de_ingles else "2")
+    if not args.de_ingles and caminho.suffix.lower() != ".luso":
+        raise ErroLusoCodigo(
+            f"Extensão inválida '{caminho.suffix}'. Use ficheiros '.luso' (ou indique 'de ingles')."
+        )
+    codigo_orig = caminho.read_text(encoding="utf-8")
+    contexto[0] = codigo_orig
+
+    if args.de_ingles:
+        tabela, perfil, _ = _resolver_tabela_e_perfil_cli(
+            args.alvo, args.modelo, args.extensao
+        )
+        modelo_efetivo = args.modelo or (perfil.modelo if perfil is not None else None)
+        if para_efetivo in {"0.3", "0.4"}:
+            codigo_convertido = importar_assembly_classico(
+                codigo_orig,
+                tabela=tabela,
+                modelo=modelo_efetivo,
+                nivel_destino=para_efetivo,
+                usar_preposicoes=args.preposicoes,
+            )
+        else:
+            codigo_03 = importar_assembly_classico(
+                codigo_orig,
+                tabela=tabela,
+                modelo=modelo_efetivo,
+                nivel_destino="0.3",
+            )
+            codigo_convertido = converter_para_nivel(
+                codigo_03,
+                nivel_destino=para_efetivo,
+                tabela=tabela,
+                modelo=modelo_efetivo,
+                visual=args.visual,
+                usar_preposicoes=args.preposicoes,
+                diretorio_base=caminho.parent,
+            )
+    else:
+        tabela, perfil, cabecalho = _resolver_tabela_e_perfil_cli(
+            args.alvo, args.modelo, args.extensao, codigo=codigo_orig
+        )
+        modelo_efetivo = args.modelo or (perfil.modelo if perfil is not None else cabecalho.modelo)
+        codigo_convertido = converter_para_nivel(
+            codigo_orig,
+            nivel_destino=para_efetivo,
+            tabela=tabela,
+            modelo=modelo_efetivo,
+            visual=args.visual,
+            usar_preposicoes=args.preposicoes,
+            diretorio_base=caminho.parent,
+        )
+    if args.saida is not None:
+        args.saida.parent.mkdir(parents=True, exist_ok=True)
+        args.saida.write_text(codigo_convertido, encoding="utf-8")
+        rotulo_dest = "inglês clássico" if para_efetivo == "ingles" else f"Nível {para_efetivo}"
+        print(f"Traduzido para {rotulo_dest}: {args.saida}")
+    else:
+        print(codigo_convertido, end="")
+    return 0
+
+
+def _comando_verificar(
+    args: ComandoCLI,
+    caminho: Path,
+    contexto: list[str | None],
+) -> int:
+    """Executa o subcomando ``verificar`` (ortografia, semântica, perfil ou referência)."""
+    vocab = VocabularioLusoCodigo()
+    codigo = caminho.read_text(encoding="utf-8")
+    contexto[0] = codigo
+    tabela, perfil, cabecalho_ver = _resolver_tabela_e_perfil_cli(
+        args.alvo, args.modelo, args.extensao, codigo=codigo
+    )
+    id_alvo = tabela.metadados.identificador
+    modelo_efetivo = args.modelo or (perfil.modelo if perfil is not None else cabecalho_ver.modelo)
+
+    if args.contra is not None:
+        if not args.contra.is_file():
+            raise ErroLusoCodigo(f"Ficheiro de referência não encontrado: {args.contra}")
+        codigo_ref = args.contra.read_text(encoding="utf-8")
+        iguais, mensagem = comparar_com_referencia(
+            codigo,
+            codigo_ref,
+            tabela=tabela,
+            modelo=modelo_efetivo,
+            diretorio_base=caminho.parent,
+            diretorio_ref=args.contra.parent,
+        )
+        if iguais:
+            print(mensagem)
+            return 0
+        print(mensagem, file=sys.stderr)
+        return 1
+
+    nivel_ver = cabecalho_ver.nivel if args.nivel == "auto" else args.nivel
+    if nivel_ver in {"0.1", "0.2"}:
+        verificar_contra_nivel03(
+            codigo,
+            tabela=tabela,
+            modelo=modelo_efetivo,
+            diretorio_base=caminho.parent,
+        )
+        modelo_txt = f", modelo '{modelo_efetivo}'" if modelo_efetivo else ""
+        print(
+            f"Sem erros (Nível {nivel_ver} verificado contra Nível 0.3 em {id_alvo}{modelo_txt}): {caminho}"
+        )
+        return 0
+
+    if args.extensao or perfil is not None:
+        vocab.tabelas[id_alvo] = tabela
+        for mnem, def_inst in tabela.instrucoes.items():
+            vocab._registar(mnem, "instrucao", def_inst.descricao)
+        for reg_esp, def_reg in tabela.registos_especificos.items():
+            vocab._registar(reg_esp, "registo", def_reg.descricao or "")
+    diags = vocab.analisar_documento(
+        codigo,
+        nivel=args.nivel,
+        identificador_alvo=id_alvo,
+        diretorio_base=caminho.parent,
+        perfil=perfil,
+    )
+    if not diags:
+        print(f"Sem erros: {caminho}")
+        return 0
+    for d in diags:
+        print(f"{caminho}:{d.linha + 1}:{d.col_inicio + 1}: {d.mensagem}", file=sys.stderr)
+    return 1
+
+
+def _comando_corrigir(
+    args: ComandoCLI,
+    caminho: Path,
+    _contexto: list[str | None],
+) -> int:
+    """Executa o subcomando ``corrigir`` para acentuação em ficheiros ``.luso``."""
+    vocab = VocabularioLusoCodigo()
+    original = caminho.read_text(encoding="utf-8")
+    corrigido = vocab.corrigir_texto_completo(original)
+    if args.aplicar:
+        caminho.write_text(corrigido, encoding="utf-8")
+        print(f"Acentuação corrigida em: {caminho}")
+    else:
+        print(corrigido, end="")
+    return 0
+
+
+def _comando_inspecionar(
+    args: ComandoCLI,
+    caminho: Path,
+    contexto: list[str | None],
+) -> int:
+    """Executa o subcomando ``inspecionar`` (visão descendente por camadas)."""
+    codigo = caminho.read_text(encoding="utf-8")
+    contexto[0] = codigo
+    tabela, _, cabecalho = _resolver_tabela_e_perfil_cli(
+        args.alvo, args.modelo, args.extensao, codigo=codigo
+    )
+    codigo_insp = (
+        f".modelo {args.modelo}\n{codigo}"
+        if args.modelo and cabecalho.modelo is None and (args.nivel in {"0.3", "0.4"} or cabecalho.nivel in {"0.3", "0.4"})
+        else codigo
+    )
+    relatorio = inspecionar_descendente(
+        codigo_insp,
+        tabela,
+        nivel=args.nivel,
+        diretorio_base=caminho.parent,
+        binario_visual=args.visual,
+    )
+    print(relatorio, end="")
+    return 0
+
+
+def _comando_simular(
+    args: ComandoCLI,
+    caminho: Path,
+    contexto: list[str | None],
+) -> int:
+    """Executa o subcomando ``simular`` passo a passo nos Níveis 0.3/0.4/1, 2 ou 3."""
+    codigo_orig = caminho.read_text(encoding="utf-8")
+    contexto[0] = codigo_orig
+    tabela, _, cabecalho = _resolver_tabela_e_perfil_cli(
+        args.alvo, args.modelo, args.extensao, codigo=codigo_orig
+    )
+    nivel_arg = str(args.nivel)
+    if nivel_arg == "auto":
+        if cabecalho.nivel in {"0.1", "0.2"}:
+            raise ErroLusoCodigo(
+                f"Simulação passo-a-passo não suportada diretamente para o Nível {cabecalho.nivel}."
+            )
+        nivel = detetar_nivel_codigo(codigo_orig)
+    elif nivel_arg in {"0.1", "0.2"}:
+        raise ErroLusoCodigo(
+            f"Simulação passo-a-passo não suportada diretamente para o Nível {nivel_arg}."
+        )
+    elif nivel_arg in {"0.3", "0.4"}:
+        nivel = 1
+    else:
+        nivel = int(nivel_arg)
+
+    if nivel == 1:
+        codigo_sim = codigo_orig
+        if nivel_arg in {"0.3", "0.4"} and cabecalho.nivel is None:
+            codigo_sim = f".nível {nivel_arg}\n{codigo_sim}"
+        if args.modelo and cabecalho.modelo is None and (nivel_arg in {"0.3", "0.4"} or cabecalho.nivel in {"0.3", "0.4"}):
+            codigo_sim = f".modelo {args.modelo}\n{codigo_sim}"
+        res_sim = simular_codigo_nivel1(codigo_sim, tabela, passos_max=args.passos_max)
+    elif nivel == 2:
+        res_sim = simular_codigo_nivel2(
+            codigo_orig,
+            tabela,
+            passos_max=args.passos_max,
+            diretorio_base=caminho.parent,
+        )
+    else:
+        res_sim = simular_codigo_nivel3(
+            codigo_orig,
+            tabela,
+            passos_max=args.passos_max,
+            diretorio_base=caminho.parent,
+        )
+    acc_nome = tabela.registos_universais.get("acumulador")
+    acc_val = res_sim.estado.registos.get(acc_nome, 0) if acc_nome else 0
+    print(
+        f"Simulação ({tabela.metadados.identificador}): "
+        f"{res_sim.passos_executados} passo(s), acumulador={acc_val}, "
+        f"normal={res_sim.parou_normalmente}"
+    )
+    if args.rastreio:
+        passos_rastreio: Sequence[Any] = getattr(
+            res_sim, "rastreio", getattr(res_sim, "trace", ())
+        )
+        for p in passos_rastreio:
+            print(f"  #{p.passo:04d} PC={p.pc_antes}->{p.pc_depois} {p.mnemonica}")
+    return 0
+
+
+def _comando_desmontar(
+    args: ComandoCLI,
+    caminho: Path,
+    _contexto: list[str | None],
+) -> int:
+    """Executa o subcomando ``desmontar`` para raio-x binário ou reconstrução de nível."""
+    base = int(str(args.base), 0)
+    dados_bin = caminho.read_bytes()
+    imagem = ler_imagem_binaria(dados_bin, endereco_base_padrao=base)
+    alvo_efetivo = args.alvo or imagem.arquitetura_inferida
+    tabela, perfil, _ = _resolver_tabela_e_perfil_cli(alvo_efetivo, args.modelo, args.extensao)
+    modelo_efetivo = args.modelo or (perfil.modelo if perfil is not None else None)
+
+    nivel_desm = args.para or "raiox"
+    if nivel_desm == "raiox":
+        if imagem.regioes_executaveis:
+            reg0 = imagem.regioes_executaveis[0]
+            relatorio = inspecionar_ascendente(
+                reg0.dados,
+                tabela,
+                endereco_base=reg0.endereco_virtual,
+                simbolos=imagem.simbolos or None,
+                incluir_mapa_bits=args.largura_bits,
+            )
+        else:
+            relatorio = inspecionar_ascendente(
+                dados_bin,
+                tabela,
+                endereco_base=base,
+                incluir_mapa_bits=args.largura_bits,
+            )
+        saida_txt = relatorio
+    else:
+        saida_txt = formatar_imagem_desmontada(
+            imagem,
+            tabela,
+            nivel_saida=nivel_desm,
+            modelo=modelo_efetivo,
+            usar_preposicoes=args.preposicoes,
+        )
+
+    if args.saida is not None:
+        args.saida.parent.mkdir(parents=True, exist_ok=True)
+        args.saida.write_text(saida_txt, encoding="utf-8")
+        formato_pub = _NOMES_PUBLICOS_FORMATOS.get(imagem.formato, imagem.formato)
+        print(f"Desmontado ({formato_pub}, {nivel_desm}): {args.saida}")
+    else:
+        print(saida_txt, end="")
+    return 0
+
+
+_DESPACHANTES_COMANDO: dict[str, Callable[[ComandoCLI, Path, list[str | None]], int]] = {
+    "compilar": _comando_compilar,
+    "traduzir": _comando_traduzir,
+    "verificar": _comando_verificar,
+    "corrigir": _comando_corrigir,
+    "inspecionar": _comando_inspecionar,
+    "simular": _comando_simular,
+    "desmontar": _comando_desmontar,
+}
+
+
 def executar_cli(argv: Sequence[str] | None = None) -> int:
     """Executa a interface de linha de comandos e devolve o código de saída (`0` indica sucesso)."""
     configurar_terminal_utf8()
@@ -411,7 +831,6 @@ def executar_cli(argv: Sequence[str] | None = None) -> int:
         print(f"Erro LusoCódigo: {erro}", file=sys.stderr)
         return 1
 
-    # Subcomandos que não recebem um ficheiro de entrada diretamente.
     if args.subcomando == "ajuda_comandos":
         print(_formatar_ajuda_geral(), end="")
         return 0
@@ -445,7 +864,6 @@ def executar_cli(argv: Sequence[str] | None = None) -> int:
             print(f"Erro LusoCódigo: {erro}", file=sys.stderr)
             return 1
 
-    # Subcomandos baseados num ficheiro fonte ou binário de entrada.
     if args.ficheiro is None:
         print("Erro: caminho de ficheiro em falta.", file=sys.stderr)
         return 1
@@ -454,379 +872,15 @@ def executar_cli(argv: Sequence[str] | None = None) -> int:
         print(f"Erro: ficheiro não encontrado: {caminho}", file=sys.stderr)
         return 1
 
-    codigo_contexto: str | None = None
+    contexto: list[str | None] = [None]
     try:
-        if args.subcomando == "compilar":
-            if caminho.suffix.lower() != ".luso":
-                raise ErroLusoCodigo(
-                    f"Extensão de ficheiro inválida '{caminho.suffix}'. "
-                    "Os ficheiros LusoCódigo devem usar a extensão '.luso'."
-                )
-            codigo = caminho.read_text(encoding="utf-8")
-            codigo_contexto = codigo
-            tabela, perfil, cabecalho = _resolver_tabela_e_perfil_cli(
-                args.alvo, args.modelo, args.extensao, codigo=codigo
-            )
-            nivel_arg = str(args.nivel)
-            if nivel_arg == "auto":
-                if cabecalho.nivel in {"0.1", "0.2", "0.3", "0.4"}:
-                    nivel_exib = cabecalho.nivel
-                    nivel = 1
-                else:
-                    nivel = detetar_nivel_codigo(codigo)
-                    nivel_exib = str(nivel)
-            elif nivel_arg in {"0.1", "0.2", "0.3", "0.4"}:
-                nivel_exib = nivel_arg
-                nivel = 1
-            else:
-                nivel = int(nivel_arg)
-                nivel_exib = str(nivel)
-
-            formato = args.formato or _formato_padrao_para_alvo(tabela)
-            if formato in {"web", "wasm", "apk"}:
-                if nivel == 1:
-                    raise ErroLusoCodigo(
-                        "Os formatos 'executavel_web', 'executavel_android' e 'modulo_web' compilam programas de Nível 2 ou Nível 3."
-                    )
-                from lusocodigo.nucleo.nivel2.gerador_wasm import compilar_programa_n2_para_wasm
-                from lusocodigo.nucleo.nivel2.sintatico_n2 import analisar_nivel2
-                from lusocodigo.nucleo.nivel3.tradutor_n3 import traduzir_nivel3_para_nivel2
-
-                codigo_n2 = (
-                    traduzir_nivel3_para_nivel2(
-                        codigo,
-                        alvo_so="web",
-                        diretorio_base=caminho.parent,
-                        emitir_arranque=not args.biblioteca,
-                    )
-                    if nivel == 3
-                    else codigo
-                )
-                prog_n2 = analisar_nivel2(codigo_n2)
-                wasm_bytes = compilar_programa_n2_para_wasm(prog_n2)
-                saida = args.saida or caminho.with_suffix(_extensao_para_formato(formato))
-                titulo_app = caminho.stem.replace("_", " ").title()
-                if formato == "web":
-                    gravar_executavel_web(wasm_bytes, saida, titulo=titulo_app)
-                elif formato == "apk":
-                    gravar_executavel_android(wasm_bytes, saida, titulo=titulo_app)
-                else:
-                    gravar_modulo_web(wasm_bytes, saida)
-                nome_fmt = _NOMES_PUBLICOS_FORMATOS.get(formato, formato)
-                print(f"Compilado (Nível {nivel_exib}, wasm32, {nome_fmt}): {saida}")
-                return 0
-
-            alvo_so = _resolver_alvo_so(tabela, formato)
-
-            if nivel == 1:
-                codigo_mont = (
-                    f".nível {nivel_exib}\n{codigo}"
-                    if nivel_arg in {"0.1", "0.2", "0.3", "0.4"} and cabecalho.nivel is None
-                    else codigo
-                )
-                resultado = montar_codigo_fonte(codigo_mont, tabela, perfil=perfil)
-            elif nivel == 2:
-                resultado = compilar_ficheiro_nivel2(
-                    caminho,
-                    tabela,
-                    alvo_so=alvo_so,
-                    emitir_arranque=not args.biblioteca,
-                    otimizar=not args.sem_otimizacao,
-                )
-            else:
-                resultado = compilar_ficheiro_nivel3(
-                    caminho,
-                    tabela,
-                    alvo_so=alvo_so,
-                    emitir_arranque=not args.biblioteca,
-                    otimizar=not args.sem_otimizacao,
-                )
-
-            saida = args.saida or caminho.with_suffix(_extensao_para_formato(formato))
-
-            if formato == "pe":
-                gravar_pe_executavel(resultado, saida, ponto_entrada_simbolo=args.entrada)
-            elif formato == "elf":
-                gravar_elf64_executavel(resultado, saida, ponto_entrada_simbolo=args.entrada)
-            elif formato == "obj":
-                gravar_elf64_objeto(resultado, saida)
-            elif formato == "coff":
-                gravar_coff64_objeto(resultado, saida)
-            elif formato == "macho":
-                gravar_macho64_executavel(resultado, saida, ponto_entrada_simbolo=args.entrada)
-            elif formato == "macho-obj":
-                gravar_macho64_objeto(resultado, saida)
-            elif formato == "bin":
-                gravar_binario_puro(resultado, saida)
-            elif formato == "hex":
-                gravar_intel_hex(resultado, saida)
-
-            nome_fmt = _NOMES_PUBLICOS_FORMATOS.get(formato, formato)
-            print(f"Compilado (Nível {nivel_exib}, {tabela.metadados.identificador}, {nome_fmt}): {saida}")
-            return 0
-
-        if args.subcomando == "traduzir":
-            para_efetivo = args.para or ("0.3" if args.de_ingles else "2")
-            if not args.de_ingles and caminho.suffix.lower() != ".luso":
-                raise ErroLusoCodigo(
-                    f"Extensão inválida '{caminho.suffix}'. Use ficheiros '.luso' (ou indique 'de ingles')."
-                )
-            codigo_orig = caminho.read_text(encoding="utf-8")
-            codigo_contexto = codigo_orig
-
-            if args.de_ingles:
-                tabela, perfil, _ = _resolver_tabela_e_perfil_cli(
-                    args.alvo, args.modelo, args.extensao
-                )
-                modelo_efetivo = args.modelo or (perfil.modelo if perfil is not None else None)
-                if para_efetivo in {"0.3", "0.4"}:
-                    codigo_convertido = importar_assembly_classico(
-                        codigo_orig,
-                        tabela=tabela,
-                        modelo=modelo_efetivo,
-                        nivel_destino=para_efetivo,
-                        usar_preposicoes=args.preposicoes,
-                    )
-                else:
-                    codigo_03 = importar_assembly_classico(
-                        codigo_orig,
-                        tabela=tabela,
-                        modelo=modelo_efetivo,
-                        nivel_destino="0.3",
-                    )
-                    codigo_convertido = converter_para_nivel(
-                        codigo_03,
-                        nivel_destino=para_efetivo,
-                        tabela=tabela,
-                        modelo=modelo_efetivo,
-                        visual=args.visual,
-                        usar_preposicoes=args.preposicoes,
-                        diretorio_base=caminho.parent,
-                    )
-            else:
-                tabela, perfil, cabecalho = _resolver_tabela_e_perfil_cli(
-                    args.alvo, args.modelo, args.extensao, codigo=codigo_orig
-                )
-                modelo_efetivo = args.modelo or (perfil.modelo if perfil is not None else cabecalho.modelo)
-                codigo_convertido = converter_para_nivel(
-                    codigo_orig,
-                    nivel_destino=para_efetivo,
-                    tabela=tabela,
-                    modelo=modelo_efetivo,
-                    visual=args.visual,
-                    usar_preposicoes=args.preposicoes,
-                    diretorio_base=caminho.parent,
-                )
-            if args.saida is not None:
-                args.saida.parent.mkdir(parents=True, exist_ok=True)
-                args.saida.write_text(codigo_convertido, encoding="utf-8")
-                rotulo_dest = "inglês clássico" if para_efetivo == "ingles" else f"Nível {para_efetivo}"
-                print(f"Traduzido para {rotulo_dest}: {args.saida}")
-            else:
-                print(codigo_convertido, end="")
-            return 0
-
-        if args.subcomando == "verificar":
-            vocab = VocabularioLusoCodigo()
-            codigo = caminho.read_text(encoding="utf-8")
-            codigo_contexto = codigo
-            tabela, perfil, cabecalho_ver = _resolver_tabela_e_perfil_cli(
-                args.alvo, args.modelo, args.extensao, codigo=codigo
-            )
-            id_alvo = tabela.metadados.identificador
-            modelo_efetivo = args.modelo or (perfil.modelo if perfil is not None else cabecalho_ver.modelo)
-
-            if args.contra is not None:
-                if not args.contra.is_file():
-                    raise ErroLusoCodigo(f"Ficheiro de referência não encontrado: {args.contra}")
-                codigo_ref = args.contra.read_text(encoding="utf-8")
-                iguais, mensagem = comparar_com_referencia(
-                    codigo,
-                    codigo_ref,
-                    tabela=tabela,
-                    modelo=modelo_efetivo,
-                    diretorio_base=caminho.parent,
-                    diretorio_ref=args.contra.parent,
-                )
-                if iguais:
-                    print(mensagem)
-                    return 0
-                print(mensagem, file=sys.stderr)
-                return 1
-
-            nivel_ver = cabecalho_ver.nivel if args.nivel == "auto" else args.nivel
-            if nivel_ver in {"0.1", "0.2"}:
-                verificar_contra_nivel03(
-                    codigo,
-                    tabela=tabela,
-                    modelo=modelo_efetivo,
-                    diretorio_base=caminho.parent,
-                )
-                modelo_txt = f", modelo '{modelo_efetivo}'" if modelo_efetivo else ""
-                print(
-                    f"Sem erros (Nível {nivel_ver} verificado contra Nível 0.3 em {id_alvo}{modelo_txt}): {caminho}"
-                )
-                return 0
-
-            if args.extensao or perfil is not None:
-                vocab.tabelas[id_alvo] = tabela
-                for mnem, def_inst in tabela.instrucoes.items():
-                    vocab._registar(mnem, "instrucao", def_inst.descricao)
-                for reg_esp, def_reg in tabela.registos_especificos.items():
-                    vocab._registar(reg_esp, "registo", def_reg.descricao or "")
-            diags = vocab.analisar_documento(
-                codigo,
-                nivel=args.nivel,
-                identificador_alvo=id_alvo,
-                diretorio_base=caminho.parent,
-                perfil=perfil,
-            )
-            if not diags:
-                print(f"Sem erros: {caminho}")
-                return 0
-            for d in diags:
-                print(f"{caminho}:{d.linha + 1}:{d.col_inicio + 1}: {d.mensagem}", file=sys.stderr)
-            return 1
-
-        if args.subcomando == "corrigir":
-            vocab = VocabularioLusoCodigo()
-            original = caminho.read_text(encoding="utf-8")
-            corrigido = vocab.corrigir_texto_completo(original)
-            if args.aplicar:
-                caminho.write_text(corrigido, encoding="utf-8")
-                print(f"Acentuação corrigida em: {caminho}")
-            else:
-                print(corrigido, end="")
-            return 0
-
-        if args.subcomando == "inspecionar":
-            codigo = caminho.read_text(encoding="utf-8")
-            codigo_contexto = codigo
-            tabela, _, cabecalho = _resolver_tabela_e_perfil_cli(
-                args.alvo, args.modelo, args.extensao, codigo=codigo
-            )
-            codigo_insp = (
-                f".modelo {args.modelo}\n{codigo}"
-                if args.modelo and cabecalho.modelo is None and (args.nivel in {"0.3", "0.4"} or cabecalho.nivel in {"0.3", "0.4"})
-                else codigo
-            )
-            relatorio = inspecionar_descendente(
-                codigo_insp,
-                tabela,
-                nivel=args.nivel,
-                diretorio_base=caminho.parent,
-                binario_visual=args.visual,
-            )
-            print(relatorio, end="")
-            return 0
-
-        if args.subcomando == "simular":
-            codigo_orig = caminho.read_text(encoding="utf-8")
-            codigo_contexto = codigo_orig
-            tabela, _, cabecalho = _resolver_tabela_e_perfil_cli(
-                args.alvo, args.modelo, args.extensao, codigo=codigo_orig
-            )
-            nivel_arg = str(args.nivel)
-            if nivel_arg == "auto":
-                if cabecalho.nivel in {"0.1", "0.2"}:
-                    raise ErroLusoCodigo(
-                        f"Simulação passo-a-passo não suportada diretamente para o Nível {cabecalho.nivel}."
-                    )
-                nivel = detetar_nivel_codigo(codigo_orig)
-            elif nivel_arg in {"0.1", "0.2"}:
-                raise ErroLusoCodigo(
-                    f"Simulação passo-a-passo não suportada diretamente para o Nível {nivel_arg}."
-                )
-            elif nivel_arg in {"0.3", "0.4"}:
-                nivel = 1
-            else:
-                nivel = int(nivel_arg)
-
-            if nivel == 1:
-                codigo_sim = codigo_orig
-                if nivel_arg in {"0.3", "0.4"} and cabecalho.nivel is None:
-                    codigo_sim = f".nível {nivel_arg}\n{codigo_sim}"
-                if args.modelo and cabecalho.modelo is None and (nivel_arg in {"0.3", "0.4"} or cabecalho.nivel in {"0.3", "0.4"}):
-                    codigo_sim = f".modelo {args.modelo}\n{codigo_sim}"
-                res_sim = simular_codigo_nivel1(codigo_sim, tabela, passos_max=args.passos_max)
-            elif nivel == 2:
-                res_sim = simular_codigo_nivel2(
-                    codigo_orig,
-                    tabela,
-                    passos_max=args.passos_max,
-                    diretorio_base=caminho.parent,
-                )
-            else:
-                res_sim = simular_codigo_nivel3(
-                    codigo_orig,
-                    tabela,
-                    passos_max=args.passos_max,
-                    diretorio_base=caminho.parent,
-                )
-            acc_nome = tabela.registos_universais.get("acumulador")
-            acc_val = res_sim.estado.registos.get(acc_nome, 0) if acc_nome else 0
-            print(
-                f"Simulação ({tabela.metadados.identificador}): "
-                f"{res_sim.passos_executados} passo(s), acumulador={acc_val}, "
-                f"normal={res_sim.parou_normalmente}"
-            )
-            if args.rastreio:
-                passos_rastreio: Sequence[Any] = getattr(
-                    res_sim, "rastreio", getattr(res_sim, "trace", ())
-                )
-                for p in passos_rastreio:
-                    print(f"  #{p.passo:04d} PC={p.pc_antes}->{p.pc_depois} {p.mnemonica}")
-            return 0
-
-        if args.subcomando == "desmontar":
-            base = int(str(args.base), 0)
-            dados_bin = caminho.read_bytes()
-            imagem = ler_imagem_binaria(dados_bin, endereco_base_padrao=base)
-            alvo_efetivo = args.alvo or imagem.arquitetura_inferida
-            tabela, perfil, _ = _resolver_tabela_e_perfil_cli(alvo_efetivo, args.modelo, args.extensao)
-            modelo_efetivo = args.modelo or (perfil.modelo if perfil is not None else None)
-
-            nivel_desm = args.para or "raiox"
-            if nivel_desm == "raiox":
-                if imagem.regioes_executaveis:
-                    reg0 = imagem.regioes_executaveis[0]
-                    relatorio = inspecionar_ascendente(
-                        reg0.dados,
-                        tabela,
-                        endereco_base=reg0.endereco_virtual,
-                        simbolos=imagem.simbolos or None,
-                        incluir_mapa_bits=args.largura_bits,
-                    )
-                else:
-                    relatorio = inspecionar_ascendente(
-                        dados_bin,
-                        tabela,
-                        endereco_base=base,
-                        incluir_mapa_bits=args.largura_bits,
-                    )
-                saida_txt = relatorio
-            else:
-                saida_txt = formatar_imagem_desmontada(
-                    imagem,
-                    tabela,
-                    nivel_saida=nivel_desm,
-                    modelo=modelo_efetivo,
-                    usar_preposicoes=args.preposicoes,
-                )
-
-            if args.saida is not None:
-                args.saida.parent.mkdir(parents=True, exist_ok=True)
-                args.saida.write_text(saida_txt, encoding="utf-8")
-                formato_pub = _NOMES_PUBLICOS_FORMATOS.get(imagem.formato, imagem.formato)
-                print(f"Desmontado ({formato_pub}, {nivel_desm}): {args.saida}")
-            else:
-                print(saida_txt, end="")
-            return 0
-
+        despachante = _DESPACHANTES_COMANDO.get(args.subcomando)
+        if despachante is not None:
+            return despachante(args, caminho, contexto)
     except ErroLusoCodigo as erro:
-        if codigo_contexto is not None:
+        if contexto[0] is not None:
             print(
-                f"Erro LusoCódigo: {formatar_erro_com_contexto(erro, codigo_contexto, str(caminho))}",
+                f"Erro LusoCódigo: {formatar_erro_com_contexto(erro, contexto[0], str(caminho))}",
                 file=sys.stderr,
             )
         else:

@@ -15,6 +15,7 @@ Para compreender o seu funcionamento de forma simples:
 
 from __future__ import annotations
 
+from collections.abc import Callable
 import re
 import sys
 from pathlib import Path
@@ -91,566 +92,35 @@ class ServidorLSP:
         req_id = mensagem.get("id")
         params: dict[str, Any] = mensagem.get("params") or {}
 
-        # Ciclo de vida da sessão entre o editor e o servidor.
         if metodo == "initialize":
-            init_opts = params.get("initializationOptions") or {}
-            if isinstance(init_opts, dict) and init_opts.get("arquitetura_alvo"):
-                self.arquitetura_alvo = str(init_opts["arquitetura_alvo"])
-            return [
-                {
-                    "jsonrpc": "2.0",
-                    "id": req_id,
-                    "result": {
-                        "capabilities": {
-                            "textDocumentSync": 1,
-                            "completionProvider": {"resolveProvider": False},
-                            "codeActionProvider": True,
-                            "hoverProvider": True,
-                            "documentFormattingProvider": True,
-                            "documentSymbolProvider": True,
-                            "definitionProvider": True,
-                        },
-                        "serverInfo": {"name": "lusocodigo-editor", "version": obter_versao_pacote()},
-                    },
-                }
-            ]
-
+            return self._tratar_inicializacao(req_id, params)
         if metodo == "initialized":
             return []
-
         if metodo == "shutdown":
             self.aguardando_exit = True
             return [{"jsonrpc": "2.0", "id": req_id, "result": None}]
-
         if metodo == "exit":
             self.encerrado = True
             return []
 
-        # Sincronização do conteúdo dos documentos abertos no editor.
-        if metodo == "textDocument/didOpen":
-            doc = params["textDocument"]
-            uri = str(doc["uri"])
-            texto = str(doc["text"])
-            self.documentos[uri] = texto
-            return [self._gerar_publicacao_diagnosticos(uri, texto)]
+        despachantes_notificacao: dict[str, Callable[[dict[str, Any]], list[dict[str, Any]]]] = {
+            "textDocument/didOpen": self._tratar_abertura_documento,
+            "textDocument/didChange": self._tratar_alteracao_documento,
+            "textDocument/didClose": self._tratar_fecho_documento,
+        }
+        if isinstance(metodo, str) and metodo in despachantes_notificacao:
+            return despachantes_notificacao[metodo](params)
 
-        if metodo == "textDocument/didChange":
-            uri = str(params["textDocument"]["uri"])
-            alteracoes = params.get("contentChanges", [])
-            if alteracoes:
-                texto = str(alteracoes[-1]["text"])
-                self.documentos[uri] = texto
-                return [self._gerar_publicacao_diagnosticos(uri, texto)]
-            return []
-
-        if metodo == "textDocument/didClose":
-            uri = str(params["textDocument"]["uri"])
-            self.documentos.pop(uri, None)
-            self.diagnosticos_por_uri.pop(uri, None)
-            return [
-                {
-                    "jsonrpc": "2.0",
-                    "method": "textDocument/publishDiagnostics",
-                    "params": {"uri": uri, "diagnostics": []},
-                }
-            ]
-
-        # Sugestões de autocompletar sensíveis ao nível da linguagem e ao modelo de processador.
-        if metodo == "textDocument/completion":
-            uri = str(params["textDocument"]["uri"])
-            pos = params["position"]
-            linha = int(pos["line"])
-            caractere = int(pos["character"])
-            texto = self.documentos.get(uri, "")
-            linhas = texto.splitlines()
-            conteudo_linha = linhas[linha] if 0 <= linha < len(linhas) else ""
-            c = _col_utf16_para_py(conteudo_linha, caractere)
-            ini = c
-            while ini > 0 and conteudo_linha[ini - 1] in _CARACTERES_ID:
-                ini -= 1
-            ini_u16 = _col_py_para_utf16(conteudo_linha, ini)
-            c_u16 = _col_py_para_utf16(conteudo_linha, c)
-            prefixo = conteudo_linha[ini:c]
-
-            itens = []
-            vistos: set[str] = set()
-            pref_norm = remover_diacriticos(prefixo).casefold()
-            for nome_s, kind_s, _, _, _ in _extrair_simbolos_documento(texto):
-                if nome_s in vistos:
-                    continue
-                if not pref_norm or remover_diacriticos(nome_s).casefold().startswith(pref_norm):
-                    vistos.add(nome_s)
-                    itens.append(
-                        {
-                            "label": nome_s,
-                            "kind": 3 if kind_s == 12 else (22 if kind_s == 23 else 6),
-                            "detail": "[simbolo_documento] Símbolo definido no documento atual.",
-                            "textEdit": {
-                                "range": {
-                                    "start": {"line": linha, "character": ini_u16},
-                                    "end": {"line": linha, "character": c_u16},
-                                },
-                                "newText": nome_s,
-                            },
-                        }
-                    )
-            diretivas, perfil, tabela, _ = self._resolver_contexto_documento(texto)
-            nivel_explicito = (diretivas.nivel or "").strip() or None
-            nivel_detetado = detetar_nivel_codigo(texto)
-            somente_montagem = nivel_explicito in {"0.1", "0.2", "0.3", "0.4", "1"}
-            somente_n2 = nivel_explicito == "2" or (nivel_explicito is None and nivel_detetado == 2)
-            eh_nivel_03 = nivel_explicito in {"0.3", "0.4"}
-
-            arq_meta = (
-                perfil.arquitetura
-                if perfil is not None
-                else (tabela.metadados.identificador if tabela is not None else self.arquitetura_alvo)
-            )
-            instrucoes_meta, _ = _obter_metadados_arquitetura(
-                arq_meta, str(_DIR_TABELAS_PADRAO.resolve())
-            )
-            meta_por_norm = {
-                remover_diacriticos(k).casefold(): (k, v) for k, v in instrucoes_meta.items()
-            }
-
-            desativadas_norm: set[str] = (
-                {remover_diacriticos(m).casefold() for m in perfil.circuitos_desativados}
-                if perfil is not None
-                else set()
-            )
-            instrucoes_tabela_norm: set[str] | None = (
-                {remover_diacriticos(m).casefold() for m in tabela.instrucoes}
-                if (tabela is not None and (perfil is not None or diretivas.arquitetura is not None))
-                else None
-            )
-            registos_tabela: set[str] | None = None
-            if tabela is not None:
-                registos_tabela = set(tabela.registos_especificos.keys())
-                if not eh_nivel_03:
-                    registos_tabela.update(
-                        r for r, alvo in tabela.registos_universais.items() if alvo is not None
-                    )
-
-            def _instrucao_permitida_completion(mnem_orig: str, termo_norm: str) -> bool:
-                if termo_norm in desativadas_norm:
-                    return False
-                if instrucoes_tabela_norm is not None and termo_norm not in instrucoes_tabela_norm:
-                    return False
-                meta_par = meta_por_norm.get(termo_norm)
-                if meta_par is not None:
-                    nome_meta, meta = meta_par
-                    nativo = meta.get("nativo")
-                    if eh_nivel_03 and isinstance(nativo, dict) and nativo.get("suportado") is False:
-                        return False
-                    if perfil is not None:
-                        mod_req = _modulo_requerido_instrucao(nome_meta, instrucoes_meta)
-                        if mod_req is not None and (
-                            mod_req in perfil.circuitos_desativados
-                            or (
-                                mod_req not in perfil.modulos_ativos
-                                and nome_meta not in perfil.circuitos_extra
-                            )
-                        ):
-                            return False
-                return True
-
-            for entrada in self.vocabulario.completar_prefixo(prefixo):
-                if entrada.termo in vistos:
-                    continue
-                if somente_montagem:
-                    if entrada.categoria in {"palavra_chave", "tipo", "funcao_padrao"}:
-                        if entrada.termo != "externo":
-                            continue
-                elif somente_n2:
-                    if entrada.categoria == "funcao_padrao":
-                        continue
-                    if (
-                        entrada.categoria in {"palavra_chave", "tipo"}
-                        and remover_diacriticos(entrada.termo).casefold() not in _PALAVRAS_CHAVE_N2_NORM
-                    ):
-                        continue
-
-                if entrada.categoria == "registo":
-                    if registos_tabela is not None and entrada.termo not in registos_tabela:
-                        continue
-                elif entrada.categoria == "instrucao":
-                    termo_norm = remover_diacriticos(entrada.termo).casefold()
-                    if not _instrucao_permitida_completion(entrada.termo, termo_norm):
-                        continue
-
-                vistos.add(entrada.termo)
-                itens.append(
-                    {
-                        "label": entrada.termo,
-                        "kind": _MAPA_COMPLETION_KIND.get(entrada.categoria, 1),
-                        "detail": f"[{entrada.categoria}] {entrada.descricao}",
-                        "textEdit": {
-                            "range": {
-                                "start": {"line": linha, "character": ini_u16},
-                                "end": {"line": linha, "character": c_u16},
-                            },
-                            "newText": entrada.termo,
-                        },
-                    }
-                )
-
-            if somente_montagem:
-                for dir_mont in _DIRETIVAS_MONTAGEM_LSP:
-                    if dir_mont in vistos:
-                        continue
-                    if not pref_norm or remover_diacriticos(dir_mont).casefold().startswith(pref_norm):
-                        vistos.add(dir_mont)
-                        itens.append(
-                            {
-                                "label": dir_mont,
-                                "kind": _MAPA_COMPLETION_KIND["palavra_chave"],
-                                "detail": "[diretiva_montagem] Diretiva de montagem Nível 0.3/1.",
-                                "textEdit": {
-                                    "range": {
-                                        "start": {"line": linha, "character": ini_u16},
-                                        "end": {"line": linha, "character": c_u16},
-                                    },
-                                    "newText": dir_mont,
-                                },
-                            }
-                        )
-
-            if tabela is not None:
-                for reg_esp, def_reg in sorted(tabela.registos_especificos.items(), key=lambda kv: kv[0]):
-                    if reg_esp in vistos:
-                        continue
-                    reg_norm = remover_diacriticos(reg_esp).casefold()
-                    if not pref_norm or reg_norm.startswith(pref_norm):
-                        vistos.add(reg_esp)
-                        desc_r = def_reg.descricao or f"Registo específico de {tabela.metadados.identificador}."
-                        itens.append(
-                            {
-                                "label": reg_esp,
-                                "kind": _MAPA_COMPLETION_KIND["registo"],
-                                "detail": f"[registo] {desc_r}",
-                                "textEdit": {
-                                    "range": {
-                                        "start": {"line": linha, "character": ini_u16},
-                                        "end": {"line": linha, "character": c_u16},
-                                    },
-                                    "newText": reg_esp,
-                                },
-                            }
-                        )
-                if not eh_nivel_03:
-                    for reg_univ, alvo in sorted(tabela.registos_universais.items(), key=lambda kv: kv[0]):
-                        if alvo is None or reg_univ in vistos:
-                            continue
-                        reg_norm = remover_diacriticos(reg_univ).casefold()
-                        if not pref_norm or reg_norm.startswith(pref_norm):
-                            vistos.add(reg_univ)
-                            itens.append(
-                                {
-                                    "label": reg_univ,
-                                    "kind": _MAPA_COMPLETION_KIND["registo"],
-                                    "detail": f"[registo] Registo universal (mapeado para {alvo}).",
-                                    "textEdit": {
-                                        "range": {
-                                            "start": {"line": linha, "character": ini_u16},
-                                            "end": {"line": linha, "character": c_u16},
-                                        },
-                                        "newText": reg_univ,
-                                    },
-                                }
-                            )
-
-            if tabela is not None and perfil is not None:
-                for mnem, def_inst_comp in sorted(tabela.instrucoes.items(), key=lambda kv: kv[0]):
-                    if mnem in vistos:
-                        continue
-                    mnem_norm = remover_diacriticos(mnem).casefold()
-                    if not _instrucao_permitida_completion(mnem, mnem_norm):
-                        continue
-                    if not pref_norm or mnem_norm.startswith(pref_norm):
-                        vistos.add(mnem)
-                        itens.append(
-                            {
-                                "label": mnem,
-                                "kind": _MAPA_COMPLETION_KIND["instrucao"],
-                                "detail": f"[instrucao] {def_inst_comp.descricao}",
-                                "textEdit": {
-                                    "range": {
-                                        "start": {"line": linha, "character": ini_u16},
-                                        "end": {"line": linha, "character": c_u16},
-                                    },
-                                    "newText": mnem,
-                                },
-                            }
-                        )
-            return [{"jsonrpc": "2.0", "id": req_id, "result": itens}]
-
-        # Ações rápidas para corrigir acentuação numa linha ou em todo o documento.
-        if metodo == "textDocument/codeAction":
-            uri = str(params["textDocument"]["uri"])
-            r = params["range"]
-            r_ini = (int(r["start"]["line"]), int(r["start"]["character"]))
-            r_fim = (int(r["end"]["line"]), int(r["end"]["character"]))
-            acoes: list[dict[str, Any]] = []
-
-            texto_doc = self.documentos.get(uri, "")
-            linhas_doc = texto_doc.splitlines()
-            diags = self.diagnosticos_por_uri.get(uri, [])
-            edicoes_todas: list[dict[str, Any]] = []
-            for diag in diags:
-                if diag.codigo == "acentuacao" and diag.sugestao is not None:
-                    ln_txt = linhas_doc[diag.linha] if 0 <= diag.linha < len(linhas_doc) else ""
-                    c_ini_u16 = _col_py_para_utf16(ln_txt, diag.col_inicio) if ln_txt else diag.col_inicio
-                    c_fim_u16 = _col_py_para_utf16(ln_txt, diag.col_fim) if ln_txt else diag.col_fim
-                    edicao = {
-                        "range": {
-                            "start": {"line": diag.linha, "character": c_ini_u16},
-                            "end": {"line": diag.linha, "character": c_fim_u16},
-                        },
-                        "newText": diag.sugestao,
-                    }
-                    edicoes_todas.append(edicao)
-                    if _intervalos_sobrepoem(
-                        (diag.linha, c_ini_u16),
-                        (diag.linha, c_fim_u16),
-                        r_ini,
-                        r_fim,
-                    ):
-                        acoes.append(
-                            {
-                                "title": f"Corrigir para '{diag.sugestao}'",
-                                "kind": "quickfix",
-                                "isPreferred": True,
-                                "diagnostics": [_diagnostico_para_lsp(diag, linhas_doc)],
-                                "edit": {"changes": {uri: [edicao]}},
-                            }
-                        )
-
-            if len(edicoes_todas) > 1:
-                acoes.append(
-                    {
-                        "title": "Corrigir toda a acentuação do documento",
-                        "kind": "source.fixAll",
-                        "edit": {"changes": {uri: edicoes_todas}},
-                    }
-                )
-            return [{"jsonrpc": "2.0", "id": req_id, "result": acoes}]
-
-        # Formatação ortográfica automática do ficheiro inteiro.
-        if metodo == "textDocument/formatting":
-            uri = str(params["textDocument"]["uri"])
-            texto = self.documentos.get(uri, "")
-            linhas_doc = texto.splitlines()
-            erros = self.vocabulario.encontrar_erros_acentuacao(texto)
-            edicoes = []
-            for d in erros:
-                if d.sugestao is None:
-                    continue
-                ln_txt = linhas_doc[d.linha] if 0 <= d.linha < len(linhas_doc) else ""
-                edicoes.append(
-                    {
-                        "range": {
-                            "start": {"line": d.linha, "character": _col_py_para_utf16(ln_txt, d.col_inicio) if ln_txt else d.col_inicio},
-                            "end": {"line": d.linha, "character": _col_py_para_utf16(ln_txt, d.col_fim) if ln_txt else d.col_fim},
-                        },
-                        "newText": d.sugestao,
-                    }
-                )
-            return [{"jsonrpc": "2.0", "id": req_id, "result": edicoes}]
-
-        # Documentação contextual apresentada ao pairar o cursor sobre um identificador.
-        if metodo == "textDocument/hover":
-            uri = str(params["textDocument"]["uri"])
-            pos = params["position"]
-            texto = self.documentos.get(uri, "")
-            palavra, ini, fim = _extrair_palavra_em_posicao(
-                texto, int(pos["line"]), int(pos["character"])
-            )
-            if not palavra:
-                return [{"jsonrpc": "2.0", "id": req_id, "result": None}]
-
-            sugestao = self.vocabulario.corrigir_palavra(
-                palavra,
-                nivel=detetar_nivel_codigo(texto),
-            )
-            termo_lookup = sugestao or palavra
-            entrada_opt = self.vocabulario.obter_entrada(termo_lookup)
-            diretivas, perfil, tabela, _ = self._resolver_contexto_documento(texto)
-
-            termo_norm = remover_diacriticos(termo_lookup).casefold()
-            def_inst: DefinicaoInstrucao | None = None
-            if tabela is not None:
-                def_inst = next(
-                    (
-                        d
-                        for mnem, d in tabela.instrucoes.items()
-                        if remover_diacriticos(mnem).casefold() == termo_norm
-                    ),
-                    None,
-                )
-
-            desativadas_norm = (
-                {remover_diacriticos(m).casefold() for m in perfil.circuitos_desativados}
-                if perfil is not None
-                else set()
-            )
-            eh_instrucao = (
-                (entrada_opt is not None and entrada_opt.categoria == "instrucao")
-                or def_inst is not None
-                or termo_norm in desativadas_norm
-            )
-
-            if entrada_opt is None and not eh_instrucao:
-                return [{"jsonrpc": "2.0", "id": req_id, "result": None}]
-
-            aviso = (
-                f"\n\n**Aviso ortográfico:** escreve `{sugestao}` em vez de `{palavra}`."
-                if sugestao
-                else ""
-            )
-
-            if perfil is not None and eh_instrucao:
-                if termo_norm in desativadas_norm:
-                    conteudo_md = (
-                        f"**`{termo_lookup}`** (*instrução — desativada no modelo `{perfil.modelo}`*)\n\n"
-                        f"**Aviso de modelo:** o circuito da instrução `{termo_lookup}` está desativado "
-                        f"no modelo de processador `{perfil.modelo}`.{aviso}"
-                    )
-                elif def_inst is not None:
-                    tabela_base = self.vocabulario.tabelas.get(perfil.arquitetura)
-                    em_base = (
-                        tabela_base is not None
-                        and any(
-                            remover_diacriticos(m).casefold() == termo_norm
-                            for m in tabela_base.instrucoes
-                        )
-                    )
-                    origem_modulo = (
-                        f"núcleo base ({perfil.arquitetura})"
-                        if em_base
-                        else f"módulo adicional ({', '.join(perfil.modulos_ativos) or 'extensão'})"
-                    )
-                    variantes_txt = ", ".join(v.identificador for v in def_inst.variantes[:4])
-                    if len(def_inst.variantes) > 4:
-                        variantes_txt += ", ..."
-                    conteudo_md = (
-                        f"**`{def_inst.mnemonica}`** (*instrução — {def_inst.categoria}*)\n\n"
-                        f"{def_inst.descricao}\n\n"
-                        f"- **Forma portátil:** `{def_inst.mnemonica}`\n"
-                        f"- **Codificação nativa ({perfil.arquitetura}):** {variantes_txt or 'padrão'}\n"
-                        f"- **Módulo / Perfil:** {origem_modulo} · modelo `{perfil.modelo}`{aviso}"
-                    )
-                else:
-                    return [{"jsonrpc": "2.0", "id": req_id, "result": None}]
-            elif entrada_opt is not None:
-                conteudo_md = f"**`{entrada_opt.termo}`** (*{entrada_opt.categoria}*)\n\n{entrada_opt.descricao}{aviso}"
-            elif def_inst is not None:
-                conteudo_md = (
-                    f"**`{def_inst.mnemonica}`** (*instrução — {def_inst.categoria}*)\n\n"
-                    f"{def_inst.descricao}{aviso}"
-                )
-            else:
-                return [{"jsonrpc": "2.0", "id": req_id, "result": None}]
-
-            return [
-                {
-                    "jsonrpc": "2.0",
-                    "id": req_id,
-                    "result": {
-                        "contents": {"kind": "markdown", "value": conteudo_md},
-                        "range": {
-                            "start": {"line": int(pos["line"]), "character": ini},
-                            "end": {"line": int(pos["line"]), "character": fim},
-                        },
-                    },
-                }
-            ]
-
-        # Índice de símbolos do documento (funções, estruturas e etiquetas).
-        if metodo == "textDocument/documentSymbol":
-            uri = str(params["textDocument"]["uri"])
-            texto = self.documentos.get(uri, "")
-            linhas_doc = texto.splitlines()
-            simbolos_doc = []
-            for nome_s, kind_s, ln_s, c_ini, c_fim in _extrair_simbolos_documento(texto):
-                ln_txt = linhas_doc[ln_s] if 0 <= ln_s < len(linhas_doc) else ""
-                u_ini = _col_py_para_utf16(ln_txt, c_ini) if ln_txt else c_ini
-                u_fim = _col_py_para_utf16(ln_txt, c_fim) if ln_txt else c_fim
-                simbolos_doc.append(
-                    {
-                        "name": nome_s,
-                        "kind": kind_s,
-                        "range": {
-                            "start": {"line": ln_s, "character": u_ini},
-                            "end": {"line": ln_s, "character": u_fim},
-                        },
-                        "selectionRange": {
-                            "start": {"line": ln_s, "character": u_ini},
-                            "end": {"line": ln_s, "character": u_fim},
-                        },
-                    }
-                )
-            return [{"jsonrpc": "2.0", "id": req_id, "result": simbolos_doc}]
-
-        # Navegação para a definição local ou em módulos importados.
-        if metodo == "textDocument/definition":
-            uri = str(params["textDocument"]["uri"])
-            pos = params["position"]
-            texto = self.documentos.get(uri, "")
-            palavra, _, _ = _extrair_palavra_em_posicao(
-                texto, int(pos["line"]), int(pos["character"])
-            )
-            if not palavra:
-                return [{"jsonrpc": "2.0", "id": req_id, "result": None}]
-            linhas_doc = texto.splitlines()
-            for nome_s, _, ln_s, c_ini, c_fim in _extrair_simbolos_documento(texto):
-                if nome_s == palavra:
-                    ln_txt = linhas_doc[ln_s] if 0 <= ln_s < len(linhas_doc) else ""
-                    return [
-                        {
-                            "jsonrpc": "2.0",
-                            "id": req_id,
-                            "result": {
-                                "uri": uri,
-                                "range": {
-                                    "start": {"line": ln_s, "character": _col_py_para_utf16(ln_txt, c_ini)},
-                                    "end": {"line": ln_s, "character": _col_py_para_utf16(ln_txt, c_fim)},
-                                },
-                            },
-                        }
-                    ]
-            dir_base = _diretorio_de_uri(uri)
-            if dir_base is not None:
-                alvo_nome = palavra.split("__", 1)[-1] if "__" in palavra else palavra
-                for linha_imp in linhas_doc:
-                    m_imp = re.match(r'^\s*(?:importar|IMPORTAR)\s+"([^"]+)"', linha_imp)
-                    if not m_imp:
-                        continue
-                    c_mod = Path(m_imp.group(1))
-                    if not c_mod.suffix:
-                        c_mod = c_mod.with_suffix(".luso")
-                    if not c_mod.is_absolute():
-                        c_mod = (dir_base / c_mod).resolve()
-                    if not c_mod.is_file():
-                        continue
-                    txt_mod = c_mod.read_text(encoding="utf-8")
-                    linhas_mod = txt_mod.splitlines()
-                    for nome_s, _, ln_s, c_ini, c_fim in _extrair_simbolos_documento(txt_mod):
-                        if nome_s in {palavra, alvo_nome}:
-                            ln_txt = linhas_mod[ln_s] if 0 <= ln_s < len(linhas_mod) else ""
-                            return [
-                                {
-                                    "jsonrpc": "2.0",
-                                    "id": req_id,
-                                    "result": {
-                                        "uri": c_mod.as_uri(),
-                                        "range": {
-                                            "start": {"line": ln_s, "character": _col_py_para_utf16(ln_txt, c_ini)},
-                                            "end": {"line": ln_s, "character": _col_py_para_utf16(ln_txt, c_fim)},
-                                        },
-                                    },
-                                }
-                            ]
-            return [{"jsonrpc": "2.0", "id": req_id, "result": None}]
+        despachantes_pedido: dict[str, Callable[[Any, dict[str, Any]], list[dict[str, Any]]]] = {
+            "textDocument/completion": self._tratar_completacao,
+            "textDocument/codeAction": self._tratar_acoes_codigo,
+            "textDocument/formatting": self._tratar_formatacao,
+            "textDocument/hover": self._tratar_hover,
+            "textDocument/documentSymbol": self._tratar_simbolos_documento,
+            "textDocument/definition": self._tratar_definicao,
+        }
+        if isinstance(metodo, str) and metodo in despachantes_pedido:
+            return despachantes_pedido[metodo](req_id, params)
 
         if req_id is not None:
             return [
@@ -661,6 +131,608 @@ class ServidorLSP:
                 }
             ]
         return []
+
+    def _tratar_inicializacao(
+        self,
+        req_id: Any,
+        params: dict[str, Any],
+    ) -> list[dict[str, Any]]:
+        """Processa ``initialize`` e devolve as capacidades do servidor de editor."""
+        init_opts = params.get("initializationOptions") or {}
+        if isinstance(init_opts, dict) and init_opts.get("arquitetura_alvo"):
+            self.arquitetura_alvo = str(init_opts["arquitetura_alvo"])
+        return [
+            {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "result": {
+                    "capabilities": {
+                        "textDocumentSync": 1,
+                        "completionProvider": {"resolveProvider": False},
+                        "codeActionProvider": True,
+                        "hoverProvider": True,
+                        "documentFormattingProvider": True,
+                        "documentSymbolProvider": True,
+                        "definitionProvider": True,
+                    },
+                    "serverInfo": {"name": "lusocodigo-editor", "version": obter_versao_pacote()},
+                },
+            }
+        ]
+
+    def _tratar_abertura_documento(self, params: dict[str, Any]) -> list[dict[str, Any]]:
+        """Sincroniza e valida um documento recém-aberto no editor."""
+        doc = params["textDocument"]
+        uri = str(doc["uri"])
+        texto = str(doc["text"])
+        self.documentos[uri] = texto
+        return [self._gerar_publicacao_diagnosticos(uri, texto)]
+
+    def _tratar_alteracao_documento(self, params: dict[str, Any]) -> list[dict[str, Any]]:
+        """Atualiza o conteúdo em memória após edição e reemite diagnósticos."""
+        uri = str(params["textDocument"]["uri"])
+        alteracoes = params.get("contentChanges", [])
+        if alteracoes:
+            texto = str(alteracoes[-1]["text"])
+            self.documentos[uri] = texto
+            return [self._gerar_publicacao_diagnosticos(uri, texto)]
+        return []
+
+    def _tratar_fecho_documento(self, params: dict[str, Any]) -> list[dict[str, Any]]:
+        """Remove o documento da memória e limpa os respetivos diagnósticos."""
+        uri = str(params["textDocument"]["uri"])
+        self.documentos.pop(uri, None)
+        self.diagnosticos_por_uri.pop(uri, None)
+        return [
+            {
+                "jsonrpc": "2.0",
+                "method": "textDocument/publishDiagnostics",
+                "params": {"uri": uri, "diagnostics": []},
+            }
+        ]
+
+    @staticmethod
+    def _criar_item_completacao(
+        rotulo: str,
+        kind: int,
+        detalhe: str,
+        linha: int,
+        ini_u16: int,
+        fim_u16: int,
+    ) -> dict[str, Any]:
+        """Constrói um item de autocompletar do protocolo de editor com intervalo de substituição em unidades de 16 dígitos binários (UTF-16)."""
+        return {
+            "label": rotulo,
+            "kind": kind,
+            "detail": detalhe,
+            "textEdit": {
+                "range": {
+                    "start": {"line": linha, "character": ini_u16},
+                    "end": {"line": linha, "character": fim_u16},
+                },
+                "newText": rotulo,
+            },
+        }
+
+    def _tratar_completacao(
+        self,
+        req_id: Any,
+        params: dict[str, Any],
+    ) -> list[dict[str, Any]]:
+        """Gera sugestões de autocompletar sensíveis ao nível da linguagem e ao perfil ativo."""
+        uri = str(params["textDocument"]["uri"])
+        pos = params["position"]
+        linha = int(pos["line"])
+        caractere = int(pos["character"])
+        texto = self.documentos.get(uri, "")
+        linhas = texto.splitlines()
+        conteudo_linha = linhas[linha] if 0 <= linha < len(linhas) else ""
+        c = _col_utf16_para_py(conteudo_linha, caractere)
+        ini = c
+        while ini > 0 and conteudo_linha[ini - 1] in _CARACTERES_ID:
+            ini -= 1
+        ini_u16 = _col_py_para_utf16(conteudo_linha, ini)
+        c_u16 = _col_py_para_utf16(conteudo_linha, c)
+        prefixo = conteudo_linha[ini:c]
+
+        itens: list[dict[str, Any]] = []
+        vistos: set[str] = set()
+        pref_norm = remover_diacriticos(prefixo).casefold()
+        for nome_s, kind_s, _, _, _ in _extrair_simbolos_documento(texto):
+            if nome_s in vistos:
+                continue
+            if not pref_norm or remover_diacriticos(nome_s).casefold().startswith(pref_norm):
+                vistos.add(nome_s)
+                itens.append(
+                    self._criar_item_completacao(
+                        nome_s,
+                        3 if kind_s == 12 else (22 if kind_s == 23 else 6),
+                        "[simbolo_documento] Símbolo definido no documento atual.",
+                        linha,
+                        ini_u16,
+                        c_u16,
+                    )
+                )
+
+        diretivas, perfil, tabela, _ = self._resolver_contexto_documento(texto)
+        nivel_explicito = (diretivas.nivel or "").strip() or None
+        nivel_detetado = detetar_nivel_codigo(texto)
+        somente_montagem = nivel_explicito in {"0.1", "0.2", "0.3", "0.4", "1"}
+        somente_n2 = nivel_explicito == "2" or (nivel_explicito is None and nivel_detetado == 2)
+        eh_nivel_03 = nivel_explicito in {"0.3", "0.4"}
+
+        arq_meta = (
+            perfil.arquitetura
+            if perfil is not None
+            else (tabela.metadados.identificador if tabela is not None else self.arquitetura_alvo)
+        )
+        instrucoes_meta, _ = _obter_metadados_arquitetura(
+            arq_meta, str(_DIR_TABELAS_PADRAO.resolve())
+        )
+        meta_por_norm = {
+            remover_diacriticos(k).casefold(): (k, v) for k, v in instrucoes_meta.items()
+        }
+        desativadas_norm: set[str] = (
+            {remover_diacriticos(m).casefold() for m in perfil.circuitos_desativados}
+            if perfil is not None
+            else set()
+        )
+        instrucoes_tabela_norm: set[str] | None = (
+            {remover_diacriticos(m).casefold() for m in tabela.instrucoes}
+            if (tabela is not None and (perfil is not None or diretivas.arquitetura is not None))
+            else None
+        )
+        registos_tabela: set[str] | None = None
+        if tabela is not None:
+            registos_tabela = set(tabela.registos_especificos.keys())
+            if not eh_nivel_03:
+                registos_tabela.update(
+                    r for r, alvo in tabela.registos_universais.items() if alvo is not None
+                )
+
+        def _instrucao_permitida(termo_norm: str) -> bool:
+            if termo_norm in desativadas_norm:
+                return False
+            if instrucoes_tabela_norm is not None and termo_norm not in instrucoes_tabela_norm:
+                return False
+            meta_par = meta_por_norm.get(termo_norm)
+            if meta_par is not None:
+                nome_meta, meta = meta_par
+                nativo = meta.get("nativo")
+                if eh_nivel_03 and isinstance(nativo, dict) and nativo.get("suportado") is False:
+                    return False
+                if perfil is not None:
+                    mod_req = _modulo_requerido_instrucao(nome_meta, instrucoes_meta)
+                    if mod_req is not None and (
+                        mod_req in perfil.circuitos_desativados
+                        or (
+                            mod_req not in perfil.modulos_ativos
+                            and nome_meta not in perfil.circuitos_extra
+                        )
+                    ):
+                        return False
+            return True
+
+        for entrada in self.vocabulario.completar_prefixo(prefixo):
+            if entrada.termo in vistos:
+                continue
+            if somente_montagem:
+                if entrada.categoria in {"palavra_chave", "tipo", "funcao_padrao"} and entrada.termo != "externo":
+                    continue
+            elif somente_n2:
+                if entrada.categoria == "funcao_padrao":
+                    continue
+                if (
+                    entrada.categoria in {"palavra_chave", "tipo"}
+                    and remover_diacriticos(entrada.termo).casefold() not in _PALAVRAS_CHAVE_N2_NORM
+                ):
+                    continue
+            if entrada.categoria == "registo" and registos_tabela is not None and entrada.termo not in registos_tabela:
+                continue
+            if entrada.categoria == "instrucao":
+                if not _instrucao_permitida(remover_diacriticos(entrada.termo).casefold()):
+                    continue
+
+            vistos.add(entrada.termo)
+            itens.append(
+                self._criar_item_completacao(
+                    entrada.termo,
+                    _MAPA_COMPLETION_KIND.get(entrada.categoria, 1),
+                    f"[{entrada.categoria}] {entrada.descricao}",
+                    linha,
+                    ini_u16,
+                    c_u16,
+                )
+            )
+
+        self._completar_diretivas_e_arquitetura(
+            itens=itens,
+            vistos=vistos,
+            pref_norm=pref_norm,
+            linha=linha,
+            ini_u16=ini_u16,
+            c_u16=c_u16,
+            somente_montagem=somente_montagem,
+            eh_nivel_03=eh_nivel_03,
+            tabela=tabela,
+            perfil=perfil,
+            instrucao_permitida=_instrucao_permitida,
+        )
+        return [{"jsonrpc": "2.0", "id": req_id, "result": itens}]
+
+    def _completar_diretivas_e_arquitetura(
+        self,
+        *,
+        itens: list[dict[str, Any]],
+        vistos: set[str],
+        pref_norm: str,
+        linha: int,
+        ini_u16: int,
+        c_u16: int,
+        somente_montagem: bool,
+        eh_nivel_03: bool,
+        tabela: TabelaArquitetura | None,
+        perfil: PerfilCPUResolvido | None,
+        instrucao_permitida: Any,
+    ) -> None:
+        """Adiciona diretivas de montagem, registos e instruções específicas da arquitetura."""
+        if somente_montagem:
+            for dir_mont in _DIRETIVAS_MONTAGEM_LSP:
+                if dir_mont in vistos:
+                    continue
+                if not pref_norm or remover_diacriticos(dir_mont).casefold().startswith(pref_norm):
+                    vistos.add(dir_mont)
+                    itens.append(
+                        self._criar_item_completacao(
+                            dir_mont,
+                            _MAPA_COMPLETION_KIND["palavra_chave"],
+                            "[diretiva_montagem] Diretiva de montagem Nível 0.3/1.",
+                            linha,
+                            ini_u16,
+                            c_u16,
+                        )
+                    )
+
+        if tabela is not None:
+            for reg_esp, def_reg in sorted(tabela.registos_especificos.items(), key=lambda kv: kv[0]):
+                if reg_esp in vistos:
+                    continue
+                if not pref_norm or remover_diacriticos(reg_esp).casefold().startswith(pref_norm):
+                    vistos.add(reg_esp)
+                    desc_r = def_reg.descricao or f"Registo específico de {tabela.metadados.identificador}."
+                    itens.append(
+                        self._criar_item_completacao(
+                            reg_esp,
+                            _MAPA_COMPLETION_KIND["registo"],
+                            f"[registo] {desc_r}",
+                            linha,
+                            ini_u16,
+                            c_u16,
+                        )
+                    )
+            if not eh_nivel_03:
+                for reg_univ, alvo in sorted(tabela.registos_universais.items(), key=lambda kv: kv[0]):
+                    if alvo is None or reg_univ in vistos:
+                        continue
+                    if not pref_norm or remover_diacriticos(reg_univ).casefold().startswith(pref_norm):
+                        vistos.add(reg_univ)
+                        itens.append(
+                            self._criar_item_completacao(
+                                reg_univ,
+                                _MAPA_COMPLETION_KIND["registo"],
+                                f"[registo] Registo universal (mapeado para {alvo}).",
+                                linha,
+                                ini_u16,
+                                c_u16,
+                            )
+                        )
+
+        if tabela is not None and perfil is not None:
+            for mnem, def_inst_comp in sorted(tabela.instrucoes.items(), key=lambda kv: kv[0]):
+                if mnem in vistos:
+                    continue
+                mnem_norm = remover_diacriticos(mnem).casefold()
+                if not instrucao_permitida(mnem_norm):
+                    continue
+                if not pref_norm or mnem_norm.startswith(pref_norm):
+                    vistos.add(mnem)
+                    itens.append(
+                        self._criar_item_completacao(
+                            mnem,
+                            _MAPA_COMPLETION_KIND["instrucao"],
+                            f"[instrucao] {def_inst_comp.descricao}",
+                            linha,
+                            ini_u16,
+                            c_u16,
+                        )
+                    )
+
+    def _tratar_acoes_codigo(
+        self,
+        req_id: Any,
+        params: dict[str, Any],
+    ) -> list[dict[str, Any]]:
+        """Devolve ações rápidas para corrigir acentuação numa linha ou em todo o documento."""
+        uri = str(params["textDocument"]["uri"])
+        r = params["range"]
+        r_ini = (int(r["start"]["line"]), int(r["start"]["character"]))
+        r_fim = (int(r["end"]["line"]), int(r["end"]["character"]))
+        acoes: list[dict[str, Any]] = []
+
+        texto_doc = self.documentos.get(uri, "")
+        linhas_doc = texto_doc.splitlines()
+        diags = self.diagnosticos_por_uri.get(uri, [])
+        edicoes_todas: list[dict[str, Any]] = []
+        for diag in diags:
+            if diag.codigo == "acentuacao" and diag.sugestao is not None:
+                ln_txt = linhas_doc[diag.linha] if 0 <= diag.linha < len(linhas_doc) else ""
+                c_ini_u16 = _col_py_para_utf16(ln_txt, diag.col_inicio) if ln_txt else diag.col_inicio
+                c_fim_u16 = _col_py_para_utf16(ln_txt, diag.col_fim) if ln_txt else diag.col_fim
+                edicao = {
+                    "range": {
+                        "start": {"line": diag.linha, "character": c_ini_u16},
+                        "end": {"line": diag.linha, "character": c_fim_u16},
+                    },
+                    "newText": diag.sugestao,
+                }
+                edicoes_todas.append(edicao)
+                if _intervalos_sobrepoem(
+                    (diag.linha, c_ini_u16),
+                    (diag.linha, c_fim_u16),
+                    r_ini,
+                    r_fim,
+                ):
+                    acoes.append(
+                        {
+                            "title": f"Corrigir para '{diag.sugestao}'",
+                            "kind": "quickfix",
+                            "isPreferred": True,
+                            "diagnostics": [_diagnostico_para_lsp(diag, linhas_doc)],
+                            "edit": {"changes": {uri: [edicao]}},
+                        }
+                    )
+
+        if len(edicoes_todas) > 1:
+            acoes.append(
+                {
+                    "title": "Corrigir toda a acentuação do documento",
+                    "kind": "source.fixAll",
+                    "edit": {"changes": {uri: edicoes_todas}},
+                }
+            )
+        return [{"jsonrpc": "2.0", "id": req_id, "result": acoes}]
+
+    def _tratar_formatacao(
+        self,
+        req_id: Any,
+        params: dict[str, Any],
+    ) -> list[dict[str, Any]]:
+        """Devolve edições de formatação ortográfica automática para todo o ficheiro."""
+        uri = str(params["textDocument"]["uri"])
+        texto = self.documentos.get(uri, "")
+        linhas_doc = texto.splitlines()
+        erros = self.vocabulario.encontrar_erros_acentuacao(texto)
+        edicoes = []
+        for d in erros:
+            if d.sugestao is None:
+                continue
+            ln_txt = linhas_doc[d.linha] if 0 <= d.linha < len(linhas_doc) else ""
+            edicoes.append(
+                {
+                    "range": {
+                        "start": {"line": d.linha, "character": _col_py_para_utf16(ln_txt, d.col_inicio) if ln_txt else d.col_inicio},
+                        "end": {"line": d.linha, "character": _col_py_para_utf16(ln_txt, d.col_fim) if ln_txt else d.col_fim},
+                    },
+                    "newText": d.sugestao,
+                }
+            )
+        return [{"jsonrpc": "2.0", "id": req_id, "result": edicoes}]
+
+    def _tratar_hover(
+        self,
+        req_id: Any,
+        params: dict[str, Any],
+    ) -> list[dict[str, Any]]:
+        """Devolve documentação contextual ao pairar o cursor sobre um identificador."""
+        uri = str(params["textDocument"]["uri"])
+        pos = params["position"]
+        texto = self.documentos.get(uri, "")
+        palavra, ini, fim = _extrair_palavra_em_posicao(
+            texto, int(pos["line"]), int(pos["character"])
+        )
+        if not palavra:
+            return [{"jsonrpc": "2.0", "id": req_id, "result": None}]
+
+        sugestao = self.vocabulario.corrigir_palavra(
+            palavra,
+            nivel=detetar_nivel_codigo(texto),
+        )
+        termo_lookup = sugestao or palavra
+        entrada_opt = self.vocabulario.obter_entrada(termo_lookup)
+        _, perfil, tabela, _ = self._resolver_contexto_documento(texto)
+
+        termo_norm = remover_diacriticos(termo_lookup).casefold()
+        def_inst: DefinicaoInstrucao | None = None
+        if tabela is not None:
+            def_inst = next(
+                (
+                    d
+                    for mnem, d in tabela.instrucoes.items()
+                    if remover_diacriticos(mnem).casefold() == termo_norm
+                ),
+                None,
+            )
+
+        desativadas_norm = (
+            {remover_diacriticos(m).casefold() for m in perfil.circuitos_desativados}
+            if perfil is not None
+            else set()
+        )
+        eh_instrucao = (
+            (entrada_opt is not None and entrada_opt.categoria == "instrucao")
+            or def_inst is not None
+            or termo_norm in desativadas_norm
+        )
+        if entrada_opt is None and not eh_instrucao:
+            return [{"jsonrpc": "2.0", "id": req_id, "result": None}]
+
+        aviso = (
+            f"\n\n**Aviso ortográfico:** escreve `{sugestao}` em vez de `{palavra}`."
+            if sugestao
+            else ""
+        )
+
+        if perfil is not None and eh_instrucao:
+            if termo_norm in desativadas_norm:
+                conteudo_md = (
+                    f"**`{termo_lookup}`** (*instrução — desativada no modelo `{perfil.modelo}`*)\n\n"
+                    f"**Aviso de modelo:** o circuito da instrução `{termo_lookup}` está desativado "
+                    f"no modelo de processador `{perfil.modelo}`.{aviso}"
+                )
+            elif def_inst is not None:
+                tabela_base = self.vocabulario.tabelas.get(perfil.arquitetura)
+                em_base = (
+                    tabela_base is not None
+                    and any(
+                        remover_diacriticos(m).casefold() == termo_norm
+                        for m in tabela_base.instrucoes
+                    )
+                )
+                origem_modulo = (
+                    f"núcleo base ({perfil.arquitetura})"
+                    if em_base
+                    else f"módulo adicional ({', '.join(perfil.modulos_ativos) or 'extensão'})"
+                )
+                variantes_txt = ", ".join(v.identificador for v in def_inst.variantes[:4])
+                if len(def_inst.variantes) > 4:
+                    variantes_txt += ", ..."
+                conteudo_md = (
+                    f"**`{def_inst.mnemonica}`** (*instrução — {def_inst.categoria}*)\n\n"
+                    f"{def_inst.descricao}\n\n"
+                    f"- **Forma portátil:** `{def_inst.mnemonica}`\n"
+                    f"- **Codificação nativa ({perfil.arquitetura}):** {variantes_txt or 'padrão'}\n"
+                    f"- **Módulo / Perfil:** {origem_modulo} · modelo `{perfil.modelo}`{aviso}"
+                )
+            else:
+                return [{"jsonrpc": "2.0", "id": req_id, "result": None}]
+        elif entrada_opt is not None:
+            conteudo_md = f"**`{entrada_opt.termo}`** (*{entrada_opt.categoria}*)\n\n{entrada_opt.descricao}{aviso}"
+        elif def_inst is not None:
+            conteudo_md = (
+                f"**`{def_inst.mnemonica}`** (*instrução — {def_inst.categoria}*)\n\n"
+                f"{def_inst.descricao}{aviso}"
+            )
+        else:
+            return [{"jsonrpc": "2.0", "id": req_id, "result": None}]
+
+        return [
+            {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "result": {
+                    "contents": {"kind": "markdown", "value": conteudo_md},
+                    "range": {
+                        "start": {"line": int(pos["line"]), "character": ini},
+                        "end": {"line": int(pos["line"]), "character": fim},
+                    },
+                },
+            }
+        ]
+
+    def _tratar_simbolos_documento(
+        self,
+        req_id: Any,
+        params: dict[str, Any],
+    ) -> list[dict[str, Any]]:
+        """Devolve o índice de símbolos do documento (funções, estruturas e etiquetas)."""
+        uri = str(params["textDocument"]["uri"])
+        texto = self.documentos.get(uri, "")
+        linhas_doc = texto.splitlines()
+        simbolos_doc = []
+        for nome_s, kind_s, ln_s, c_ini, c_fim in _extrair_simbolos_documento(texto):
+            ln_txt = linhas_doc[ln_s] if 0 <= ln_s < len(linhas_doc) else ""
+            u_ini = _col_py_para_utf16(ln_txt, c_ini) if ln_txt else c_ini
+            u_fim = _col_py_para_utf16(ln_txt, c_fim) if ln_txt else c_fim
+            simbolos_doc.append(
+                {
+                    "name": nome_s,
+                    "kind": kind_s,
+                    "range": {
+                        "start": {"line": ln_s, "character": u_ini},
+                        "end": {"line": ln_s, "character": u_fim},
+                    },
+                    "selectionRange": {
+                        "start": {"line": ln_s, "character": u_ini},
+                        "end": {"line": ln_s, "character": u_fim},
+                    },
+                }
+            )
+        return [{"jsonrpc": "2.0", "id": req_id, "result": simbolos_doc}]
+
+    def _tratar_definicao(
+        self,
+        req_id: Any,
+        params: dict[str, Any],
+    ) -> list[dict[str, Any]]:
+        """Resolve a navegação para a definição local ou em módulos importados."""
+        uri = str(params["textDocument"]["uri"])
+        pos = params["position"]
+        texto = self.documentos.get(uri, "")
+        palavra, _, _ = _extrair_palavra_em_posicao(
+            texto, int(pos["line"]), int(pos["character"])
+        )
+        if not palavra:
+            return [{"jsonrpc": "2.0", "id": req_id, "result": None}]
+        linhas_doc = texto.splitlines()
+        for nome_s, _, ln_s, c_ini, c_fim in _extrair_simbolos_documento(texto):
+            if nome_s == palavra:
+                ln_txt = linhas_doc[ln_s] if 0 <= ln_s < len(linhas_doc) else ""
+                return [
+                    {
+                        "jsonrpc": "2.0",
+                        "id": req_id,
+                        "result": {
+                            "uri": uri,
+                            "range": {
+                                "start": {"line": ln_s, "character": _col_py_para_utf16(ln_txt, c_ini)},
+                                "end": {"line": ln_s, "character": _col_py_para_utf16(ln_txt, c_fim)},
+                            },
+                        },
+                    }
+                ]
+        dir_base = _diretorio_de_uri(uri)
+        if dir_base is not None:
+            alvo_nome = palavra.split("__", 1)[-1] if "__" in palavra else palavra
+            for linha_imp in linhas_doc:
+                m_imp = re.match(r'^\s*(?:importar|IMPORTAR)\s+"([^"]+)"', linha_imp)
+                if not m_imp:
+                    continue
+                c_mod = Path(m_imp.group(1))
+                if not c_mod.suffix:
+                    c_mod = c_mod.with_suffix(".luso")
+                if not c_mod.is_absolute():
+                    c_mod = (dir_base / c_mod).resolve()
+                if not c_mod.is_file():
+                    continue
+                txt_mod = c_mod.read_text(encoding="utf-8")
+                linhas_mod = txt_mod.splitlines()
+                for nome_s, _, ln_s, c_ini, c_fim in _extrair_simbolos_documento(txt_mod):
+                    if nome_s in {palavra, alvo_nome}:
+                        ln_txt = linhas_mod[ln_s] if 0 <= ln_s < len(linhas_mod) else ""
+                        return [
+                            {
+                                "jsonrpc": "2.0",
+                                "id": req_id,
+                                "result": {
+                                    "uri": c_mod.as_uri(),
+                                    "range": {
+                                        "start": {"line": ln_s, "character": _col_py_para_utf16(ln_txt, c_ini)},
+                                        "end": {"line": ln_s, "character": _col_py_para_utf16(ln_txt, c_fim)},
+                                    },
+                                },
+                            }
+                        ]
+        return [{"jsonrpc": "2.0", "id": req_id, "result": None}]
 
     def _resolver_contexto_documento(
         self,
