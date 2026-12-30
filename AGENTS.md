@@ -43,6 +43,7 @@ Antes de propor ou alterar código, consulta [`CONTRIBUTING.md`](CONTRIBUTING.md
 - **Ler antes de editar:** inspeciona sempre os ficheiros afetados antes de propor alterações; nunca adivinhar interfaces, nomes de símbolos ou esquemas.
 - **Âmbito cirúrgico:** faz alterações pequenas, coesas e focadas num único objetivo. Evita refatorações amplas, renomeações em massa ou mudanças cosméticas não solicitadas.
 - **Ficheiros protegidos:** nunca modifiques `LICENSE`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `AGENTS.md`, `.github/CODEOWNERS` ou `.github/workflows/` sem instrução explícita do mantenedor.
+- **Integração contínua macOS (`.github/workflows/ci.yml`):** o trabalho `verificar_macos` usa explicitamente `macos-15-intel` (`x86_64`) devido a limites de capacidade e aprovisionamento dos executores `macOS arm64` no GitHub Actions. Nunca substituir `macos-15-intel` por `macos-latest` ou `macos-15`.
 - **Verificação obrigatória e honesta:**
   - Executa sempre `mypy fonte/lusocodigo` e `pytest -q` após as alterações.
   - Reporta apenas resultados diretamente observados. Nunca ocultes falhas, nunca inventes aprovações e nunca relaxes asserções ou desatives testes para forçar passagem.

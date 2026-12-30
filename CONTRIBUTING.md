@@ -95,6 +95,8 @@ pytest -q
 
 Todos os testes (incluindo esquema de tabelas, codificação octeto a octeto, desmontagem, simulador, contagem automática de referências, servidor de editor `lusocodigo-editor` e linha de comandos) devem passar sem regressões.
 
+Na integração contínua (`.github/workflows/ci.yml`), a verificação em macOS utiliza explicitamente `macos-15-intel` (`x86_64`) devido a limites de capacidade nos executores `macOS arm64` (`macos-latest` e `macos-15`); esta etiqueta deve ser mantida.
+
 ---
 
 ## 5. Fluxo de Contribuição Comunitária
