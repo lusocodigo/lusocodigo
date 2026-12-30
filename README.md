@@ -42,13 +42,13 @@ O **LusoCódigo** é uma linguagem de programação e um compilador 100% em Port
 
 ```
   Código .luso (Nível 3 — Alto Nível)
-        │  [lexico_n3 → sintatico_n3 → verificador_n3 → tradutor_n3 + execucao_n3]
+        │  [lexico_n3 → sintatico_n3 → verificador_n3 → tradutor_n3 + tempo_execucao/*.luso + sistema/*/*.luso]
         ▼
   Código .luso (Nível 2 — Estruturado)  ◄── (ou entrada direta Nível 2)
         │  [lexico_n2 → sintatico_n2 → verificador_n2 → otimizador_n2 → gerador_n2 + convencao_chamada + execucao_n2]
         ▼
   Nível 1 — Linguagem de Montagem Multi-Arquitetura (Portátil)
-        ▲  │  [montador + sintese_nivel1 | traduzir para nivel ... arquitetura ... modelo ...]
+        ▲  │  [montador + montador_operandos + sintese_nivel1 | traduzir para nivel ... arquitetura ... modelo ...]
         │  ▼
   Nível 0.4 — Linguagem de Montagem Luso (1-para-1, destino no fim, vírgulas ou preposições)
         ▲  │  [tradutor_classico ◄──► linguagem de montagem clássica em inglês]
@@ -224,6 +224,7 @@ pytest -q
 
 ## Documentação Adicional
 
+- [Mapa de Arquitetura (`ARQUITETURA.md`)](documentacao/ARQUITETURA.md) — Fluxo de compilação, camadas, recursos do pacote e guia rápido de ficheiros e testes.
 - [Manual do Iniciante (`MANUAL_INICIANTE.md`)](documentacao/MANUAL_INICIANTE.md) — Guia passo a passo para iniciantes (com configuração de terminal Windows, biblioteca padrão, Raio-X e exercícios resolvidos).
 - [Especificação Formal (`ESPECIFICACAO.md`)](documentacao/ESPECIFICACAO.md) — Gramática formal, tipos, contagem automática de referências, contrato das tabelas estruturadas e [limitações conhecidas (`0.4.3`)](documentacao/ESPECIFICACAO.md#8-limitações-conhecidas-pré-lançamento-043).
 - [Exemplo de Referência Nível 3 (`nivel3_gestor_tarefas.luso`)](exemplos/nivel3_gestor_tarefas.luso) — Gestor de tarefas completo com `estrutura`, `lista[Tarefa]`, `fraco`, `para_cada` e relatório formatado.

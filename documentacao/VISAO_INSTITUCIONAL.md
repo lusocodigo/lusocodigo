@@ -28,7 +28,7 @@ Um único ficheiro `.luso` compila diretamente para Windows, Linux, macOS, Andro
 ## 3. Origem e uso de Inteligência Artificial
 
 - **Objetivo do projeto:** o LusoCódigo nasceu da ideia de ter uma linguagem totalmente em Português, sem necessidade de saber inglês ou decorar siglas curtas. Não pretende reinventar a roda, mas sim criar uma comunidade mais forte em língua portuguesa com apoio da Inteligência Artificial — mesmo com a IA a assumir cada vez mais a escrita de código, ter tudo em Português facilita aprender lógica e depurar código.
-- **Testes e revisão:** toda a base de código é validada automaticamente (`mypy --strict`, `pytest`, integração contínua multiplataforma) e segue regras explícitas em [`AGENTS.md`](../AGENTS.md) e [`CONTRIBUTING.md`](../CONTRIBUTING.md). O projeto está aberto à revisão e contribuição de qualquer pessoa.
+- **Testes e revisão:** toda a base de código é validada automaticamente (`mypy --strict`, `pytest`, integração contínua multiplataforma) e segue regras explícitas em [`AGENTS.md`](../AGENTS.md), [`CONTRIBUTING.md`](../CONTRIBUTING.md) e [`ARQUITETURA.md`](ARQUITETURA.md). O projeto está aberto à revisão e contribuição de qualquer pessoa.
 
 ---
 

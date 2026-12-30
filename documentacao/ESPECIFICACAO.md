@@ -139,7 +139,7 @@ Literais inteiros fora do intervalo do tipo de destino geram `ErroTipo` em tempo
 ## 5. Gestão de Memória (Blocos no Nível 2 e Contagem Automática no Nível 3)
 
 - **Nível 2:** `alocar_memória(octetos)` e `libertar_memória(ptr)` utilizam um gestor de arena por blocos fixos de 4080 octetos (`fonte/lusocodigo/nucleo/nivel2/execucao_n2.py`) com chamadas de sistema nativas por sistema operativo (`mmap` e `munmap` em Linux e macOS, `VirtualAlloc` e `VirtualFree` em Windows).
-- **Nível 3 (Contagem Automática de Referências):** objetos `texto`, `lista`, `lista[Tipo]`, `dicionário` e `estrutura` possuem cabeçalho gerido por contagem de referências (`__arc_reter` em `fonte/lusocodigo/nucleo/nivel3/execucao_n3.py`, com `__arc_libertar`, `__lista_arc_*` e destrutores específicos por estrutura gerados por `fonte/lusocodigo/nucleo/nivel3/tradutor_n3.py`).
+- **Nível 3 (Contagem Automática de Referências):** objetos `texto`, `lista`, `lista[Tipo]`, `dicionário` e `estrutura` possuem cabeçalho gerido por contagem de referências (`__arc_reter` em `fonte/lusocodigo/nucleo/nivel3/tempo_execucao/arc_e_biblioteca.luso`, carregado por `execucao_n3.py`, com `__arc_libertar`, `__lista_arc_*` e destrutores específicos por estrutura gerados por `tradutor_n3_arc.py` e `tradutor_n3.py`).
   - Atribuições, listas genéricas tipadas (`lista[Tipo]`) e iterações `para_cada` incrementam e decrementam referências automaticamente.
   - Campos marcados com `fraco` numa `estrutura` utilizam uma contagem fraca dedicada nos 32 dígitos binários superiores de `obj[1]`: não mantêm o conteúdo vivo em ciclos, mantêm o cabeçalho reservado até todas as referências fracas desaparecerem e devolvem `0` com segurança em leitura (`__arc_ler_fraco`) após a destruição do alvo.
   - A função embutida `contagem_referências(obj)` devolve o contador forte atual para inspeção e testes.
@@ -152,6 +152,7 @@ Literais inteiros fora do intervalo do tipo de destino geram `ErroTipo` em tempo
   - `metadados`: `identificador`, `nome_completo`, `familia`, `largura_palavra_bits`, `largura_endereco_bits`, entre outros.
   - `ordem_bytes`: `dados` e `instrucoes` (`little_endian` ou `big_endian`).
   - `registos`: mapeamento de `universais` (por exemplo, `acumulador`) e `especificos` (por exemplo, `registo_acumulador_64` com `codigo_hardware`, `largura_bits`, `classe`).
+  - `modulos_base` (opcional): lista ordenada de fragmentos em `<arquitetura>/base/*.json` que compõem o núcleo base de instruções da arquitetura.
   - `instrucoes`: variantes com lista de `operandos` e `segmentos` declarativos (`constante_bytes`, `byte_composto`, `palavra_bits`, `inteiro`), compostos por `campos_bits` e `transformacao`.
   - Blocos opcionais `nativo` (`suportado`, `requer_modulo`) e `portatil` (`sequencia_equivalente`) para síntese no Nível 1.
 - **Esquema de perfis de processador:** [esquema_perfil.json](../fonte/lusocodigo/perfis_processador/esquema_perfil.json)
@@ -166,9 +167,9 @@ Literais inteiros fora do intervalo do tipo de destino geram `ErroTipo` em tempo
 - `padrão/texto.luso`: `texto_vazio`, `começa_com`, `termina_com`, `contar_caractere`, `repetir_texto`.
 - `padrão/formatacao.luso`: `escrever_inteiro`, `escrever_inteiro_linha`, `escrever_decimal_2`, `escrever_decimal_linha`, `escrever_separador`.
 - Embutidas no Nível 3 (`FUNCOES_PADRAO_N3` em `fonte/lusocodigo/nucleo/nivel3/verificador_n3.py`): `comprimento`, `comprimento_octetos`, `adicionar`, `remover_último`, `somar_lista`, `contém_chave`, `caractere_em`, `concatenar`, `textos_iguais`, `contagem_referências`, `máximo`, `mínimo`, `valor_absoluto`, `escrever`, `escrever_linha`, `ler_linha`, `inteiro_para_texto`, `decimal_para_texto`, `para_decimal`, `para_inteiro`.
-- **Chamadas ao sistema operativo (`sistema_*`)** em módulos por plataforma (`fonte/lusocodigo/nucleo/nivel3/sistema/{windows,linux,macos,web}/{janela,audio,armazenamento}.py`): `sistema_criar_janela`, `sistema_janela_ativa`, `sistema_limpar_janela`, `sistema_desenhar_retângulo`, `sistema_mostrar_janela`, `sistema_tecla_premida`, `sistema_esperar_milissegundos`, `sistema_tocar_som`, `sistema_guardar_valor`, `sistema_ler_valor`.
-- **Formatos binários para navegador (*WebAssembly* — `executavel_web` e `modulo_web`):** geram diretamente módulos `.wasm` ou documentos `.html` autónomos para o navegador a partir do mesmo código `.luso`.
-- **Formato Android (`executavel_android`):** gera pacotes `.apk` assinados criptograficamente por curva elítica nas versões 1 e 2 (*v1* e *v2*, *ECDSA P-256*) com `AndroidManifest.xml` binário, `classes.dex`, recursos e ícone adaptativo em Python puro.
+- **Chamadas ao sistema operativo (`sistema_*`)** em módulos `.luso` por plataforma (`fonte/lusocodigo/nucleo/nivel3/sistema/{windows,linux,macos,web}/{janela,audio,armazenamento}.luso`): `sistema_criar_janela`, `sistema_janela_ativa`, `sistema_limpar_janela`, `sistema_desenhar_retângulo`, `sistema_mostrar_janela`, `sistema_tecla_premida`, `sistema_esperar_milissegundos`, `sistema_tocar_som`, `sistema_guardar_valor`, `sistema_ler_valor`.
+- **Formatos binários para navegador (*WebAssembly* — `executavel_web` e `modulo_web`):** geram diretamente módulos `.wasm` ou documentos `.html` autónomos para o navegador a partir do mesmo código `.luso` (usando o modelo em `fonte/lusocodigo/empacotadores/modelos/executor_web.html`).
+- **Formato Android (`executavel_android`):** gera pacotes `.apk` assinados criptograficamente por curva elítica nas versões 1 e 2 (*v1* e *v2*, *ECDSA P-256*) com `AndroidManifest.xml` binário, `classes.dex`, recursos e ícone adaptativo em Python puro (módulos em `fonte/lusocodigo/empacotadores/android/`).
 
 ---
 
