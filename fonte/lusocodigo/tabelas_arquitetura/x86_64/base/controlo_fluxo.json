@@ -1,0 +1,381 @@
+{
+  "instrucoes": {
+    "saltar": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salto incondicional relativo ao contador de programa.",
+      "variantes": [
+        {
+          "identificador": "etiqueta_rel32",
+          "operandos": [
+            {
+              "nome": "alvo",
+              "tipo": "etiqueta"
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "E9"
+              ]
+            },
+            {
+              "tipo": "inteiro",
+              "operando": "alvo",
+              "largura_bytes": 4,
+              "sinalizado": true,
+              "referencia": "relativo_pc",
+              "base_pc_relativo": "fim_instrucao"
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "jmp"
+    },
+    "saltar_se_igual": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salto condicional se o sinalizador de igualdade (ZF=1) estiver ativo.",
+      "variantes": [
+        {
+          "identificador": "etiqueta_rel32",
+          "operandos": [
+            {
+              "nome": "alvo",
+              "tipo": "etiqueta"
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "0F",
+                "84"
+              ]
+            },
+            {
+              "tipo": "inteiro",
+              "operando": "alvo",
+              "largura_bytes": 4,
+              "sinalizado": true,
+              "referencia": "relativo_pc",
+              "base_pc_relativo": "fim_instrucao"
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "je",
+      "aliases_classicos": [
+        "jz"
+      ]
+    },
+    "saltar_se_diferente": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salto condicional se o sinalizador de igualdade (ZF=0) estiver inativo.",
+      "variantes": [
+        {
+          "identificador": "etiqueta_rel32",
+          "operandos": [
+            {
+              "nome": "alvo",
+              "tipo": "etiqueta"
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "0F",
+                "85"
+              ]
+            },
+            {
+              "tipo": "inteiro",
+              "operando": "alvo",
+              "largura_bytes": 4,
+              "sinalizado": true,
+              "referencia": "relativo_pc",
+              "base_pc_relativo": "fim_instrucao"
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "jne",
+      "aliases_classicos": [
+        "jnz"
+      ]
+    },
+    "chamar_rotina": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Empilha o endereço de retorno e salta para a rotina indicada.",
+      "variantes": [
+        {
+          "identificador": "etiqueta_rel32",
+          "operandos": [
+            {
+              "nome": "alvo",
+              "tipo": "etiqueta"
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "E8"
+              ]
+            },
+            {
+              "tipo": "inteiro",
+              "operando": "alvo",
+              "largura_bytes": 4,
+              "sinalizado": true,
+              "referencia": "relativo_pc",
+              "base_pc_relativo": "fim_instrucao"
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "call"
+    },
+    "retornar": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Retorna da rotina atual desempilhando o endereço de retorno.",
+      "variantes": [
+        {
+          "identificador": "proximo",
+          "operandos": [],
+          "segmentos": [
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "C3"
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "ret"
+    },
+    "saltar_se_menor": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salto condicional com sinal se menor (JL).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_rel32",
+          "operandos": [
+            {
+              "nome": "alvo",
+              "tipo": "etiqueta"
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "0F",
+                "8C"
+              ]
+            },
+            {
+              "tipo": "inteiro",
+              "operando": "alvo",
+              "largura_bytes": 4,
+              "sinalizado": true,
+              "referencia": "relativo_pc",
+              "base_pc_relativo": "fim_instrucao"
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "jl",
+      "aliases_classicos": [
+        "jnge"
+      ]
+    },
+    "saltar_se_menor_ou_igual": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salto condicional com sinal se menor ou igual (JLE).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_rel32",
+          "operandos": [
+            {
+              "nome": "alvo",
+              "tipo": "etiqueta"
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "0F",
+                "8E"
+              ]
+            },
+            {
+              "tipo": "inteiro",
+              "operando": "alvo",
+              "largura_bytes": 4,
+              "sinalizado": true,
+              "referencia": "relativo_pc",
+              "base_pc_relativo": "fim_instrucao"
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "jle",
+      "aliases_classicos": [
+        "jng"
+      ]
+    },
+    "saltar_se_maior": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salto condicional com sinal se maior (JG).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_rel32",
+          "operandos": [
+            {
+              "nome": "alvo",
+              "tipo": "etiqueta"
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "0F",
+                "8F"
+              ]
+            },
+            {
+              "tipo": "inteiro",
+              "operando": "alvo",
+              "largura_bytes": 4,
+              "sinalizado": true,
+              "referencia": "relativo_pc",
+              "base_pc_relativo": "fim_instrucao"
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "jg",
+      "aliases_classicos": [
+        "jnle"
+      ]
+    },
+    "saltar_se_maior_ou_igual": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salto condicional com sinal se maior ou igual (JGE).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_rel32",
+          "operandos": [
+            {
+              "nome": "alvo",
+              "tipo": "etiqueta"
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "0F",
+                "8D"
+              ]
+            },
+            {
+              "tipo": "inteiro",
+              "operando": "alvo",
+              "largura_bytes": 4,
+              "sinalizado": true,
+              "referencia": "relativo_pc",
+              "base_pc_relativo": "fim_instrucao"
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "jge",
+      "aliases_classicos": [
+        "jnl"
+      ]
+    },
+    "chamar_endereço": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Chama uma rotina cujo endereço absoluto se encontra no registo indicado (CALL r64).",
+      "variantes": [
+        {
+          "identificador": "reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "nome": "prefixo_rex_opcional",
+              "emitir_se": "se_diferente_valor_base",
+              "valor_base_omissao": 64,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 4,
+                  "largura_bits": 4,
+                  "valor": 4
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 0,
+                  "largura_bits": 1
+                }
+              ]
+            },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "FF"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "modrm",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 3
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 3,
+                  "valor": 2
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "call"
+    }
+  }
+}

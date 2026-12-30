@@ -1,0 +1,687 @@
+{
+  "instrucoes": {
+    "e_lógico": {
+      "categoria": "logica",
+      "descricao": "Executa a operação E bit-a-bit (AND).",
+      "variantes": [
+        {
+          "identificador": "reg64_reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ]
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 21,
+                  "largura_bits": 11,
+                  "bits": "10001010000"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 16,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "reg64_reg64_reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ]
+            },
+            {
+              "nome": "esquerda",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ]
+            },
+            {
+              "nome": "direita",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 21,
+                  "largura_bits": 11,
+                  "bits": "10001010000"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "direita",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 16,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "esquerda",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "and"
+    },
+    "ou_lógico": {
+      "categoria": "logica",
+      "descricao": "Executa a operação OU inclusivo bit-a-bit (ORR).",
+      "variantes": [
+        {
+          "identificador": "reg64_reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ]
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 21,
+                  "largura_bits": 11,
+                  "bits": "10101010000"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 16,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "reg64_reg64_reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ]
+            },
+            {
+              "nome": "esquerda",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ]
+            },
+            {
+              "nome": "direita",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 21,
+                  "largura_bits": 11,
+                  "bits": "10101010000"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "direita",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 16,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "esquerda",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "orr"
+    },
+    "ou_exclusivo": {
+      "categoria": "logica",
+      "descricao": "Executa a operação OU exclusivo bit-a-bit (EOR).",
+      "variantes": [
+        {
+          "identificador": "reg64_reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ]
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 21,
+                  "largura_bits": 11,
+                  "bits": "11001010000"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 16,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "reg64_reg64_reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ]
+            },
+            {
+              "nome": "esquerda",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ]
+            },
+            {
+              "nome": "direita",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 21,
+                  "largura_bits": 11,
+                  "bits": "11001010000"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "direita",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 16,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "esquerda",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "eor"
+    },
+    "comparar": {
+      "categoria": "comparacao",
+      "descricao": "Compara dois valores atualizando os sinalizadores de estado (CMP).",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "reg64_reg64",
+          "operandos": [
+            {
+              "nome": "esquerda",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "registos_permitidos": [
+                "registo_geral_0_64",
+                "registo_geral_1_64",
+                "registo_geral_2_64",
+                "registo_geral_3_64",
+                "registo_geral_4_64",
+                "registo_geral_5_64",
+                "registo_geral_6_64",
+                "registo_geral_7_64",
+                "registo_geral_8_64",
+                "registo_geral_9_64",
+                "registo_geral_10_64",
+                "registo_geral_11_64",
+                "registo_geral_12_64",
+                "registo_geral_13_64",
+                "registo_geral_14_64",
+                "registo_geral_15_64",
+                "registo_geral_16_64",
+                "registo_geral_17_64",
+                "registo_geral_18_64",
+                "registo_geral_19_64",
+                "registo_geral_20_64",
+                "registo_geral_21_64",
+                "registo_geral_22_64",
+                "registo_geral_23_64",
+                "registo_geral_24_64",
+                "registo_geral_25_64",
+                "registo_geral_26_64",
+                "registo_geral_27_64",
+                "registo_geral_28_64",
+                "registo_geral_29_64",
+                "registo_geral_30_64"
+              ]
+            },
+            {
+              "nome": "direita",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "registos_permitidos": [
+                "registo_geral_0_64",
+                "registo_geral_1_64",
+                "registo_geral_2_64",
+                "registo_geral_3_64",
+                "registo_geral_4_64",
+                "registo_geral_5_64",
+                "registo_geral_6_64",
+                "registo_geral_7_64",
+                "registo_geral_8_64",
+                "registo_geral_9_64",
+                "registo_geral_10_64",
+                "registo_geral_11_64",
+                "registo_geral_12_64",
+                "registo_geral_13_64",
+                "registo_geral_14_64",
+                "registo_geral_15_64",
+                "registo_geral_16_64",
+                "registo_geral_17_64",
+                "registo_geral_18_64",
+                "registo_geral_19_64",
+                "registo_geral_20_64",
+                "registo_geral_21_64",
+                "registo_geral_22_64",
+                "registo_geral_23_64",
+                "registo_geral_24_64",
+                "registo_geral_25_64",
+                "registo_geral_26_64",
+                "registo_geral_27_64",
+                "registo_geral_28_64",
+                "registo_geral_29_64",
+                "registo_geral_30_64"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 21,
+                  "largura_bits": 11,
+                  "bits": "11101011000"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "direita",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 16,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "esquerda",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 5,
+                  "valor": 31
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "reg64_imm12",
+          "operandos": [
+            {
+              "nome": "esquerda",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ]
+            },
+            {
+              "nome": "valor",
+              "tipo": "imediato",
+              "largura_bits": 16,
+              "sinalizado": false,
+              "valor_minimo": 0,
+              "valor_maximo": 4095
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 22,
+                  "largura_bits": 10,
+                  "bits": "1111000100"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "valor",
+                  "bit_origem": 0,
+                  "bit_destino": 10,
+                  "largura_bits": 12
+                },
+                {
+                  "origem": "operando",
+                  "operando": "esquerda",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 5,
+                  "valor": 31
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "cmp"
+    }
+  }
+}

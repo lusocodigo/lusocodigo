@@ -1,0 +1,220 @@
+{
+  "instrucoes": {
+    "empilhar": {
+      "categoria": "pilha",
+      "descricao": "Coloca o valor de um registo de 64 bits no topo da pilha.",
+      "variantes": [
+        {
+          "identificador": "reg64",
+          "operandos": [
+            {
+              "nome": "registo",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "nome": "prefixo_rex_opcional",
+              "emitir_se": "se_diferente_valor_base",
+              "valor_base_omissao": 64,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 4,
+                  "largura_bits": 4,
+                  "valor": 4
+                },
+                {
+                  "origem": "operando",
+                  "operando": "registo",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 0,
+                  "largura_bits": 1
+                }
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "opcode_push",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 5,
+                  "valor": 10
+                },
+                {
+                  "origem": "operando",
+                  "operando": "registo",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "push"
+    },
+    "desempilhar": {
+      "categoria": "pilha",
+      "descricao": "Remove o valor do topo da pilha e guarda-o num registo de 64 bits.",
+      "variantes": [
+        {
+          "identificador": "reg64",
+          "operandos": [
+            {
+              "nome": "registo",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "nome": "prefixo_rex_opcional",
+              "emitir_se": "se_diferente_valor_base",
+              "valor_base_omissao": 64,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 4,
+                  "largura_bits": 4,
+                  "valor": 4
+                },
+                {
+                  "origem": "operando",
+                  "operando": "registo",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 0,
+                  "largura_bits": 1
+                }
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "opcode_pop",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 5,
+                  "valor": 11
+                },
+                {
+                  "origem": "operando",
+                  "operando": "registo",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "pop"
+    },
+    "nenhuma_operação": {
+      "categoria": "sistema",
+      "descricao": "Não efetua qualquer operação (NOP).",
+      "variantes": [
+        {
+          "identificador": "padrao",
+          "operandos": [],
+          "segmentos": [
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "90"
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "nop"
+    },
+    "interromper": {
+      "categoria": "sistema",
+      "descricao": "Dispara uma interrupção de depuração (INT3) ou uma interrupção por vetor.",
+      "variantes": [
+        {
+          "identificador": "depuracao",
+          "operandos": [],
+          "segmentos": [
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "CC"
+              ]
+            }
+          ],
+          "mnemonica_classica": "int3"
+        },
+        {
+          "identificador": "vetor_imm8",
+          "operandos": [
+            {
+              "nome": "vetor",
+              "tipo": "imediato",
+              "largura_bits": 8,
+              "sinalizado": false
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "CD"
+              ]
+            },
+            {
+              "tipo": "inteiro",
+              "operando": "vetor",
+              "largura_bytes": 1,
+              "sinalizado": false
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "int"
+    },
+    "chamada_sistema": {
+      "categoria": "sistema",
+      "descricao": "Executa uma chamada ao núcleo do sistema operativo (SYSCALL).",
+      "variantes": [
+        {
+          "identificador": "padrao",
+          "operandos": [],
+          "segmentos": [
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "0F",
+                "05"
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "syscall"
+    }
+  }
+}

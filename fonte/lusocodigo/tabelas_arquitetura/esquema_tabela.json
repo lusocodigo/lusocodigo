@@ -21,6 +21,13 @@
       "type": "string",
       "description": "Caminho relativo para a tabela base que esta tabela estende."
     },
+    "modulos_base": {
+      "type": "array",
+      "description": "Lista ordenada de fragmentos JSON internos que compõem o núcleo base desta tabela.",
+      "items": {
+        "type": "string"
+      }
+    },
     "extensoes": {
       "type": "array",
       "description": "Lista ordenada de módulos JSON de extensão a compor sobre esta tabela.",

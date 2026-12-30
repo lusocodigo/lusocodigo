@@ -1,0 +1,257 @@
+{
+  "instrucoes": {
+    "mover_valor": {
+      "categoria": "movimentacao",
+      "descricao": "Carrega imediato de 12 bits com sinal (ADDI rd, x0, imm12).",
+      "variantes": [
+        {
+          "identificador": "reg64_imm12",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "registos_proibidos": [
+                "registo_geral_0_64"
+              ]
+            },
+            {
+              "nome": "valor",
+              "tipo": "imediato",
+              "largura_bits": 12,
+              "sinalizado": true
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "operando",
+                  "operando": "valor",
+                  "bit_origem": 0,
+                  "bit_destino": 20,
+                  "largura_bits": 12
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 15,
+                  "largura_bits": 5,
+                  "valor": 0
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 12,
+                  "largura_bits": 3,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 7,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 7,
+                  "valor": 19
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "li",
+      "aliases_classicos": [
+        "addi"
+      ]
+    },
+    "mover_registo": {
+      "categoria": "movimentacao",
+      "descricao": "Copia um registo de 64 bits para outro (ADD rd, rs1, x0).",
+      "variantes": [
+        {
+          "identificador": "reg64_reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "registos_proibidos": [
+                "registo_geral_0_64"
+              ]
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 64
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 25,
+                  "largura_bits": 7,
+                  "valor": 0
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 20,
+                  "largura_bits": 5,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 15,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 12,
+                  "largura_bits": 3,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 7,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 7,
+                  "valor": 51
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "mv"
+    },
+    "carregar_superior": {
+      "categoria": "movimentacao",
+      "descricao": "Carrega os 20 bits superiores de uma constante de 32 bits (LUI rd, imm20).",
+      "variantes": [
+        {
+          "identificador": "reg64_imm20",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "registos_proibidos": [
+                "registo_geral_0_64"
+              ]
+            },
+            {
+              "nome": "valor",
+              "tipo": "imediato",
+              "largura_bits": 20,
+              "sinalizado": false
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "operando",
+                  "operando": "valor",
+                  "bit_origem": 0,
+                  "bit_destino": 12,
+                  "largura_bits": 20
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 7,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 7,
+                  "valor": 55
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "lui"
+    },
+    "carregar_contador_programa_superior": {
+      "categoria": "movimentacao",
+      "descricao": "Soma imediato de 20 bits deslocado ao PC (AUIPC rd, imm20).",
+      "variantes": [
+        {
+          "identificador": "reg64_imm20",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "registos_proibidos": [
+                "registo_geral_0_64"
+              ]
+            },
+            {
+              "nome": "valor",
+              "tipo": "imediato",
+              "largura_bits": 20,
+              "sinalizado": false
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "operando",
+                  "operando": "valor",
+                  "bit_origem": 0,
+                  "bit_destino": 12,
+                  "largura_bits": 20
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 7,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 7,
+                  "valor": 23
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "auipc"
+    }
+  }
+}

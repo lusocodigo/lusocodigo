@@ -1,0 +1,1095 @@
+{
+  "instrucoes": {
+    "somar": {
+      "categoria": "aritmetica",
+      "descricao": "Soma registos ou imediato de 12 bits (ADD).",
+      "variantes": [
+        {
+          "identificador": "reg64_reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "registos_permitidos": [
+                "registo_geral_0_64",
+                "registo_geral_1_64",
+                "registo_geral_2_64",
+                "registo_geral_3_64",
+                "registo_geral_4_64",
+                "registo_geral_5_64",
+                "registo_geral_6_64",
+                "registo_geral_7_64",
+                "registo_geral_8_64",
+                "registo_geral_9_64",
+                "registo_geral_10_64",
+                "registo_geral_11_64",
+                "registo_geral_12_64",
+                "registo_geral_13_64",
+                "registo_geral_14_64",
+                "registo_geral_15_64",
+                "registo_geral_16_64",
+                "registo_geral_17_64",
+                "registo_geral_18_64",
+                "registo_geral_19_64",
+                "registo_geral_20_64",
+                "registo_geral_21_64",
+                "registo_geral_22_64",
+                "registo_geral_23_64",
+                "registo_geral_24_64",
+                "registo_geral_25_64",
+                "registo_geral_26_64",
+                "registo_geral_27_64",
+                "registo_geral_28_64",
+                "registo_geral_29_64",
+                "registo_geral_30_64"
+              ]
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "registos_permitidos": [
+                "registo_geral_0_64",
+                "registo_geral_1_64",
+                "registo_geral_2_64",
+                "registo_geral_3_64",
+                "registo_geral_4_64",
+                "registo_geral_5_64",
+                "registo_geral_6_64",
+                "registo_geral_7_64",
+                "registo_geral_8_64",
+                "registo_geral_9_64",
+                "registo_geral_10_64",
+                "registo_geral_11_64",
+                "registo_geral_12_64",
+                "registo_geral_13_64",
+                "registo_geral_14_64",
+                "registo_geral_15_64",
+                "registo_geral_16_64",
+                "registo_geral_17_64",
+                "registo_geral_18_64",
+                "registo_geral_19_64",
+                "registo_geral_20_64",
+                "registo_geral_21_64",
+                "registo_geral_22_64",
+                "registo_geral_23_64",
+                "registo_geral_24_64",
+                "registo_geral_25_64",
+                "registo_geral_26_64",
+                "registo_geral_27_64",
+                "registo_geral_28_64",
+                "registo_geral_29_64",
+                "registo_geral_30_64"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 21,
+                  "largura_bits": 11,
+                  "bits": "10001011000"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 16,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "reg64_imm12",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ]
+            },
+            {
+              "nome": "valor",
+              "tipo": "imediato",
+              "largura_bits": 16,
+              "sinalizado": false,
+              "valor_minimo": 0,
+              "valor_maximo": 4095
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 22,
+                  "largura_bits": 10,
+                  "bits": "1001000100"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "valor",
+                  "bit_origem": 0,
+                  "bit_destino": 10,
+                  "largura_bits": 12
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "reg64_reg64_reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ]
+            },
+            {
+              "nome": "esquerda",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ]
+            },
+            {
+              "nome": "direita",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 21,
+                  "largura_bits": 11,
+                  "bits": "10001011000"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "direita",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 16,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "esquerda",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "add"
+    },
+    "subtrair": {
+      "categoria": "aritmetica",
+      "descricao": "Subtrai registos ou imediato de 12 bits (SUB).",
+      "variantes": [
+        {
+          "identificador": "reg64_reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "registos_permitidos": [
+                "registo_geral_0_64",
+                "registo_geral_1_64",
+                "registo_geral_2_64",
+                "registo_geral_3_64",
+                "registo_geral_4_64",
+                "registo_geral_5_64",
+                "registo_geral_6_64",
+                "registo_geral_7_64",
+                "registo_geral_8_64",
+                "registo_geral_9_64",
+                "registo_geral_10_64",
+                "registo_geral_11_64",
+                "registo_geral_12_64",
+                "registo_geral_13_64",
+                "registo_geral_14_64",
+                "registo_geral_15_64",
+                "registo_geral_16_64",
+                "registo_geral_17_64",
+                "registo_geral_18_64",
+                "registo_geral_19_64",
+                "registo_geral_20_64",
+                "registo_geral_21_64",
+                "registo_geral_22_64",
+                "registo_geral_23_64",
+                "registo_geral_24_64",
+                "registo_geral_25_64",
+                "registo_geral_26_64",
+                "registo_geral_27_64",
+                "registo_geral_28_64",
+                "registo_geral_29_64",
+                "registo_geral_30_64"
+              ]
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "registos_permitidos": [
+                "registo_geral_0_64",
+                "registo_geral_1_64",
+                "registo_geral_2_64",
+                "registo_geral_3_64",
+                "registo_geral_4_64",
+                "registo_geral_5_64",
+                "registo_geral_6_64",
+                "registo_geral_7_64",
+                "registo_geral_8_64",
+                "registo_geral_9_64",
+                "registo_geral_10_64",
+                "registo_geral_11_64",
+                "registo_geral_12_64",
+                "registo_geral_13_64",
+                "registo_geral_14_64",
+                "registo_geral_15_64",
+                "registo_geral_16_64",
+                "registo_geral_17_64",
+                "registo_geral_18_64",
+                "registo_geral_19_64",
+                "registo_geral_20_64",
+                "registo_geral_21_64",
+                "registo_geral_22_64",
+                "registo_geral_23_64",
+                "registo_geral_24_64",
+                "registo_geral_25_64",
+                "registo_geral_26_64",
+                "registo_geral_27_64",
+                "registo_geral_28_64",
+                "registo_geral_29_64",
+                "registo_geral_30_64"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 21,
+                  "largura_bits": 11,
+                  "bits": "11001011000"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 16,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "reg64_imm12",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ]
+            },
+            {
+              "nome": "valor",
+              "tipo": "imediato",
+              "largura_bits": 16,
+              "sinalizado": false,
+              "valor_minimo": 0,
+              "valor_maximo": 4095
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 22,
+                  "largura_bits": 10,
+                  "bits": "1101000100"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "valor",
+                  "bit_origem": 0,
+                  "bit_destino": 10,
+                  "largura_bits": 12
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "reg64_reg64_reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ]
+            },
+            {
+              "nome": "esquerda",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ]
+            },
+            {
+              "nome": "direita",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 21,
+                  "largura_bits": 11,
+                  "bits": "11001011000"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "direita",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 16,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "esquerda",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "sub"
+    },
+    "incrementar": {
+      "categoria": "aritmetica",
+      "descricao": "Adiciona 1 ao registo e atualiza os sinalizadores (ADDS Xd, Xd, #1).",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "registos_permitidos": [
+                "registo_geral_0_64",
+                "registo_geral_1_64",
+                "registo_geral_2_64",
+                "registo_geral_3_64",
+                "registo_geral_4_64",
+                "registo_geral_5_64",
+                "registo_geral_6_64",
+                "registo_geral_7_64",
+                "registo_geral_8_64",
+                "registo_geral_9_64",
+                "registo_geral_10_64",
+                "registo_geral_11_64",
+                "registo_geral_12_64",
+                "registo_geral_13_64",
+                "registo_geral_14_64",
+                "registo_geral_15_64",
+                "registo_geral_16_64",
+                "registo_geral_17_64",
+                "registo_geral_18_64",
+                "registo_geral_19_64",
+                "registo_geral_20_64",
+                "registo_geral_21_64",
+                "registo_geral_22_64",
+                "registo_geral_23_64",
+                "registo_geral_24_64",
+                "registo_geral_25_64",
+                "registo_geral_26_64",
+                "registo_geral_27_64",
+                "registo_geral_28_64",
+                "registo_geral_29_64",
+                "registo_geral_30_64"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 22,
+                  "largura_bits": 10,
+                  "bits": "1011000100"
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 12,
+                  "valor": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "inc"
+    },
+    "decrementar": {
+      "categoria": "aritmetica",
+      "descricao": "Subtrai 1 ao registo e atualiza os sinalizadores (SUBS Xd, Xd, #1).",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "registos_permitidos": [
+                "registo_geral_0_64",
+                "registo_geral_1_64",
+                "registo_geral_2_64",
+                "registo_geral_3_64",
+                "registo_geral_4_64",
+                "registo_geral_5_64",
+                "registo_geral_6_64",
+                "registo_geral_7_64",
+                "registo_geral_8_64",
+                "registo_geral_9_64",
+                "registo_geral_10_64",
+                "registo_geral_11_64",
+                "registo_geral_12_64",
+                "registo_geral_13_64",
+                "registo_geral_14_64",
+                "registo_geral_15_64",
+                "registo_geral_16_64",
+                "registo_geral_17_64",
+                "registo_geral_18_64",
+                "registo_geral_19_64",
+                "registo_geral_20_64",
+                "registo_geral_21_64",
+                "registo_geral_22_64",
+                "registo_geral_23_64",
+                "registo_geral_24_64",
+                "registo_geral_25_64",
+                "registo_geral_26_64",
+                "registo_geral_27_64",
+                "registo_geral_28_64",
+                "registo_geral_29_64",
+                "registo_geral_30_64"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 22,
+                  "largura_bits": 10,
+                  "bits": "1111000100"
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 12,
+                  "valor": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "dec"
+    },
+    "multiplicar": {
+      "categoria": "aritmetica",
+      "descricao": "Multiplica dois registos de 64 bits (MUL).",
+      "variantes": [
+        {
+          "identificador": "reg64_reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ]
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 21,
+                  "largura_bits": 11,
+                  "bits": "10011011000"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 16,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "bits": "011111"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "mul"
+    },
+    "dividir": {
+      "categoria": "aritmetica",
+      "descricao": "Divide dois registos de 64 bits com sinal (SDIV).",
+      "variantes": [
+        {
+          "identificador": "reg64_reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ]
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 21,
+                  "largura_bits": 11,
+                  "bits": "10011010110"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 16,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "bits": "000011"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "sdiv"
+    },
+    "resto_divisão": {
+      "categoria": "aritmetica",
+      "descricao": "Calcula o resto da divisão inteira com sinal (SDIV + MSUB usando X16).",
+      "nativo": {
+        "suportado": false,
+        "mnemonica_metal": "sdiv+msub",
+        "ciclos_estimados": 2
+      },
+      "portatil": {
+        "estrategia": "equivalencia_sequencia",
+        "ciclos_sintese": 2,
+        "preserva_estado": false,
+        "descricao_estrategia": "Sintetiza o resto da divisão com sinal através de duas instruções nativas: SDIV para X16 seguida de MSUB."
+      },
+      "variantes": [
+        {
+          "identificador": "reg64_reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "registo_ponteiro_pilha_64",
+                "registo_geral_16_64"
+              ]
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "registo_ponteiro_pilha_64",
+                "registo_geral_16_64"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 21,
+                  "largura_bits": 11,
+                  "bits": "10011010110"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 16,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "bits": "000011"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 5,
+                  "valor": 16
+                }
+              ]
+            },
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 21,
+                  "largura_bits": 11,
+                  "bits": "10011011000"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 16,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 15,
+                  "largura_bits": 1,
+                  "valor": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 10,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 5,
+                  "largura_bits": 5,
+                  "valor": 16
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "srem"
+    },
+    "negar": {
+      "categoria": "aritmetica",
+      "descricao": "Inverte o sinal aritmético do registo (SUB Xd, XZR, Xd).",
+      "variantes": [
+        {
+          "identificador": "reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 21,
+                  "largura_bits": 11,
+                  "bits": "11001011000"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 16,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 6,
+                  "valor": 0
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 5,
+                  "largura_bits": 5,
+                  "valor": 31
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "neg"
+    }
+  }
+}

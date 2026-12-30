@@ -16,10 +16,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from lusocodigo.nucleo.erros import ErroCodificacao, ErroSintatico
+from lusocodigo.nucleo.erros import ErroCodificacao, ErroSintatico, ErroTabelaArquitetura
 from lusocodigo.nucleo.recursos import obter_diretorio_perfis, obter_diretorio_tabelas
 from lusocodigo.nucleo.tabela import (
     TabelaArquitetura,
+    _aplicar_modulos_base,
     _ler_json_tabela,
     _mesclar_fragmento_dados,
     _resolver_caminho_extensao,
@@ -302,6 +303,7 @@ def _carregar_dados_base_sem_extensoes(caminho: Path, visitados: set[Path]) -> d
         dados_atuais, _ = _mesclar_fragmento_dados(dados_base, dados_proprios, str(caminho))
     else:
         dados_atuais = dados_proprios
+    dados_atuais = _aplicar_modulos_base(dados_atuais, resolvido.parent, caminho)
     visitados.remove(resolvido)
     return dados_atuais
 
@@ -383,23 +385,32 @@ def _obter_metadados_arquitetura(
     instrucoes_meta: dict[str, dict[str, Any]] = {}
     registos_extra: set[str] = set()
 
-    ficheiros: list[Path] = []
+    ficheiros: list[tuple[Path, str | None]] = []
     cam_base = dir_tabs / f"{arquitetura}.json"
     if cam_base.is_file():
-        ficheiros.append(cam_base)
+        ficheiros.append((cam_base, None))
+        try:
+            dados_raiz = json.loads(cam_base.read_text(encoding="utf-8"))
+            mods_base = dados_raiz.get("modulos_base")
+            if isinstance(mods_base, list):
+                for ref_base in mods_base:
+                    cam_frag = _resolver_caminho_extensao(dir_tabs, arquitetura, str(ref_base))
+                    ficheiros.append((cam_frag, None))
+        except (OSError, json.JSONDecodeError, ErroTabelaArquitetura):
+            pass
     dir_ext = dir_tabs / arquitetura
     if dir_ext.is_dir():
-        ficheiros.extend(sorted(dir_ext.glob("*.json")))
+        for fich_ext in sorted(dir_ext.glob("*.json")):
+            ficheiros.append((fich_ext, fich_ext.stem))
 
     mnems_base: set[str] = set()
-    for fich in ficheiros:
+    for fich, mod_id in ficheiros:
         try:
             dados = json.loads(fich.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             continue
         if not isinstance(dados, dict):
             continue
-        mod_id = fich.stem if fich.parent.name == arquitetura else None
 
         regs = dados.get("registos", {}).get("especificos", {})
         if isinstance(regs, dict):

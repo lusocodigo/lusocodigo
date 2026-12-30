@@ -1,0 +1,335 @@
+{
+  "instrucoes": {
+    "empilhar": {
+      "categoria": "pilha",
+      "descricao": "Empilha um registo de 64 bits mantendo o alinhamento de 16 bytes de SP (STR Xt, [SP, #-16]!).",
+      "variantes": [
+        {
+          "identificador": "reg64",
+          "operandos": [
+            {
+              "nome": "registo",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "registos_permitidos": [
+                "registo_geral_0_64",
+                "registo_geral_1_64",
+                "registo_geral_2_64",
+                "registo_geral_3_64",
+                "registo_geral_4_64",
+                "registo_geral_5_64",
+                "registo_geral_6_64",
+                "registo_geral_7_64",
+                "registo_geral_8_64",
+                "registo_geral_9_64",
+                "registo_geral_10_64",
+                "registo_geral_11_64",
+                "registo_geral_12_64",
+                "registo_geral_13_64",
+                "registo_geral_14_64",
+                "registo_geral_15_64",
+                "registo_geral_16_64",
+                "registo_geral_17_64",
+                "registo_geral_18_64",
+                "registo_geral_19_64",
+                "registo_geral_20_64",
+                "registo_geral_21_64",
+                "registo_geral_22_64",
+                "registo_geral_23_64",
+                "registo_geral_24_64",
+                "registo_geral_25_64",
+                "registo_geral_26_64",
+                "registo_geral_27_64",
+                "registo_geral_28_64",
+                "registo_geral_29_64",
+                "registo_geral_30_64"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 21,
+                  "largura_bits": 11,
+                  "bits": "11111000000"
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 12,
+                  "largura_bits": 9,
+                  "bits": "111110000"
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 2,
+                  "bits": "11"
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 5,
+                  "largura_bits": 5,
+                  "valor": 31
+                },
+                {
+                  "origem": "operando",
+                  "operando": "registo",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "push"
+    },
+    "desempilhar": {
+      "categoria": "pilha",
+      "descricao": "Desempilha um registo de 64 bits avançando SP em 16 bytes (LDR Xt, [SP], #16).",
+      "variantes": [
+        {
+          "identificador": "reg64",
+          "operandos": [
+            {
+              "nome": "registo",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "registos_permitidos": [
+                "registo_geral_0_64",
+                "registo_geral_1_64",
+                "registo_geral_2_64",
+                "registo_geral_3_64",
+                "registo_geral_4_64",
+                "registo_geral_5_64",
+                "registo_geral_6_64",
+                "registo_geral_7_64",
+                "registo_geral_8_64",
+                "registo_geral_9_64",
+                "registo_geral_10_64",
+                "registo_geral_11_64",
+                "registo_geral_12_64",
+                "registo_geral_13_64",
+                "registo_geral_14_64",
+                "registo_geral_15_64",
+                "registo_geral_16_64",
+                "registo_geral_17_64",
+                "registo_geral_18_64",
+                "registo_geral_19_64",
+                "registo_geral_20_64",
+                "registo_geral_21_64",
+                "registo_geral_22_64",
+                "registo_geral_23_64",
+                "registo_geral_24_64",
+                "registo_geral_25_64",
+                "registo_geral_26_64",
+                "registo_geral_27_64",
+                "registo_geral_28_64",
+                "registo_geral_29_64",
+                "registo_geral_30_64"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 21,
+                  "largura_bits": 11,
+                  "bits": "11111000010"
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 12,
+                  "largura_bits": 9,
+                  "bits": "000010000"
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 2,
+                  "bits": "01"
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 5,
+                  "largura_bits": 5,
+                  "valor": 31
+                },
+                {
+                  "origem": "operando",
+                  "operando": "registo",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 5
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "pop"
+    },
+    "nenhuma_operação": {
+      "categoria": "sistema",
+      "descricao": "Não efetua qualquer operação (NOP).",
+      "variantes": [
+        {
+          "identificador": "padrao",
+          "operandos": [],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 32,
+                  "valor": 3573751839
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "nop"
+    },
+    "interromper": {
+      "categoria": "sistema",
+      "descricao": "Gera uma exceção de depuração (BRK #imm16).",
+      "variantes": [
+        {
+          "identificador": "depuracao",
+          "operandos": [],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 32,
+                  "valor": 3558866944
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "vetor_imm16",
+          "operandos": [
+            {
+              "nome": "vetor",
+              "tipo": "imediato",
+              "largura_bits": 16,
+              "sinalizado": false
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 21,
+                  "largura_bits": 11,
+                  "bits": "11010100001"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "vetor",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 16
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 5,
+                  "valor": 0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "brk"
+    },
+    "chamada_sistema": {
+      "categoria": "sistema",
+      "descricao": "Executa uma chamada ao supervisor/sistema operativo (SVC #imm16).",
+      "variantes": [
+        {
+          "identificador": "padrao",
+          "operandos": [],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 32,
+                  "valor": 3556769793
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "numero_imm16",
+          "operandos": [
+            {
+              "nome": "numero",
+              "tipo": "imediato",
+              "largura_bits": 16,
+              "sinalizado": false
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 21,
+                  "largura_bits": 11,
+                  "bits": "11010100000"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "numero",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 16
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 5,
+                  "valor": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "svc"
+    }
+  }
+}

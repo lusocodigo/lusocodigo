@@ -1,0 +1,556 @@
+{
+  "instrucoes": {
+    "carregar_memória": {
+      "categoria": "memoria",
+      "descricao": "Carrega 64 bits da memória (LD rd, offset(rs1)).",
+      "variantes": [
+        {
+          "identificador": "reg64_mem_indireta",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "registos_proibidos": [
+                "registo_geral_0_64"
+              ]
+            },
+            {
+              "nome": "origem",
+              "tipo": "memoria_indireta",
+              "largura_bits": 64
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 20,
+                  "largura_bits": 12,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "registo_base",
+                  "bit_origem": 0,
+                  "bit_destino": 15,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 12,
+                  "largura_bits": 3,
+                  "valor": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 7,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 7,
+                  "valor": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "reg64_mem_disp12",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "registos_proibidos": [
+                "registo_geral_0_64"
+              ]
+            },
+            {
+              "nome": "origem",
+              "tipo": "memoria_base_deslocamento",
+              "largura_bits": 64,
+              "sinalizado": true,
+              "valor_minimo": -2048,
+              "valor_maximo": 2047
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "deslocamento",
+                  "bit_origem": 0,
+                  "bit_destino": 20,
+                  "largura_bits": 12
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "registo_base",
+                  "bit_origem": 0,
+                  "bit_destino": 15,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 12,
+                  "largura_bits": 3,
+                  "valor": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 7,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 7,
+                  "valor": 3
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "ld"
+    },
+    "carregar_octeto_sem_sinal": {
+      "categoria": "memoria",
+      "descricao": "Carrega 1 byte sem sinal da memória para 64 bits (LBU rd, offset(rs1)).",
+      "variantes": [
+        {
+          "identificador": "reg64_mem_indireta",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "registos_proibidos": [
+                "registo_geral_0_64"
+              ]
+            },
+            {
+              "nome": "origem",
+              "tipo": "memoria_indireta",
+              "largura_bits": 64
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 20,
+                  "largura_bits": 12,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "registo_base",
+                  "bit_origem": 0,
+                  "bit_destino": 15,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 12,
+                  "largura_bits": 3,
+                  "valor": 4
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 7,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 7,
+                  "valor": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "reg64_mem_disp12",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "registos_proibidos": [
+                "registo_geral_0_64"
+              ]
+            },
+            {
+              "nome": "origem",
+              "tipo": "memoria_base_deslocamento",
+              "largura_bits": 64,
+              "sinalizado": true,
+              "valor_minimo": -2048,
+              "valor_maximo": 2047
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "deslocamento",
+                  "bit_origem": 0,
+                  "bit_destino": 20,
+                  "largura_bits": 12
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "registo_base",
+                  "bit_origem": 0,
+                  "bit_destino": 15,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 12,
+                  "largura_bits": 3,
+                  "valor": 4
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 7,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 7,
+                  "valor": 3
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "lbu"
+    },
+    "guardar_memória": {
+      "categoria": "memoria",
+      "descricao": "Guarda 64 bits na memória (SD rs2, offset(rs1)).",
+      "variantes": [
+        {
+          "identificador": "mem_indireta_reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "memoria_indireta",
+              "largura_bits": 64
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 64
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 25,
+                  "largura_bits": 7,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 20,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "registo_base",
+                  "bit_origem": 0,
+                  "bit_destino": 15,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 12,
+                  "largura_bits": 3,
+                  "valor": 3
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 7,
+                  "largura_bits": 5,
+                  "valor": 0
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 7,
+                  "valor": 35
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "mem_disp12_reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "memoria_base_deslocamento",
+              "largura_bits": 64,
+              "sinalizado": true,
+              "valor_minimo": -2048,
+              "valor_maximo": 2047
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 64
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "deslocamento",
+                  "bit_origem": 5,
+                  "bit_destino": 25,
+                  "largura_bits": 7
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 20,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "registo_base",
+                  "bit_origem": 0,
+                  "bit_destino": 15,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 12,
+                  "largura_bits": 3,
+                  "valor": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "deslocamento",
+                  "bit_origem": 0,
+                  "bit_destino": 7,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 7,
+                  "valor": 35
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "sd",
+      "ordem_operandos_03": [
+        "origem",
+        "destino"
+      ]
+    },
+    "guardar_octeto": {
+      "categoria": "memoria",
+      "descricao": "Guarda o byte menos significativo na memória (SB rs2, offset(rs1)).",
+      "variantes": [
+        {
+          "identificador": "mem_indireta_reg8",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "memoria_indireta",
+              "largura_bits": 64
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 64
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 25,
+                  "largura_bits": 7,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 20,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "registo_base",
+                  "bit_origem": 0,
+                  "bit_destino": 15,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 12,
+                  "largura_bits": 3,
+                  "valor": 0
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 7,
+                  "largura_bits": 5,
+                  "valor": 0
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 7,
+                  "valor": 35
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "mem_disp12_reg8",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "memoria_base_deslocamento",
+              "largura_bits": 64,
+              "sinalizado": true,
+              "valor_minimo": -2048,
+              "valor_maximo": 2047
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 64
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "deslocamento",
+                  "bit_origem": 5,
+                  "bit_destino": 25,
+                  "largura_bits": 7
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 20,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "registo_base",
+                  "bit_origem": 0,
+                  "bit_destino": 15,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 12,
+                  "largura_bits": 3,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "deslocamento",
+                  "bit_origem": 0,
+                  "bit_destino": 7,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 7,
+                  "valor": 35
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "sb",
+      "ordem_operandos_03": [
+        "origem",
+        "destino"
+      ]
+    }
+  }
+}

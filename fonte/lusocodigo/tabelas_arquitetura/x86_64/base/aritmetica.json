@@ -1,0 +1,1159 @@
+{
+  "instrucoes": {
+    "somar": {
+      "categoria": "aritmetica",
+      "descricao": "Soma um registo ou imediato ao registo de destino.",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "reg64_reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ]
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "nome": "prefixo_rex",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 4,
+                  "largura_bits": 4,
+                  "valor": 4
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 1,
+                  "valor": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 2,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 0,
+                  "largura_bits": 1
+                }
+              ]
+            },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "01"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "modrm",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "reg64_imm8",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ]
+            },
+            {
+              "nome": "valor",
+              "tipo": "imediato",
+              "largura_bits": 8,
+              "sinalizado": true
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "nome": "prefixo_rex",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 4,
+                  "largura_bits": 4,
+                  "valor": 4
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 1,
+                  "valor": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 0,
+                  "largura_bits": 1
+                }
+              ]
+            },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "83"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "modrm",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 3
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 3,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
+              ]
+            },
+            {
+              "tipo": "inteiro",
+              "operando": "valor",
+              "largura_bytes": 1,
+              "sinalizado": true
+            }
+          ]
+        },
+        {
+          "identificador": "reg64_imm32",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ]
+            },
+            {
+              "nome": "valor",
+              "tipo": "imediato",
+              "largura_bits": 32,
+              "sinalizado": true
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "nome": "prefixo_rex",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 4,
+                  "largura_bits": 4,
+                  "valor": 4
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 1,
+                  "valor": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 0,
+                  "largura_bits": 1
+                }
+              ]
+            },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "81"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "modrm",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 3
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 3,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
+              ]
+            },
+            {
+              "tipo": "inteiro",
+              "operando": "valor",
+              "largura_bytes": 4,
+              "sinalizado": true
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "add"
+    },
+    "subtrair": {
+      "categoria": "aritmetica",
+      "descricao": "Subtrai um registo ou imediato do registo de destino.",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "reg64_reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ]
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "nome": "prefixo_rex",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 4,
+                  "largura_bits": 4,
+                  "valor": 4
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 1,
+                  "valor": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 2,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 0,
+                  "largura_bits": 1
+                }
+              ]
+            },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "29"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "modrm",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "identificador": "reg64_imm8",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ]
+            },
+            {
+              "nome": "valor",
+              "tipo": "imediato",
+              "largura_bits": 8,
+              "sinalizado": true
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "nome": "prefixo_rex",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 4,
+                  "largura_bits": 4,
+                  "valor": 4
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 1,
+                  "valor": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 0,
+                  "largura_bits": 1
+                }
+              ]
+            },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "83"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "modrm",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 3
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 3,
+                  "valor": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
+              ]
+            },
+            {
+              "tipo": "inteiro",
+              "operando": "valor",
+              "largura_bytes": 1,
+              "sinalizado": true
+            }
+          ]
+        },
+        {
+          "identificador": "reg64_imm32",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ]
+            },
+            {
+              "nome": "valor",
+              "tipo": "imediato",
+              "largura_bits": 32,
+              "sinalizado": true
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "nome": "prefixo_rex",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 4,
+                  "largura_bits": 4,
+                  "valor": 4
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 1,
+                  "valor": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 0,
+                  "largura_bits": 1
+                }
+              ]
+            },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "81"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "modrm",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 3
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 3,
+                  "valor": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
+              ]
+            },
+            {
+              "tipo": "inteiro",
+              "operando": "valor",
+              "largura_bytes": 4,
+              "sinalizado": true
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "sub"
+    },
+    "incrementar": {
+      "categoria": "aritmetica",
+      "descricao": "Adiciona 1 ao registo indicado.",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "nome": "prefixo_rex",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 4,
+                  "largura_bits": 4,
+                  "valor": 4
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 1,
+                  "valor": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 0,
+                  "largura_bits": 1
+                }
+              ]
+            },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "FF"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "modrm",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 3
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 3,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "inc"
+    },
+    "decrementar": {
+      "categoria": "aritmetica",
+      "descricao": "Subtrai 1 ao registo indicado.",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "nome": "prefixo_rex",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 4,
+                  "largura_bits": 4,
+                  "valor": 4
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 1,
+                  "valor": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 0,
+                  "largura_bits": 1
+                }
+              ]
+            },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "FF"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "modrm",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 3
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 3,
+                  "valor": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "dec"
+    },
+    "multiplicar": {
+      "categoria": "aritmetica",
+      "descricao": "Multiplica o registo de destino pelo registo de origem com sinal (IMUL).",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "reg64_reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ]
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "nome": "prefixo_rex",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 4,
+                  "largura_bits": 4,
+                  "valor": 4
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 1,
+                  "valor": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 2,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 0,
+                  "largura_bits": 1
+                }
+              ]
+            },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "0F",
+                "AF"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "modrm",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 3,
+                  "largura_bits": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "imul"
+    },
+    "dividir": {
+      "categoria": "aritmetica",
+      "descricao": "Divide o acumulador (RAX) pelo registo divisor com sinal (CQO + IDIV).",
+      "altera_estado": true,
+      "nativo": {
+        "suportado": false,
+        "mnemonica_metal": "cqo+idiv",
+        "ciclos_estimados": 2
+      },
+      "portatil": {
+        "estrategia": "equivalencia_sequencia",
+        "ciclos_sintese": 2,
+        "preserva_estado": false,
+        "descricao_estrategia": "Sintetiza a divisão com sinal através de duas instruções nativas: extensão de sinal CQO (RDX:RAX) seguida de IDIV."
+      },
+      "variantes": [
+        {
+          "identificador": "rax_reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "registos_permitidos": [
+                "registo_acumulador_64"
+              ]
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "registos_permitidos": [
+                "registo_contador_64",
+                "registo_base_64",
+                "registo_ponteiro_pilha_64",
+                "registo_ponteiro_base_64",
+                "registo_índice_origem_64",
+                "registo_índice_destino_64",
+                "registo_geral_8_64",
+                "registo_geral_9_64",
+                "registo_geral_10_64",
+                "registo_geral_11_64",
+                "registo_geral_12_64",
+                "registo_geral_13_64",
+                "registo_geral_14_64",
+                "registo_geral_15_64"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "48",
+                "99"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "prefixo_rex",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 4,
+                  "largura_bits": 4,
+                  "valor": 4
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 1,
+                  "valor": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 0,
+                  "largura_bits": 1
+                }
+              ]
+            },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "F7"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "modrm",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 3
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 3,
+                  "valor": 7
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "idiv"
+    },
+    "resto_divisão": {
+      "categoria": "aritmetica",
+      "descricao": "Calcula o resto da divisão inteira com sinal de RAX pelo divisor e coloca-o em RAX.",
+      "altera_estado": true,
+      "nativo": {
+        "suportado": false,
+        "mnemonica_metal": "cqo+idiv+mov",
+        "ciclos_estimados": 3
+      },
+      "portatil": {
+        "estrategia": "equivalencia_sequencia",
+        "ciclos_sintese": 3,
+        "preserva_estado": false,
+        "descricao_estrategia": "Sintetiza o resto da divisão com sinal através de três instruções nativas: extensão de sinal CQO, divisão IDIV e cópia de RDX para RAX."
+      },
+      "variantes": [
+        {
+          "identificador": "rax_reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "registos_permitidos": [
+                "registo_acumulador_64"
+              ]
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "registos_permitidos": [
+                "registo_contador_64",
+                "registo_base_64",
+                "registo_ponteiro_pilha_64",
+                "registo_ponteiro_base_64",
+                "registo_índice_origem_64",
+                "registo_índice_destino_64",
+                "registo_geral_8_64",
+                "registo_geral_9_64",
+                "registo_geral_10_64",
+                "registo_geral_11_64",
+                "registo_geral_12_64",
+                "registo_geral_13_64",
+                "registo_geral_14_64",
+                "registo_geral_15_64"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "48",
+                "99"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "prefixo_rex",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 4,
+                  "largura_bits": 4,
+                  "valor": 4
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 1,
+                  "valor": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 0,
+                  "largura_bits": 1
+                }
+              ]
+            },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "F7"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "modrm",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 3
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 3,
+                  "valor": 7
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
+              ]
+            },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "48",
+                "89",
+                "D0"
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "idiv_rem"
+    },
+    "negar": {
+      "categoria": "aritmetica",
+      "descricao": "Inverte o sinal aritmético do registo (complemento para dois).",
+      "altera_estado": true,
+      "variantes": [
+        {
+          "identificador": "reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro",
+                "indice"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "byte_composto",
+              "nome": "prefixo_rex",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 4,
+                  "largura_bits": 4,
+                  "valor": 4
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 1,
+                  "valor": 1
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 3,
+                  "bit_destino": 0,
+                  "largura_bits": 1
+                }
+              ]
+            },
+            {
+              "tipo": "constante_bytes",
+              "bytes": [
+                "F7"
+              ]
+            },
+            {
+              "tipo": "byte_composto",
+              "nome": "modrm",
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 6,
+                  "largura_bits": 2,
+                  "valor": 3
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 3,
+                  "largura_bits": 3,
+                  "valor": 3
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 3
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "neg"
+    }
+  }
+}

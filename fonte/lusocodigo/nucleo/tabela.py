@@ -880,6 +880,26 @@ def _resolver_caminho_extensao(
     )
 
 
+def _aplicar_modulos_base(
+    dados_atuais: dict[str, Any],
+    dir_raiz: Path,
+    caminho: Path,
+) -> dict[str, Any]:
+    """Compõe os fragmentos listados em ``modulos_base`` sem os registar como extensões."""
+    lista_base = dados_atuais.get("modulos_base")
+    if lista_base is None:
+        return dados_atuais
+    if not isinstance(lista_base, list):
+        raise ErroTabelaArquitetura(f"'modulos_base' deve ser uma lista em '{caminho}'.")
+    id_arq = dados_atuais.get("metadados", {}).get("identificador")
+    resultado = dados_atuais
+    for ref_base in lista_base:
+        cam_frag = _resolver_caminho_extensao(dir_raiz, id_arq, str(ref_base))
+        frag = _ler_json_tabela(cam_frag)
+        resultado, _ = _mesclar_fragmento_dados(resultado, frag, str(cam_frag))
+    return resultado
+
+
 def _carregar_dados_resolvidos(
     caminho: Path,
     visitados: set[Path],
@@ -903,6 +923,8 @@ def _carregar_dados_resolvidos(
         dados_atuais, _ = _mesclar_fragmento_dados(dados_base, dados_proprios, str(caminho))
     else:
         dados_atuais = dados_proprios
+
+    dados_atuais = _aplicar_modulos_base(dados_atuais, resolvido.parent, caminho)
 
     id_arq = dados_atuais.get("metadados", {}).get("identificador")
     lista_ext = dados_proprios.get("extensoes", [])

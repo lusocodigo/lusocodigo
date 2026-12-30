@@ -45,6 +45,7 @@ packages = [
 lusocodigo = [
     "tabelas_arquitetura/*.json",
     "tabelas_arquitetura/*/*.json",
+    "tabelas_arquitetura/*/*/*.json",
     "perfis_processador/*.json",
     "biblioteca/*.luso",
     "empacotadores/modelos/*.html",

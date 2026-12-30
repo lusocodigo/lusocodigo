@@ -1,0 +1,129 @@
+{
+  "instrucoes": {
+    "definir_se_menor": {
+      "categoria": "comparacao",
+      "descricao": "Define destino=1 se destino < origem com sinal (SLT rd, rd, rs2).",
+      "variantes": [
+        {
+          "identificador": "reg64_reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "registos_proibidos": [
+                "registo_geral_0_64"
+              ]
+            },
+            {
+              "nome": "origem",
+              "tipo": "registo",
+              "largura_bits": 64
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 25,
+                  "largura_bits": 7,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "origem",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 20,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 15,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 12,
+                  "largura_bits": 3,
+                  "valor": 2
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 7,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 7,
+                  "valor": 51
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "slt"
+    },
+    "chamada_sistema": {
+      "categoria": "sistema",
+      "descricao": "Invoca o ambiente/sistema operativo (ECALL).",
+      "variantes": [
+        {
+          "identificador": "padrao",
+          "operandos": [],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 32,
+                  "valor": 115
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "ecall"
+    },
+    "nenhuma_operação": {
+      "categoria": "sistema",
+      "descricao": "Não efetua qualquer operação (NOP = ADDI x0, x0, 0).",
+      "variantes": [
+        {
+          "identificador": "padrao",
+          "operandos": [],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 32,
+                  "valor": 19
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "nop"
+    }
+  }
+}

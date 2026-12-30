@@ -1,0 +1,789 @@
+{
+  "instrucoes": {
+    "saltar": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salto incondicional relativo ao PC (JAL x0, offset).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_j20",
+          "operandos": [
+            {
+              "nome": "alvo",
+              "tipo": "etiqueta"
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "bit_origem": 20,
+                  "bit_destino": 31,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "bit_origem": 1,
+                  "bit_destino": 21,
+                  "largura_bits": 10
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "bit_origem": 11,
+                  "bit_destino": 20,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "bit_origem": 12,
+                  "bit_destino": 12,
+                  "largura_bits": 8
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 7,
+                  "largura_bits": 5,
+                  "valor": 0
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 7,
+                  "valor": 111
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "j",
+      "aliases_classicos": [
+        "jal"
+      ]
+    },
+    "chamar_rotina": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Chamada de sub-rotina guardando retorno em RA/X1 (JAL x1, offset).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_j20",
+          "operandos": [
+            {
+              "nome": "alvo",
+              "tipo": "etiqueta"
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "bit_origem": 20,
+                  "bit_destino": 31,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "bit_origem": 1,
+                  "bit_destino": 21,
+                  "largura_bits": 10
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "bit_origem": 11,
+                  "bit_destino": 20,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "bit_origem": 12,
+                  "bit_destino": 12,
+                  "largura_bits": 8
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 7,
+                  "largura_bits": 5,
+                  "valor": 1
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 7,
+                  "valor": 111
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "call"
+    },
+    "chamar_endereço": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Chama sub-rotina cujo endereço está num registo guardando retorno em RA/X1 (JALR x1, rs1, 0).",
+      "variantes": [
+        {
+          "identificador": "reg64",
+          "operandos": [
+            {
+              "nome": "alvo",
+              "tipo": "registo",
+              "largura_bits": 64
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 20,
+                  "largura_bits": 12,
+                  "valor": 0
+                },
+                {
+                  "origem": "operando",
+                  "operando": "alvo",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 15,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 12,
+                  "largura_bits": 3,
+                  "valor": 0
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 7,
+                  "largura_bits": 5,
+                  "valor": 1
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 7,
+                  "valor": 103
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "jalr"
+    },
+    "saltar_se_igual": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salta se rs1 == rs2 (BEQ rs1, rs2, etiqueta).",
+      "variantes": [
+        {
+          "identificador": "b12_reg64_reg64",
+          "operandos": [
+            {
+              "nome": "esquerda",
+              "tipo": "registo",
+              "largura_bits": 64
+            },
+            {
+              "nome": "direita",
+              "tipo": "registo",
+              "largura_bits": 64
+            },
+            {
+              "nome": "alvo",
+              "tipo": "etiqueta"
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "bit_origem": 12,
+                  "bit_destino": 31,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "bit_origem": 5,
+                  "bit_destino": 25,
+                  "largura_bits": 6
+                },
+                {
+                  "origem": "operando",
+                  "operando": "direita",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 20,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "esquerda",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 15,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 12,
+                  "largura_bits": 3,
+                  "valor": 0
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "bit_origem": 1,
+                  "bit_destino": 8,
+                  "largura_bits": 4
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "bit_origem": 11,
+                  "bit_destino": 7,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 7,
+                  "valor": 99
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "beq"
+    },
+    "saltar_se_diferente": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salta se rs1 != rs2 (BNE rs1, rs2, etiqueta).",
+      "variantes": [
+        {
+          "identificador": "b12_reg64_reg64",
+          "operandos": [
+            {
+              "nome": "esquerda",
+              "tipo": "registo",
+              "largura_bits": 64
+            },
+            {
+              "nome": "direita",
+              "tipo": "registo",
+              "largura_bits": 64
+            },
+            {
+              "nome": "alvo",
+              "tipo": "etiqueta"
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "bit_origem": 12,
+                  "bit_destino": 31,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "bit_origem": 5,
+                  "bit_destino": 25,
+                  "largura_bits": 6
+                },
+                {
+                  "origem": "operando",
+                  "operando": "direita",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 20,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "esquerda",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 15,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 12,
+                  "largura_bits": 3,
+                  "valor": 1
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "bit_origem": 1,
+                  "bit_destino": 8,
+                  "largura_bits": 4
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "bit_origem": 11,
+                  "bit_destino": 7,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 7,
+                  "valor": 99
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "bne"
+    },
+    "saltar_se_menor": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salta se rs1 < rs2 com sinal (BLT rs1, rs2, etiqueta).",
+      "variantes": [
+        {
+          "identificador": "b12_reg64_reg64",
+          "operandos": [
+            {
+              "nome": "esquerda",
+              "tipo": "registo",
+              "largura_bits": 64
+            },
+            {
+              "nome": "direita",
+              "tipo": "registo",
+              "largura_bits": 64
+            },
+            {
+              "nome": "alvo",
+              "tipo": "etiqueta"
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "bit_origem": 12,
+                  "bit_destino": 31,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "bit_origem": 5,
+                  "bit_destino": 25,
+                  "largura_bits": 6
+                },
+                {
+                  "origem": "operando",
+                  "operando": "direita",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 20,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "esquerda",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 15,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 12,
+                  "largura_bits": 3,
+                  "valor": 4
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "bit_origem": 1,
+                  "bit_destino": 8,
+                  "largura_bits": 4
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "bit_origem": 11,
+                  "bit_destino": 7,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 7,
+                  "valor": 99
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "blt"
+    },
+    "saltar_se_maior_ou_igual": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salta se rs1 >= rs2 com sinal (BGE rs1, rs2, etiqueta).",
+      "variantes": [
+        {
+          "identificador": "b12_reg64_reg64",
+          "operandos": [
+            {
+              "nome": "esquerda",
+              "tipo": "registo",
+              "largura_bits": 64
+            },
+            {
+              "nome": "direita",
+              "tipo": "registo",
+              "largura_bits": 64
+            },
+            {
+              "nome": "alvo",
+              "tipo": "etiqueta"
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "bit_origem": 12,
+                  "bit_destino": 31,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "bit_origem": 5,
+                  "bit_destino": 25,
+                  "largura_bits": 6
+                },
+                {
+                  "origem": "operando",
+                  "operando": "direita",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 20,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "esquerda",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 15,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 12,
+                  "largura_bits": 3,
+                  "valor": 5
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "bit_origem": 1,
+                  "bit_destino": 8,
+                  "largura_bits": 4
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "bit_origem": 11,
+                  "bit_destino": 7,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 7,
+                  "valor": 99
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "bge"
+    },
+    "saltar_se_abaixo": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salta se rs1 < rs2 sem sinal (BLTU rs1, rs2, etiqueta).",
+      "variantes": [
+        {
+          "identificador": "b12_reg64_reg64",
+          "operandos": [
+            {
+              "nome": "esquerda",
+              "tipo": "registo",
+              "largura_bits": 64
+            },
+            {
+              "nome": "direita",
+              "tipo": "registo",
+              "largura_bits": 64
+            },
+            {
+              "nome": "alvo",
+              "tipo": "etiqueta"
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "bit_origem": 12,
+                  "bit_destino": 31,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "bit_origem": 5,
+                  "bit_destino": 25,
+                  "largura_bits": 6
+                },
+                {
+                  "origem": "operando",
+                  "operando": "direita",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 20,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "esquerda",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 15,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 12,
+                  "largura_bits": 3,
+                  "valor": 6
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "bit_origem": 1,
+                  "bit_destino": 8,
+                  "largura_bits": 4
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "bit_origem": 11,
+                  "bit_destino": 7,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 7,
+                  "valor": 99
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "bltu"
+    },
+    "saltar_se_acima_ou_igual": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salta se rs1 >= rs2 sem sinal (BGEU rs1, rs2, etiqueta).",
+      "variantes": [
+        {
+          "identificador": "b12_reg64_reg64",
+          "operandos": [
+            {
+              "nome": "esquerda",
+              "tipo": "registo",
+              "largura_bits": 64
+            },
+            {
+              "nome": "direita",
+              "tipo": "registo",
+              "largura_bits": 64
+            },
+            {
+              "nome": "alvo",
+              "tipo": "etiqueta"
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "bit_origem": 12,
+                  "bit_destino": 31,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "bit_origem": 5,
+                  "bit_destino": 25,
+                  "largura_bits": 6
+                },
+                {
+                  "origem": "operando",
+                  "operando": "direita",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 20,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "operando",
+                  "operando": "esquerda",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 15,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 12,
+                  "largura_bits": 3,
+                  "valor": 7
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "bit_origem": 1,
+                  "bit_destino": 8,
+                  "largura_bits": 4
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "bit_origem": 11,
+                  "bit_destino": 7,
+                  "largura_bits": 1
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 7,
+                  "valor": 99
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "bgeu"
+    },
+    "retornar": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Retorna da sub-rotina via RA/X1 (RET = JALR x0, 0(x1)).",
+      "variantes": [
+        {
+          "identificador": "padrao",
+          "operandos": [],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 32,
+                  "valor": 32871
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "ret"
+    }
+  }
+}

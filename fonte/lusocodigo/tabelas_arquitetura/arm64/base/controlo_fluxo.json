@@ -1,0 +1,463 @@
+{
+  "instrucoes": {
+    "saltar": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salto incondicional relativo ao PC (B label).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_b26",
+          "operandos": [
+            {
+              "nome": "alvo",
+              "tipo": "etiqueta"
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 26,
+                  "largura_bits": 6,
+                  "bits": "000101"
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "transformacao": {
+                    "deslocar_direita": 2
+                  },
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 26
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "b"
+    },
+    "saltar_se_igual": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salto condicional se igual (B.EQ label).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_beq19",
+          "operandos": [
+            {
+              "nome": "alvo",
+              "tipo": "etiqueta"
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 24,
+                  "largura_bits": 8,
+                  "bits": "01010100"
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "transformacao": {
+                    "deslocar_direita": 2
+                  },
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 19
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 5,
+                  "bits": "00000"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "b.eq",
+      "aliases_classicos": [
+        "beq"
+      ]
+    },
+    "saltar_se_diferente": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salto condicional se diferente (B.NE label).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_bne19",
+          "operandos": [
+            {
+              "nome": "alvo",
+              "tipo": "etiqueta"
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 24,
+                  "largura_bits": 8,
+                  "bits": "01010100"
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "transformacao": {
+                    "deslocar_direita": 2
+                  },
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 19
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 5,
+                  "bits": "00001"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "b.ne",
+      "aliases_classicos": [
+        "bne"
+      ]
+    },
+    "chamar_rotina": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Guarda o endereço de retorno em X30 e salta para a rotina (BL label).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_bl26",
+          "operandos": [
+            {
+              "nome": "alvo",
+              "tipo": "etiqueta"
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 26,
+                  "largura_bits": 6,
+                  "bits": "100101"
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "transformacao": {
+                    "deslocar_direita": 2
+                  },
+                  "bit_origem": 0,
+                  "bit_destino": 0,
+                  "largura_bits": 26
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "bl"
+    },
+    "retornar": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Retorna da sub-rotina usando o registo X30 (RET).",
+      "variantes": [
+        {
+          "identificador": "padrao",
+          "operandos": [],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 32,
+                  "valor": 3596551104
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "ret"
+    },
+    "saltar_se_menor": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salto condicional com sinal se menor (B.LT).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_blt19",
+          "operandos": [
+            {
+              "nome": "alvo",
+              "tipo": "etiqueta"
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 24,
+                  "largura_bits": 8,
+                  "bits": "01010100"
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "transformacao": {
+                    "deslocar_direita": 2
+                  },
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 19
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 5,
+                  "bits": "01011"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "b.lt",
+      "aliases_classicos": [
+        "blt"
+      ]
+    },
+    "saltar_se_menor_ou_igual": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salto condicional com sinal se menor ou igual (B.LE).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_ble19",
+          "operandos": [
+            {
+              "nome": "alvo",
+              "tipo": "etiqueta"
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 24,
+                  "largura_bits": 8,
+                  "bits": "01010100"
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "transformacao": {
+                    "deslocar_direita": 2
+                  },
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 19
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 5,
+                  "bits": "01101"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "b.le",
+      "aliases_classicos": [
+        "ble"
+      ]
+    },
+    "saltar_se_maior": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salto condicional com sinal se maior (B.GT).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_bgt19",
+          "operandos": [
+            {
+              "nome": "alvo",
+              "tipo": "etiqueta"
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 24,
+                  "largura_bits": 8,
+                  "bits": "01010100"
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "transformacao": {
+                    "deslocar_direita": 2
+                  },
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 19
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 5,
+                  "bits": "01100"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "b.gt",
+      "aliases_classicos": [
+        "bgt"
+      ]
+    },
+    "saltar_se_maior_ou_igual": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Salto condicional com sinal se maior ou igual (B.GE).",
+      "variantes": [
+        {
+          "identificador": "etiqueta_bge19",
+          "operandos": [
+            {
+              "nome": "alvo",
+              "tipo": "etiqueta"
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 24,
+                  "largura_bits": 8,
+                  "bits": "01010100"
+                },
+                {
+                  "origem": "relativo_pc",
+                  "operando": "alvo",
+                  "base_pc_relativo": "inicio_instrucao",
+                  "transformacao": {
+                    "deslocar_direita": 2
+                  },
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 19
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 5,
+                  "bits": "01010"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "b.ge",
+      "aliases_classicos": [
+        "bge"
+      ]
+    },
+    "chamar_endereço": {
+      "categoria": "controlo_fluxo",
+      "descricao": "Chama uma rotina cujo endereço está num registo (BLR Xn).",
+      "variantes": [
+        {
+          "identificador": "reg64",
+          "operandos": [
+            {
+              "nome": "destino",
+              "tipo": "registo",
+              "largura_bits": 64,
+              "classe_registo": [
+                "geral",
+                "ponteiro"
+              ],
+              "registos_proibidos": [
+                "registo_ponteiro_pilha_64"
+              ]
+            }
+          ],
+          "segmentos": [
+            {
+              "tipo": "palavra_bits",
+              "largura_bits": 32,
+              "campos_bits": [
+                {
+                  "origem": "constante",
+                  "bit_destino": 10,
+                  "largura_bits": 22,
+                  "bits": "1101011000111111000000"
+                },
+                {
+                  "origem": "operando",
+                  "operando": "destino",
+                  "propriedade_operando": "codigo_hardware",
+                  "bit_origem": 0,
+                  "bit_destino": 5,
+                  "largura_bits": 5
+                },
+                {
+                  "origem": "constante",
+                  "bit_destino": 0,
+                  "largura_bits": 5,
+                  "valor": 0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "mnemonica_classica": "blr"
+    }
+  }
+}
