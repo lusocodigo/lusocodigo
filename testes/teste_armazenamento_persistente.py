@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import platform
+import struct
 import subprocess
 import sys
 from pathlib import Path
@@ -103,6 +104,8 @@ def test_armazenamento_persistente_macos(
     assert b"_open\x00" in macho_bytes
     assert b"_getenv\x00" in macho_bytes
     assert b"__NSGetExecutablePath\x00" in macho_bytes
+    assert b"\x48\x8d\x05" in macho_bytes
+    assert struct.pack("<Q", 0x4C55534F4D414300) not in macho_bytes
 
     if sys.platform == "darwin" and platform.machine().lower() in {"x86_64", "amd64"}:
         exe = gravar_macho64_executavel(res, tmp_path / "jogo_teste_macos")

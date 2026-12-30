@@ -282,11 +282,18 @@ def empacotar_macho64_executavel(
         offset_data = vmsize_text
         vmsize_data = alinhamento_pagina
         vmaddr_data = vmaddr_base + vmsize_text
-        # Substitui o marcador de endereço do segmento __DATA em código x86-64.
+        # Substitui movabs rax, _MARCADOR_MACHO_DATA (48 B8 <imm64>) por lea rax, [rip + disp32] + 3x NOP (compatível com PIE/ASLR).
         marcador_bytes = struct.pack("<Q", _MARCADOR_MACHO_DATA)
         pos_m = codigo_bytes.find(marcador_bytes)
         while pos_m != -1:
-            struct.pack_into("<Q", codigo_bytes, pos_m, vmaddr_data)
+            if pos_m >= 2 and codigo_bytes[pos_m - 2] == 0x48 and codigo_bytes[pos_m - 1] == 0xB8:
+                inst_off = pos_m - 2
+                disp32 = vmsize_text - (offset_codigo + inst_off + 7)
+                codigo_bytes[inst_off : inst_off + 10] = (
+                    b"\x48\x8d\x05" + struct.pack("<i", disp32) + b"\x90\x90\x90"
+                )
+            else:
+                struct.pack_into("<Q", codigo_bytes, pos_m, vmaddr_data)
             pos_m = codigo_bytes.find(marcador_bytes, pos_m + 8)
         offset_linkedit = offset_data + vmsize_data
         chained_fixups_bytes, data_bytes = _construir_chained_fixups_grafico(

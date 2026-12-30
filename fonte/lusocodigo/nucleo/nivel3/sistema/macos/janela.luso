@@ -7,7 +7,7 @@ função __macos_gravar_32(ponteiro tampao, inteiro_64 deslocamento, inteiro_64 
 função __macos_tabela_global devolve ponteiro:
     ponteiro base = 0
     montador_início:
-        mover_valor 5499361742085686016 para acumulador
+        mover_valor 5500394119966573312 para acumulador
         guardar_memória acumulador em [ponteiro_base - 8]
     montador_fim
     devolver base
