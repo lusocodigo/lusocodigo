@@ -37,6 +37,7 @@ packages = [
     "lusocodigo.nucleo.nivel3",
     "lusocodigo.nucleo.nivel3.sistema",
     "lusocodigo.empacotadores",
+    "lusocodigo.empacotadores.android",
     "lusocodigo.ferramentas",
 ]
 
