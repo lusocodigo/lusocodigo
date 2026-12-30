@@ -18,6 +18,8 @@ Obrigado pelo interesse em contribuir para o **LusoCódigo**! Este documento des
 
 ## 2. Estrutura do Repositório
 
+Consulta também o mapa rápido de navegação e fluxo de compilação em [`documentacao/ARQUITETURA.md`](documentacao/ARQUITETURA.md).
+
 ```
 Luso_Código/
 ├── .github/                 # Fluxos de trabalho (ci.yml, publicar.yml), modelos de relato/proposta e Dependabot
@@ -28,7 +30,7 @@ Luso_Código/
 ├── LICENSE                  # Licença MIT
 ├── README.md                # Apresentação principal do projeto (linguagem 100% Português)
 ├── SECURITY.md              # Política de comunicação de vulnerabilidades
-├── documentacao/            # Especificação formal (ESPECIFICACAO.md), manual (MANUAL_INICIANTE.md) e visão institucional (VISAO_INSTITUCIONAL.md)
+├── documentacao/            # ARQUITETURA.md, ESPECIFICACAO.md, MANUAL_INICIANTE.md e VISAO_INSTITUCIONAL.md
 ├── exemplos/                # Programas de demonstração nos Níveis 0.1, 0.2, 0.3, 0.4, 1, 2 e 3
 ├── extensao_editor/         # Extensão oficial para VS Code, Antigravity IDE e compatíveis (gramática .luso e cliente do servidor de editor)
 ├── integracoes_editores/    # Configurações oficiais para Neovim, JetBrains (extensão *LSP4IJ*), Helix, Zed e Sublime Text
@@ -36,22 +38,26 @@ Luso_Código/
 │   └── lusocodigo/          # Pacote principal instalável (`import lusocodigo`)
 │       ├── biblioteca/      # Biblioteca padrão em .luso (matematica, colecoes, texto, formatacao)
 │       ├── empacotadores/   # executavel_linux.py, executavel_windows.py, executavel_macos.py,
-│       │                    # executavel_web.py, executavel_android.py, objeto_linux.py,
-│       │                    # objeto_windows.py, binario_puro.py, leitor_binarios.py, comum.py
+│       │   │                # executavel_web.py, executavel_android.py, objeto_linux.py,
+│       │   │                # objeto_windows.py, binario_puro.py, leitor_binarios.py, comum.py
+│       │   ├── android/     # criptografia.py, recursos_binarios.py, dex.py, assinatura_v2.py
+│       │   └── modelos/     # executor_web.html
 │       ├── ferramentas/     # linha_comandos.py, analisador_comandos.py, servidor_editor.py,
 │       │                    # protocolo_editor.py, dicionario_ortografico.py, raio_x.py,
 │       │                    # terminal_utf8.py, validacao_cruzada.py
-│       ├── nucleo/          # motor_binario.py, montador.py, perfis.py, sintese_nivel1.py,
-│       │   │                # tradutor_classico.py, simulador.py, desmontador.py, lexico.py,
-│       │   │                # modulos.py, tabela.py, representacao_intermedia.py,
+│       ├── nucleo/          # motor_binario.py, montador.py, montador_operandos.py, perfis.py,
+│       │   │                # sintese_nivel1.py, tradutor_classico.py, simulador.py, desmontador.py,
+│       │   │                # lexico.py, modulos.py, tabela.py, representacao_intermedia.py,
 │       │   │                # convencao_chamada.py, recursos.py, erros.py
 │       │   ├── nivel2/      # lexico_n2.py, sintatico_n2.py, arvore_n2.py, verificador_n2.py,
-│       │   │                # otimizador_n2.py, gerador_n2.py, gerador_wasm.py, execucao_n2.py
+│       │   │                # otimizador_n2.py, gerador_n2_emissao.py, gerador_n2_expressoes.py,
+│       │   │                # gerador_n2.py, gerador_wasm.py, execucao_n2.py
 │       │   └── nivel3/      # lexico_n3.py, sintatico_n3.py, arvore_n3.py, verificador_n3.py,
-│       │       │            # tradutor_n3.py, execucao_n3.py
-│       │       └── sistema/ # windows/, linux/, macos/, web/ (janela.py, audio.py, armazenamento.py)
+│       │       │            # tradutor_n3_arc.py, tradutor_n3_expressoes.py, tradutor_n3.py, execucao_n3.py
+│       │       ├── tempo_execucao/ # arc_e_biblioteca.luso, decimal.luso, io_*.luso
+│       │       └── sistema/ # windows/, linux/, macos/, web/ (janela.luso, audio.luso, armazenamento.luso)
 │       ├── perfis_processador/  # Perfis de processador com herança e circuitos ativos/desativados + esquema_perfil.json
-│       └── tabelas_arquitetura/ # Tabelas base e extensões modulares por arquitetura + esquema_tabela.json
+│       └── tabelas_arquitetura/ # Tabelas base, fragmentos modulares (<arq>/base/*.json) e extensões + esquema_tabela.json
 └── testes/                  # Suíte pytest (octetos, esquema, níveis, contagem de referências, linha de comandos, servidor de editor, validação cruzada)
 ```
 
@@ -69,6 +75,11 @@ Luso_Código/
 1. Escreve a função em `.luso` puro Nível 3 no módulo adequado de `fonte/lusocodigo/biblioteca/` (usando apenas sintaxe em minúsculas, como `função`, `inteiro_64`, `devolver`).
 2. Garante rigor ortográfico nos nomes e parâmetros (executa `lusocodigo verificar <ficheiro.luso>`).
 3. Adiciona testes de simulação e compilação em `testes/teste_biblioteca_e_exemplos_reais.py`.
+
+### 3.3 Organização e tamanho de módulos
+1. Mantém ficheiros Python novos preferencialmente abaixo de **500–600 linhas** e funções abaixo de **100–120 linhas**, dividindo por submódulo ou método privado quando uma responsabilidade crescer.
+2. Guarda modelos de navegador (HTML e JavaScript) e blocos `.luso` de suporte em ficheiros próprios carregados por `obter_diretorio_recurso(...)` (em `nucleo/recursos.py`), evitando *strings* extensas dentro de código Python.
+3. Organiza catálogos grandes de instruções base em fragmentos modulares referenciados por `modulos_base` em `tabelas_arquitetura/<arquitetura>/base/*.json`.
 
 ---
 
