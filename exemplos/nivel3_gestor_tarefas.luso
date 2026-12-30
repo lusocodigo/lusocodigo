@@ -88,7 +88,7 @@ função imprimir_urgentes(Quadro q, inteiro_64 mínima) devolve vazio:
         imprimir_tarefa(u)
 
 função principal devolve inteiro_64:
-    Quadro projeto = criar_quadro("LusoCódigo 0.4.4")
+    Quadro projeto = criar_quadro("LusoCódigo 0.4.5")
 
     Tarefa t1 = registar_tarefa(projeto, 1, "Rever especificação da linguagem", 3)
     registar_tarefa(projeto, 2, "Preparar exercícios para alunos", 5)

@@ -4,6 +4,11 @@ Este ficheiro documenta as alterações relevantes do **LusoCódigo**.
 
 > **Nota:** o projeto está em desenvolvimento (`0.x`) até à versão `1.0.0`, podendo a sintaxe e a organização interna evoluir entre versões.
 
+## [0.4.5] — 2026-12-30
+
+### Corrigido
+- **Endereçamento Mach-O PIE no macOS:** alinhado o marcador `__DATA` em `__macos_tabela_global` (`5500394119966573312` / `0x4C55534F4D414300`) e substituída a referência por `lea rax, [rip + disp32]` compatível com ASLR/PIE, corrigindo falhas de segmentação ao executar binários gráficos e de armazenamento persistente no macOS.
+
 ## [0.4.4] — 2026-12-30
 
 ### Alterado e Corrigido

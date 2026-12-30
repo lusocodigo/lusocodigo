@@ -103,7 +103,7 @@ def test_exemplo_referencia_gestor_tarefas_nivel3(
     if sys.platform == "win32":
         proc = subprocess.run([str(exe)], capture_output=True, text=True, encoding="utf-8", timeout=15)
         assert proc.returncode == 0
-        assert "Quadro: LusoCódigo 0.4.4" in proc.stdout
+        assert "Quadro: LusoCódigo 0.4.5" in proc.stdout
         assert "Pendentes: 3" in proc.stdout
         assert "Peso total pendente: 14" in proc.stdout
         assert "Tarefas urgentes (prioridade >= 4): 3" in proc.stdout
