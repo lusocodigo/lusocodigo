@@ -4,6 +4,14 @@ Este ficheiro documenta as alterações relevantes do **LusoCódigo**.
 
 > **Nota:** o projeto está em desenvolvimento (`0.x`) até à versão `1.0.0`, podendo a sintaxe e a organização interna evoluir entre versões.
 
+## [0.4.4] — 2026-12-30
+
+### Alterado e Corrigido
+- **Armazenamento persistente multiplataforma (`sistema_guardar_valor` e `sistema_ler_valor`):** implementação nativa em `.luso` para Windows (`%LOCALAPPDATA%\LusoCodigo\<programa>.estado`), Linux (`$HOME/.local/share/lusocodigo/<programa>.estado`) e macOS (`$HOME/Library/Application Support/LusoCodigo/<programa>.estado`), além do isolamento de chaves por título na Web e no Android.
+- **Fecho limpo de executáveis gráficos Windows PE:** invocação explícita de `ExitProcess` no encerramento do arranque quando o módulo gráfico/áudio está ativo, evitando bloqueios intermitentes ao fechar a janela.
+- **Reorganização modular do compilador e recursos:** divisão de módulos longos em submódulos focados, separação das rotinas `.luso` por plataforma (`tempo_execucao/` e `sistema/`) e fragmentação modular das tabelas de arquitetura base.
+- **Integração contínua e publicação:** uso explícito de `macos-15-intel` (`x86_64`) nos fluxos de trabalho do GitHub Actions e cancelamento automático de execuções em fila por ramo.
+
 ## [0.4.3] — 2026-12-27
 
 ### Alterado e Adicionado

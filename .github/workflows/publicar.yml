@@ -152,7 +152,8 @@ jobs:
             alvo: lusocodigo-windows.exe
             sep: ";"
             bin_saida: dist/lusocodigo-windows.exe
-          - os: macos-latest
+          # Usa macos-15-intel (x86_64) devido a limites de capacidade dos executores macOS arm64.
+          - os: macos-15-intel
             alvo: lusocodigo-macos
             sep: ":"
             bin_saida: dist/lusocodigo-macos

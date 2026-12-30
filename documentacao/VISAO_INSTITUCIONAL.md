@@ -41,7 +41,7 @@ O compilador, os manuais e as ferramentas vão continuar **sempre gratuitos e ab
 3. **Artigos da marca:** camisolas, autocolantes ou cadernos com o símbolo do LusoCódigo, cuja receita ajude a manter o projeto.
 4. **Materiais impressos e formação:** livros, guiões ou oficinas para professores, mantendo todos os programas, ferramentas e manuais digitais gratuitos.
 
-> **Estado atual (`0.4.3`):** neste momento **ainda não existem contas de doação nem loja ativas**. Esta secção explica apenas o plano previsto para o futuro.
+> **Estado atual (`0.4.4`):** neste momento **ainda não existem contas de doação nem loja ativas**. Esta secção explica apenas o plano previsto para o futuro.
 
 ---
 
