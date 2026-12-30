@@ -11,12 +11,13 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 
 jobs:
   verificar:
     name: ${{ matrix.os }} (Python ${{ matrix.python-version }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -111,8 +112,9 @@ jobs:
           EOF
 
   verificar_macos:
-    name: macos-15 (Python 3.15)
-    runs-on: macos-15
+    name: macos-latest (Python 3.15)
+    runs-on: macos-latest
+    timeout-minutes: 20
     steps:
       - name: Obter código-fonte
         uses: actions/checkout@v7

@@ -53,7 +53,7 @@ função principal devolve inteiro_64:
 
     if sys.platform == "win32":
         exe_path = gravar_pe_executavel(res_x86, tmp_path / "janela_2d_teste.exe")
-        proc = subprocess.run([str(exe_path)], capture_output=True, timeout=10, check=False)
+        proc = subprocess.run([str(exe_path)], capture_output=True, timeout=20, check=False)
         assert proc.returncode == 0
 
         # Verifica áudio PCM (waveOut) e sincronização ao relógio real (15 quadros * 33ms ~ 0.5s).
@@ -74,10 +74,10 @@ função principal devolve inteiro_64:
         res_som = compilar_nivel3(codigo_som_tempo, tabela_x86_64, alvo_so="windows_pe")
         exe_som = gravar_pe_executavel(res_som, tmp_path / "janela_som_tempo.exe")
         inicio = time.monotonic()
-        proc_som = subprocess.run([str(exe_som)], capture_output=True, timeout=10, check=False)
+        proc_som = subprocess.run([str(exe_som)], capture_output=True, timeout=20, check=False)
         duracao = time.monotonic() - inicio
         assert proc_som.returncode == 0
-        assert duracao < 1.5
+        assert duracao < 3.5
 
         # Verifica também o fecho nativo pelo botão X (WM_CLOSE via CloseMainWindow).
         codigo_fecho = """

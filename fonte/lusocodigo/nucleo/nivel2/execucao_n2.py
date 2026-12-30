@@ -29,6 +29,7 @@ from lusocodigo.nucleo.representacao_intermedia import (
 )
 from lusocodigo.nucleo.tabela import TabelaArquitetura
 
+_VA_IAT_EXIT_PROCESS = 0x140001038
 _VA_IAT_VIRTUAL_ALLOC = 0x140001048
 _VA_IAT_VIRTUAL_FREE = 0x140001050
 
@@ -154,6 +155,15 @@ def gerar_arranque_n2(self: _SuporteRuntimeN2, usa_arena: bool, tem_fecho_som_wi
             self._emitir(_inst("somar", _reg("ponteiro_pilha"), _imm(8)))
         self._emitir(_inst("desempilhar", _reg("acumulador")))
         self._emitir(_inst("somar", _reg("ponteiro_pilha"), _imm(32)))
+
+    if eh_win64 and tem_fecho_som_windows:
+        self._emitir(_inst("subtrair", _reg("ponteiro_pilha"), _imm(48)))
+        self._emitir(_inst("e_lógico", _reg("ponteiro_pilha"), _imm(-16)))
+        self._emitir(_inst("mover_registo", _reg("registo_contador_64"), _reg("acumulador")))
+        self._emitir(_inst("mover_valor", _reg("acumulador"), _imm(_VA_IAT_EXIT_PROCESS)))
+        self._emitir(_inst("carregar_memória", _reg("acumulador"), _mem("acumulador", 0)))
+        self._emitir(_inst("chamar_endereço", _reg("acumulador")))
+        return
 
     if self._tem_ligacao_retorno:
         self._emitir(_inst("desempilhar", _reg("ligação_retorno")))
