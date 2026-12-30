@@ -121,7 +121,7 @@ def _construir_chained_fixups_grafico(
     vmsize_text: int,
 ) -> tuple[bytes, bytes]:
     """Constrói LC_DYLD_CHAINED_FIXUPS e o conteúdo inicial do segmento __DATA para gráficos 2D no macOS."""
-    # 11 símbolos importados: (ordinal da biblioteca 1..4, nome C)
+    # 18 símbolos importados: (ordinal da biblioteca 1..4, nome C)
     importacoes: list[tuple[int, bytes]] = [
         (1, b"_usleep\x00"),
         (2, b"_objc_getClass\x00"),
@@ -134,9 +134,16 @@ def _construir_chained_fixups_grafico(
         (3, b"_CGImageRelease\x00"),
         (3, b"_CGDataProviderRelease\x00"),
         (1, b"_gettimeofday\x00"),
+        (1, b"_open\x00"),
+        (1, b"_read\x00"),
+        (1, b"_write\x00"),
+        (1, b"_close\x00"),
+        (1, b"_mkdir\x00"),
+        (1, b"_getenv\x00"),
+        (1, b"__NSGetExecutablePath\x00"),
     ]
 
-    # Segmento __DATA (1 página): as primeiras 11 entradas de 8 octetos contêm ponteiros encadeados de ligação.
+    # Segmento __DATA (1 página): as primeiras 18 entradas de 8 octetos contêm ponteiros encadeados de ligação.
     data_bytes = bytearray(alinhamento_pagina)
     for idx in range(len(importacoes)):
         nxt = 2 if idx < len(importacoes) - 1 else 0
@@ -232,6 +239,8 @@ def empacotar_macho64_executavel(
             "__janela_criar" in resultado.simbolos
             or "__tecla_premida" in resultado.simbolos
             or "__esperar_milissegundos" in resultado.simbolos
+            or "__armazenamento_guardar" in resultado.simbolos
+            or "__armazenamento_ler" in resultado.simbolos
         )
 
     # Caminhos do ligador dinâmico e das bibliotecas do sistema no macOS.

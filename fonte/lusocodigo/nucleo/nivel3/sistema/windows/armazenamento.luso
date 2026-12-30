@@ -1,5 +1,325 @@
-função __armazenamento_guardar(inteiro_64 chave, inteiro_64 valor) devolve vazio:
-    devolver
+função __win_criar_ficheiro(ponteiro caminho, inteiro_64 acesso, inteiro_64 criacao) devolve inteiro_64:
+    inteiro_64 rsp_salvo = 0
+    inteiro_64 handle = -1
+    montador_início:
+        guardar_memória ponteiro_pilha em [ponteiro_base - 32]
+        subtrair 96 de ponteiro_pilha
+        e_lógico -16 com ponteiro_pilha
+        carregar_memória [ponteiro_base - 8] para argumento_1
+        carregar_memória [ponteiro_base - 16] para argumento_2
+        mover_valor 1 para argumento_3
+        mover_valor 0 para argumento_4
+        carregar_memória [ponteiro_base - 24] para acumulador
+        guardar_memória acumulador em [ponteiro_pilha + 32]
+        mover_valor 128 para acumulador
+        guardar_memória acumulador em [ponteiro_pilha + 40]
+        mover_valor 0 para acumulador
+        guardar_memória acumulador em [ponteiro_pilha + 48]
+        mover_valor 5368713480 para acumulador
+        carregar_memória [acumulador] para acumulador
+        chamar_endereço acumulador
+        guardar_memória acumulador em [ponteiro_base - 40]
+        carregar_memória [ponteiro_base - 32] para ponteiro_pilha
+    montador_fim
+    devolver handle
+
+função __win_ler_ficheiro(inteiro_64 handle, ponteiro tampao, inteiro_64 tamanho, ponteiro ptr_lidos) devolve inteiro_64:
+    inteiro_64 rsp_salvo = 0
+    inteiro_64 ok = 0
+    montador_início:
+        guardar_memória ponteiro_pilha em [ponteiro_base - 40]
+        subtrair 64 de ponteiro_pilha
+        e_lógico -16 com ponteiro_pilha
+        carregar_memória [ponteiro_base - 8] para argumento_1
+        carregar_memória [ponteiro_base - 16] para argumento_2
+        carregar_memória [ponteiro_base - 24] para argumento_3
+        carregar_memória [ponteiro_base - 32] para argumento_4
+        mover_valor 0 para acumulador
+        guardar_memória acumulador em [ponteiro_pilha + 32]
+        mover_valor 5368713280 para acumulador
+        carregar_memória [acumulador] para acumulador
+        chamar_endereço acumulador
+        guardar_memória acumulador em [ponteiro_base - 48]
+        carregar_memória [ponteiro_base - 40] para ponteiro_pilha
+    montador_fim
+    devolver ok
+
+função __win_escrever_ficheiro(inteiro_64 handle, ponteiro tampao, inteiro_64 tamanho, ponteiro ptr_escritos) devolve inteiro_64:
+    inteiro_64 rsp_salvo = 0
+    inteiro_64 ok = 0
+    montador_início:
+        guardar_memória ponteiro_pilha em [ponteiro_base - 40]
+        subtrair 64 de ponteiro_pilha
+        e_lógico -16 com ponteiro_pilha
+        carregar_memória [ponteiro_base - 8] para argumento_1
+        carregar_memória [ponteiro_base - 16] para argumento_2
+        carregar_memória [ponteiro_base - 24] para argumento_3
+        carregar_memória [ponteiro_base - 32] para argumento_4
+        mover_valor 0 para acumulador
+        guardar_memória acumulador em [ponteiro_pilha + 32]
+        mover_valor 5368713264 para acumulador
+        carregar_memória [acumulador] para acumulador
+        chamar_endereço acumulador
+        guardar_memória acumulador em [ponteiro_base - 48]
+        carregar_memória [ponteiro_base - 40] para ponteiro_pilha
+    montador_fim
+    devolver ok
+
+função __win_fechar_handle(inteiro_64 handle) devolve vazio:
+    inteiro_64 rsp_salvo = 0
+    montador_início:
+        guardar_memória ponteiro_pilha em [ponteiro_base - 16]
+        subtrair 48 de ponteiro_pilha
+        e_lógico -16 com ponteiro_pilha
+        carregar_memória [ponteiro_base - 8] para argumento_1
+        mover_valor 5368713488 para acumulador
+        carregar_memória [acumulador] para acumulador
+        chamar_endereço acumulador
+        carregar_memória [ponteiro_base - 16] para ponteiro_pilha
+    montador_fim
+
+função __win_criar_diretorio(ponteiro caminho) devolve vazio:
+    inteiro_64 rsp_salvo = 0
+    montador_início:
+        guardar_memória ponteiro_pilha em [ponteiro_base - 16]
+        subtrair 48 de ponteiro_pilha
+        e_lógico -16 com ponteiro_pilha
+        carregar_memória [ponteiro_base - 8] para argumento_1
+        mover_valor 0 para argumento_2
+        mover_valor 5368713496 para acumulador
+        carregar_memória [acumulador] para acumulador
+        chamar_endereço acumulador
+        carregar_memória [ponteiro_base - 16] para ponteiro_pilha
+    montador_fim
+
+função __win_obter_env(ponteiro nome, ponteiro destino, inteiro_64 tamanho) devolve inteiro_64:
+    inteiro_64 rsp_salvo = 0
+    inteiro_64 comp = 0
+    montador_início:
+        guardar_memória ponteiro_pilha em [ponteiro_base - 32]
+        subtrair 48 de ponteiro_pilha
+        e_lógico -16 com ponteiro_pilha
+        carregar_memória [ponteiro_base - 8] para argumento_1
+        carregar_memória [ponteiro_base - 16] para argumento_2
+        carregar_memória [ponteiro_base - 24] para argumento_3
+        mover_valor 5368713504 para acumulador
+        carregar_memória [acumulador] para acumulador
+        chamar_endereço acumulador
+        guardar_memória acumulador em [ponteiro_base - 40]
+        carregar_memória [ponteiro_base - 32] para ponteiro_pilha
+    montador_fim
+    devolver comp
+
+função __win_obter_exe(ponteiro destino, inteiro_64 tamanho) devolve inteiro_64:
+    inteiro_64 rsp_salvo = 0
+    inteiro_64 comp = 0
+    montador_início:
+        guardar_memória ponteiro_pilha em [ponteiro_base - 24]
+        subtrair 48 de ponteiro_pilha
+        e_lógico -16 com ponteiro_pilha
+        mover_valor 0 para argumento_1
+        carregar_memória [ponteiro_base - 8] para argumento_2
+        carregar_memória [ponteiro_base - 16] para argumento_3
+        mover_valor 5368713512 para acumulador
+        carregar_memória [acumulador] para acumulador
+        chamar_endereço acumulador
+        guardar_memória acumulador em [ponteiro_base - 32]
+        carregar_memória [ponteiro_base - 24] para ponteiro_pilha
+    montador_fim
+    devolver comp
+
+função __win_eh_car_seguro(inteiro_64 b) devolve booleano:
+    se b maior_ou_igual 48 e b menor_ou_igual 57:
+        devolver verdadeiro
+    se b maior_ou_igual 65 e b menor_ou_igual 90:
+        devolver verdadeiro
+    se b maior_ou_igual 97 e b menor_ou_igual 122:
+        devolver verdadeiro
+    se b igual 95 ou b igual 45:
+        devolver verdadeiro
+    devolver falso
+
+função __win_caminho_estado(booleano criar_pasta) devolve ponteiro:
+    ponteiro nome_env = alocar_memória(16)
+    ; "LOCALAPPDATA\0"
+    __gravar_byte(nome_env, 0, 76)
+    __gravar_byte(nome_env, 1, 79)
+    __gravar_byte(nome_env, 2, 67)
+    __gravar_byte(nome_env, 3, 65)
+    __gravar_byte(nome_env, 4, 76)
+    __gravar_byte(nome_env, 5, 65)
+    __gravar_byte(nome_env, 6, 80)
+    __gravar_byte(nome_env, 7, 80)
+    __gravar_byte(nome_env, 8, 68)
+    __gravar_byte(nome_env, 9, 65)
+    __gravar_byte(nome_env, 10, 84)
+    __gravar_byte(nome_env, 11, 65)
+    __gravar_byte(nome_env, 12, 0)
+
+    ponteiro dir_base = alocar_memória(520)
+    inteiro_64 comp_dir = __win_obter_env(nome_env, dir_base, 500)
+    libertar_memória(nome_env)
+
+    ponteiro exe_buf = alocar_memória(520)
+    inteiro_64 comp_exe = __win_obter_exe(exe_buf, 512)
+    inteiro_64 ini_nome = 0
+    inteiro_64 k = 0
+    enquanto k menor_que comp_exe:
+        inteiro_64 ch = __ler_byte(exe_buf, k)
+        se ch igual 92 ou ch igual 47:
+            ini_nome = k + 1
+        k = k + 1
+
+    inteiro_64 fim_nome = comp_exe
+    se fim_nome - ini_nome maior_ou_igual 4:
+        inteiro_64 e0 = __ler_byte(exe_buf, fim_nome - 4)
+        inteiro_64 e1 = __ler_byte(exe_buf, fim_nome - 3)
+        inteiro_64 e2 = __ler_byte(exe_buf, fim_nome - 2)
+        inteiro_64 e3 = __ler_byte(exe_buf, fim_nome - 1)
+        se e0 igual 46 e (e1 igual 101 ou e1 igual 69) e (e2 igual 120 ou e2 igual 88) e (e3 igual 101 ou e3 igual 69):
+            fim_nome = fim_nome - 4
+
+    ponteiro caminho = alocar_memória(1024)
+    inteiro_64 pos = 0
+
+    se comp_dir maior_que 0 e comp_dir menor_que 480:
+        inteiro_64 i = 0
+        enquanto i menor_que comp_dir:
+            __gravar_byte(caminho, pos, __ler_byte(dir_base, i))
+            pos = pos + 1
+            i = i + 1
+        se __ler_byte(caminho, pos - 1) diferente 92:
+            __gravar_byte(caminho, pos, 92)
+            pos = pos + 1
+        ; "LusoCodigo"
+        __gravar_byte(caminho, pos, 76)
+        __gravar_byte(caminho, pos + 1, 117)
+        __gravar_byte(caminho, pos + 2, 115)
+        __gravar_byte(caminho, pos + 3, 111)
+        __gravar_byte(caminho, pos + 4, 67)
+        __gravar_byte(caminho, pos + 5, 111)
+        __gravar_byte(caminho, pos + 6, 100)
+        __gravar_byte(caminho, pos + 7, 105)
+        __gravar_byte(caminho, pos + 8, 103)
+        __gravar_byte(caminho, pos + 9, 111)
+        pos = pos + 10
+        __gravar_byte(caminho, pos, 0)
+        se criar_pasta:
+            __win_criar_diretorio(caminho)
+        __gravar_byte(caminho, pos, 92)
+        pos = pos + 1
+    se_não:
+        __gravar_byte(caminho, pos, 46)
+        pos = pos + 1
+
+    inteiro_64 escritos_nome = 0
+    k = ini_nome
+    enquanto k menor_que fim_nome e escritos_nome menor_que 80:
+        inteiro_64 b = __ler_byte(exe_buf, k)
+        se __win_eh_car_seguro(b):
+            __gravar_byte(caminho, pos, b)
+        se_não:
+            __gravar_byte(caminho, pos, 95)
+        pos = pos + 1
+        escritos_nome = escritos_nome + 1
+        k = k + 1
+
+    se escritos_nome igual 0:
+        ; "programa"
+        __gravar_byte(caminho, pos, 112)
+        __gravar_byte(caminho, pos + 1, 114)
+        __gravar_byte(caminho, pos + 2, 111)
+        __gravar_byte(caminho, pos + 3, 103)
+        __gravar_byte(caminho, pos + 4, 114)
+        __gravar_byte(caminho, pos + 5, 97)
+        __gravar_byte(caminho, pos + 6, 109)
+        __gravar_byte(caminho, pos + 7, 97)
+        pos = pos + 8
+
+    ; ".estado\0"
+    __gravar_byte(caminho, pos, 46)
+    __gravar_byte(caminho, pos + 1, 101)
+    __gravar_byte(caminho, pos + 2, 115)
+    __gravar_byte(caminho, pos + 3, 116)
+    __gravar_byte(caminho, pos + 4, 97)
+    __gravar_byte(caminho, pos + 5, 100)
+    __gravar_byte(caminho, pos + 6, 111)
+    __gravar_byte(caminho, pos + 7, 0)
+
+    libertar_memória(dir_base)
+    libertar_memória(exe_buf)
+    devolver caminho
+
+função __win_carregar_tampao(ponteiro caminho, ponteiro buf) devolve inteiro_64:
+    inteiro_64 magic = 5499361742085686017
+    buf[0] = magic
+    buf[1] = 0
+    ; GENERIC_READ = 2147483648 (0x80000000), OPEN_EXISTING = 3
+    inteiro_64 h = __win_criar_ficheiro(caminho, -2147483648, 3)
+    se h igual -1:
+        devolver 0
+    ponteiro ptr_lidos = alocar_memória(16)
+    ptr_lidos[0] = 0
+    inteiro_64 ok = __win_ler_ficheiro(h, buf, 4112, ptr_lidos)
+    inteiro_64 lidos = ptr_lidos[0] e_bit 4294967295
+    libertar_memória(ptr_lidos)
+    __win_fechar_handle(h)
+    se ok igual 0 ou lidos menor_que 16:
+        buf[0] = magic
+        buf[1] = 0
+        devolver 0
+    se buf[0] diferente magic:
+        buf[0] = magic
+        buf[1] = 0
+        devolver 0
+    inteiro_64 n = buf[1]
+    se n menor_que 0 ou n maior_que 256:
+        buf[1] = 0
+        devolver 0
+    se lidos menor_que 16 + n * 16:
+        n = (lidos - 16) / 16
+        buf[1] = n
+    devolver n
 
 função __armazenamento_ler(inteiro_64 chave, inteiro_64 padrao) devolve inteiro_64:
-    devolver padrao
+    ponteiro caminho = __win_caminho_estado(falso)
+    ponteiro buf = alocar_memória(4128)
+    inteiro_64 n = __win_carregar_tampao(caminho, buf)
+    inteiro_64 res = padrao
+    inteiro_64 i = 0
+    enquanto i menor_que n:
+        se buf[2 + i * 2] igual chave:
+            res = buf[2 + i * 2 + 1]
+            quebrar
+        i = i + 1
+    libertar_memória(buf)
+    libertar_memória(caminho)
+    devolver res
+
+função __armazenamento_guardar(inteiro_64 chave, inteiro_64 valor) devolve vazio:
+    ponteiro caminho = __win_caminho_estado(verdadeiro)
+    ponteiro buf = alocar_memória(4128)
+    inteiro_64 n = __win_carregar_tampao(caminho, buf)
+    inteiro_64 i = 0
+    booleano achou = falso
+    enquanto i menor_que n:
+        se buf[2 + i * 2] igual chave:
+            buf[2 + i * 2 + 1] = valor
+            achou = verdadeiro
+            quebrar
+        i = i + 1
+    se não achou e n menor_que 256:
+        buf[2 + n * 2] = chave
+        buf[2 + n * 2 + 1] = valor
+        n = n + 1
+        buf[1] = n
+    ; GENERIC_WRITE = 1073741824 (0x40000000), CREATE_ALWAYS = 2
+    inteiro_64 h = __win_criar_ficheiro(caminho, 1073741824, 2)
+    se h diferente -1:
+        ponteiro ptr_escritos = alocar_memória(16)
+        ptr_escritos[0] = 0
+        __win_escrever_ficheiro(h, buf, 16 + n * 16, ptr_escritos)
+        libertar_memória(ptr_escritos)
+        __win_fechar_handle(h)
+    libertar_memória(buf)
+    libertar_memória(caminho)

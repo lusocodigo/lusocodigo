@@ -39,6 +39,11 @@ VA_IAT_MIDI_OUT_RESET = 0x1400010E0
 VA_IAT_MIDI_OUT_CLOSE = 0x1400010E8
 VA_IAT_TIME_BEGIN_PERIOD = 0x1400010F0
 VA_IAT_TIME_GET_TIME = 0x1400010F8
+VA_IAT_CREATE_FILE_A = 0x140001108
+VA_IAT_CLOSE_HANDLE = 0x140001110
+VA_IAT_CREATE_DIRECTORY_A = 0x140001118
+VA_IAT_GET_ENVIRONMENT_VARIABLE_A = 0x140001120
+VA_IAT_GET_MODULE_FILE_NAME_A = 0x140001128
 
 _VAS_IAT_TODAS: frozenset[int] = frozenset(
     {
@@ -67,6 +72,11 @@ _VAS_IAT_TODAS: frozenset[int] = frozenset(
         VA_IAT_MIDI_OUT_CLOSE,
         VA_IAT_TIME_BEGIN_PERIOD,
         VA_IAT_TIME_GET_TIME,
+        VA_IAT_CREATE_FILE_A,
+        VA_IAT_CLOSE_HANDLE,
+        VA_IAT_CREATE_DIRECTORY_A,
+        VA_IAT_GET_ENVIRONMENT_VARIABLE_A,
+        VA_IAT_GET_MODULE_FILE_NAME_A,
     }
 )
 
@@ -131,11 +141,11 @@ def _construir_secao_idata_grafica(rva_idata: int, tamanho_raw: int) -> tuple[by
     """Constrói a secção .idata com importações de KERNEL32.dll, USER32.dll, GDI32.dll e WINMM.dll para gráficos e áudio 2D nativos."""
     buf = bytearray(tamanho_raw)
 
-    # Disposição interna da secção de importações gráfica (.idata, 1536 octetos):
-    # - 0x028..0x11F: IAT contígua (KERNEL32: 7 + 1 nulo, USER32: 10 + 1 nulo, GDI32: 1 + 1 nulo, WINMM: 6 + 1 nulo = 28 entradas x 8 = 224 octetos)
-    # - 0x120..0x183: IDT com 4 descritores (KERNEL32, USER32, GDI32, WINMM) + 1 terminador nulo (100 octetos)
-    # - 0x190..0x277: ILT (cópia paralela da IAT)
-    # - 0x280..: Nomes das bibliotecas e entradas Hint/Name alinhadas a 2 octetos
+    # Disposição interna da secção de importações gráfica (.idata, 2048 octetos):
+    # - 0x028..0x137: IAT contígua (KERNEL32: 7+1, USER32: 10+1, GDI32: 1+1, WINMM: 6+1, KERNEL32 armazenamento: 5+1)
+    # - 0x140..0x1B7: IDT com 5 descritores + 1 terminador nulo (120 octetos)
+    # - 0x1C0..0x2CF: ILT (cópia paralela da IAT)
+    # - 0x2E0..: Nomes das bibliotecas e entradas Hint/Name alinhadas a 2 octetos
     grupos: list[tuple[bytes, int, list[bytes]]] = [
         (
             b"KERNEL32.dll\x00",
@@ -185,9 +195,20 @@ def _construir_secao_idata_grafica(rva_idata: int, tamanho_raw: int) -> tuple[by
                 b"timeGetTime",
             ],
         ),
+        (
+            b"KERNEL32.dll\x00",
+            0x108,
+            [
+                b"CreateFileA",
+                b"CloseHandle",
+                b"CreateDirectoryA",
+                b"GetEnvironmentVariableA",
+                b"GetModuleFileNameA",
+            ],
+        ),
     ]
 
-    cursor = 0x280
+    cursor = 0x2E0
     for idx_dll, (dll_bytes, off_iat, nomes) in enumerate(grupos):
         if cursor + len(dll_bytes) > tamanho_raw:
             raise ErroEmpacotamento(f"Secção .idata gráfica insuficiente ({tamanho_raw} octetos).")
@@ -197,8 +218,8 @@ def _construir_secao_idata_grafica(rva_idata: int, tamanho_raw: int) -> tuple[by
         if cursor % 2 != 0:
             cursor += 1
 
-        off_ilt = 0x190 + (off_iat - 0x28)
-        struct.pack_into("<IIIII", buf, 0x120 + idx_dll * 20, rva_idata + off_ilt, 0, 0, rva_dll, rva_idata + off_iat)
+        off_ilt = 0x1C0 + (off_iat - 0x28)
+        struct.pack_into("<IIIII", buf, 0x140 + idx_dll * 20, rva_idata + off_ilt, 0, 0, rva_dll, rva_idata + off_iat)
 
         for idx_fn, nome in enumerate(nomes):
             fim_entrada = cursor + 2 + len(nome) + 1
@@ -251,6 +272,8 @@ def empacotar_pe_executavel(
             or "__tecla_premida" in resultado.simbolos
             or "__esperar_milissegundos" in resultado.simbolos
             or "__som_tocar" in resultado.simbolos
+            or "__armazenamento_guardar" in resultado.simbolos
+            or "__armazenamento_ler" in resultado.simbolos
         )
     if "__janela_criar" in resultado.simbolos:
         subsistema = 2
@@ -289,7 +312,7 @@ def empacotar_pe_executavel(
     rvas_reloc_dir64: list[int] = []
     if com_importacoes_console:
         rva_idata = alinhamento_secao
-        tamanho_raw_idata = 1536 if com_importacoes_graficas else alinhamento_ficheiro
+        tamanho_raw_idata = 2048 if com_importacoes_graficas else alinhamento_ficheiro
         rva_text = rva_idata + alinhamento_secao
         vas_iat = _VAS_IAT_TODAS if com_importacoes_graficas else {
             VA_IAT_GET_STD_HANDLE,
@@ -381,8 +404,8 @@ def empacotar_pe_executavel(
     diretorios = bytearray(128)
     if com_importacoes_console:
         if com_importacoes_graficas:
-            struct.pack_into("<II", diretorios, 1 * 8, rva_idata + 0x120, 100)
-            struct.pack_into("<II", diretorios, 12 * 8, rva_idata + 0x28, 0xE0)
+            struct.pack_into("<II", diretorios, 1 * 8, rva_idata + 0x140, 120)
+            struct.pack_into("<II", diretorios, 12 * 8, rva_idata + 0x28, 0x110)
         else:
             struct.pack_into("<II", diretorios, 1 * 8, rva_idata, 40)
             struct.pack_into("<II", diretorios, 12 * 8, rva_idata + 0x28, 56)

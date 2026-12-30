@@ -1,5 +1,270 @@
-função __armazenamento_guardar(inteiro_64 chave, inteiro_64 valor) devolve vazio:
-    devolver
+função __linux_eh_car_seguro(inteiro_64 b) devolve booleano:
+    se b maior_ou_igual 48 e b menor_ou_igual 57:
+        devolver verdadeiro
+    se b maior_ou_igual 65 e b menor_ou_igual 90:
+        devolver verdadeiro
+    se b maior_ou_igual 97 e b menor_ou_igual 122:
+        devolver verdadeiro
+    se b igual 95 ou b igual 45:
+        devolver verdadeiro
+    devolver falso
+
+função __linux_obter_home(ponteiro home_buf) devolve inteiro_64:
+    ponteiro path = alocar_memória(32)
+    ; "/proc/self/environ\0"
+    __gravar_byte(path, 0, 47)
+    __gravar_byte(path, 1, 112)
+    __gravar_byte(path, 2, 114)
+    __gravar_byte(path, 3, 111)
+    __gravar_byte(path, 4, 99)
+    __gravar_byte(path, 5, 47)
+    __gravar_byte(path, 6, 115)
+    __gravar_byte(path, 7, 101)
+    __gravar_byte(path, 8, 108)
+    __gravar_byte(path, 9, 102)
+    __gravar_byte(path, 10, 47)
+    __gravar_byte(path, 11, 101)
+    __gravar_byte(path, 12, 110)
+    __gravar_byte(path, 13, 118)
+    __gravar_byte(path, 14, 105)
+    __gravar_byte(path, 15, 114)
+    __gravar_byte(path, 16, 111)
+    __gravar_byte(path, 17, 110)
+    __gravar_byte(path, 18, 0)
+
+    inteiro_64 fd = __linux_chamada_3(2, __linux_deslocar_endereco(path, 0), 0, 0)
+    libertar_memória(path)
+    se fd menor_que 0:
+        devolver 0
+
+    ponteiro env_buf = alocar_memória(8192)
+    inteiro_64 comp = __linux_chamada_3(0, fd, __linux_deslocar_endereco(env_buf, 0), 8191)
+    __linux_chamada_3(3, fd, 0, 0)
+    se comp menor_ou_igual 0:
+        libertar_memória(env_buf)
+        devolver 0
+
+    inteiro_64 i = 0
+    inteiro_64 home_len = 0
+    enquanto i menor_que comp:
+        se i + 5 menor_que comp:
+            se __ler_byte(env_buf, i) igual 72 e __ler_byte(env_buf, i + 1) igual 79 e __ler_byte(env_buf, i + 2) igual 77 e __ler_byte(env_buf, i + 3) igual 69 e __ler_byte(env_buf, i + 4) igual 61:
+                inteiro_64 j = i + 5
+                enquanto j menor_que comp e home_len menor_que 480:
+                    inteiro_64 b = __ler_byte(env_buf, j)
+                    se b igual 0:
+                        quebrar
+                    __gravar_byte(home_buf, home_len, b)
+                    home_len = home_len + 1
+                    j = j + 1
+                quebrar
+        enquanto i menor_que comp e __ler_byte(env_buf, i) diferente 0:
+            i = i + 1
+        i = i + 1
+    libertar_memória(env_buf)
+    devolver home_len
+
+função __linux_obter_nome_exe(ponteiro nome_buf) devolve inteiro_64:
+    ponteiro path = alocar_memória(32)
+    ; "/proc/self/exe\0"
+    __gravar_byte(path, 0, 47)
+    __gravar_byte(path, 1, 112)
+    __gravar_byte(path, 2, 114)
+    __gravar_byte(path, 3, 111)
+    __gravar_byte(path, 4, 99)
+    __gravar_byte(path, 5, 47)
+    __gravar_byte(path, 6, 115)
+    __gravar_byte(path, 7, 101)
+    __gravar_byte(path, 8, 108)
+    __gravar_byte(path, 9, 102)
+    __gravar_byte(path, 10, 47)
+    __gravar_byte(path, 11, 101)
+    __gravar_byte(path, 12, 120)
+    __gravar_byte(path, 13, 101)
+    __gravar_byte(path, 14, 0)
+
+    ponteiro exe_buf = alocar_memória(520)
+    inteiro_64 comp = __linux_chamada_3(89, __linux_deslocar_endereco(path, 0), __linux_deslocar_endereco(exe_buf, 0), 512)
+    libertar_memória(path)
+
+    inteiro_64 ini = 0
+    se comp maior_que 0:
+        inteiro_64 k = 0
+        enquanto k menor_que comp:
+            se __ler_byte(exe_buf, k) igual 47:
+                ini = k + 1
+            k = k + 1
+
+    inteiro_64 out_len = 0
+    se comp maior_que 0:
+        inteiro_64 k = ini
+        enquanto k menor_que comp e out_len menor_que 80:
+            inteiro_64 b = __ler_byte(exe_buf, k)
+            se __linux_eh_car_seguro(b):
+                __gravar_byte(nome_buf, out_len, b)
+            se_não:
+                __gravar_byte(nome_buf, out_len, 95)
+            out_len = out_len + 1
+            k = k + 1
+    libertar_memória(exe_buf)
+
+    se out_len igual 0:
+        ; "programa"
+        __gravar_byte(nome_buf, 0, 112)
+        __gravar_byte(nome_buf, 1, 114)
+        __gravar_byte(nome_buf, 2, 111)
+        __gravar_byte(nome_buf, 3, 103)
+        __gravar_byte(nome_buf, 4, 114)
+        __gravar_byte(nome_buf, 5, 97)
+        __gravar_byte(nome_buf, 6, 109)
+        __gravar_byte(nome_buf, 7, 97)
+        out_len = 8
+    devolver out_len
+
+função __linux_caminho_estado(booleano criar_pasta) devolve ponteiro:
+    ponteiro home_buf = alocar_memória(520)
+    inteiro_64 home_len = __linux_obter_home(home_buf)
+    ponteiro nome_buf = alocar_memória(128)
+    inteiro_64 nome_len = __linux_obter_nome_exe(nome_buf)
+
+    ponteiro caminho = alocar_memória(1024)
+    inteiro_64 pos = 0
+
+    se home_len maior_que 0:
+        inteiro_64 i = 0
+        enquanto i menor_que home_len:
+            __gravar_byte(caminho, pos, __ler_byte(home_buf, i))
+            pos = pos + 1
+            i = i + 1
+        se __ler_byte(caminho, pos - 1) diferente 47:
+            __gravar_byte(caminho, pos, 47)
+            pos = pos + 1
+        ; ".local"
+        __gravar_byte(caminho, pos, 46)
+        __gravar_byte(caminho, pos + 1, 108)
+        __gravar_byte(caminho, pos + 2, 111)
+        __gravar_byte(caminho, pos + 3, 99)
+        __gravar_byte(caminho, pos + 4, 97)
+        __gravar_byte(caminho, pos + 5, 108)
+        pos = pos + 6
+        __gravar_byte(caminho, pos, 0)
+        se criar_pasta:
+            __linux_chamada_3(83, __linux_deslocar_endereco(caminho, 0), 493, 0)
+        ; "/share"
+        __gravar_byte(caminho, pos, 47)
+        __gravar_byte(caminho, pos + 1, 115)
+        __gravar_byte(caminho, pos + 2, 104)
+        __gravar_byte(caminho, pos + 3, 97)
+        __gravar_byte(caminho, pos + 4, 114)
+        __gravar_byte(caminho, pos + 5, 101)
+        pos = pos + 6
+        __gravar_byte(caminho, pos, 0)
+        se criar_pasta:
+            __linux_chamada_3(83, __linux_deslocar_endereco(caminho, 0), 493, 0)
+        ; "/lusocodigo"
+        __gravar_byte(caminho, pos, 47)
+        __gravar_byte(caminho, pos + 1, 108)
+        __gravar_byte(caminho, pos + 2, 117)
+        __gravar_byte(caminho, pos + 3, 115)
+        __gravar_byte(caminho, pos + 4, 111)
+        __gravar_byte(caminho, pos + 5, 99)
+        __gravar_byte(caminho, pos + 6, 111)
+        __gravar_byte(caminho, pos + 7, 100)
+        __gravar_byte(caminho, pos + 8, 105)
+        __gravar_byte(caminho, pos + 9, 103)
+        __gravar_byte(caminho, pos + 10, 111)
+        pos = pos + 11
+        __gravar_byte(caminho, pos, 0)
+        se criar_pasta:
+            __linux_chamada_3(83, __linux_deslocar_endereco(caminho, 0), 493, 0)
+        __gravar_byte(caminho, pos, 47)
+        pos = pos + 1
+    se_não:
+        __gravar_byte(caminho, pos, 46)
+        pos = pos + 1
+
+    inteiro_64 k = 0
+    enquanto k menor_que nome_len:
+        __gravar_byte(caminho, pos, __ler_byte(nome_buf, k))
+        pos = pos + 1
+        k = k + 1
+
+    ; ".estado\0"
+    __gravar_byte(caminho, pos, 46)
+    __gravar_byte(caminho, pos + 1, 101)
+    __gravar_byte(caminho, pos + 2, 115)
+    __gravar_byte(caminho, pos + 3, 116)
+    __gravar_byte(caminho, pos + 4, 97)
+    __gravar_byte(caminho, pos + 5, 100)
+    __gravar_byte(caminho, pos + 6, 111)
+    __gravar_byte(caminho, pos + 7, 0)
+
+    libertar_memória(home_buf)
+    libertar_memória(nome_buf)
+    devolver caminho
+
+função __linux_carregar_tampao(ponteiro caminho, ponteiro buf) devolve inteiro_64:
+    inteiro_64 magic = 5499361742085686017
+    buf[0] = magic
+    buf[1] = 0
+    inteiro_64 fd = __linux_chamada_3(2, __linux_deslocar_endereco(caminho, 0), 0, 0)
+    se fd menor_que 0:
+        devolver 0
+    inteiro_64 lidos = __linux_chamada_3(0, fd, __linux_deslocar_endereco(buf, 0), 4112)
+    __linux_chamada_3(3, fd, 0, 0)
+    se lidos menor_que 16:
+        buf[0] = magic
+        buf[1] = 0
+        devolver 0
+    se buf[0] diferente magic:
+        buf[0] = magic
+        buf[1] = 0
+        devolver 0
+    inteiro_64 n = buf[1]
+    se n menor_que 0 ou n maior_que 256:
+        buf[1] = 0
+        devolver 0
+    se lidos menor_que 16 + n * 16:
+        n = (lidos - 16) / 16
+        buf[1] = n
+    devolver n
 
 função __armazenamento_ler(inteiro_64 chave, inteiro_64 padrao) devolve inteiro_64:
-    devolver padrao
+    ponteiro caminho = __linux_caminho_estado(falso)
+    ponteiro buf = alocar_memória(4128)
+    inteiro_64 n = __linux_carregar_tampao(caminho, buf)
+    inteiro_64 res = padrao
+    inteiro_64 i = 0
+    enquanto i menor_que n:
+        se buf[2 + i * 2] igual chave:
+            res = buf[2 + i * 2 + 1]
+            quebrar
+        i = i + 1
+    libertar_memória(buf)
+    libertar_memória(caminho)
+    devolver res
+
+função __armazenamento_guardar(inteiro_64 chave, inteiro_64 valor) devolve vazio:
+    ponteiro caminho = __linux_caminho_estado(verdadeiro)
+    ponteiro buf = alocar_memória(4128)
+    inteiro_64 n = __linux_carregar_tampao(caminho, buf)
+    inteiro_64 i = 0
+    booleano achou = falso
+    enquanto i menor_que n:
+        se buf[2 + i * 2] igual chave:
+            buf[2 + i * 2 + 1] = valor
+            achou = verdadeiro
+            quebrar
+        i = i + 1
+    se não achou e n menor_que 256:
+        buf[2 + n * 2] = chave
+        buf[2 + n * 2 + 1] = valor
+        n = n + 1
+        buf[1] = n
+    ; O_WRONLY | O_CREAT | O_TRUNC = 577, mode = 420 (0644)
+    inteiro_64 fd = __linux_chamada_3(2, __linux_deslocar_endereco(caminho, 0), 577, 420)
+    se fd maior_ou_igual 0:
+        __linux_chamada_3(1, fd, __linux_deslocar_endereco(buf, 0), 16 + n * 16)
+        __linux_chamada_3(3, fd, 0, 0)
+    libertar_memória(buf)
+    libertar_memória(caminho)

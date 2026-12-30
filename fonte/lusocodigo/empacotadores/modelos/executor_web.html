@@ -921,12 +921,33 @@
           },
           __web_armazenamento_guardar: function (chaveBig, valorBig) {
             try {
-              window.localStorage.setItem("lusocodigo_v1_" + chaveBig.toString(), valorBig.toString());
+              const prefixo = (document.title || "programa")
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/[^a-z0-9]+/g, "_")
+                .replace(/^_+|_+$/g, "");
+              window.localStorage.setItem(
+                "lusocodigo_v1_" + (prefixo || "programa") + "_" + chaveBig.toString(),
+                valorBig.toString()
+              );
             } catch (_) {}
           },
           __web_armazenamento_ler: function (chaveBig, padraoBig) {
             try {
-              const v = window.localStorage.getItem("lusocodigo_v1_" + chaveBig.toString());
+              const prefixo = (document.title || "programa")
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/[^a-z0-9]+/g, "_")
+                .replace(/^_+|_+$/g, "");
+              const chaveStr = chaveBig.toString();
+              let v = window.localStorage.getItem(
+                "lusocodigo_v1_" + (prefixo || "programa") + "_" + chaveStr
+              );
+              if (v === null) {
+                v = window.localStorage.getItem("lusocodigo_v1_" + chaveStr);
+              }
               if (v !== null && /^-?\d+$/.test(v)) {
                 return BigInt(v);
               }
