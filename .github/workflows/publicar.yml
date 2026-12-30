@@ -181,6 +181,9 @@ jobs:
             --add-data "fonte/lusocodigo/tabelas_arquitetura${{ matrix.sep }}lusocodigo/tabelas_arquitetura" \
             --add-data "fonte/lusocodigo/perfis_processador${{ matrix.sep }}lusocodigo/perfis_processador" \
             --add-data "fonte/lusocodigo/biblioteca${{ matrix.sep }}lusocodigo/biblioteca" \
+            --add-data "fonte/lusocodigo/empacotadores/modelos${{ matrix.sep }}lusocodigo/empacotadores/modelos" \
+            --add-data "fonte/lusocodigo/nucleo/nivel3/tempo_execucao${{ matrix.sep }}lusocodigo/nucleo/nivel3/tempo_execucao" \
+            --add-data "fonte/lusocodigo/nucleo/nivel3/sistema${{ matrix.sep }}lusocodigo/nucleo/nivel3/sistema" \
             fonte/lusocodigo/ferramentas/linha_comandos.py
 
       - name: Guardar binário autónomo
