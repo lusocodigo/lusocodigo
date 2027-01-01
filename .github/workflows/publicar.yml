@@ -200,25 +200,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Descarregar artefactos Python e extensão
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: distribuicao-completa
           path: dist/
 
       - name: Descarregar binário Linux
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: lusocodigo-linux
           path: dist/
 
       - name: Descarregar binário Windows
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: lusocodigo-windows.exe
           path: dist/
 
       - name: Descarregar binário macOS
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: lusocodigo-macos
           path: dist/
@@ -247,7 +247,7 @@ jobs:
       id-token: write
     steps:
       - name: Obter artefactos Python
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: distribuicao-completa
           path: dist/
