@@ -128,7 +128,7 @@ jobs:
           cp lusocodigo-editor-*.vsix ../dist/
 
       - name: Guardar artefactos para lançamento
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: distribuicao-completa
           path: |
@@ -188,7 +188,7 @@ jobs:
             fonte/lusocodigo/ferramentas/linha_comandos.py
 
       - name: Guardar binário autónomo
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.alvo }}
           path: ${{ matrix.bin_saida }}
